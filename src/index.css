@@ -9260,6 +9260,36 @@ header.fixed {
   text-shadow: 0 0 6px rgba(125, 196, 214, 0.55);
   transition: background 0.18s ease, color 0.18s ease;
 }
+/* La pregunta con la que entró, encendida en la pantallita (Carlos, 28 nov
+   2026): la cursiva de las preguntas, en el azul de la pantalla. */
+.pantallita-de-la-pregunta {
+  gap: 0.9rem;
+  padding: 1.1rem 1.15rem;
+}
+.pantallita-de-la-pregunta__una {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.pantallita-de-la-pregunta__forma {
+  font-family: "Vox Round", "Inter", sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(216, 244, 255, 0.7);
+}
+.pantallita-de-la-pregunta__texto {
+  margin: 0;
+  font-size: 1.22rem;
+  line-height: 1.3;
+  text-align: center;
+  color: #e6f7ff;
+  text-shadow: 0 0 10px rgba(125, 196, 214, 0.6), 0 0 24px rgba(139, 92, 246, 0.25);
+  text-wrap: balance;
+}
+.pantallita-de-la-pregunta--varias .pantallita-de-la-pregunta__texto { font-size: 1.02rem; }
 .pantallita-de-palabras__palabra:hover,
 .pantallita-de-palabras__palabra:focus-visible {
   outline: none;
@@ -9336,6 +9366,9 @@ header.fixed {
   display: flex;
   justify-content: flex-end;
 }
+/* La pregunta en la pantallita (28 nov 2026): solo «Seguir», en el lugar del
+   sí y del mismo ancho, para que nada brinque. */
+.cabina-globo-botones--avance > .cabina-escritura-accion { grid-column: 2; }
 .cabina-globo-botones > .cabina-escritura-accion,
 .cabina-globo-botones > .cabina-escritura-alterna {
   justify-content: center;

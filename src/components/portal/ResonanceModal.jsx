@@ -530,10 +530,8 @@ function FondoQueSeFunde({ url, className, opacidad, ...resto }) {
 // cortito. Se coloca sobre la pantalla pintada: en las dos imágenes de la cabina
 // su centro cae en el 50 % del ancho y el 67 % del alto.
 const CENTRO_DE_LA_PANTALLA_PINTADA = { x: 0.5, y: 0.671 };
-function PantallitaDePalabras({ palabras, onElegir }) {
-  const ref = useRef(null);
+function useLugarEnLaPantallaPintada(ref) {
   const [lugar, setLugar] = useState(null);
-  const [eligiendo, setEligiendo] = useState(false);
   useEffect(() => {
     const colocar = () => {
       const img = document.querySelector('.cabina-del-regreso .torre-del-regreso__tramo--cabina');
@@ -554,13 +552,19 @@ function PantallitaDePalabras({ palabras, onElegir }) {
     colocar();
     window.addEventListener('resize', colocar);
     return () => window.removeEventListener('resize', colocar);
-  }, []);
+  }, [ref]);
   useEffect(() => {
     if (lugar && ref.current && !ref.current.dataset.encendida) {
       ref.current.dataset.encendida = '1';
       encenderPantallita(ref.current);
     }
-  }, [lugar]);
+  }, [lugar, ref]);
+  return lugar;
+}
+function PantallitaDePalabras({ palabras, onElegir }) {
+  const ref = useRef(null);
+  const lugar = useLugarEnLaPantallaPintada(ref);
+  const [eligiendo, setEligiendo] = useState(false);
   const elegir = async (p) => {
     if (eligiendo) return;
     setEligiendo(true);
@@ -580,6 +584,31 @@ function PantallitaDePalabras({ palabras, onElegir }) {
         <button key={p} type="button" disabled={eligiendo} onClick={() => void elegir(p)} className="pantallita-de-palabras__palabra">
           {p}
         </button>
+      ))}
+    </div>
+  );
+}
+
+// La pregunta con la que entró, en la misma pantallita (Carlos, 28 nov 2026:
+// «La pregunta la hemos presentado siempre con una tipografía y estilo
+// emblemático»): en el globo se veía triste. Solo la pregunta, nunca sus
+// palabras (D-50). Con varias formas, cada una con su nombre encima.
+function PantallitaDeLaPregunta({ preguntas }) {
+  const ref = useRef(null);
+  const lugar = useLugarEnLaPantallaPintada(ref);
+  const varias = preguntas.length > 1;
+  return (
+    <div
+      ref={ref}
+      className={`pantallita-de-palabras pantallita-de-la-pregunta${varias ? ' pantallita-de-la-pregunta--varias' : ''}`}
+      data-pantallita-de-la-pregunta
+      style={lugar ? { left: lugar.left, top: lugar.top } : { visibility: 'hidden' }}
+    >
+      {preguntas.map(({ miniverso_id: id, forma, pregunta }) => (
+        <div key={id ?? pregunta} className="pantallita-de-la-pregunta__una">
+          {varias && forma ? <span className="pantallita-de-la-pregunta__forma">{forma}</span> : null}
+          <p className="pantallita-de-la-pregunta__texto font-display italic">{pregunta}</p>
+        </div>
       ))}
     </div>
   );
@@ -763,10 +792,41 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       : false;
     return !stored.bitacora_completed && (startInBitacora || available);
   });
-  // El regreso empieza en la primera pregunta. El recordatorio opcional de la
-  // pregunta madre (D-50, 23 sep 2026) se retiró el 28 oct 2026: el gato ya
-  // cita esa pregunta al final, en la Memoria (Carlos: «ya sobra esa gentileza»).
-  const [bitacoraStep, setBitacoraStep]               = useState('p1');
+  // El recordatorio opcional de la pregunta (D-50, 23 sep 2026) se retiró el
+  // 28 oct 2026 para todos (Carlos: «ya sobra esa gentileza»). Vuelve el 28 nov
+  // 2026 solo para quien regresa por su cuenta, desde el sitio: quien llega por
+  // el WhatsApp ya leyó la pregunta en el mensaje (nota del 22 oct a D-50:
+  // «quien vuelve sin aviso conserva la puerta»). Carlos: «si yo abro esto 3
+  // días después o 5 días después… a lo mejor ya ni me acuerdo». Las tarjetas
+  // descargadas no la traen y pueden ser varias. Opcional y registrado.
+  const ofreceRecordatorio = !startInBitacora;
+  const [preguntasDeEntrada, setPreguntasDeEntrada]   = useState(null); // null = sin cargar
+  const [recordatorioVisto, setRecordatorioVisto]     = useState(null); // null = no ofrecido
+  const [recordatorioAt, setRecordatorioAt]           = useState(null);
+  const primerPaso = ofreceRecordatorio && recordatorioVisto === null ? 'recordatorio' : 'p1';
+  const [bitacoraStep, setBitacoraStep]               = useState(() => (ofreceRecordatorio ? 'recordatorio' : 'p1'));
+  // La pregunta de cada forma la manda el servidor (GET /preguntas-madre, que
+  // sigue en pie desde D-50). Si no llega, no se ofrece nada y se entra a la
+  // primera pregunta, como hasta hoy.
+  useEffect(() => {
+    if (!open || !bitacoraOpen || bitacoraStep !== 'recordatorio' || preguntasDeEntrada !== null) return undefined;
+    let vigente = true;
+    const formas = bitacoraVentana?.length ? [...new Set([...bitacoraVentana, portal])] : [portal];
+    (async () => {
+      try {
+        const anon = ensureAnonId();
+        const res = await fetch(`${OBRA_API_URL}/api/bitacora/preguntas-madre?miniversos=${encodeURIComponent(formas.filter(Boolean).join(','))}${anon ? `&anon_id=${encodeURIComponent(anon)}` : ''}`);
+        const data = await res.json();
+        if (vigente) setPreguntasDeEntrada(res.ok && Array.isArray(data?.preguntas) ? data.preguntas : []);
+      } catch {
+        if (vigente) setPreguntasDeEntrada([]);
+      }
+    })();
+    return () => { vigente = false; };
+  }, [open, bitacoraOpen, bitacoraStep, preguntasDeEntrada, bitacoraVentana, portal]);
+  useEffect(() => {
+    if (bitacoraStep === 'recordatorio' && preguntasDeEntrada?.length === 0) setBitacoraStep('p1');
+  }, [bitacoraStep, preguntasDeEntrada]);
   const [bitacoraP1, setBitacoraP1]                   = useState('');
   const [bitacoraAfirmativa, setBitacoraAfirmativa]   = useState(null);
   const [bitacoraP2, setBitacoraP2]                   = useState('');
@@ -904,8 +964,15 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       : turnoDePalabra === 0
         ? `Lo que dijiste todavía no tiene nombre. En ${nombreEnTurno}, ¿cuál de estas se acerca más?`
         : `Y en ${nombreEnTurno}, ¿cuál de estas se acerca más?`;
+  // La puerta (D-50): la pregunta que la persona contestó en cada forma; solo si
+  // no la hay, la pregunta madre (lo decide el servidor, D-67).
+  const variasPreguntas = (preguntasDeEntrada?.length ?? 0) > 1;
   const preguntaDelPaso =
-    bitacoraStep === 'palabra-1'
+    bitacoraStep === 'recordatorio'
+      ? (variasPreguntas ? '¿Quieres volver a leer las preguntas?' : '¿Quieres volver a leer la pregunta?')
+      : bitacoraStep === 'recordatorio-pregunta'
+      ? (variasPreguntas ? 'Con estas preguntas entraste.' : `Con esta pregunta entraste a ${nombreDeLaForma ?? getResonanceDramaturgy(portal).form}.`)
+      : bitacoraStep === 'palabra-1'
       ? `${abreElNombre}${terminosDelGato[0] ?? '…'}?`
       : bitacoraStep === 'palabra-2'
       ? `¿Y a ${terminosDelGato[1] ?? '…'}?`
@@ -950,13 +1017,16 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // se declina es el texto gris bajo el gato. Los botones dorados quedan para
   // escoger la palabra, cuando eso viva en la cabina.
   const etiquetaDeAvance =
-    bitacoraStep === 'p1' ? 'Sí, algo regresó'
+    bitacoraStep === 'recordatorio' ? (variasPreguntas ? 'Ver las preguntas' : 'Ver la pregunta')
+      : bitacoraStep === 'recordatorio-pregunta' ? 'Seguir'
+      : bitacoraStep === 'p1' ? 'Sí, algo regresó'
       : bitacoraStep === 'p2' ? 'Continuar'
         : bitacoraStep === 'p3' ? 'Terminar'
           : bitacoraStep.startsWith('palabra') ? 'Sí, eso'
           : 'Que lo encuentre';
   const etiquetaDeSalida =
-    bitacoraStep === 'p1' ? 'No, por ahora'
+    bitacoraStep === 'recordatorio' ? (variasPreguntas ? 'Seguir sin verlas' : 'Seguir sin verla')
+      : bitacoraStep === 'p1' ? 'No, por ahora'
       : bitacoraStep === 'p2' ? 'Prefiero no contarlo'
         // «Esta vez no» (Carlos, 27 nov 2026): cabe en un renglón y deja abierto
         // que en otros tres días sí. Antes: «Nada de esto se movió esta vez».
@@ -1428,6 +1498,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             // Fase 2: por dónde volvió. El enlace del aviso lo trae (via); dentro
             // del sitio es directo; desde un enlace sin via no se afirma nada.
             ...(bitacoraVia ? { canal_regreso: bitacoraVia } : startInBitacora ? {} : { canal_regreso: 'directo' }),
+            // D-50: si se le ofreció la puerta, lo que eligió.
+            ...(recordatorioVisto !== null
+              ? { recordatorio_visto: recordatorioVisto, ...(recordatorioAt ? { recordatorio_at: recordatorioAt } : {}) }
+              : {}),
             p1_response:    p1Response,
             p1_afirmativa:  p1Afirmativa,
             p2_response:    bitacoraP2 || null,
@@ -1464,7 +1538,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     // acto, en la misma cabina que hizo las otras tres. Es el único momento en
     // que todo el mundo está y acaba de escribir lo que se va a compartir.
     setBitacoraStep('compartir');
-  }, [portal, bitacoraP1, bitacoraAfirmativa, bitacoraP2, bitacoraP3, bitacoraP2Question, bitacoraP3Question, isDevAuth, user?.id, bitacoraVentana, bitacoraVia, startInBitacora]);
+  }, [portal, bitacoraP1, bitacoraAfirmativa, bitacoraP2, bitacoraP3, bitacoraP2Question, bitacoraP3Question, isDevAuth, user?.id, bitacoraVentana, bitacoraVia, startInBitacora, recordatorioVisto, recordatorioAt]);
 
   // El cierre que antes ocurría al guardar: vuelve primero a la Memoria, y la
   // huella queda disponible dentro de ese mapa para cuando ella quiera abrirla.
@@ -1694,6 +1768,12 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   };
   // El avance por paso, en móvil dentro de la burbuja y en escritorio en el zócalo.
   const avanzarPaso = () => {
+    if (bitacoraStep === 'recordatorio') {
+      setRecordatorioVisto(true);
+      setRecordatorioAt(new Date().toISOString());
+      return setBitacoraStep('recordatorio-pregunta');
+    }
+    if (bitacoraStep === 'recordatorio-pregunta') return setBitacoraStep('p1');
     if (bitacoraStep === 'p1') return responderP1Si();
     if (bitacoraStep === 'compartir') return void responderCompartir(true);
     if (bitacoraStep === 'palabra-1') return elegirPalabra(terminosDelGato[0]);
@@ -1701,6 +1781,11 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     return avanzarDesdePregunta();
   };
   const declinarPaso = () => {
+    if (bitacoraStep === 'recordatorio') {
+      setRecordatorioVisto(false);
+      setRecordatorioAt(null);
+      return setBitacoraStep('p1');
+    }
     if (bitacoraStep === 'p1') return responderP1No();
     if (bitacoraStep === 'compartir') return void responderCompartir(false);
     if (bitacoraStep === 'palabra-1') return setBitacoraStep(terminosDelGato.length > 1 ? 'palabra-2' : 'palabras');
@@ -1709,6 +1794,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     return avanzarDesdePregunta({ saltando: true });
   };
   const avanceDeshabilitado = bitacoraSubmitting || bitacoraQuestionLoading || esperandoPropuesta
+    || (bitacoraStep === 'recordatorio' && preguntasDeEntrada === null)
     || (bitacoraStep === 'p2' && !bitacoraP2.trim())
     || (bitacoraStep === 'p3' && !bitacoraP3.trim());
 
@@ -1736,10 +1822,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     // Desde el vestíbulo, en teléfono también: aparece el gato en la cabina.
     if (!open || (enPantallaChica && !enElVestibulo)) return;
     if (bitacoraAvailable && !bitacoraCompleted && !bitacoraOpen && !ultimaPreguntaOpen) {
-      setBitacoraStep('p1');
+      setBitacoraStep(primerPaso);
       setBitacoraOpen(true);
     }
-  }, [open, enPantallaChica, enElVestibulo, bitacoraAvailable, bitacoraCompleted, bitacoraOpen, ultimaPreguntaOpen]);
+  }, [open, enPantallaChica, enElVestibulo, bitacoraAvailable, bitacoraCompleted, bitacoraOpen, ultimaPreguntaOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // El globo del gato se reserva para el día del regreso (Carlos, 18 nov 2026:
   // «reservar el globo de texto del gato para el día de regreso y poner la
   // cabina del gato en oscuridad porque se pelea con el bloque morado»).
@@ -2154,7 +2240,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       {!bitacoraCompleted && bitacoraConsented && bitacoraAvailable && (
         <button
           type="button"
-          onClick={() => { setBitacoraStep('p1'); setBitacoraOpen(true); }}
+          onClick={() => { setBitacoraStep(primerPaso); setBitacoraOpen(true); }}
           className="w-full rounded-full border border-amber-400/60 bg-amber-900/25 px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-amber-100 transition hover:bg-amber-900/40"
         >
           En escena →
@@ -2273,12 +2359,14 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           dialoguen con los satélites de la pantalla
           siguiente, la Memoria holográfica. No alterar
           todavía su comportamiento ni el flujo. */}
-      {bitacoraStep === 'p1' && (
+      {(bitacoraStep === 'p1' || bitacoraStep === 'recordatorio' || bitacoraStep === 'recordatorio-pregunta') && (
         <div className="bitacora-escritorio-escritura bitacora-escritorio-escritura--sin-campo">
           <div className="bitacora-escritorio-escritura__zocalo">
-            <button type="button" disabled={bitacoraSubmitting} onClick={declinarPaso} className="bitacora-escritorio-escritura__salida">
-              {etiquetaDeSalida}
-            </button>
+            {bitacoraStep !== 'recordatorio-pregunta' ? (
+              <button type="button" disabled={bitacoraSubmitting} onClick={declinarPaso} className="bitacora-escritorio-escritura__salida">
+                {etiquetaDeSalida}
+              </button>
+            ) : null}
             <button type="button" disabled={avanceDeshabilitado} onClick={avanzarPaso} className="cabina-escritura-accion">
               {etiquetaDeAvance}
               <span aria-hidden="true">→</span>
@@ -3524,10 +3612,12 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                     inaceptable. Tiene que estar ahí mismo»; y luego «súbelos
                     también al globo»). Con la pantallita encendida se escoge
                     en ella: aquí solo queda «Ninguna». */}
-                <div className={`cabina-globo-botones${bitacoraStep === 'palabras' ? ' cabina-globo-botones--uno' : ''}`}>
-                  <button type="button" disabled={bitacoraSubmitting || bitacoraQuestionLoading || esperandoPropuesta} onClick={declinarPaso} className="cabina-escritura-alterna">
-                    {etiquetaDeSalida}
-                  </button>
+                <div className={`cabina-globo-botones${bitacoraStep === 'palabras' ? ' cabina-globo-botones--uno' : bitacoraStep === 'recordatorio-pregunta' ? ' cabina-globo-botones--avance' : ''}`}>
+                  {bitacoraStep !== 'recordatorio-pregunta' ? (
+                    <button type="button" disabled={bitacoraSubmitting || bitacoraQuestionLoading || esperandoPropuesta} onClick={declinarPaso} className="cabina-escritura-alterna">
+                      {etiquetaDeSalida}
+                    </button>
+                  ) : null}
                   {bitacoraStep !== 'palabras' ? (
                     <button type="button" disabled={avanceDeshabilitado} onClick={avanzarPaso} className="cabina-escritura-accion">
                       {etiquetaDeAvance}
@@ -3539,6 +3629,9 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             </div>
           </div>
 
+          {bitacoraStep === 'recordatorio-pregunta' && preguntasDeEntrada?.length ? (
+            <PantallitaDeLaPregunta preguntas={preguntasDeEntrada} />
+          ) : null}
           {bitacoraStep === 'palabras' ? (
             <PantallitaDePalabras
               palabras={PALABRAS_DE_LA_OBRA.filter((p) => !terminosDelGato.includes(p))}
