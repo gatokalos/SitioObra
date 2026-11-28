@@ -29,6 +29,32 @@ function hasUnlockedAccess(formatId, isAuthenticated) {
 
 const OBRA_API_URL = (import.meta.env.VITE_OBRA_API_URL ?? 'https://api.gatoencerrado.ai').replace(/\/+$/, '');
 
+// Al llegar por el enlace manda el servidor, no lo que recuerda el aparato
+// (Carlos, 28 nov 2026): en su iPhone, donde él ya había terminado el regreso
+// de La escritura, el enlace de una persona de prueba abría en el pozo —el
+// gato de neón con las palomitas— en lugar de la cabina. El registro local es
+// por forma, no por persona. Si el servidor dice que el regreso de esa forma
+// sigue pendiente para quien trae el enlace, lo que el aparato guardó de un
+// regreso terminado es de otra persona (o quedó viejo) y se olvida.
+const CAMPOS_DEL_REGRESO = [
+  'bitacora_completed', 'bitacora_completed_at',
+  'bitacora_p1_response', 'bitacora_p1_afirmativa',
+  'bitacora_p2_response', 'bitacora_p3_response',
+  'bitacora_p2_question', 'bitacora_p3_question',
+  'palabra_elegida', 'ultima_propuesta', 'ultima_pregunta_abierta',
+];
+function olvidarRegresoLocal(portales) {
+  for (const portal of portales) {
+    try {
+      const llave = `gatoencerrado:resonance:${portal}`;
+      const r = JSON.parse(localStorage.getItem(llave));
+      if (!r || !r.bitacora_completed) continue;
+      for (const campo of CAMPOS_DEL_REGRESO) delete r[campo];
+      localStorage.setItem(llave, JSON.stringify(r));
+    } catch { /* sin almacenamiento */ }
+  }
+}
+
 // Aterrizaje del aviso del regreso diferido (WhatsApp/push, días después).
 // URL: /bitacora?t=<anon_id>            → D-35: un enlace por persona; las
 //                                          formas pendientes las dice el servidor
@@ -69,7 +95,11 @@ const BitacoraLanding = () => {
       try {
         const res = await fetch(`${OBRA_API_URL}/api/bitacora/pending?anon_id=${encodeURIComponent(anonId)}`);
         const data = await res.json();
-        if (!cancelled) setVentana(Array.isArray(data?.miniversos) ? data.miniversos : []);
+        const pendientes = Array.isArray(data?.miniversos) ? data.miniversos : [];
+        // Antes de que monte la cabina: ResonanceModal lee el registro local
+        // al montar.
+        olvidarRegresoLocal(pendientes);
+        if (!cancelled) setVentana(pendientes);
       } catch {
         if (!cancelled) setVentana([]);
       }
