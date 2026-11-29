@@ -997,7 +997,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       : bitacoraStep === 'p3'
         ? 'También puede ser que nada haya cambiado.'
         : bitacoraStep === 'compartir'
-          ? 'Si algún día retiras lo que dejaste, se borra.'
+          ? ''
           : bitacoraStep === 'palabras'
             ? 'Tócala en la pantalla.'
             : null;
