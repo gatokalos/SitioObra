@@ -9249,12 +9249,18 @@ header.fixed {
   background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(255, 255, 255, 0.035) 2px 3px);
   pointer-events: none;
 }
+/* Desde el 28 nov 2026 la pantallita trae también los dos nombres que el gato
+   ya propuso (decir «no» se puede deshacer): siete renglones en vez de cinco.
+   Más juntos y en una sola línea cada uno, para que no crezca sobre el gato. */
+.pantallita-de-palabras:not(.pantallita-de-la-pregunta) {
+  width: min(19.5rem, calc(100vw - 2rem));
+}
 .pantallita-de-palabras__palabra {
   position: relative;
-  padding: 0.42rem 0.7rem;
+  padding: 0.3rem 0.7rem;
   border-radius: 8px;
   text-align: left;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   line-height: 1.3;
   color: #d8f4ff;
   text-shadow: 0 0 6px rgba(125, 196, 214, 0.55);

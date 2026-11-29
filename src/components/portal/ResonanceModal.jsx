@@ -578,7 +578,7 @@ function PantallitaDePalabras({ palabras, onElegir }) {
       data-pantallita-de-palabras
       style={lugar ? { left: lugar.left, top: lugar.top } : { visibility: 'hidden' }}
       role="group"
-      aria-label="Las demás palabras de la obra"
+      aria-label="Las palabras de la obra"
     >
       {palabras.map((p) => (
         <button key={p} type="button" disabled={eligiendo} onClick={() => void elegir(p)} className="pantallita-de-palabras__palabra">
@@ -1792,6 +1792,36 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     if (bitacoraStep === 'palabra-2') return setBitacoraStep('palabras');
     if (bitacoraStep === 'palabras') return elegirPalabra(FUERA_DE_LA_LISTA);
     return avanzarDesdePregunta({ saltando: true });
+  };
+  // La flecha del globo regresa un paso (Carlos, 28 nov 2026): quiso volver al
+  // primer nombre que le propuso el gato, la flecha lo sacó de la cabina y ya
+  // no pudo volver al mismo punto. Solo saca en el primer paso y en el permiso
+  // de compartir, que llega cuando las tres respuestas ya se guardaron (volver
+  // a ellas sería mandarlas dos veces). Desde el pozo, la primera palabra
+  // regresa al pozo, como antes.
+  const volverUnPaso = () => {
+    const paso = bitacoraStep;
+    if (paso === 'recordatorio-pregunta') return setBitacoraStep('recordatorio');
+    if (paso === 'p1' && ofreceRecordatorio && recordatorioVisto !== null) return setBitacoraStep('recordatorio');
+    if (paso === 'p2') return setBitacoraStep('p1');
+    if (paso === 'p3') return setBitacoraStep('p2');
+    if (paso === 'palabra-2') return setBitacoraStep('palabra-1');
+    if (paso === 'palabras' && terminosDelGato.length) {
+      return setBitacoraStep(terminosDelGato.length > 1 ? 'palabra-2' : 'palabra-1');
+    }
+    if (paso === 'palabra-1' || paso === 'palabras') {
+      // Con varias formas, a la palabra de la forma anterior: elegirla de
+      // nuevo reemplaza la que quedó guardada.
+      if (turnoDePalabra > 0) {
+        setElegidasEnEsteRegreso((previas) => previas.slice(0, -1));
+        setTurnoDePalabra((t) => t - 1);
+        return setBitacoraStep('palabra-1');
+      }
+      if (palabraDesdeElPozo) return volverAlPozo();
+      return setBitacoraStep('compartir');
+    }
+    if (palabraDesdeElPozo) return volverAlPozo();
+    return handleClose();
   };
   const avanceDeshabilitado = bitacoraSubmitting || bitacoraQuestionLoading || esperandoPropuesta
     || (bitacoraStep === 'recordatorio' && preguntasDeEntrada === null)
@@ -3567,7 +3597,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             <div className={`cabina-bubble cabina-bubble--en-flujo${bitacoraEscribiendo ? ' cabina-bubble--escribiendo' : ''} relative z-10 mt-3 shrink-0`}>
               <button
                 type="button"
-                onClick={palabraDesdeElPozo ? volverAlPozo : handleClose}
+                onClick={volverUnPaso}
                 aria-label="Volver"
                 className="cabina-bubble__volver"
               >
@@ -3634,7 +3664,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           ) : null}
           {bitacoraStep === 'palabras' ? (
             <PantallitaDePalabras
-              palabras={PALABRAS_DE_LA_OBRA.filter((p) => !terminosDelGato.includes(p))}
+              palabras={[...terminosDelGato.filter((p) => !PALABRAS_DE_LA_OBRA.includes(p)), ...PALABRAS_DE_LA_OBRA]}
               onElegir={elegirPalabra}
             />
           ) : null}
