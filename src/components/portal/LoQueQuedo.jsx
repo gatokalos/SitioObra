@@ -375,10 +375,10 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error();
       setReplicas([]);
-      // El borrador de la propuesta pudo haberse usado: que el gato proponga de nuevo.
-      guardarPropuestaLocal(portal, null);
+      // Retirar la réplica no cambia lo que el gato leyó (Carlos, 28 nov 2026):
+      // al retirarla le salió otra propuesta con otros nombres. La propuesta se
+      // queda; solo la palabra vuelve a elegirse, entre los mismos nombres.
       guardarPalabraElegida(portal, null);
-      setPropuesta(null);
     } catch {
       await fetchReplicas();
     }
