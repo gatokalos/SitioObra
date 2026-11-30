@@ -7826,6 +7826,17 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   transition: border-color 0.2s, background-color 0.2s;
 }
 .caja-de-bambalinas__otras:hover { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.07); }
+/* La forma cumplida, al frente (opción A, 28 nov 2026): la ceja y la frase
+   en el lugar de la pregunta. */
+.vitrina-cumplida__ceja {
+  display: block;
+  margin-bottom: 0.7em;
+  font-size: 0.5em;
+  font-style: normal;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
 /* La bisagra canónica (Carlos, 30 nov 2026: «homogeneizar los botones
    bisagra para que todos se vean como el canónico de outline»): el mismo
    delineado de «Ver las otras formas» para el botón fijo de la bisagra, el

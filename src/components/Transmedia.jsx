@@ -2236,6 +2236,20 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // la tarjeta dice «Hilar mi memoria» y abre la constelación; el dorso, con
   // el video del autor, sigue a un toque en la imagen (Carlos, 30 nov 2026:
   // «B»: una tarjeta volteada a la vez, como desde el 15 nov).
+  // Con pase, toda forma que ya tiene recorrido enseña su botón al frente sin
+  // tocarla, como la recomendada (Carlos, 30 nov 2026: su segunda forma no
+  // tenía botón y el toque se iba directo al cuaderno).
+  const formaConRecorrido = (formatId) => {
+    const portal = SHOWCASE_TO_PORTAL[formatId];
+    return Boolean(portal) && !isAuthenticated && hasBienvenidaPass && readResonanceProgress(portal).l1Done;
+  };
+  // La forma terminada (regreso y Memoria contestados) ya no promete nada al
+  // frente: dice que ya forma parte de la obra y no lleva botón (opción A,
+  // Carlos, 28 nov 2026; La Réplica es el tercer acto, no se vuelve aquí).
+  const formaCumplida = (formatId) => {
+    const portal = SHOWCASE_TO_PORTAL[formatId];
+    return Boolean(portal) && readResonanceProgress(portal).bitacoraDone;
+  };
   const memoriaListaEnLaTarjeta = (formatId) => {
     const portal = SHOWCASE_TO_PORTAL[formatId];
     if (!portal || momentoDeLaForma(portal) !== 'espera') return false;
@@ -2633,7 +2647,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // Desde el 30 nov 2026 también en las vecinas abiertas, que se contestan
   // como la recomendada (laTarjetaLlevaElRecorrido).
   const botonDeSiempreEnLaBisagra = (format, revelada) =>
-    enCarril && revelada && laTarjetaLlevaElRecorrido(format.id) && !isAuthenticated ? (
+    enCarril && revelada && laTarjetaLlevaElRecorrido(format.id) && !isAuthenticated && !formaCumplida(format.id) ? (
       <div className="vitrina-bisagra">
         <button
           type="button"
@@ -6881,7 +6895,8 @@ const renderDramaFeaturedWork = () => (
               const isRecommendedTile = recommendedShowcaseId === format.id;
               const isVitrinaRevelada =
                 (mobileVitranaRevealId === format.id ||
-                  (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !mobileVitranaRevealId && !(dosTiempos && curiosidadGano))) &&
+                  (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !mobileVitranaRevealId && !(dosTiempos && curiosidadGano)) ||
+                  formaConRecorrido(format.id)) &&
                 !vitrinaEnEspera(format.id);
               const curiosidad = curiosidadDeLaTarjeta(format);
               return (
@@ -6983,7 +6998,7 @@ const renderDramaFeaturedWork = () => (
                               className="vitrina-seed-question"
                               style={{ fontSize: 'clamp(1.15rem, 5vw, 1.65rem)' }}
                             >
-                              {VITRANA_QUESTION_BY_SHOWCASE[format.id]}
+                              {formaCumplida(format.id) ? <><span className="vitrina-cumplida__ceja">✓ Escena cumplida</span>Ya forma parte de tu obra.</> : VITRANA_QUESTION_BY_SHOWCASE[format.id]}
                             </p>
                           </motion.div>
                         ) : null}
@@ -7240,7 +7255,8 @@ const renderDramaFeaturedWork = () => (
                   (desktopVitranaRevealId === format.id ||
                     // Las vitrinas no compiten (Carlos, 13 nov 2026): si la persona
                     // enciende otra, la recomendada se apaga hasta que la suelte.
-                    (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !desktopVitranaRevealId && !(dosTiempos && curiosidadGano))) &&
+                    (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !desktopVitranaRevealId && !(dosTiempos && curiosidadGano)) ||
+                    formaConRecorrido(format.id)) &&
                   // En espera (dos tiempos): ni pregunta ni botón.
                   !vitrinaEnEspera(format.id);
                 const isFocusCenterTile = enCarril
@@ -7320,7 +7336,7 @@ const renderDramaFeaturedWork = () => (
                               className="vitrina-seed-question"
                               style={{ fontSize: 'clamp(1.15rem, 3.5vw, 1.65rem)' }}
                             >
-                              {VITRANA_QUESTION_BY_SHOWCASE[format.id]}
+                              {formaCumplida(format.id) ? <><span className="vitrina-cumplida__ceja">✓ Escena cumplida</span>Ya forma parte de tu obra.</> : VITRANA_QUESTION_BY_SHOWCASE[format.id]}
                             </p>
                           </motion.div>
                         ) : null}
