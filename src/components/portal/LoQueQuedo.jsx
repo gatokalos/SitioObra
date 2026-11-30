@@ -446,7 +446,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
       </span>
     );
     return (
-      <section className="bloque-forma bloque-forma--pozo tarjeta-del-pozo" data-bloque-en-el-pozo={portal}>
+      <section className={`bloque-forma bloque-forma--pozo tarjeta-del-pozo${!replicaPublicada && sesion && (palabraElegida || onPedirPalabra) ? ' pozo-memoria' : ''}`} data-bloque-en-el-pozo={portal}>
         {!replicaPublicada && sesion && (palabraElegida || onPedirPalabra) ? (
           /* Al fondo del pozo solo queda la Memoria (Carlos, 28 nov 2026):
              las tres primeras fases pasan durante la caída, con lo que la
@@ -456,29 +456,23 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
              en renglones. Si aún no hay palabra, el botón lleva al gato, que
              la pide. */
           <>
-            <header className="tarjeta-del-pozo__cabecera">
-              <span className="tarjeta-del-pozo__nodo" aria-hidden="true">
-                <span className={`tarjeta-del-pozo__nodo-halo bg-gradient-to-br ${gradiente}`} />
-                <span className={`tarjeta-del-pozo__nodo-disco bg-gradient-to-br ${gradiente}`}>
-                  <BookOpen size={18} className="text-white drop-shadow-sm" />
-                  <span className="palomita-de-escena pozo-fase__palomita">
-                    <Check size={10} strokeWidth={3.2} />
-                  </span>
-                </span>
-              </span>
-              <span className="tarjeta-del-pozo__titulos">
-                <span className="huella-puerta__eyebrow">Días después · Memoria</span>
-                <h3 className="tarjeta-del-pozo__titulo">{entry?.form ?? entry?.name}</h3>
-              </span>
-            </header>
+            {/* Igual que las tres fichas de la caída (Carlos, 28 nov 2026:
+                «la ficha de memoria no puede ser completamente diferente a las
+                otras tres»): el ícono con su palomita, el título y lo que la
+                persona dijo; debajo, el nombre. */}
+            <span className={`caida-titulo__disco bg-gradient-to-br ${gradiente}`} aria-hidden="true">
+              <BookOpen size={24} className="text-white drop-shadow-sm" />
+              <span className="palomita-de-escena caida-titulo__palomita"><Check size={11} strokeWidth={3.2} /></span>
+            </span>
+            <h3 className="caida-titulo__titulo">Memoria</h3>
+            {sesion?.bitacora_p3_response?.trim() ? (
+              <p className="caida-titulo__dijo">«{sesion.bitacora_p3_response.trim().replace(/[.!?…]+$/, '')}.»</p>
+            ) : null}
             <p className="pozo-memoria__nombre">
               {!palabraElegida ? 'Lo que aquí dijiste, todavía no tiene nombre.'
                 : palabraElegida === FUERA_DE_LA_LISTA ? 'El nombre lo pones tú.'
                   : <>Ya tiene nombre: <em>{palabraElegida}</em>.</>}
             </p>
-            {sesion?.bitacora_p3_response?.trim() ? (
-              <p className="pozo-memoria__dijo">«{sesion.bitacora_p3_response.trim().replace(/[.!?…]+$/, '')}.»</p>
-            ) : null}
             <div className={`pozo-memoria__salidas${onEmpezarOtraForma ? ' pozo-memoria__salidas--dos' : ''}`}>
               <Button
                 type="button"

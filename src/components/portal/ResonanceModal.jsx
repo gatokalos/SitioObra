@@ -619,7 +619,7 @@ function PantallitaDeLaPregunta({ preguntas }) {
 // pero también con el efecto cinematográfico de qué fue lo que se hizo»; de la
 // maqueta eligió «Sus respuestas»). La torre lleva seis tramos de túnel en vez
 // de dos y cae en 17 s; en el camino pasan las tres primeras fases con su
-// palomita, su ceja, su título y lo que la persona contestó. La Memoria se
+// palomita, su título y lo que la persona contestó. La Memoria se
 // queda para el fondo. La caída se ve una sola vez, al contestar el regreso.
 const TRAMOS_DE_TUNEL = 6;
 const TRAMOS_DE_LA_TORRE = TRAMOS_DE_TUNEL + 2;
@@ -634,30 +634,34 @@ const TitulosDeLaCaida = ({ portal, gradiente }) => {
   const [fases] = useState(() => {
     const r = lsRead(portal);
     const dramaturgia = getResonanceDramaturgy(portal);
-    const entrada = CATALOG.find((f) => f.key === portal);
     // La frase de la obra al salir de escena llega como «Por si quieres
     // seguir: …»; aquí va sola.
     const frase = recortar((r.l3_recommendation?.step3 ?? '').replace(/^por si quieres seguir:\s*/i, ''));
     const intuicion = recortar(r.l1_answer);
     const opcion = recortar(r.l2_option);
     return [
-      { Icono: Eye, ceja: 'Antes de entrar', titulo: 'Primera intuición', dijo: intuicion ? `«${intuicion.charAt(0).toUpperCase()}${intuicion.slice(1).replace(/[.!?…]+$/, '')}.»` : null, pregunta: intuicion ? entrada?.q : null },
-      { Icono: Flame, ceja: dramaturgia.phase2Eyebrow, titulo: dramaturgia.phase2Title, dijo: opcion ? `«${opcion.charAt(0).toUpperCase()}${opcion.slice(1).replace(/[.!?…]+$/, '')}.»` : null, pregunta: opcion ? LEVEL2_QUESTIONS[portal]?.question : null },
-      { Icono: Sparkles, ceja: dramaturgia.phase3Eyebrow, titulo: dramaturgia.phase3Title, dijo: frase, pregunta: null },
+      { Icono: Eye, titulo: 'Primera intuición', dijo: intuicion ? `«${intuicion.charAt(0).toUpperCase()}${intuicion.slice(1).replace(/[.!?…]+$/, '')}.»` : null },
+      { Icono: Flame, titulo: dramaturgia.phase2Title, dijo: opcion ? `«${opcion.charAt(0).toUpperCase()}${opcion.slice(1).replace(/[.!?…]+$/, '')}.»` : null },
+      { Icono: Sparkles, titulo: dramaturgia.phase3Title, dijo: frase },
     ];
   });
   return (
     <div className="caida-titulos" aria-hidden="true">
-      {fases.map(({ Icono, ceja, titulo, dijo, pregunta }, i) => (
+      {fases.map(({ Icono, titulo, dijo }, i) => (
         <div key={titulo} className="caida-titulo" style={{ '--i': i }}>
+          {/* Cada fase en su ficha, con la piel del pozo, en el lugar donde al
+              final queda la Memoria (Carlos, 28 nov 2026: «a veces no son
+              legibles porque no tienen una ficha que los retenga»). */}
+          <div className="caida-titulo__ficha">
           <span className={`caida-titulo__disco bg-gradient-to-br ${gradiente}`}>
             <Icono size={24} className="text-white drop-shadow-sm" />
             <span className="palomita-de-escena caida-titulo__palomita"><Check size={11} strokeWidth={3.2} /></span>
           </span>
-          <span className="caida-titulo__ceja">{ceja}</span>
+          {/* Sin ceja ni pregunta (Carlos, 28 nov 2026: «es muy desgastante
+              pedirle que lea la ceja y el título»; eligió título y respuesta). */}
           <span className="caida-titulo__titulo">{titulo}</span>
           {dijo ? <span className="caida-titulo__dijo">{dijo}</span> : null}
-          {pregunta ? <span className="caida-titulo__pregunta">{pregunta}</span> : null}
+          </div>
         </div>
       ))}
       <p className="caida-al-pozo__linea caida-al-pozo__linea--al-final">La pregunta te trajo hasta aquí.</p>

@@ -9056,6 +9056,11 @@ header.fixed {
       0 0 34px rgba(45, 212, 191, 0.09),
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
+  /* Sobre la constelación el vidrio va casi opaco: si no, la línea dorada
+     se transparenta. */
+  .cuaderno-vestibulo__bloque .bloque-forma {
+    background: linear-gradient(165deg, rgba(9, 24, 32, 0.9), rgba(4, 8, 16, 0.95));
+  }
   .cuaderno-vestibulo__bloque .bloque-forma:not(.bloque-forma--pozo)::before {
     content: "";
     position: absolute;
@@ -9529,21 +9534,52 @@ header.fixed {
   position: absolute;
   left: 50%;
   top: 44%;
+  width: min(32rem, calc(100% - 2rem));
+  transform: translate(-50%, -50%);
+}
+/* La ficha de cada fase: la misma piel que la tarjeta del fondo. */
+.caida-titulo__ficha {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 0.6rem;
-  width: min(32rem, calc(100% - 2.5rem));
+  padding: 1.4rem 1.4rem 1.5rem;
   text-align: center;
+  border: 1px solid rgba(94, 234, 212, 0.26);
+  border-radius: 20px;
+  background: linear-gradient(165deg, rgba(9, 24, 32, 0.62), rgba(4, 8, 16, 0.84));
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.6), 0 0 34px rgba(45, 212, 191, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   opacity: 0;
-  transform: translate(-50%, -50%);
   animation: caida-titulo 3.4s ease both;
   animation-delay: calc(2.6s + var(--i) * 3.8s);
 }
+.caida-titulo__ficha::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 1.4rem;
+  right: 1.4rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 138, 101, 0.95) 28%, rgba(94, 234, 212, 0.95) 72%, transparent);
+  box-shadow: 0 0 12px rgba(255, 138, 101, 0.55);
+}
+/* En escritorio, en el lugar de la tarjeta del fondo (y del bloque del
+   cuaderno): mismo ancho, apoyada a la misma altura, crece hacia arriba. */
+@media (min-width: 1024px) {
+  .caida-titulo {
+    top: auto;
+    bottom: calc(6vh + 88vh * 0.13 + 88vh * 0.87 * 0.335);
+    width: calc(min(100vw - 2.5rem, 72rem) * 0.46);
+    transform: translateX(-50%);
+  }
+}
 @keyframes caida-titulo {
-  0% { opacity: 0; transform: translate(-50%, -38%) scale(0.97); filter: blur(6px); }
-  18% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
-  78% { opacity: 1; transform: translate(-50%, -52%); filter: blur(0); }
-  100% { opacity: 0; transform: translate(-50%, -64%); filter: blur(4px); }
+  0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+  18% { opacity: 1; transform: none; }
+  80% { opacity: 1; transform: translateY(-4px); }
+  100% { opacity: 0; transform: translateY(-18px); }
 }
 .caida-titulo__disco {
   position: relative;
@@ -9558,12 +9594,6 @@ header.fixed {
 .caida-titulo__palomita {
   animation: pozo-palomita 0.4s cubic-bezier(0.2, 1.8, 0.4, 1) both;
   animation-delay: calc(3.3s + var(--i) * 3.8s);
-}
-.caida-titulo__ceja {
-  font-size: 0.8rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(203, 213, 225, 0.8);
 }
 .caida-titulo__titulo {
   font-family: "Vox Round", "Inter", sans-serif;
@@ -9583,21 +9613,20 @@ header.fixed {
   text-shadow: 0 0 22px rgba(94, 234, 212, 0.35), 0 2px 18px rgba(0, 0, 0, 0.9);
   text-wrap: balance;
 }
-.caida-titulo__pregunta {
-  max-width: 36ch;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: rgba(203, 213, 225, 0.78);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
-}
 .caida-al-pozo__linea--al-final { animation: caida-linea-al-final 3s ease 13.6s both; }
 @keyframes caida-linea-al-final {
   0%, 100% { opacity: 0; transform: translateY(10px); }
   25%, 70% { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .caida-titulo, .caida-titulo__palomita, .caida-al-pozo__linea--al-final { animation: none; }
+  .caida-titulo__ficha, .caida-titulo__palomita, .caida-al-pozo__linea--al-final { animation: none; }
 }
+/* Al fondo, solo la Memoria, con la misma composición que las fichas de la
+   caída: ícono, título, lo que dijo; debajo, el nombre y dos salidas. */
+.pozo-memoria { align-items: center; gap: 0.6rem; padding: 1.4rem 1.4rem 1.5rem; text-align: center; }
+.pozo-memoria .caida-titulo__titulo { margin: 0; }
+.pozo-memoria .caida-titulo__dijo { margin: 0; }
+.pozo-memoria .pozo-memoria__salidas { align-self: stretch; margin-top: 0.5rem; }
 /* Al fondo, solo la Memoria: el nombre, lo que regresó y dos salidas. */
 .pozo-memoria__nombre { margin: 0; font-size: 1rem; line-height: 1.45; color: rgba(236, 244, 244, 0.92); }
 .pozo-memoria__nombre em { font-family: "Vox Round", "Inter", sans-serif; font-style: normal; color: #fff; }
