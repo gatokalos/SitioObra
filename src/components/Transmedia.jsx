@@ -1964,14 +1964,33 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // vestíbulo no se funde: corta de estrellas a estrellas y en él aparece el
   // gato en la cabina (Carlos, 27 nov 2026).
   const [vestibuloDeGolpe, setVestibuloDeGolpe] = useState(false);
+  // «Empezar otra forma», al fondo del pozo (Carlos, 29 nov 2026), baja a
+  // la galería con las nueve a la vista: el botón promete otra forma y con
+  // una sola tarjeta no la entrega. La regla del 26 nov (solo su tarjeta al
+  // volver del cuaderno) sigue para la flecha de regreso. La marca se quita
+  // al abrir el vestíbulo otra vez, no al cerrarlo: el cierre llega dos veces
+  // (onClose y onBeforeNavigate).
+  const conTodasLasTarjetasRef = useRef(false);
   const irALaMemoriaDesdeLaTarjeta = (formatId, { deGolpe = false } = {}) => {
+    conTodasLasTarjetasRef.current = false;
     marcarFichaRevelada(SHOWCASE_TO_PORTAL[formatId]);
     setTarjetaGiradaId(null);
     setVestibuloDeGolpe(deGolpe);
     setMemoriaSolaId(formatId);
   };
+  const empezarOtraFormaDesdeElPozo = () => {
+    conTodasLasTarjetasRef.current = true;
+    // Sin pasar por el botón de entrada del carril (el día del regreso la
+    // sección arranca en modo botón): directo a las vitrinas.
+    setCarrilRevelado(true);
+  };
   const cerrarLaMemoriaSola = () => {
-    quedarSoloSuTarjeta(memoriaSolaId);
+    if (conTodasLasTarjetasRef.current) {
+      setSoloSuTarjetaId(null);
+      try { window.sessionStorage.removeItem(SOLO_SU_TARJETA_KEY); } catch { /* sin almacenamiento */ }
+    } else {
+      quedarSoloSuTarjeta(memoriaSolaId);
+    }
     setVestibuloDeGolpe(false);
     setMemoriaSolaId(null);
     setRegistroDeLaTarjetaTick((n) => n + 1);
@@ -7361,6 +7380,7 @@ const renderDramaFeaturedWork = () => (
                     question={VITRANA_QUESTION_BY_SHOWCASE[memoriaSolaId]}
                     isMobileViewport={isMobileViewport}
                     onCerrar={cerrarLaMemoriaSola}
+                    onEmpezarOtraForma={empezarOtraFormaDesdeElPozo}
                     onAbrirMiniverso={abrirMiniversoDesdeElVestibulo}
                     onTransicionHecha={cerrarLaMemoriaSola}
                     onRequireLogin={(info) => {

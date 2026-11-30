@@ -62,6 +62,7 @@ export default function MemoriaSola({
   onAbrirMiniverso,
   onTransicionHecha,
   onRequireLogin,
+  onEmpezarOtraForma = null,
   deGolpe = false,
 }) {
   const capaRef = useRef(null);
@@ -133,6 +134,7 @@ export default function MemoriaSola({
             onNavigateToRecommendation={(showcaseId) => abrirMiniverso(showcaseId)}
             onBeforeNavigate={onCerrar}
             onRequireLogin={onRequireLogin}
+            onEmpezarOtraForma={onEmpezarOtraForma}
           />
         </motion.div>
         <motion.button

@@ -675,7 +675,7 @@ const TitulosDeLaCaida = ({ portal, gradiente }) => {
   );
 };
 
-const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null }) => {
+const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null }) => {
   const modalRef = useRef(null);
   const submitBtnRef = useRef(null);
   const { user, isDevAuth } = useAuth();
@@ -3629,7 +3629,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                 /* «Empezar otra forma» baja a las vitrinas, no al cuaderno
                    (Carlos, 29 nov 2026: volver al cuaderno con la misma
                    tarjeta «hubiera sido lo mismo que ir directo»). */
-                onEmpezarOtraForma={() => irAlSitio('#transmedia')}
+                onEmpezarOtraForma={() => { onEmpezarOtraForma?.(); irAlSitio('#transmedia'); }}
               />
             </div>
           ) : null}
