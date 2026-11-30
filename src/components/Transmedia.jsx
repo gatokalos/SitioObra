@@ -2145,21 +2145,19 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   );
   const dosTiempos = enCarril && Boolean(recommendedShowcaseId) && !formaContestadaId;
   const vitrinaApagada = (formatId) => dosTiempos && !curiosidadGano && formatId !== recommendedShowcaseId;
-  // Las vitrinas «En espera» se abren cuando la forma en curso llega a la caja
-  // de los tres días y la persona deja su número o se lleva el recuerdo: lo
-  // mismo que enciende «Hilar mi memoria» (Carlos, 30 nov 2026: «al habilitar
-  // el botón de Hilar mi memoria también se desbloqueen las vitrinas que dicen
-  // en espera»). Si empieza otra forma, las demás vuelven a esperar hasta que
-  // esa llegue al mismo punto («cuando esté activa una forma, las demás tienen
-  // que volver a bloquearse», 29 nov).
+  // Las vitrinas «En espera» se abren cuando la persona, ya en «Mientras
+  // tanto…», toca «Ver las otras formas» (Carlos, 30 nov 2026, tarde: «que se
+  // revelen y que estén habilitadas cuando y solo si el usuario hace clic en
+  // Ver las otras formas»; antes, esa mañana, se abrían al encenderse «Hilar
+  // mi memoria», y se distraía del cambio de copy). Si empieza otra forma, las
+  // demás vuelven a esperar hasta que esa llegue al mismo punto («cuando esté
+  // activa una forma, las demás tienen que volver a bloquearse», 29 nov).
   const formaEnCursoId = useMemo(
     () => formats.find((f) => {
       const portal = SHOWCASE_TO_PORTAL[f.id];
       if (!portal) return false;
-      const { l1Done, l3Done, bitacoraDone, record } = readResonanceProgress(portal);
-      if (!l1Done || bitacoraDone || record.vecinas_abiertas) return false;
-      const abrio = l3Done && Boolean(record.bitacora_consented || record.souvenir_delivered_at || readGlobalConsent());
-      return !abrio;
+      const { l1Done, bitacoraDone, record } = readResonanceProgress(portal);
+      return l1Done && !bitacoraDone && !record.vecinas_abiertas;
     })?.id ?? null,
     [registroDeLaTarjetaTick, registroDeLaForma, isAuthenticated, activeShowcase] // eslint-disable-line react-hooks/exhaustive-deps
   );

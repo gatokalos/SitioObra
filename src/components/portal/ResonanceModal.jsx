@@ -800,18 +800,17 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   const [bitacoraAvailableAt, setBitacoraAvailableAt] = useState(() => lsRead(portal).bitacora_available_at ?? null);
   const [bitacoraAvailabilityTick, setBitacoraAvailabilityTick] = useState(() => Date.now());
   const [bitacoraCompleted, setBitacoraCompleted]     = useState(() => !!lsRead(portal).bitacora_completed);
-  // Las vecinas se abren en cuanto la caja llega a «Mientras tanto…», y eso
-  // se deja escrito en el registro de la forma (vecinas_abiertas): la galería
-  // lo lee de frente, sin depender de qué más guardó el recorrido (Carlos, 30
-  // nov 2026: en su segunda forma las vecinas no se abrieron). «Ver las otras
-  // formas» también lo deja escrito, por si acaso.
+  // Las vecinas se abren solo cuando la persona toca «Ver las otras formas»
+  // (Carlos, 30 nov 2026: «que se revelen y que estén habilitadas cuando y
+  // solo si el usuario hace clic en Ver las otras formas. De lo contrario, no
+  // va a poder ver las sutilezas como el cambio del copy»). Queda escrito en
+  // el registro de la forma (vecinas_abiertas) y la galería lo lee de frente.
   const mientrasTanto = !bitacoraCompleted && (bitacoraConsented || Boolean(souvenirDeliveredAt));
   const abrirLasVecinas = () => {
     if (lsRead(portal).vecinas_abiertas) return;
     lsPatch(portal, { vecinas_abiertas: true });
     avisarRegistroDeLaForma();
   };
-  useEffect(() => { if (mientrasTanto) abrirLasVecinas(); }, [mientrasTanto]); // eslint-disable-line react-hooks/exhaustive-deps
   // Fase 2 del regreso (3 nov 2026): la fila del aviso abre dos vías —con mi
   // correo (sesión, sin pedir dirección) o por WhatsApp (número, sin cuenta)—.
   // null = fila cerrada; 'elegir' = las dos vías; 'whatsapp' = pide el número.
