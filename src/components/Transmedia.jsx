@@ -2076,6 +2076,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       setOlaDeCuriosidad(desdeId);
       window.setTimeout(() => setOlaDeCuriosidad(null), 2600);
     }
+    // El vaivén solo en teléfono vertical: en escritorio y en horizontal las
+    // vecinas ya están a la vista y el movimiento «hace sentir que hubo un
+    // error» (Carlos, 30 nov 2026).
+    if (window.matchMedia('(min-width: 768px), (orientation: landscape)').matches) return;
     const pista = [...document.querySelectorAll('.carril-de-vitrinas')].find((e) => e.getBoundingClientRect().width > 0);
     if (!pista || pista.scrollWidth <= pista.clientWidth + 8) return;
     const origen = pista.scrollLeft;
