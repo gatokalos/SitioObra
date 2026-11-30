@@ -123,10 +123,15 @@ const VitranaQuestionReveal = ({
       ceja: RESONANCE_SHARED_DRAMATURGY.phase3Eyebrow,
       frase: oracularPhrase,
     },
-    bitacoraCompleted && {
-      id: 'libro', Icono: BookOpen, rotulo: 'Memoria', retraso: 0.46,
+    // La cuarta insignia está desde que la Memoria empieza (Carlos, 29 nov
+    // 2026: «aunque esté en proceso, debería de estar ahí indicado, porque es
+    // el que se está leyendo en la leyenda»): en curso va atenuada y no se
+    // toca; hecha, como las otras.
+    (bitacoraCompleted || momento) && {
+      id: 'libro', Icono: BookOpen, rotulo: bitacoraCompleted ? 'Memoria' : 'Memoria, en curso', retraso: 0.46,
       ceja: CEJA_DEL_MOMENTO.memoria,
-      frase: FRASE_DE_LA_MEMORIA,
+      frase: bitacoraCompleted ? FRASE_DE_LA_MEMORIA : null,
+      enCurso: !bitacoraCompleted,
     },
   ].filter(Boolean);
   const [elegida, setElegida] = useState(null);
@@ -179,7 +184,7 @@ const VitranaQuestionReveal = ({
       <div className={`relative ${hasProgressBadges ? 'pt-7' : ''}`}>
         {hasProgressBadges && (
           <div className="absolute right-2 top-0 z-10 flex items-center gap-1.5">
-            {insignias.map(({ id, Icono, rotulo: rotuloDeInsignia, retraso, frase }) => {
+            {insignias.map(({ id, Icono, rotulo: rotuloDeInsignia, retraso, frase, enCurso = false }) => {
               const seToca = enLaFicha && Boolean(frase);
               const encendida = insigniaElegida?.id === id;
               const atenuada = Boolean(insigniaElegida) && !encendida;
@@ -195,9 +200,9 @@ const VitranaQuestionReveal = ({
                     'data-insignia': id,
                   } : {})}
                   className={`flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br ${portalGradient} shadow-[0_4px_18px_rgba(0,0,0,0.4)]${seToca ? ' cursor-pointer' : ''}`}
-                  style={{ outline: encendida ? '2px solid rgba(255,255,255,0.95)' : '2px solid rgba(255,255,255,0)', outlineOffset: 3 }}
+                  style={{ outline: encendida ? '2px solid rgba(255,255,255,0.95)' : enCurso ? '2px dashed rgba(255,255,255,0.55)' : '2px solid rgba(255,255,255,0)', outlineOffset: 3 }}
                   initial={{ opacity: 0, scale: 0.55, y: 6 }}
-                  animate={{ opacity: atenuada ? 0.38 : 1, scale: encendida ? 1.1 : 1, y: 0 }}
+                  animate={{ opacity: atenuada ? 0.38 : enCurso ? 0.6 : 1, scale: encendida ? 1.1 : 1, y: 0 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 18, delay: yaLlegaron.current ? 0 : retraso }}
                   title={rotuloDeInsignia}
                 >
