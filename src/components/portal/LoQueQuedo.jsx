@@ -9,7 +9,7 @@
 // quedó se lee después de las preguntas del regreso (D-34), y lo dice el gato.
 // «Retirar lo que escribí» vive en La Réplica (D-38), no aquí.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown, Eye, Flame, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -256,7 +256,7 @@ const momentosDe = (sesion, termino, nombreForma = 'la obra', { recien = false }
 // la constelación y va al panel derecho, sobre el gato del fondo del pozo, como
 // una tarjeta de vidrio: las siete palabras de la obra a la vista y el botón
 // dorado. De ahí se pasa directo al acto final, sin los globos del gato.
-const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = false, enElPozo = false, gradiente = 'from-emerald-400 via-teal-500 to-cyan-500', onUltimaPregunta, onPedirPalabra, onGoToSite }) => {
+const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = false, enElPozo = false, gradiente = 'from-emerald-400 via-teal-500 to-cyan-500', onUltimaPregunta, onPedirPalabra, onGoToSite, onEmpezarOtraForma = null, pistaDeOtraForma = null }) => {
   const { isDevAuth } = useAuth();
   const anonId = useMemo(() => ensureAnonId(), []);
   const [sessions, setSessions] = useState(null);
@@ -448,41 +448,38 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
     return (
       <section className="bloque-forma bloque-forma--pozo tarjeta-del-pozo" data-bloque-en-el-pozo={portal}>
         {!replicaPublicada && sesion && (palabraElegida || onPedirPalabra) ? (
-          /* El final del método (Carlos, 27 nov 2026, opción A «Lista
-             completa»): las cuatro fases en renglones, como el tablero de la
-             tarjeta, palomeándose una por una; bajo Memoria, el nombre. Abajo,
-             el botón con la forma de «Ahora te toca…» de La Réplica, para que
-             no parezca un paso más de la misma interfaz sino lo que nace de
-             aquí. Si aún no hay palabra, el botón lleva al gato, que la pide. */
+          /* Al fondo del pozo solo queda la Memoria (Carlos, 28 nov 2026):
+             las tres primeras fases pasan durante la caída, con lo que la
+             persona contestó; aquí, la Memoria con su nombre y lo que
+             regresó, y dos salidas: el acto final u otra forma, que regresa
+             al cuaderno. Antes (27 nov) las cuatro fases se palomeaban aquí
+             en renglones. Si aún no hay palabra, el botón lleva al gato, que
+             la pide. */
           <>
-            <ol className="pozo-fases" aria-label="Las cuatro fases, completas">
-              {[
-                { Icono: Eye, titulo: 'Primera intuición' },
-                { Icono: Flame, titulo: 'Sentir la escena' },
-                { Icono: Sparkles, titulo: 'El foco cambia' },
-                { Icono: BookOpen, titulo: 'Memoria' },
-              ].map(({ Icono, titulo }, i) => (
-                <li key={titulo} className="pozo-fase" style={{ '--i': i }}>
-                  <span className={`pozo-fase__disco bg-gradient-to-br ${gradiente}`} aria-hidden="true">
-                    <Icono size={16} className="text-white drop-shadow-sm" />
-                    <span className="palomita-de-escena pozo-fase__palomita">
-                      <Check size={10} strokeWidth={3.2} />
-                    </span>
+            <header className="tarjeta-del-pozo__cabecera">
+              <span className="tarjeta-del-pozo__nodo" aria-hidden="true">
+                <span className={`tarjeta-del-pozo__nodo-halo bg-gradient-to-br ${gradiente}`} />
+                <span className={`tarjeta-del-pozo__nodo-disco bg-gradient-to-br ${gradiente}`}>
+                  <BookOpen size={18} className="text-white drop-shadow-sm" />
+                  <span className="palomita-de-escena pozo-fase__palomita">
+                    <Check size={10} strokeWidth={3.2} />
                   </span>
-                  <span className="pozo-fase__texto">
-                    <span className="pozo-fase__titulo">{titulo}</span>
-                    {i === 3 ? (
-                      <span className="pozo-fase__nombre">
-                        {!palabraElegida ? 'Lo que aquí dijiste, todavía no tiene nombre.'
-                          : palabraElegida === FUERA_DE_LA_LISTA ? 'El nombre lo pones tú.'
-                            : <>Ya tiene nombre: <em>{palabraElegida}</em>.</>}
-                      </span>
-                    ) : null}
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <div className="pozo-fases__salida">
+                </span>
+              </span>
+              <span className="tarjeta-del-pozo__titulos">
+                <span className="huella-puerta__eyebrow">Días después · Memoria</span>
+                <h3 className="tarjeta-del-pozo__titulo">{entry?.form ?? entry?.name}</h3>
+              </span>
+            </header>
+            <p className="pozo-memoria__nombre">
+              {!palabraElegida ? 'Lo que aquí dijiste, todavía no tiene nombre.'
+                : palabraElegida === FUERA_DE_LA_LISTA ? 'El nombre lo pones tú.'
+                  : <>Ya tiene nombre: <em>{palabraElegida}</em>.</>}
+            </p>
+            {sesion?.bitacora_p3_response?.trim() ? (
+              <p className="pozo-memoria__dijo">«{sesion.bitacora_p3_response.trim().replace(/[.!?…]+$/, '')}.»</p>
+            ) : null}
+            <div className={`pozo-memoria__salidas${onEmpezarOtraForma ? ' pozo-memoria__salidas--dos' : ''}`}>
               <Button
                 type="button"
                 variant="outline"
@@ -492,7 +489,13 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               >
                 Pasar al acto final…
               </Button>
+              {onEmpezarOtraForma ? (
+                <button type="button" onClick={onEmpezarOtraForma} className="pozo-memoria__otra" data-empezar-otra-forma>
+                  Empezar otra forma
+                </button>
+              ) : null}
             </div>
+            {pistaDeOtraForma ? <p className="bloque-espera__pista">{pistaDeOtraForma}</p> : null}
           </>
         ) : replicaPublicada ? (
           <>

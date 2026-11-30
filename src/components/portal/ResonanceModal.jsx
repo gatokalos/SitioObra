@@ -614,6 +614,57 @@ function PantallitaDeLaPregunta({ preguntas }) {
   );
 }
 
+// La caída al tercer acto (Carlos, 28 nov 2026: «aprovechar ese pozo para
+// hacerlo más largo… ir presentando como a manera de animación los checkmarks,
+// pero también con el efecto cinematográfico de qué fue lo que se hizo»; de la
+// maqueta eligió «Sus respuestas»). La torre lleva seis tramos de túnel en vez
+// de dos y cae en 17 s; en el camino pasan las tres primeras fases con su
+// palomita, su ceja, su título y lo que la persona contestó. La Memoria se
+// queda para el fondo. La caída se ve una sola vez, al contestar el regreso.
+const TRAMOS_DE_TUNEL = 6;
+const TRAMOS_DE_LA_TORRE = TRAMOS_DE_TUNEL + 2;
+const FONDO_DE_LA_TORRE = `-${((TRAMOS_DE_LA_TORRE - 1) / TRAMOS_DE_LA_TORRE) * 100}%`;
+const SEGUNDOS_DE_LA_CAIDA = 17;
+const recortar = (texto, max = 140) => {
+  const t = (texto ?? '').trim().replace(/\s+/g, ' ');
+  if (!t) return null;
+  return t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, '')}…` : t;
+};
+const TitulosDeLaCaida = ({ portal, gradiente }) => {
+  const [fases] = useState(() => {
+    const r = lsRead(portal);
+    const dramaturgia = getResonanceDramaturgy(portal);
+    const entrada = CATALOG.find((f) => f.key === portal);
+    // La frase de la obra al salir de escena llega como «Por si quieres
+    // seguir: …»; aquí va sola.
+    const frase = recortar((r.l3_recommendation?.step3 ?? '').replace(/^por si quieres seguir:\s*/i, ''));
+    const intuicion = recortar(r.l1_answer);
+    const opcion = recortar(r.l2_option);
+    return [
+      { Icono: Eye, ceja: 'Antes de entrar', titulo: 'Primera intuición', dijo: intuicion ? `«${intuicion.charAt(0).toUpperCase()}${intuicion.slice(1).replace(/[.!?…]+$/, '')}.»` : null, pregunta: intuicion ? entrada?.q : null },
+      { Icono: Flame, ceja: dramaturgia.phase2Eyebrow, titulo: dramaturgia.phase2Title, dijo: opcion ? `«${opcion.charAt(0).toUpperCase()}${opcion.slice(1).replace(/[.!?…]+$/, '')}.»` : null, pregunta: opcion ? LEVEL2_QUESTIONS[portal]?.question : null },
+      { Icono: Sparkles, ceja: dramaturgia.phase3Eyebrow, titulo: dramaturgia.phase3Title, dijo: frase, pregunta: null },
+    ];
+  });
+  return (
+    <div className="caida-titulos" aria-hidden="true">
+      {fases.map(({ Icono, ceja, titulo, dijo, pregunta }, i) => (
+        <div key={titulo} className="caida-titulo" style={{ '--i': i }}>
+          <span className={`caida-titulo__disco bg-gradient-to-br ${gradiente}`}>
+            <Icono size={24} className="text-white drop-shadow-sm" />
+            <span className="palomita-de-escena caida-titulo__palomita"><Check size={11} strokeWidth={3.2} /></span>
+          </span>
+          <span className="caida-titulo__ceja">{ceja}</span>
+          <span className="caida-titulo__titulo">{titulo}</span>
+          {dijo ? <span className="caida-titulo__dijo">{dijo}</span> : null}
+          {pregunta ? <span className="caida-titulo__pregunta">{pregunta}</span> : null}
+        </div>
+      ))}
+      <p className="caida-al-pozo__linea caida-al-pozo__linea--al-final">La pregunta te trajo hasta aquí.</p>
+    </div>
+  );
+};
+
 const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null }) => {
   const modalRef = useRef(null);
   const submitBtnRef = useRef(null);
@@ -843,6 +894,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // vuelve otro día sí recibe el recuento completo.
   const [regresoRecien, setRegresoRecien] = useState(false);
   useEffect(() => { if (!open) setRegresoRecien(false); }, [open]);
+  // «Empezar otra forma», al fondo del pozo (Carlos, 28 nov 2026): la cabina
+  // se retira y queda el cuaderno, con las esferas para elegir la siguiente.
+  const [cuadernoTrasElPozo, setCuadernoTrasElPozo] = useState(false);
+  useEffect(() => { if (!open) setCuadernoTrasElPozo(false); }, [open]);
 
   // En móvil el modal se dibuja anclado a la pantalla, no dentro de la tarjeta.
   // La tarjeta que lo hospeda no tiene tope de alto ahí —su `max-h` sólo aplica
@@ -1874,7 +1929,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // paso posterior: por ahora la cabina se funde con el pozo.
   // Mientras el regreso sigue abierto (el permiso para compartir llega con la
   // bitácora ya guardada) la cabina no se va: el pozo espera a que cierre.
-  const enElPozo = !enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen;
+  const enElPozo = !enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen && !cuadernoTrasElPozo;
   // El bloque sigue a la forma del primer plano de la constelación, si esa
   // forma ya tiene su Memoria; con otra forma al centro, el pozo calla.
   const formaAlCentro = holograficoPoster ?? portal;
@@ -1904,7 +1959,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // nov 2026): la cabina a pantalla completa hace las preguntas y, al
   // terminar, esa misma torre cae al pozo, sin cambiar de cabina. Al fondo, la
   // tarjeta del nombre; de ahí, el telón hacia La Réplica.
-  const caidaEnLaCabina = bitacoraCompleted && holograficoOpen && !bitacoraOpen && regresoRecien;
+  const caidaEnLaCabina = bitacoraCompleted && holograficoOpen && !bitacoraOpen && regresoRecien && !cuadernoTrasElPozo;
   // «Tu memoria» después del regreso, directo al fondo del pozo a pantalla
   // completa (Carlos, 27 nov 2026): sin la ficha dividida de antes y sin
   // caída, porque la persona ya bajó. En teléfono ya era así (pozoEnTelefono).
@@ -1916,7 +1971,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // diferidas. Debería de hacerse el scroll de la torre. Llegar hasta abajo y
   // ver lo que ya se muestra en el escritorio»). El pozo cubre la Memoria: la
   // tarjeta arriba, el gato Neo al fondo y el recuerdo al pie.
-  const pozoEnTelefono = enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen && !caidaEnLaCabina;
+  const pozoEnTelefono = enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen && !caidaEnLaCabina && !cuadernoTrasElPozo;
   const hayCaidaEnTelefono = pozoEnTelefono && regresoRecien && !sinMovimiento;
   const cayendoEnTelefono = hayCaidaEnTelefono && !caidaHecha;
   const laCaida = (
@@ -2551,6 +2606,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       huellaOpen={huellaOpen}
                       onHuellaOpenChange={setHuellaOpen}
                       onUltimaPregunta={abrirUltimaPregunta}
+                      /* De vuelta del pozo al cuaderno (28 nov 2026), la
+                         tarjeta del fondo vive en el lugar del bloque. */
+                      onPasarAlActoFinal={(carga) => pasarAlActoFinalRef.current?.(carga)}
+                      onPedirPalabra={pedirPalabraDesdeElPozo}
                       ultimaPreguntaVista={ultimaPreguntaVista}
                       regresoRecien={regresoRecien}
                       recommendedFormatId={l3Rec?.recommended_format_id ?? null}
@@ -3535,18 +3594,20 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             <motion.div
               className="torre-del-regreso__torre"
               initial={false}
-              animate={{ y: caidaEnLaCabina || (pozoDirecto && !bitacoraOpen) ? '-75%' : '0%' }}
-              transition={{ duration: sinMovimiento || !caidaEnLaCabina ? 0 : 7, ease: [0.65, 0, 0.35, 1] }}
+              animate={{ y: caidaEnLaCabina || (pozoDirecto && !bitacoraOpen) ? FONDO_DE_LA_TORRE : '0%' }}
+              transition={{ duration: sinMovimiento || !caidaEnLaCabina ? 0 : SEGUNDOS_DE_LA_CAIDA, ease: [0.65, 0, 0.35, 1] }}
               onAnimationComplete={() => { if (caidaEnLaCabina) setCaidaHecha(true); }}
+              style={{ '--tramos': TRAMOS_DE_LA_TORRE }}
             >
               <img src={enPantallaChica ? CAT_CABINA_URL : CABINA_DE_ESCRITORIO_URL} alt="" className="torre-del-regreso__tramo torre-del-regreso__tramo--cabina" />
-              <img src={TUNEL_DEL_POZO_URL} alt="" className="torre-del-regreso__tramo" />
-              <img src={TUNEL_DEL_POZO_URL} alt="" className="torre-del-regreso__tramo" />
+              {Array.from({ length: TRAMOS_DE_TUNEL }, (_, i) => (
+                <img key={i} src={TUNEL_DEL_POZO_URL} alt="" className="torre-del-regreso__tramo" />
+              ))}
               <img src={GATO_DEL_POZO_URL} alt="" className="torre-del-regreso__tramo" />
             </motion.div>
           </div>
           {caidaEnLaCabina && !caidaHecha && !sinMovimiento ? (
-            <p className="caida-al-pozo__linea">La pregunta te trajo hasta aquí.</p>
+            <TitulosDeLaCaida portal={portal} gradiente={PORTAL_GRADIENT[portal] ?? PORTAL_GRADIENT.obra} />
           ) : null}
           {(caidaEnLaCabina && (caidaHecha || sinMovimiento)) || (pozoDirecto && !bitacoraOpen) ? (
             <div className="pozo-en-telefono__contenido torre-del-regreso__fondo" hidden={ultimaPreguntaOpen}>
@@ -3561,6 +3622,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                 onUltimaPregunta={(carga) => pasarDelPozoAlActoFinal(carga, { conTelon: true })}
                 onPedirPalabra={pedirPalabraDesdeElPozo}
                 onGoToSite={irAlSitio}
+                onEmpezarOtraForma={() => setCuadernoTrasElPozo(true)}
               />
             </div>
           ) : null}
