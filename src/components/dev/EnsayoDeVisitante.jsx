@@ -338,11 +338,14 @@ const EnsayoDeVisitante = () => {
               <button
                 type="button"
                 data-ensayo-completada
-                onClick={() => saltar('memoria')}
+                /* «Forma completada» es el gesto hecho en el artefacto, no la
+                   forma entera (Carlos, 30 nov 2026: «me refería solamente al
+                   gesto, al artefacto transmedial»): el paso «El foco cambia». */
+                onClick={() => saltar('foco')}
                 className="flex flex-col rounded-lg border border-emerald-300/30 bg-emerald-500/[0.06] px-2.5 py-1.5 text-left text-sm text-slate-100 transition hover:border-emerald-300/60 hover:bg-emerald-500/15"
               >
-                <span className="leading-tight">Forma completada</span>
-                <span className="text-[0.64rem] leading-snug text-slate-400">La forma elegida arriba queda terminada (regreso y Memoria contestados) y baja a Las nueve formas.</span>
+                <span className="leading-tight">Gesto hecho en el artefacto</span>
+                <span className="text-[0.64rem] leading-snug text-slate-400">La forma elegida arriba queda con la escena terminada y el gesto hecho, como si hubieras salido del artefacto; sin espera ni regreso todavía. Baja a Las nueve formas.</span>
               </button>
             </div>
           </div>
