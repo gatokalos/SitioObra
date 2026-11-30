@@ -2151,7 +2151,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       const portal = SHOWCASE_TO_PORTAL[f.id];
       if (!portal) return false;
       const { l1Done, l3Done, bitacoraDone, record } = readResonanceProgress(portal);
-      if (!l1Done || bitacoraDone) return false;
+      if (!l1Done || bitacoraDone || record.vecinas_abiertas) return false;
       const abrio = l3Done && Boolean(record.bitacora_consented || record.souvenir_delivered_at || readGlobalConsent());
       return !abrio;
     })?.id ?? null,
@@ -2641,7 +2641,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
             e.stopPropagation();
             entrarPorLaTarjeta(format.id);
           }}
-          className="vitrina-bisagra__fija group inline-flex items-center gap-2 rounded-full border border-fuchsia-300/70 bg-fuchsia-500/30 px-4 py-2 text-sm font-semibold text-fuchsia-50 shadow-[0_0_18px_rgba(217,70,239,0.35)] transition hover:bg-fuchsia-500/45"
+          className="vitrina-bisagra__fija group inline-flex items-center gap-2 bisagra-canonica px-4 py-2 text-sm"
         >
           {rotuloDeLaVitrina(format.id)}
           <ArrowRight size={16} className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -7051,7 +7051,7 @@ const renderDramaFeaturedWork = () => (
                             e.stopPropagation();
                             entrarPorLaTarjeta(format.id);
                           }}
-                          className="group inline-flex items-center gap-2 rounded-full border border-fuchsia-300/70 bg-fuchsia-500/30 px-4 py-2 text-sm font-semibold text-fuchsia-50 shadow-[0_0_18px_rgba(217,70,239,0.35)] transition hover:bg-fuchsia-500/45"
+                          className="group inline-flex items-center gap-2 bisagra-canonica px-4 py-2 text-sm"
                         >
                           {rotuloDeLaVitrina(format.id)}
                           <ArrowRight
@@ -7075,7 +7075,7 @@ const renderDramaFeaturedWork = () => (
                             });
                             setShowMobilePortalLogin(true);
                           }}
-                          className="group inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20"
+                          className="group inline-flex items-center gap-2 bisagra-canonica px-4 py-2 text-sm"
                         >
                           Quiero habitar este verso
                           <ArrowRight
@@ -7387,7 +7387,7 @@ const renderDramaFeaturedWork = () => (
                             e.stopPropagation();
                             entrarPorLaTarjeta(format.id);
                           }}
-                          className="group inline-flex items-center gap-2 rounded-full border border-fuchsia-300/70 bg-fuchsia-500/30 px-4 py-2 text-sm font-semibold text-fuchsia-50 shadow-[0_0_18px_rgba(217,70,239,0.35)] transition hover:bg-fuchsia-500/45"
+                          className="group inline-flex items-center gap-2 bisagra-canonica px-4 py-2 text-sm"
                         >
                           {rotuloDeLaVitrina(format.id)}
                           <ArrowRight
@@ -7417,7 +7417,7 @@ const renderDramaFeaturedWork = () => (
                             });
                             setShowMobilePortalLogin(true);
                           }}
-                          className="group inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20"
+                          className="group inline-flex items-center gap-2 bisagra-canonica px-4 py-2 text-sm"
                         >
                           Quiero habitar este verso
                           <ArrowRight

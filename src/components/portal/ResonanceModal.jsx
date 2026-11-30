@@ -800,6 +800,18 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   const [bitacoraAvailableAt, setBitacoraAvailableAt] = useState(() => lsRead(portal).bitacora_available_at ?? null);
   const [bitacoraAvailabilityTick, setBitacoraAvailabilityTick] = useState(() => Date.now());
   const [bitacoraCompleted, setBitacoraCompleted]     = useState(() => !!lsRead(portal).bitacora_completed);
+  // Las vecinas se abren en cuanto la caja llega a «Mientras tanto…», y eso
+  // se deja escrito en el registro de la forma (vecinas_abiertas): la galería
+  // lo lee de frente, sin depender de qué más guardó el recorrido (Carlos, 30
+  // nov 2026: en su segunda forma las vecinas no se abrieron). «Ver las otras
+  // formas» también lo deja escrito, por si acaso.
+  const mientrasTanto = !bitacoraCompleted && (bitacoraConsented || Boolean(souvenirDeliveredAt));
+  const abrirLasVecinas = () => {
+    if (lsRead(portal).vecinas_abiertas) return;
+    lsPatch(portal, { vecinas_abiertas: true });
+    avisarRegistroDeLaForma();
+  };
+  useEffect(() => { if (mientrasTanto) abrirLasVecinas(); }, [mientrasTanto]); // eslint-disable-line react-hooks/exhaustive-deps
   // Fase 2 del regreso (3 nov 2026): la fila del aviso abre dos vías —con mi
   // correo (sesión, sin pedir dirección) o por WhatsApp (número, sin cuenta)—.
   // null = fila cerrada; 'elegir' = las dos vías; 'whatsapp' = pide el número.
@@ -1670,6 +1682,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // «la tarjeta activa, la que tiene hilar memoria, permanezca abierta»); en
   // la ficha, la cierra y baja al carril, donde las vecinas ya se abrieron.
   const verLasOtrasFormas = () => {
+    abrirLasVecinas();
     if (enLaTarjeta) { onVerLasOtrasFormas?.(); return; }
     irAlSitio('#transmedia');
   };
@@ -2248,7 +2261,6 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   toast ni modal («ahí mismo en el copy»). La confirmación de
                   WhatsApp solo si dejó número. */}
               {(() => {
-                const mientrasTanto = !bitacoraCompleted && (bitacoraConsented || Boolean(souvenirDeliveredAt));
                 return (
                 <motion.div variants={PIEZA_DE_CASCADA} custom={1} layout transition={{ layout: { duration: 0.45, ease: 'easeInOut' } }} className="caja-de-bambalinas" data-caja-de-bambalinas data-mientras-tanto={mientrasTanto ? '' : undefined}>
                   <div className="caja-de-bambalinas__cabecera">
