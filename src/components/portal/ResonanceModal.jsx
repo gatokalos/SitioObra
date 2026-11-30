@@ -627,8 +627,9 @@ const FONDO_DE_LA_TORRE = `-${((TRAMOS_DE_LA_TORRE - 1) / TRAMOS_DE_LA_TORRE) * 
 const SEGUNDOS_DE_LA_CAIDA = 17;
 // Lo que la persona dijo se enseña entero o no se enseña: elegir una frase o
 // cortar sería interpretar (regla del 25 sep 2026, src/lib/ecosDelRecorrido.js).
-// Regla PROVISIONAL (29 nov 2026, por decidir con Carlos): si cabe en un
-// renglón de la ficha y es una sola frase, se ve; si no, solo el título.
+// Regla (Carlos, 30 nov 2026: «un renglón o solo el título, está bien así»):
+// si cabe en un renglón de la ficha y es una sola frase, se ve; si no, solo
+// el título.
 const LETRAS_DE_UN_RENGLON = 48;
 const siCabeEnUnRenglon = (texto) => {
   const t = (texto ?? '').trim().replace(/\s+/g, ' ');
