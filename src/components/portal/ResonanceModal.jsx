@@ -676,7 +676,7 @@ const TitulosDeLaCaida = ({ portal, gradiente }) => {
   );
 };
 
-const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null, onVerLasOtrasFormas = null }) => {
+const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null, onVerLasOtrasFormas = null, pieza = null }) => {
   const modalRef = useRef(null);
   const submitBtnRef = useRef(null);
   const { user, isDevAuth } = useAuth();
@@ -2212,6 +2212,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               la despedida, no después del cierre académico — son un
               mismo momento (Carlos, 2026-08-27, congruencia). */}
           {RESONANCE_FAREWELL_VIDEO_ENABLED && (
+            <div data-video-del-autor>
             <FarewellVideoPanel
               portal={portal}
               onSeen={handleFarewellVideoSeen}
@@ -2221,6 +2222,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               intro={dramaturgy.appearanceCue}
               showUnavailablePlaceholder={import.meta.env.DEV}
             />
+            </div>
           )}
 
           {/* Cascada del clímax (Carlos, bloque 6 + mockup del 18 sep): mientras el
@@ -3561,7 +3563,11 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
 
   // En la tarjeta de la galería solo va En el foco, sin ventana ni tablero.
   if (soloEnElFoco) {
-    return <div data-en-el-foco-en-la-tarjeta>{enElFoco}</div>;
+    // `pieza` (la ficha como tablero, 30 nov 2026): la misma escena En el
+    // foco repartida en dos cuadrantes de la ficha, el video del autor en el
+    // espacio de la obra de origen y la caja de los tres días donde se vació
+    // el recorrido. Cada instancia enseña solo su pieza (index.css).
+    return <div data-en-el-foco-en-la-tarjeta data-pieza={pieza ?? undefined}>{enElFoco}</div>;
   }
 
 

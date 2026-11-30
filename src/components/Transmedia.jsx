@@ -1965,6 +1965,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // Al avanzar el método, la ficha relee el registro; y mientras el método
   // está en la ficha, el video de la obra de origen queda en neutro.
   useEffect(() => { refreshActivePortalL1(); }, [metodo.paso]); // eslint-disable-line react-hooks/exhaustive-deps
+  // La obra de origen: en neutro mientras el método va en la ficha y, de
+  // vuelta del artefacto, el video del autor encima (cuadro 4).
+  const [obraDeOrigenEl, setObraDeOrigenEl] = useState(null);
+  const conAutor = metodo.activo && (metodo.paso === 'foco' || metodo.paso === 'bambalinas');
   useEffect(() => {
     const raiz = showcaseRef.current;
     if (!raiz) return undefined;
@@ -1973,11 +1977,37 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       .map((e) => e.closest('.rounded-2xl'))
       .filter(Boolean);
     obras.forEach((o) => {
-      if (metodo.activo) { o.setAttribute('data-obra-neutra', ''); o.querySelectorAll('video').forEach((v) => v.pause()); }
-      else { o.removeAttribute('data-obra-neutra'); o.querySelectorAll('video').forEach((v) => v.play().catch(() => {})); }
+      o.removeAttribute('data-obra-neutra'); o.removeAttribute('data-obra-con-autor');
+      if (conAutor) { o.setAttribute('data-obra-con-autor', ''); o.querySelectorAll(':scope > video, :scope > * > video').forEach((v) => v.pause()); }
+      else if (metodo.activo) { o.setAttribute('data-obra-neutra', ''); o.querySelectorAll('video').forEach((v) => v.pause()); }
+      else o.querySelectorAll('video').forEach((v) => v.play().catch(() => {}));
     });
+    setObraDeOrigenEl(conAutor ? obras[0] ?? null : null);
     return undefined;
-  }, [metodo.activo, activeShowcase]);
+  }, [metodo.activo, conAutor, activeShowcase]);
+  const cerrarYVerLasOtrasFormas = () => {
+    handleCloseShowcase();
+    asomarLasVecinas(activeShowcase);
+    navigate({ pathname: '/', hash: '#transmedia' });
+  };
+  const hilarDesdeLaFicha = () => {
+    const id = activeShowcase;
+    handleCloseShowcase();
+    irALaMemoriaDesdeLaTarjeta(id);
+  };
+  const piezaDelFoco = (pieza) => (
+    <ResonanceModal
+      key={`${activeShowcase}-${pieza}-${metodo.paso}`}
+      soloEnElFoco
+      pieza={pieza}
+      open
+      portal={SHOWCASE_TO_PORTAL[activeShowcase]}
+      onClose={() => {}}
+      onIrALaMemoria={hilarDesdeLaFicha}
+      onVerLasOtrasFormas={cerrarYVerLasOtrasFormas}
+      onRequireLogin={() => setShowMobilePortalLogin(true)}
+    />
+  );
   const [tarjetaGirandoId, setTarjetaGirandoId] = useState(null);
   const [tarjetaGiradaId, setTarjetaGiradaId] = useState(null);
   const [artefactoPendienteId, setArtefactoPendienteId] = useState(null);
@@ -3194,6 +3224,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
 
 const rendernotaAutoral = () => {
   // La ficha como tablero (30 nov 2026): donde estaba el verso, lo que falta.
+  if (metodo.activo && metodo.paso === 'bambalinas') return <div data-caja-en-el-recorrido>{piezaDelFoco('caja')}</div>;
   if (metodo.activo) return <LoQueFalta metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} />;
   if (!activeDefinition?.notaAutoral) return null;
 
@@ -5762,12 +5793,16 @@ const renderDramaFeaturedWork = () => (
             <motion.div
               ref={showcaseRef}
               data-metodo-en-la-ficha={metodo.activo ? metodo.paso : undefined}
+              data-metodo-con-autor={conAutor ? '' : undefined}
               className="relative z-10 my-10 w-[calc(100vw-2.5rem)] max-w-6xl lg:max-h-[88vh] rounded-[28px] border border-white/15 bg-slate-950/55 backdrop-blur-2xl shadow-[0_35px_120px_rgba(0,0,0,0.65)] flex flex-col"
               initial={fichaDesdeElVestibulo ? false : { scale: 0.96, opacity: 0, y: 18 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0, y: 18 }}
               transition={{ type: 'spring', stiffness: 220, damping: 24 }}
             >
+              {/* Cuadro 4 (30 nov 2026): el video del autor en el espacio de la
+                  obra de origen, encima de lo que ya hay. */}
+              {obraDeOrigenEl ? createPortal(<div data-autor-en-la-obra>{piezaDelFoco('video')}</div>, obraDeOrigenEl) : null}
               <div className="flex-1 overflow-y-auto p-6 md:p-10 md:pt-6 max-h-[88vh] lg:max-h-none">
               <div className="flex items-center justify-end gap-3 mb-6">
                 <AnimatePresence>
@@ -5834,7 +5869,7 @@ const renderDramaFeaturedWork = () => (
                     </div>
                     )}
                     {metodo.activo ? (
-                      <FirmaOPuerta metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} />
+                      <FirmaOPuerta metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} prosa={LEVEL2_QUESTIONS[SHOWCASE_TO_PORTAL[activeShowcase]]?.preview ?? null} />
                     ) : renderDeviceInfoDesktop('AL ENTRAR EN ESCENA…')}
                     <div className="hidden lg:block">
                       {activeDefinition.type === 'movement-ritual' ? (

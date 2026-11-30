@@ -35,13 +35,18 @@ const CONSENTIMIENTO_COMPLETO =
 
 // El paso del método en la ficha, leído del registro de la forma.
 const pasoDe = (portal) => {
-  const { l1Done, l2Done, l3Done, record } = readResonanceProgress(portal);
+  const { l1Done, l2Done, l3Done, bitacoraDone, record } = readResonanceProgress(portal);
   if (!record.metodo_en_la_ficha) return null;
-  if (l3Done) return 'hecho';
+  if (bitacoraDone) return 'hecho';
+  // Cuadros 4 y 5: de vuelta del artefacto, el autor en el espacio del video
+  // (foco); visto el video, la caja de los tres días donde se vació el
+  // recorrido (bambalinas).
+  if (l3Done) return record.farewell_video_seen ? 'bambalinas' : 'foco';
   if (l2Done) return 'puerta';
   if (l1Done) return 'sentir';
   return 'intuicion';
 };
+const ORDEN = ['intuicion', 'sentir', 'puerta', 'foco', 'bambalinas', 'hecho'];
 
 // Un solo estado para los cuatro cuadrantes. Transmedia.jsx lo llama una vez
 // por ficha abierta y reparte las piezas.
@@ -57,6 +62,14 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   useEffect(() => { setNombre(''); setFirmando(false); setRespuesta(''); setAcepta(false); }, [showcase]);
 
   const activo = esEscritorio && Boolean(portal) && paso !== null && paso !== 'hecho';
+  // El video del autor y la caja escriben el registro por su cuenta
+  // (ResonanceModal): mientras la ficha está en esos cuadros se relee cada
+  // segundo, para que el recuadro y el recorrido sigan al día.
+  useEffect(() => {
+    if (!activo || (paso !== 'foco' && paso !== 'bambalinas')) return undefined;
+    const reloj = window.setInterval(() => setTick((n) => n + 1), 1000);
+    return () => window.clearInterval(reloj);
+  }, [activo, paso]);
 
   // «Improvisa una respuesta»: la ficha se vuelve tablero.
   const empezar = () => {
@@ -127,37 +140,56 @@ export const CampoDeLaIntuicion = ({ metodo }) => {
 };
 
 // ── El bloque morado: la firma; al elegir el chip, la puerta de la forma ──
-export const FirmaOPuerta = ({ metodo, portal }) => {
-  const esPuerta = metodo.paso === 'puerta';
+export const FirmaOPuerta = ({ metodo, portal, prosa = null }) => {
   const dramaturgia = getResonanceDramaturgy(portal);
+  const [abierta, setAbierta] = useState(false);
+  const { paso, registro } = metodo;
+  const esPuerta = paso === 'puerta' || paso === 'foco' || paso === 'bambalinas';
+  const hecha = paso === 'foco' || paso === 'bambalinas';
+  const fraseDeLaObra = (registro.l3_recommendation?.step3 ?? '').replace(/^por si quieres seguir:\s*/i, '').trim();
   return (
     <AnimatePresence mode="wait" initial={false}>
       {esPuerta ? (
-        /* La puerta: el mismo bloque de entrada en escena del tablero de la
-           tarjeta (TableroEnLaTarjeta.jsx): «La escritura entra en escena», su
-           descripción de una línea, la esfera que es el botón y «Habitar la
-           forma» abajo del recuadro, en el lugar de la acción (Carlos, 30 nov
-           2026: «no me refería al copy completo de las instrucciones»; «el CTA
-           de habitar la forma debe de estar en el lugar del CTA»). */
+        /* La puerta: el bloque de entrada en escena del tablero de la tarjeta
+           (TableroEnLaTarjeta.jsx), en columnas: la esfera a la izquierda y
+           «La forma entra en escena» con su descripción de entrada; «Habitar la
+           forma» va abajo del recuadro, en el lugar de la acción (Carlos, 30
+           nov 2026). Con un desplegable para leer las instrucciones en prosa.
+           De vuelta del gesto: la esfera con palomita y lo que la obra dejó. */
         <motion.div
           key="puerta"
           className="metodo-ficha__bloque metodo-ficha__puerta"
-          data-metodo-puerta
+          data-metodo-puerta={hecha ? 'hecha' : 'abierta'}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
         >
-          {/* En columnas, no en hileras: la esfera a la izquierda, el texto a
-              la derecha, para aprovechar el ancho (Carlos, 30 nov 2026). */}
-          <span className="metodo-ficha__emblema metodo-ficha__emblema--encendido motion-safe:animate-[latido_3.2s_ease-in-out_infinite]" aria-hidden="true">
+          <span className={`metodo-ficha__emblema metodo-ficha__emblema--encendido${hecha ? ' metodo-ficha__emblema--hecho' : ' motion-safe:animate-[latido_3.2s_ease-in-out_infinite]'}`} aria-hidden="true">
             {PORTAL_EMBLEM_URL[portal] ? <img src={PORTAL_EMBLEM_URL[portal]} alt="" /> : null}
           </span>
           <div className="min-w-0 space-y-1">
-            <p className="font-display text-base uppercase leading-tight tracking-[0.1em] text-amber-100">{dramaturgia.form} entra en escena</p>
-            {/* Solo La escritura tiene su descripción de entrada (entranceDesc);
-                a las otras ocho les falta: aquí no se inventa ni se usa la coda. */}
-            {dramaturgia.entranceDesc ? <p className="text-sm leading-relaxed text-slate-300/80">{dramaturgia.entranceDesc}</p> : null}
+            {hecha ? (
+              <>
+                <p className="text-[0.62rem] uppercase tracking-[0.3em] text-purple-200/80">Gesto hecho · la obra te dejó esto</p>
+                {fraseDeLaObra ? <p className="text-sm italic leading-relaxed text-slate-100">«{fraseDeLaObra}»</p> : null}
+              </>
+            ) : (
+              <>
+                <p className="font-display text-base uppercase leading-tight tracking-[0.1em] text-amber-100">{dramaturgia.form} entra en escena</p>
+                {/* Solo La escritura tiene su descripción de entrada (entranceDesc);
+                    a las otras ocho les falta: aquí no se inventa ni se usa la coda. */}
+                {dramaturgia.entranceDesc ? <p className="text-sm leading-relaxed text-slate-300/80">{dramaturgia.entranceDesc}</p> : null}
+              </>
+            )}
+            {prosa ? (
+              <>
+                <button type="button" onClick={() => setAbierta((v) => !v)} aria-expanded={abierta} className="metodo-ficha__puerta-toggle mt-1" data-metodo-puerta-toggle>
+                  {abierta ? 'Cerrar' : 'Al entrar en escena…'}
+                </button>
+                {abierta ? <p className="metodo-ficha__puerta-prosa mt-1">{prosa}</p> : null}
+              </>
+            ) : null}
           </div>
         </motion.div>
       ) : (
@@ -204,16 +236,27 @@ export const RecuadroDelMetodo = ({ metodo, portal, question, onHabitar = null }
   const gradiente = PORTAL_GRADIENT[portal] ?? PORTAL_GRADIENT.obra;
   const calibracion = LEVEL2_QUESTIONS[portal] ?? null;
   const { paso, registro } = metodo;
+  const n = ORDEN.indexOf(paso);
   const logradas = [
-    paso !== 'intuicion' && { id: 'ojo', Icono: Eye, rotulo: 'Primera intuición, respondida' },
-    (paso === 'puerta' || paso === 'hecho') && { id: 'llama', Icono: Flame, rotulo: `${dramaturgia.phase2Title}, hecho` },
-    paso === 'hecho' && { id: 'chispas', Icono: Sparkles, rotulo: 'El foco cambia, visto' },
+    n >= 1 && { id: 'ojo', Icono: Eye, rotulo: 'Primera intuición, respondida' },
+    n >= 2 && { id: 'llama', Icono: Flame, rotulo: `${dramaturgia.phase2Title}, hecho` },
+    n >= 4 && { id: 'chispas', Icono: Sparkles, rotulo: 'El foco cambia, visto' },
   ].filter(Boolean);
+  // Cuánto falta para la pregunta diferida, leído del registro.
+  const vuelveEn = (() => {
+    const t = registro.bitacora_available_at ? new Date(registro.bitacora_available_at).getTime() - Date.now() : null;
+    if (t === null || Number.isNaN(t)) return null;
+    if (t <= 0) return 'Tu pregunta ya volvió.';
+    const dias = Math.floor(t / 864e5); const horas = Math.floor((t % 864e5) / 36e5);
+    return `Tu pregunta vuelve en ${dias} ${dias === 1 ? 'día' : 'días'} y ${horas} ${horas === 1 ? 'hora' : 'horas'}.`;
+  })();
   const vista = paso === 'intuicion'
     ? { ceja: 'Antes de entrar', frase: question }
-    : paso === 'sentir'
+    : paso === 'sentir' || paso === 'puerta'
       ? { ceja: dramaturgia.phase2Eyebrow, frase: calibracion?.question ?? '' }
-      : { ceja: 'Habitar la forma', frase: 'La puerta está abierta.' };
+      : paso === 'foco'
+        ? { ceja: RESONANCE_SHARED_DRAMATURGY.phase3Eyebrow, frase: dramaturgia.appearanceCue ?? 'El autor entra a cuadro.' }
+        : { ceja: 'Entre bambalinas', frase: vuelveEn ?? 'Tu próxima pregunta te espera en tres días.' };
   const puedeEnviar = Boolean(metodo.campo.respuesta.trim()) && metodo.campo.acepta && !metodo.enviando;
   return (
     <div className="flex flex-col gap-5" data-recuadro-del-metodo={paso}>
@@ -260,7 +303,13 @@ export const RecuadroDelMetodo = ({ metodo, portal, question, onHabitar = null }
           </div>
         </div>
       ) : calibracion && (paso === 'sentir' || paso === 'puerta') ? (
+        /* El botón va donde va, en el lugar de la acción, y los chips abajo;
+           deshabilitado hasta elegir un chip (Carlos, 30 nov 2026). */
         <div className="mx-auto w-full max-w-md space-y-3">
+        <button type="button" onClick={onHabitar} disabled={paso !== 'puerta'} className="bisagra-canonica w-full px-4 py-2.5 text-sm disabled:opacity-40" data-metodo-habitar>
+          Habitar la forma
+        </button>
+        {paso !== 'puerta' ? <p className="metodo-ficha__pista">Elige una opción para abrir la puerta.</p> : null}
         <div className={`flex flex-wrap justify-center gap-1.5${paso === 'puerta' ? ' metodo-ficha__chips--hecho' : ''}`} data-metodo-accion="chips">
           {calibracion.options.map((opcion) => {
             const elegida = registro.l2_option === opcion;
@@ -278,11 +327,6 @@ export const RecuadroDelMetodo = ({ metodo, portal, question, onHabitar = null }
             );
           })}
         </div>
-        {paso === 'puerta' ? (
-          <button type="button" onClick={onHabitar} className="bisagra-canonica w-full px-4 py-2.5 text-sm" data-metodo-habitar>
-            Habitar la forma
-          </button>
-        ) : null}
         </div>
       ) : null}
     </div>
@@ -293,8 +337,7 @@ export const RecuadroDelMetodo = ({ metodo, portal, question, onHabitar = null }
 export const LoQueFalta = ({ metodo, portal }) => {
   const dramaturgia = getResonanceDramaturgy(portal);
   const gradiente = PORTAL_GRADIENT[portal] ?? PORTAL_GRADIENT.obra;
-  const orden = ['intuicion', 'sentir', 'puerta', 'hecho'];
-  const desde = Math.max(0, orden.indexOf(metodo.paso));
+  const desde = Math.max(0, Math.min(3, ORDEN.indexOf(metodo.paso) - (metodo.paso === 'foco' ? 1 : 0)));
   const fases = [
     { id: 'ojo', Icono: Eye, ceja: 'Antes de entrar', titulo: 'Primera intuición' },
     { id: 'llama', Icono: Flame, ceja: dramaturgia.phase2Eyebrow, titulo: dramaturgia.phase2Title },

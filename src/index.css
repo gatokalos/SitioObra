@@ -9791,3 +9791,18 @@ header.fixed {
   padding: 0.5rem 0.7rem;
 }
 .metodo-ficha__fila--curso { border-color: rgba(255, 255, 255, 0.35); }
+/* Las dos piezas de En el foco, repartidas en la ficha (30 nov 2026). */
+[data-pieza="video"] [data-en-el-foco-en-la-tarjeta] > div > :not([data-video-del-autor]),
+[data-pieza="video"] > div > :not([data-video-del-autor]) { display: none; }
+[data-pieza="caja"] > div > [data-video-del-autor] { display: none; }
+/* El autor en el espacio de la obra de origen: lo de la obra se apaga y el
+   video entra encima. */
+[data-obra-con-autor] > :not([data-autor-en-la-obra]) { opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
+[data-autor-en-la-obra] { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 1.25rem; overflow: auto; background: #07050d; }
+[data-autor-en-la-obra] > * { width: 100%; max-width: 30rem; }
+.metodo-ficha__puerta-toggle { background: none; border: 0; padding: 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(221, 214, 254, 0.85); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.metodo-ficha__puerta-prosa { font-size: 0.9rem; line-height: 1.55; color: rgba(226, 232, 240, 0.9); }
+.metodo-ficha__emblema--hecho::after { content: "✓"; position: absolute; right: -0.2rem; bottom: -0.2rem; width: 1.4rem; height: 1.4rem; border-radius: 999px; background: #fff; color: #0b0912; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.metodo-ficha__emblema { position: relative; overflow: visible; }
+.metodo-ficha__emblema img { border-radius: 999px; }
+.metodo-ficha__pista { font-size: 0.72rem; color: rgba(148, 163, 184, 0.85); text-align: center; }
