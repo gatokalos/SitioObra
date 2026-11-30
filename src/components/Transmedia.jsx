@@ -2182,8 +2182,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     if (!VITRANA_QUESTION_BY_SHOWCASE[formatId] || !SHOWCASE_TO_PORTAL[formatId]) return false;
     if (isAuthenticated) return true;
     if (!hasBienvenidaPass) return false;
-    // Sin cuenta, una sola forma: la que ya empezó a contestar.
-    if (formaContestadaId) return formatId === formaContestadaId;
+    // Sin cuenta, una forma a la vez: la que está en curso. Cuando esa llega
+    // a la caja de los tres días con el número o el recordatorio, las vecinas
+    // se abren y cualquiera se contesta como la recomendada, sin cuenta
+    // (Carlos, 30 nov 2026: «no se pida login en la tarjeta, sino que
+    // permita contestarla»; la cuenta se pedirá después, en el cuaderno).
+    if (formaEnCursoId) return formatId === formaEnCursoId;
+    if (formaContestadaId) return true;
     // Antes de contestar: la recomendada y, si la curiosidad ganó, las nueve.
     return formatId === recommendedShowcaseId || (dosTiempos && curiosidadGano);
   };
@@ -2217,8 +2222,19 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       !progreso.l3Done
     );
   };
+  // En la espera, con el número dejado o el recordatorio bajado, el frente de
+  // la tarjeta dice «Hilar mi memoria» y abre la constelación; el dorso, con
+  // el video del autor, sigue a un toque en la imagen (Carlos, 30 nov 2026:
+  // «B»: una tarjeta volteada a la vez, como desde el 15 nov).
+  const memoriaListaEnLaTarjeta = (formatId) => {
+    const portal = SHOWCASE_TO_PORTAL[formatId];
+    if (!portal || momentoDeLaForma(portal) !== 'espera') return false;
+    const r = readResonanceProgress(portal).record;
+    return Boolean(r.bitacora_consented || r.souvenir_delivered_at || readGlobalConsent());
+  };
   const rotuloDeLaVitrina = (formatId) => {
     if (pideIntuicionEnLaTarjeta(formatId)) return VITRINA_IMPROVISA_LABEL;
+    if (memoriaListaEnLaTarjeta(formatId)) return 'Hilar mi memoria';
     if (tableroEnLaTarjeta(formatId)) return VITRINA_SIGUE_LABEL;
     return ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[formatId])] ?? VITRINA_TU_FORMA_LABEL;
   };
@@ -2341,6 +2357,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // El día del regreso, «Termina la escena» lleva al vestíbulo sideral y
     // ahí aparece el gato en la cabina (Carlos, 26 nov 2026).
     if (elRegresoYaVolvio(formatId)) {
+      irALaMemoriaDesdeLaTarjeta(formatId);
+      return;
+    }
+    // «Hilar mi memoria» al frente (30 nov 2026): a la constelación.
+    if (memoriaListaEnLaTarjeta(formatId)) {
       irALaMemoriaDesdeLaTarjeta(formatId);
       return;
     }
@@ -2599,8 +2620,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   };
   // En el carril, el botón de la recomendada («Improvisa una respuesta») va de
   // bisagra, con su estilo de siempre (Carlos, 26 nov 2026).
+  // Desde el 30 nov 2026 también en las vecinas abiertas, que se contestan
+  // como la recomendada (laTarjetaLlevaElRecorrido).
   const botonDeSiempreEnLaBisagra = (format, revelada) =>
-    enCarril && revelada && recommendedShowcaseId === format.id && !isAuthenticated ? (
+    enCarril && revelada && laTarjetaLlevaElRecorrido(format.id) && !isAuthenticated ? (
       <div className="vitrina-bisagra">
         <button
           type="button"
@@ -7011,7 +7034,7 @@ const renderDramaFeaturedWork = () => (
                           {format.vitrinaCopy}
                         </p>
                       ) : null}
-                      {isVitrinaRevelada && isRecommendedTile && !isAuthenticated ? (enCarril ? null :
+                      {isVitrinaRevelada && (isRecommendedTile || laTarjetaLlevaElRecorrido(format.id)) && !isAuthenticated ? (enCarril ? null :
                         <button
                           type="button"
                           onClick={(e) => {
@@ -7347,7 +7370,7 @@ const renderDramaFeaturedWork = () => (
                           {format.instruccion}
                         </p>
                       )}
-                      {isVitrinaRevelada && isRecommendedTile && !isAuthenticated ? (enCarril ? null :
+                      {isVitrinaRevelada && (isRecommendedTile || laTarjetaLlevaElRecorrido(format.id)) && !isAuthenticated ? (enCarril ? null :
                         <button
                           type="button"
                           onClick={(e) => {
