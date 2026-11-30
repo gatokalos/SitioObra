@@ -2250,7 +2250,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               {(() => {
                 const mientrasTanto = !bitacoraCompleted && (bitacoraConsented || Boolean(souvenirDeliveredAt));
                 return (
-                <motion.div variants={PIEZA_DE_CASCADA} custom={1} className="caja-de-bambalinas" data-caja-de-bambalinas data-mientras-tanto={mientrasTanto ? '' : undefined}>
+                <motion.div variants={PIEZA_DE_CASCADA} custom={1} layout transition={{ layout: { duration: 0.45, ease: 'easeInOut' } }} className="caja-de-bambalinas" data-caja-de-bambalinas data-mientras-tanto={mientrasTanto ? '' : undefined}>
                   <div className="caja-de-bambalinas__cabecera">
                     <span className="caja-de-bambalinas__icono" aria-hidden="true"><CalendarDays size={22} /></span>
                     <div className="min-w-0">

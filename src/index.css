@@ -7797,6 +7797,19 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   filter: saturate(0.35);
   box-shadow: none;
 }
+/* El paso al segundo estado se funde en su lugar, sin brinco (Carlos, 30 nov
+   2026: «que se note la transición suave»). La caja no se vuelve a montar:
+   cambia de estado y lo que entra o cambia aparece en fundido. */
+.caja-de-bambalinas[data-mientras-tanto] > * {
+  animation: caja-fundido 0.6s ease both;
+}
+@keyframes caja-fundido {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caja-de-bambalinas[data-mientras-tanto] > * { animation: none; }
+}
 /* «Ver las otras formas», la salida secundaria del segundo estado de la
    caja (maqueta de Carlos, 30 nov 2026): pastilla delineada, bajo la
    principal. */

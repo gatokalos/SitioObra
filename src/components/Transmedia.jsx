@@ -2039,10 +2039,14 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   };
   // Vuelve a leer el registro del método cuando la tarjeta acaba de escribirlo.
   const [registroDeLaTarjetaTick, setRegistroDeLaTarjetaTick] = useState(0);
-  // La ficha avisa cuando la persona deja su número o se lleva el recuerdo:
-  // la galería vuelve a leer qué vitrinas esperan (30 nov 2026).
+  // La ficha avisa cuando la persona deja su número o se lleva el
+  // recordatorio: la galería vuelve a leer qué vitrinas esperan (30 nov
+  // 2026). Con su propio contador, no con el de la tarjeta: ese es la key del
+  // dorso y lo volvía a montar entero (Carlos: «se recarga la ficha, se
+  // desacomoda y ya no alcanzo a ver la sutileza de que cambia la ceja»).
+  const [registroDeLaForma, setRegistroDeLaForma] = useState(0);
   useEffect(() => {
-    const handler = () => setRegistroDeLaTarjetaTick((n) => n + 1);
+    const handler = () => setRegistroDeLaForma((n) => n + 1);
     window.addEventListener('gatoencerrado:registro-de-la-forma', handler);
     return () => window.removeEventListener('gatoencerrado:registro-de-la-forma', handler);
   }, []);
@@ -2151,7 +2155,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       const abrio = l3Done && Boolean(record.bitacora_consented || record.souvenir_delivered_at || readGlobalConsent());
       return !abrio;
     })?.id ?? null,
-    [registroDeLaTarjetaTick, isAuthenticated, activeShowcase] // eslint-disable-line react-hooks/exhaustive-deps
+    [registroDeLaTarjetaTick, registroDeLaForma, isAuthenticated, activeShowcase] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const vitrinaEnEspera = (formatId) =>
     enCarril && !isAuthenticated && hasBienvenidaPass && Boolean(formaEnCursoId) && formatId !== formaEnCursoId;
