@@ -9526,9 +9526,10 @@ header.fixed {
   .pozo-fase, .pozo-fase__palomita, .pozo-fases__salida { animation: none; }
 }
 
-/* La caída al tercer acto (Carlos, 28 nov 2026): las tres primeras fases
+/* La caída al tercer acto (Carlos, 28 nov 2026): las cuatro fases
    pasan como títulos de cine mientras la torre cae (17 s); cada una dura
-   3.4 s y entra 3.8 s después de la anterior. Al final, la línea. */
+   3 s y entra 3.3 s después de la anterior (la Memoria también cae, 29 nov
+   2026). Al final, la línea. */
 .caida-titulos { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .caida-titulo {
   position: absolute;
@@ -9552,8 +9553,8 @@ header.fixed {
   backdrop-filter: blur(14px) saturate(1.25);
   box-shadow: 0 20px 52px rgba(0, 0, 0, 0.6), 0 0 34px rgba(45, 212, 191, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   opacity: 0;
-  animation: caida-titulo 3.4s ease both;
-  animation-delay: calc(2.6s + var(--i) * 3.8s);
+  animation: caida-titulo 3s ease both;
+  animation-delay: calc(1.8s + var(--i) * 3.3s);
 }
 .caida-titulo__ficha::before {
   content: "";
@@ -9593,7 +9594,7 @@ header.fixed {
 }
 .caida-titulo__palomita {
   animation: pozo-palomita 0.4s cubic-bezier(0.2, 1.8, 0.4, 1) both;
-  animation-delay: calc(3.3s + var(--i) * 3.8s);
+  animation-delay: calc(2.5s + var(--i) * 3.3s);
 }
 .caida-titulo__titulo {
   font-family: "Vox Round", "Inter", sans-serif;
@@ -9604,16 +9605,16 @@ header.fixed {
   text-wrap: balance;
 }
 .caida-titulo__dijo {
-  max-width: 28ch;
+  max-width: 100%;
   font-family: "Vox Round", "Inter", sans-serif;
   font-style: italic;
-  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
   line-height: 1.3;
   color: #f1e9ff;
   text-shadow: 0 0 22px rgba(94, 234, 212, 0.35), 0 2px 18px rgba(0, 0, 0, 0.9);
   text-wrap: balance;
 }
-.caida-al-pozo__linea--al-final { animation: caida-linea-al-final 3s ease 13.6s both; }
+.caida-al-pozo__linea--al-final { animation: caida-linea-al-final 2.8s ease 14.2s both; }
 @keyframes caida-linea-al-final {
   0%, 100% { opacity: 0; transform: translateY(10px); }
   25%, 70% { opacity: 1; transform: translateY(0); }
@@ -9621,16 +9622,9 @@ header.fixed {
 @media (prefers-reduced-motion: reduce) {
   .caida-titulo__ficha, .caida-titulo__palomita, .caida-al-pozo__linea--al-final { animation: none; }
 }
-/* Al fondo, solo la Memoria, con la misma composición que las fichas de la
-   caída: ícono, título, lo que dijo; debajo, el nombre y dos salidas. */
+/* Al fondo, solo las dos salidas (Carlos, 29 nov 2026), en la misma ficha. */
 .pozo-memoria { align-items: center; gap: 0.6rem; padding: 1.4rem 1.4rem 1.5rem; text-align: center; }
-.pozo-memoria .caida-titulo__titulo { margin: 0; }
-.pozo-memoria .caida-titulo__dijo { margin: 0; }
 .pozo-memoria .pozo-memoria__salidas { align-self: stretch; margin-top: 0.5rem; }
-/* Al fondo, solo la Memoria: el nombre, lo que regresó y dos salidas. */
-.pozo-memoria__nombre { margin: 0; font-size: 1rem; line-height: 1.45; color: rgba(236, 244, 244, 0.92); }
-.pozo-memoria__nombre em { font-family: "Vox Round", "Inter", sans-serif; font-style: normal; color: #fff; }
-.pozo-memoria__dijo { margin: -0.35rem 0 0; font-size: 0.9rem; font-style: italic; line-height: 1.45; color: rgba(203, 225, 225, 0.72); }
 .pozo-memoria__salidas { display: flex; justify-content: center; margin-top: 0.2rem; animation: pozo-fase-llega 0.6s ease 0.5s both; }
 .pozo-memoria__salidas--dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
 .pozo-memoria__salidas--dos > * { width: 100%; max-width: none; }

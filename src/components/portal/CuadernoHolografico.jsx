@@ -866,8 +866,6 @@ function HolograficoPanel({
   onExplorarMiniverso = null,
   enElVestibulo = false,
   nodoLinea = null,
-  onPasarAlActoFinal = null,
-  onPedirPalabra = null,
 }) {
   const isHome = centerKey === homeKey;
   const entry = CATALOG.find(p => p.key === centerKey);
@@ -1176,25 +1174,7 @@ function HolograficoPanel({
         className={enElVestibulo ? '' : 'px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4'}
       >
         {familia === 'recorrido' ? recorrido() : isHome ? (
-          homeBitacora && enElVestibulo ? (
-            /* De vuelta del pozo («Empezar otra forma», Carlos, 28 nov 2026):
-               en el lugar del bloque, la misma tarjeta del fondo del pozo,
-               con su piel. La segunda salida ya no hace falta: las esferas
-               están a la vista, y la pista lo dice. */
-            <LoQueQuedo
-              key={homeKey}
-              enElPozo
-              gradiente={PORTAL_GRADIENT[homeKey]}
-              portal={homeKey}
-              entry={entry}
-              late={!ultimaPreguntaVista}
-              regresoRecien={regresoRecien}
-              onUltimaPregunta={onPasarAlActoFinal ?? onUltimaPregunta}
-              onPedirPalabra={onPedirPalabra}
-              onGoToSite={onGoToSite}
-              pistaDeOtraForma="Toca otra esfera: cada una es otra forma de la obra."
-            />
-          ) : homeBitacora ? (
+          homeBitacora ? (
             <CompletedScenePanel
               portal={homeKey}
               onDownloadSouvenir={onDownloadSouvenir}
@@ -1290,8 +1270,6 @@ const CuadernoHolografico = ({
   soloElTitulo = false,
   onExplorarMiniverso = null,
   enElVestibulo = false,
-  onPasarAlActoFinal = null,
-  onPedirPalabra = null,
 }) => {
   const navigate = useNavigate();
   const [nodoBandeja, setNodoBandeja] = useState(null);
@@ -1468,8 +1446,6 @@ const CuadernoHolografico = ({
       onExplorarMiniverso={onExplorarMiniverso}
       enElVestibulo={enElVestibulo}
       nodoLinea={nodoLinea}
-      onPasarAlActoFinal={onPasarAlActoFinal}
-      onPedirPalabra={onPedirPalabra}
     />
   );
 

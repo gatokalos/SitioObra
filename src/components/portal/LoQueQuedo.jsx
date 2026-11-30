@@ -9,7 +9,7 @@
 // quedó se lee después de las preguntas del regreso (D-34), y lo dice el gato.
 // «Retirar lo que escribí» vive en La Réplica (D-38), no aquí.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -256,7 +256,7 @@ const momentosDe = (sesion, termino, nombreForma = 'la obra', { recien = false }
 // la constelación y va al panel derecho, sobre el gato del fondo del pozo, como
 // una tarjeta de vidrio: las siete palabras de la obra a la vista y el botón
 // dorado. De ahí se pasa directo al acto final, sin los globos del gato.
-const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = false, enElPozo = false, gradiente = 'from-emerald-400 via-teal-500 to-cyan-500', onUltimaPregunta, onPedirPalabra, onGoToSite, onEmpezarOtraForma = null, pistaDeOtraForma = null }) => {
+const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = false, enElPozo = false, gradiente = 'from-emerald-400 via-teal-500 to-cyan-500', onUltimaPregunta, onPedirPalabra, onGoToSite, onEmpezarOtraForma = null }) => {
   const { isDevAuth } = useAuth();
   const anonId = useMemo(() => ensureAnonId(), []);
   const [sessions, setSessions] = useState(null);
@@ -448,31 +448,14 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
     return (
       <section className={`bloque-forma bloque-forma--pozo tarjeta-del-pozo${!replicaPublicada && sesion && (palabraElegida || onPedirPalabra) ? ' pozo-memoria' : ''}`} data-bloque-en-el-pozo={portal}>
         {!replicaPublicada && sesion && (palabraElegida || onPedirPalabra) ? (
-          /* Al fondo del pozo solo queda la Memoria (Carlos, 28 nov 2026):
-             las tres primeras fases pasan durante la caída, con lo que la
-             persona contestó; aquí, la Memoria con su nombre y lo que
-             regresó, y dos salidas: el acto final u otra forma, que regresa
-             al cuaderno. Antes (27 nov) las cuatro fases se palomeaban aquí
-             en renglones. Si aún no hay palabra, el botón lleva al gato, que
-             la pide. */
+          /* Al fondo del pozo quedan solo las dos salidas (Carlos, 29 nov
+             2026: «ya que lleguemos al fondo del pozo, solo dejamos los
+             botones»): las cuatro fases, la Memoria incluida, pasan durante
+             la caída con lo que la persona contestó. Antes (27 nov) las
+             cuatro fases se palomeaban aquí en renglones; el 28 nov la
+             Memoria quedaba aquí como ficha. Si aún no hay palabra, el
+             botón lleva al gato, que la pide. */
           <>
-            {/* Igual que las tres fichas de la caída (Carlos, 28 nov 2026:
-                «la ficha de memoria no puede ser completamente diferente a las
-                otras tres»): el ícono con su palomita, el título y lo que la
-                persona dijo; debajo, el nombre. */}
-            <span className={`caida-titulo__disco bg-gradient-to-br ${gradiente}`} aria-hidden="true">
-              <BookOpen size={24} className="text-white drop-shadow-sm" />
-              <span className="palomita-de-escena caida-titulo__palomita"><Check size={11} strokeWidth={3.2} /></span>
-            </span>
-            <h3 className="caida-titulo__titulo">Memoria</h3>
-            {sesion?.bitacora_p3_response?.trim() ? (
-              <p className="caida-titulo__dijo">«{sesion.bitacora_p3_response.trim().replace(/[.!?…]+$/, '')}.»</p>
-            ) : null}
-            <p className="pozo-memoria__nombre">
-              {!palabraElegida ? 'Lo que aquí dijiste, todavía no tiene nombre.'
-                : palabraElegida === FUERA_DE_LA_LISTA ? 'El nombre lo pones tú.'
-                  : <>Ya tiene nombre: <em>{palabraElegida}</em>.</>}
-            </p>
             <div className={`pozo-memoria__salidas${onEmpezarOtraForma ? ' pozo-memoria__salidas--dos' : ''}`}>
               <Button
                 type="button"
@@ -489,7 +472,6 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
                 </button>
               ) : null}
             </div>
-            {pistaDeOtraForma ? <p className="bloque-espera__pista">{pistaDeOtraForma}</p> : null}
           </>
         ) : replicaPublicada ? (
           <>
