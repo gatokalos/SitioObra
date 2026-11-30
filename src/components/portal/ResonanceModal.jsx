@@ -789,11 +789,14 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   const { autoSubscribeIfPWA } = usePushSubscription();
   const [bitacoraConsented, setBitacoraConsented]     = useState(() => !!lsRead(portal).bitacora_consented || readGlobalConsent());
   // Al dejar el número o llevarse el recuerdo, la galería abre las vitrinas
-  // «En espera» (Carlos, 30 nov 2026); se le avisa por este evento.
-  useEffect(() => {
+  // «En espera» (Carlos, 30 nov 2026); se le avisa por este evento, solo
+  // desde el acto de guardar. No en un efecto: la galería vuelve a montar la
+  // tarjeta con cada aviso y en desarrollo los efectos corren dos veces, lo
+  // que dejaba el dorso en bucle y vacío.
+  const avisarRegistroDeLaForma = () => {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(new CustomEvent('gatoencerrado:registro-de-la-forma'));
-  }, [bitacoraConsented, souvenirDeliveredAt]);
+  };
   const [bitacoraAvailableAt, setBitacoraAvailableAt] = useState(() => lsRead(portal).bitacora_available_at ?? null);
   const [bitacoraAvailabilityTick, setBitacoraAvailabilityTick] = useState(() => Date.now());
   const [bitacoraCompleted, setBitacoraCompleted]     = useState(() => !!lsRead(portal).bitacora_completed);
@@ -1408,6 +1411,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           await navigator.share({ files: [file] });
           const deliveredAt = new Date().toISOString();
           lsPatch(portal, { souvenir_delivered_at: deliveredAt });
+          avisarRegistroDeLaForma();
           setSouvenirDeliveredAt(deliveredAt);
           return;
         } catch {}
@@ -1415,6 +1419,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       downloadBlob(blob, filename);
       const deliveredAt = new Date().toISOString();
       lsPatch(portal, { souvenir_delivered_at: deliveredAt });
+      avisarRegistroDeLaForma();
       setSouvenirDeliveredAt(deliveredAt);
     } catch (err) {
       console.error('[ResonanceModal] No se pudo generar el coleccionable:', err);
@@ -1463,6 +1468,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       // Sin servidor no hay plazo: queda consentida y no disponible hasta que
       // el atajo «[dev] simular regreso» la abra.
       lsPatch(portal, { bitacora_consented: true, bitacora_available_at: null, bitacora_canal: canal });
+      avisarRegistroDeLaForma();
       writeGlobalConsent();
       writeGlobalConsentCanal(canal);
       setBitacoraConsented(true);
@@ -1485,6 +1491,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       const data = await res.json();
       if (data.ok) {
         lsPatch(portal, { bitacora_consented: true, bitacora_available_at: data.available_at, bitacora_canal: canal });
+        avisarRegistroDeLaForma();
         writeGlobalConsent();
         writeGlobalConsentCanal(canal);
         setBitacoraConsented(true);
@@ -2305,6 +2312,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   type="button"
                   onClick={() => {
                     lsPatch(portal, { bitacora_consented: true, bitacora_available_at: null });
+                    avisarRegistroDeLaForma();
                     writeGlobalConsent();
                     setBitacoraConsented(true);
                     setBitacoraAvailableAt(null);
