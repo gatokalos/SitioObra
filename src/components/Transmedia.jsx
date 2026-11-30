@@ -2069,7 +2069,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // voltea, «porque es la que está activa» y «ya ni se acuerde cuál era su
   // carta». El carril se asoma un poco a un lado y al otro y vuelve al centro,
   // para que se vean las orillas de las vecinas, sin sugerir cuál escoger.
-  const asomarLasVecinas = () => {
+  const asomarLasVecinas = (desdeId = null) => {
+    // La ola de encendido sale de la carta activa hacia las vecinas, como en
+    // el gran revelado; el reflejo arranca cuando termina (30 nov 2026).
+    if (desdeId) {
+      setOlaDeCuriosidad(desdeId);
+      window.setTimeout(() => setOlaDeCuriosidad(null), 2600);
+    }
     const pista = [...document.querySelectorAll('.carril-de-vitrinas')].find((e) => e.getBoundingClientRect().width > 0);
     if (!pista || pista.scrollWidth <= pista.clientWidth + 8) return;
     const origen = pista.scrollLeft;
@@ -2267,8 +2273,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // con una forma ya en camino lleva el nombre de su momento —el mismo de la
   // tarjeta— y abre directo lo que promete, sin pasar por el carril. Sin forma
   // en camino sigue «Forma parte del tuyo», que baja a las nueve.
+  // La forma terminada ya no es dueña del puente (30 nov 2026): no hay nada
+  // que hacer con ella en el segundo acto; el puente vuelve a ser el gran
+  // revelado del carril.
   const formaDelBotonDelCarril = () => {
-    for (const momento of ['regreso', 'memoria', 'espera']) {
+    for (const momento of ['regreso', 'espera']) {
       const forma = formats.find((f) => momentoDeLaForma(SHOWCASE_TO_PORTAL[f.id]) === momento);
       if (forma) return forma.id;
     }
@@ -2568,12 +2577,19 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // con la pregunta y el aviso, la bisagra, el velo del verso y la espera.
   // Textos del aviso y del botón: de Carlos (26 nov 2026); «En espera», de la
   // maqueta aprobada.
+  // Las vecinas abiertas (30 nov 2026): con pase, ya contestó una forma y
+  // ninguna está en curso. Las nueve a todo color, con su reflejo, parejas
+  // (sin el destaque de la recomendada ni el atenuado de .carril-vecina);
+  // la foto gris se funde con el retraso de la ola, como en el gran revelado
+  // (Carlos: «junto con el color de todas se revela el efecto del reflejo, y
+  // ahorita hay una desincronización»).
+  const vecinasAbiertas = enCarril && !isAuthenticated && hasBienvenidaPass && Boolean(formaContestadaId) && !formaEnCursoId;
   const curiosidadDeLaTarjeta = (format) => {
     const enEspera = vitrinaEnEspera(format.id);
-    if (!dosTiempos && !enEspera) return null;
+    if (!dosTiempos && !enEspera && !vecinasAbiertas) return null;
     const apagada = vitrinaApagada(format.id);
     const conAviso = apagada && avisoDeCuriosidadId === format.id;
-    const curiosa = dosTiempos && curiosidadGano;
+    const curiosa = (dosTiempos && curiosidadGano) || vecinasAbiertas;
     const encendiendose = Boolean(olaDeCuriosidad) && olaDeCuriosidad !== format.id;
     return {
       clase: [
@@ -2696,7 +2712,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                 sinArtefacto={!ARTEFACTO_EN_VENTANA.has(format.id)}
                 onMientrasTanto={() => revelarLaFicha(format.id)}
                 onIrALaMemoria={() => irALaMemoriaDesdeLaTarjeta(format.id)}
-                onVerLasOtrasFormas={asomarLasVecinas}
+                onVerLasOtrasFormas={() => asomarLasVecinas(format.id)}
                 onRequireLogin={() => setShowMobilePortalLogin(true)}
               />
             </motion.div>
@@ -7197,7 +7213,7 @@ const renderDramaFeaturedWork = () => (
                       {listaDelCarril.map((f) => (
                         <div
                           key={`${f.id}-${f.__copia}`}
-                          className={`carril-de-vitrinas__lugar ${copiasDelCarril === 3 && recommendedShowcaseId && f.id !== recommendedShowcaseId && !dosTiempos && !vitrinaEnEspera(f.id) ? 'carril-vecina' : ''}`}
+                          className={`carril-de-vitrinas__lugar ${copiasDelCarril === 3 && recommendedShowcaseId && f.id !== recommendedShowcaseId && !dosTiempos && !vitrinaEnEspera(f.id) && !vecinasAbiertas ? 'carril-vecina' : ''}`}
                         >
                           {vitrinaMovil(f, f.__copia)}
                         </div>
