@@ -1666,8 +1666,9 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     navigate(hash ? { pathname: '/', hash } : '/');
   }, [navigate, onBeforeNavigate]); // eslint-disable-line react-hooks/exhaustive-deps
   // «Ver las otras formas», segundo estado de la caja (30 nov 2026): en la
-  // tarjeta, la voltea y deja el carril; en la ficha, la cierra y baja al
-  // carril, donde las vecinas ya se abrieron.
+  // tarjeta, esta se queda abierta y el carril se asoma a los lados (Carlos:
+  // «la tarjeta activa, la que tiene hilar memoria, permanezca abierta»); en
+  // la ficha, la cierra y baja al carril, donde las vecinas ya se abrieron.
   const verLasOtrasFormas = () => {
     if (enLaTarjeta) { onVerLasOtrasFormas?.(); return; }
     irAlSitio('#transmedia');

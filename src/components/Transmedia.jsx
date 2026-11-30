@@ -2061,6 +2061,38 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setDorsoCerrado(true);
     try { window.sessionStorage.setItem(DORSO_CERRADO_KEY, '1'); } catch {}
   };
+  // «Ver las otras formas» (Carlos, 30 nov 2026): la tarjeta activa no se
+  // voltea, «porque es la que está activa» y «ya ni se acuerde cuál era su
+  // carta». El carril se asoma un poco a un lado y al otro y vuelve al centro,
+  // para que se vean las orillas de las vecinas, sin sugerir cuál escoger.
+  const asomarLasVecinas = () => {
+    const pista = [...document.querySelectorAll('.carril-de-vitrinas')].find((e) => e.getBoundingClientRect().width > 0);
+    if (!pista || pista.scrollWidth <= pista.clientWidth + 8) return;
+    const origen = pista.scrollLeft;
+    const vaiven = Math.min(56, Math.max(0, pista.scrollWidth - pista.clientWidth - origen), origen || 56);
+    const tramos = [
+      { hasta: origen + vaiven, dura: 260 },
+      { hasta: origen - vaiven, dura: 520 },
+      { hasta: origen, dura: 320 },
+    ];
+    const suave = (t) => (t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2);
+    const imanes = pista.style.scrollSnapType;
+    pista.style.scrollSnapType = 'none';
+    let i = 0;
+    let desde = origen;
+    let inicio = null;
+    const paso = (ahora) => {
+      if (inicio === null) inicio = ahora;
+      const { hasta, dura } = tramos[i];
+      const t = Math.min(1, (ahora - inicio) / dura);
+      pista.scrollLeft = desde + (hasta - desde) * suave(t);
+      if (t < 1) { window.requestAnimationFrame(paso); return; }
+      desde = hasta; inicio = null; i += 1;
+      if (i < tramos.length) window.requestAnimationFrame(paso);
+      else pista.style.scrollSnapType = imanes;
+    };
+    window.requestAnimationFrame(paso);
+  };
   // Del 13 al 14 nov 2026 esto fue solo de escritorio, a la espera de ver en
   // el simulador cómo queda el dorso con el teclado abierto.
   // Desde el 14 nov 2026 (Carlos) la promesa del giro también vale para quien
@@ -2613,7 +2645,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                 sinArtefacto={!ARTEFACTO_EN_VENTANA.has(format.id)}
                 onMientrasTanto={() => revelarLaFicha(format.id)}
                 onIrALaMemoria={() => irALaMemoriaDesdeLaTarjeta(format.id)}
-                onVerLasOtrasFormas={cerrarElDorso}
+                onVerLasOtrasFormas={asomarLasVecinas}
                 onRequireLogin={() => setShowMobilePortalLogin(true)}
               />
             </motion.div>

@@ -36,8 +36,8 @@ const TableroEnLaTarjeta = ({
   onVolver,
   onMientrasTanto,
   onIrALaMemoria,
-  // «Ver las otras formas» (30 nov 2026): la tarjeta se voltea y queda el
-  // carril, con las vecinas ya abiertas.
+  // «Ver las otras formas» (30 nov 2026): la tarjeta activa se queda abierta y
+  // el carril se asoma a los lados, para que se vean las vecinas ya abiertas.
   onVerLasOtrasFormas = null,
   onRequireLogin,
 }) => {
