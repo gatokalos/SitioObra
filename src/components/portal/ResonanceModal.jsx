@@ -788,6 +788,12 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // Bitácora individual — seguimiento diferido
   const { autoSubscribeIfPWA } = usePushSubscription();
   const [bitacoraConsented, setBitacoraConsented]     = useState(() => !!lsRead(portal).bitacora_consented || readGlobalConsent());
+  // Al dejar el número o llevarse el recuerdo, la galería abre las vitrinas
+  // «En espera» (Carlos, 30 nov 2026); se le avisa por este evento.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent('gatoencerrado:registro-de-la-forma'));
+  }, [bitacoraConsented, souvenirDeliveredAt]);
   const [bitacoraAvailableAt, setBitacoraAvailableAt] = useState(() => lsRead(portal).bitacora_available_at ?? null);
   const [bitacoraAvailabilityTick, setBitacoraAvailabilityTick] = useState(() => Date.now());
   const [bitacoraCompleted, setBitacoraCompleted]     = useState(() => !!lsRead(portal).bitacora_completed);

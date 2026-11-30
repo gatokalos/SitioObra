@@ -109,7 +109,7 @@ import useScrambleText from '@/hooks/useScrambleText';
 import MiniVersoCard from '@/components/transmedia/MiniVersoCard';
 import ShowcaseReactionInline from '@/components/transmedia/ShowcaseReactionInline';
 import CauseImpactAccordion from '@/components/transmedia/CauseImpactAccordion';
-import { momentoDeLaForma, readResonanceProgress, ROTULO_DEL_MOMENTO } from '@/lib/bitacoraShared';
+import { momentoDeLaForma, readGlobalConsent, readResonanceProgress, ROTULO_DEL_MOMENTO } from '@/lib/bitacoraShared';
 import { tomarElMomento, UMBRAL_EVENTO } from '@/lib/umbralDelRegreso';
 
 const MARIANA_GALLERY = [
@@ -2039,6 +2039,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   };
   // Vuelve a leer el registro del método cuando la tarjeta acaba de escribirlo.
   const [registroDeLaTarjetaTick, setRegistroDeLaTarjetaTick] = useState(0);
+  // La ficha avisa cuando la persona deja su número o se lleva el recuerdo:
+  // la galería vuelve a leer qué vitrinas esperan (30 nov 2026).
+  useEffect(() => {
+    const handler = () => setRegistroDeLaTarjetaTick((n) => n + 1);
+    window.addEventListener('gatoencerrado:registro-de-la-forma', handler);
+    return () => window.removeEventListener('gatoencerrado:registro-de-la-forma', handler);
+  }, []);
   // Desde la tarde del 13 nov 2026 (Carlos): quien llega del primer acto ya
   // trae la pregunta en su pase, así que la tarjeta no se la repite sobre la
   // imagen. Llega limpia, gira sola una vez y queda de dorso mientras no se
@@ -2096,8 +2103,26 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   );
   const dosTiempos = enCarril && Boolean(recommendedShowcaseId) && !formaContestadaId;
   const vitrinaApagada = (formatId) => dosTiempos && !curiosidadGano && formatId !== recommendedShowcaseId;
+  // Las vitrinas «En espera» se abren cuando la forma en curso llega a la caja
+  // de los tres días y la persona deja su número o se lleva el recuerdo: lo
+  // mismo que enciende «Hilar mi memoria» (Carlos, 30 nov 2026: «al habilitar
+  // el botón de Hilar mi memoria también se desbloqueen las vitrinas que dicen
+  // en espera»). Si empieza otra forma, las demás vuelven a esperar hasta que
+  // esa llegue al mismo punto («cuando esté activa una forma, las demás tienen
+  // que volver a bloquearse», 29 nov).
+  const formaEnCursoId = useMemo(
+    () => formats.find((f) => {
+      const portal = SHOWCASE_TO_PORTAL[f.id];
+      if (!portal) return false;
+      const { l1Done, l3Done, bitacoraDone, record } = readResonanceProgress(portal);
+      if (!l1Done || bitacoraDone) return false;
+      const abrio = l3Done && Boolean(record.bitacora_consented || record.souvenir_delivered_at || readGlobalConsent());
+      return !abrio;
+    })?.id ?? null,
+    [registroDeLaTarjetaTick, isAuthenticated, activeShowcase] // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const vitrinaEnEspera = (formatId) =>
-    enCarril && !isAuthenticated && hasBienvenidaPass && Boolean(formaContestadaId) && formatId !== formaContestadaId;
+    enCarril && !isAuthenticated && hasBienvenidaPass && Boolean(formaEnCursoId) && formatId !== formaEnCursoId;
   const encenderLasNueve = (formatId) => {
     // El gato suelta su recomendación: su carta vuelve al frente y ya no gira sola.
     giroSoloHechoRef.current = true;

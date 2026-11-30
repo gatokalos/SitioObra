@@ -41,7 +41,9 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   // La caja de «Entre bambalinas» en la tarjeta de la galería (15 nov 2026).
   // El título es la línea de la retención; el texto lo propuso Claude con las
   // frases que ya decía el gato, y Carlos pidió proponerlo: por revisar.
-  bambalinasCajaTexto: 'En tres días, una nueva pregunta volverá a buscarte. Deja tu número y yo te aviso.',
+  // 30 nov 2026 (Carlos): dejar el número o llevarse el recuerdo abre las
+  // vitrinas «En espera»; el texto lo dice. Copy de Claude, por revisar.
+  bambalinasCajaTexto: 'En tres días, una nueva pregunta volverá a buscarte. Deja tu número o llévate el recuerdo: con eso se abren las otras formas.',
   // El bloque de la espera en el vestíbulo (Carlos, 27 nov 2026): a las 10:40
   // Ana no sabía si iba a poder seguir en su celular, y el texto repetía el de
   // la tarjeta «Tres días». El enlace del WhatsApp la lleva de vuelta desde
