@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { abrirContacto } from '@/lib/contacto';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -1985,7 +1985,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setCarrilRevelado(true);
   };
   const cerrarLaMemoriaSola = () => {
-    if (conTodasLasTarjetasRef.current) {
+    if (conTodasLasTarjetasRef.current || !vecinasCerradas) {
       setSoloSuTarjetaId(null);
       try { window.sessionStorage.removeItem(SOLO_SU_TARJETA_KEY); } catch { /* sin almacenamiento */ }
     } else {
@@ -2159,6 +2159,16 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   );
   const vitrinaEnEspera = (formatId) =>
     enCarril && !isAuthenticated && hasBienvenidaPass && Boolean(formaEnCursoId) && formatId !== formaEnCursoId;
+  // La carta sola al volver del cuaderno (26 nov 2026) solo mientras las
+  // vecinas están cerradas; abiertas, se vuelve con las nueve (Carlos, 30 nov
+  // 2026: «Sí, hazlo así»). La marca guardada en la visita se quita en cuanto
+  // las vecinas se abren, también al recargar.
+  const vecinasCerradas = !isAuthenticated && hasBienvenidaPass && Boolean(formaEnCursoId);
+  useLayoutEffect(() => {
+    if (!soloSuTarjetaId || vecinasCerradas) return;
+    setSoloSuTarjetaId(null);
+    try { window.sessionStorage.removeItem(SOLO_SU_TARJETA_KEY); } catch { /* sin almacenamiento */ }
+  }, [soloSuTarjetaId, vecinasCerradas]); // eslint-disable-line react-hooks/exhaustive-deps
   const encenderLasNueve = (formatId) => {
     // El gato suelta su recomendación: su carta vuelve al frente y ya no gira sola.
     giroSoloHechoRef.current = true;
