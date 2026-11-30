@@ -676,7 +676,7 @@ const TitulosDeLaCaida = ({ portal, gradiente }) => {
   );
 };
 
-const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null }) => {
+const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null, onVerLasOtrasFormas = null }) => {
   const modalRef = useRef(null);
   const submitBtnRef = useRef(null);
   const { user, isDevAuth } = useAuth();
@@ -1665,6 +1665,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     }
     navigate(hash ? { pathname: '/', hash } : '/');
   }, [navigate, onBeforeNavigate]); // eslint-disable-line react-hooks/exhaustive-deps
+  // «Ver las otras formas», segundo estado de la caja (30 nov 2026): en la
+  // tarjeta, la voltea y deja el carril; en la ficha, la cierra y baja al
+  // carril, donde las vecinas ya se abrieron.
+  const verLasOtrasFormas = () => {
+    if (enLaTarjeta) { onVerLasOtrasFormas?.(); return; }
+    irAlSitio('#transmedia');
+  };
 
   const irAlActoFinal = useCallback(() => {
     if (!ultimaPregunta) return;
@@ -2232,24 +2239,33 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               {/* Desde la noche del 15 nov 2026 la caja es la única versión: también
                   dentro de la ficha, donde quedaban las tres filas viejas (Carlos:
                   «sigue teniendo la tabla vieja […] habría que cambiarlo también»). */}
-              {(
-                <motion.div variants={PIEZA_DE_CASCADA} custom={1} className="caja-de-bambalinas" data-caja-de-bambalinas>
+              {/* Dos estados (maqueta que Carlos trajo de otro hilo, 30 nov
+                  2026): primero, los tres días y el recordatorio; en cuanto
+                  deja el número o baja el recordatorio, «Mientras tanto…»:
+                  hilar la memoria o ver las otras formas, que ya se abrieron.
+                  Así en teléfono también se entera de que se abrieron, sin
+                  toast ni modal («ahí mismo en el copy»). La confirmación de
+                  WhatsApp solo si dejó número. */}
+              {(() => {
+                const mientrasTanto = !bitacoraCompleted && (bitacoraConsented || Boolean(souvenirDeliveredAt));
+                return (
+                <motion.div variants={PIEZA_DE_CASCADA} custom={1} className="caja-de-bambalinas" data-caja-de-bambalinas data-mientras-tanto={mientrasTanto ? '' : undefined}>
                   <div className="caja-de-bambalinas__cabecera">
                     <span className="caja-de-bambalinas__icono" aria-hidden="true"><CalendarDays size={22} /></span>
                     <div className="min-w-0">
-                      <p className="caja-de-bambalinas__ceja">Tres días</p>
-                      <p className="caja-de-bambalinas__titulo">Entre bambalinas</p>
+                      <p className="caja-de-bambalinas__ceja">{mientrasTanto ? 'Entre bambalinas' : 'Tres días'}</p>
+                      <p className="caja-de-bambalinas__titulo">{mientrasTanto ? dramaturgy.bambalinasMientrasTantoTitulo : 'Entre bambalinas'}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="caja-de-bambalinas__texto">{dramaturgy.closingLine} {dramaturgy.bambalinasCajaTexto}</p>
+                    <p className="caja-de-bambalinas__texto">{mientrasTanto ? dramaturgy.bambalinasMientrasTanto : dramaturgy.bambalinasCajaTexto}</p>
                   </div>
                   {bitacoraCompleted ? null : bitacoraConsented ? (
                     <p className="caja-de-bambalinas__hecho" data-aviso-hecho>
                       <Check size={15} aria-hidden="true" />
                       <span>{avisoDoneHint}</span>
                     </p>
-                  ) : (
+                  ) : mientrasTanto ? null : (
                     <form
                       className="caja-de-bambalinas__aviso"
                       onSubmit={(e) => { e.preventDefault(); if (phoneInput.trim().length >= 8) void handleBitacoraConsent('whatsapp', phoneInput.trim()); }}
@@ -2269,6 +2285,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       </button>
                     </form>
                   )}
+                  {mientrasTanto && !souvenirDeliveredAt ? null : (
                   <button
                     type="button"
                     onClick={handleDownloadSouvenir}
@@ -2277,8 +2294,9 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                     data-recuerdo-de-la-caja
                   >
                     {souvenirDeliveredAt ? <Check size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-                    {isSouvenirGenerating ? 'Preparando el recuerdo…' : souvenirDeliveredAt ? 'Recuerdo entregado' : dramaturgy.souvenirCta}
+                    {isSouvenirGenerating ? 'Preparando el recordatorio…' : souvenirDeliveredAt ? 'Recordatorio entregado' : dramaturgy.souvenirCta}
                   </button>
+                  )}
                   {/* «Hilar mi memoria» (Carlos, 24 nov 2026): primero la Memoria,
                       con la constelación; de ahí, «Explorar miniverso» lleva a
                       la ficha. En la tarjeta, la ficha se abre por el revés
@@ -2299,11 +2317,17 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                     {dramaturgy.bambalinasCta}
                     <span aria-hidden="true">→</span>
                   </button>
+                  {mientrasTanto ? (
+                    <button type="button" onClick={verLasOtrasFormas} className="caja-de-bambalinas__otras" data-ver-otras-formas>
+                      {dramaturgy.bambalinasOtrasFormas}
+                    </button>
+                  ) : null}
                   {!(bitacoraConsented || souvenirDeliveredAt || bitacoraCompleted) ? (
                     <p className="bambalinas-salida__pista">{dramaturgy.bambalinasCtaPista}</p>
                   ) : null}
                 </motion.div>
-              )}
+                );
+              })()}
 
               {!bitacoraCompleted && (
                 <div className="space-y-2 px-1">
@@ -2584,9 +2608,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                          la cabina para vivir en el bloque, como en la espera. */
                       avisoDeEspera={!bitacoraCompleted ? {
                         regreso: !!bitacoraAvailable,
-                        /* En teléfono la bandeja va mínima (Carlos, 27 nov
-                           2026): sin el renglón «La obra sigue en ti.». */
-                        titulo: esTelefono ? null : `${dramaturgy.closingLine.replace(/\.$/, '')}…`,
+                        /* Sin el renglón «La obra sigue en ti.»: esa frase es el
+                           botón del bloque, en teléfono y en escritorio (Carlos,
+                           30 nov 2026). */
+                        titulo: null,
                         /* Carlos, 27 nov 2026: ya no repite lo de la tarjeta
                            «Tres días»; dice si se puede seguir en el celular.
                            Hoy la caja solo pide WhatsApp; el correo queda para
@@ -2603,11 +2628,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                            refuerzo de antes: el número o el recuerdo. */
                         pista: bitacoraAvailable ? null : dramaturgy.pistaDeLasEsferas,
                         /* Maquetas de Carlos (27–28 nov 2026): la pista va al
-                           final, debajo de la salida, en teléfono y escritorio.
-                           En teléfono la salida dice «La obra sigue en ti…»; en
-                           escritorio sigue «Conoce este miniverso», porque el
-                           bloque ya trae ese renglón. */
-                        salida: esTelefono ? `${dramaturgy.closingLine.replace(/\.$/, '')}…` : null,
+                           final, debajo de la salida. La salida dice «La obra
+                           sigue en ti…» en teléfono y en escritorio (Carlos, 30
+                           nov 2026: «es un CTA que solo funciona en el recuadro
+                           morado del cuaderno […] como CTA de la forma que está
+                           en espera de la pregunta diferida»; antes escritorio
+                           decía «Conoce este miniverso»). */
+                        salida: `${dramaturgy.closingLine.replace(/\.$/, '')}…`,
                         pistaAlFinal: true,
                         telefono: bitacoraConsented || bitacoraAvailable ? null : {
                           valor: phoneInput,
@@ -2617,7 +2644,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                           boton: dramaturgy.bambalinasCajaAvisar,
                         },
                         recuerdo: l3Rec?.step3 && !souvenirDeliveredAt ? {
-                          titulo: isSouvenirGenerating ? 'Preparando el recuerdo…' : dramaturgy.souvenirCta,
+                          titulo: isSouvenirGenerating ? 'Preparando el recordatorio…' : dramaturgy.souvenirCta,
                           ocupado: isSouvenirGenerating,
                           onRecuerdo: handleDownloadSouvenir,
                         } : null,

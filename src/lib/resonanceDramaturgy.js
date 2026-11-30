@@ -41,9 +41,16 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   // La caja de «Entre bambalinas» en la tarjeta de la galería (15 nov 2026).
   // El título es la línea de la retención; el texto lo propuso Claude con las
   // frases que ya decía el gato, y Carlos pidió proponerlo: por revisar.
-  // 30 nov 2026 (Carlos): dejar el número o llevarse el recuerdo abre las
-  // vitrinas «En espera»; el texto lo dice. Copy de Claude, por revisar.
-  bambalinasCajaTexto: 'En tres días, una nueva pregunta volverá a buscarte. Deja tu número o llévate el recuerdo: con eso se abren las otras formas.',
+  // 30 nov 2026: la caja tiene dos estados (maqueta traída por Carlos de otro
+  // hilo). Primero, los tres días y el recordatorio; después de dejar el
+  // número o bajar el recordatorio, «Mientras tanto…»: hilar la memoria o
+  // ver las otras formas, que ya se abrieron. Sin «La obra sigue en ti», que
+  // es el botón del bloque de la espera en el cuaderno. Primer texto de
+  // Claude, por revisar; el segundo, de la maqueta.
+  bambalinasCajaTexto: 'En tres días vuelve una pregunta. Deja tu número y yo te aviso, o llévate el recordatorio.',
+  bambalinasMientrasTantoTitulo: 'Mientras tanto…',
+  bambalinasMientrasTanto: 'Tu próxima pregunta te espera en tres días. Por ahora, puedes elegir qué hacer con esta parte de la obra.',
+  bambalinasOtrasFormas: 'Ver las otras formas',
   // El bloque de la espera en el vestíbulo (Carlos, 27 nov 2026): a las 10:40
   // Ana no sabía si iba a poder seguir en su celular, y el texto repetía el de
   // la tarjeta «Tres días». El enlace del WhatsApp la lleva de vuelta desde
@@ -69,7 +76,8 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   avisoWhatsAppHint: 'Sin cuenta. Solo tu número, solo para esto.',
   returnBackNow: 'La pregunta ya volvió',
   returnBackNowHint: 'Puedes entrar a escena.',
-  souvenirCta: 'Llevarme el recuerdo',
+  // «No es un recuerdo, es un recordatorio» (Carlos, 30 nov 2026).
+  souvenirCta: 'Llevarme el recordatorio',
   souvenirHint: 'Tu consigna y la fecha en que la pregunta vuelve',
   // La tercera fila no manda a ningún lugar: dice que la casa está abierta
   // (Carlos, 22 oct 2026). Lo que la persona haga en la espera se registra,

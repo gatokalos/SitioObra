@@ -963,8 +963,8 @@ const Hero = () => {
 
     if (params.get('souvenir') === 'ok') {
       toast({
-        title: 'Souvenir descargado',
-        description: 'Tu recuerdo del pozo está listo en tu galería.',
+        title: 'Recordatorio descargado',
+        description: 'Tu recordatorio del pozo está listo en tu galería.',
         duration: 5000,
       });
       params.delete('souvenir');

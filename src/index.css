@@ -7797,6 +7797,22 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   filter: saturate(0.35);
   box-shadow: none;
 }
+/* «Ver las otras formas», la salida secundaria del segundo estado de la
+   caja (maqueta de Carlos, 30 nov 2026): pastilla delineada, bajo la
+   principal. */
+.caja-de-bambalinas__otras {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ede9fe;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.caja-de-bambalinas__otras:hover { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.07); }
 
 /* El aviso por teléfono dentro del globo del gato, en la Memoria de escritorio. */
 .globo-aviso {

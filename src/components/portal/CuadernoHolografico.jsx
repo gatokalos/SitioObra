@@ -802,7 +802,7 @@ function CompletedScenePanel({
       className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[0.62rem] text-slate-200/90 transition hover:border-white/30 hover:text-white disabled:opacity-50 lg:hidden"
     >
       <Download size={12} aria-hidden="true" />
-      {souvenirGenerando ? 'Preparando…' : 'Mi recuerdo'}
+      {souvenirGenerando ? 'Preparando…' : 'Mi recordatorio'}
     </button>
   ) : null;
 

@@ -2613,6 +2613,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                 sinArtefacto={!ARTEFACTO_EN_VENTANA.has(format.id)}
                 onMientrasTanto={() => revelarLaFicha(format.id)}
                 onIrALaMemoria={() => irALaMemoriaDesdeLaTarjeta(format.id)}
+                onVerLasOtrasFormas={cerrarElDorso}
                 onRequireLogin={() => setShowMobilePortalLogin(true)}
               />
             </motion.div>
