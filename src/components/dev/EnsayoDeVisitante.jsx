@@ -249,6 +249,23 @@ const EnsayoDeVisitante = () => {
     recargar('');
   };
 
+  // Atajos (Carlos, 30 nov 2026: «Ponme un botón para resetear el progreso
+  // local y otro bypass para que se detecte que ya completé la forma. No puedo
+  // trabajar si no puedo simular yo mismo a un usuario sin cuenta en local»).
+  // Borrar deja el navegador como el de un visitante nuevo: todo lo guardado
+  // por el sitio se va, menos «Entrar como» y el ajuste del teléfono.
+  const borrarElProgresoLocal = () => {
+    const conservar = new Set([DEV_AUTH_KEY, DORSO_MOVIL_KEY]);
+    try {
+      Object.keys(window.localStorage)
+        .filter((k) => (k.startsWith('gatoencerrado:') || k.startsWith('gx_')) && !conservar.has(k))
+        .forEach(quitar);
+      window.sessionStorage.clear();
+    } catch { /* sin almacenamiento */ }
+    window.scrollTo(0, 0);
+    recargar('');
+  };
+
   const etiqueta = modo === 'pase' ? 'visitante con pase' : modo === '1' ? 'cuenta de prueba' : 'sin ensayo';
   const chip = 'rounded-full border px-3 py-1 text-[0.68rem] transition';
 
@@ -297,6 +314,30 @@ const EnsayoDeVisitante = () => {
             />
             <span>En teléfono, el recorrido en la tarjeta (apagado, el teléfono abre el portal como antes).</span>
           </label>
+
+          <div className="space-y-1.5">
+            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-amber-200/80">Atajos</p>
+            <div className="flex flex-col gap-1">
+              <button
+                type="button"
+                data-ensayo-borrar
+                onClick={borrarElProgresoLocal}
+                className="flex flex-col rounded-lg border border-rose-300/30 bg-rose-500/[0.06] px-2.5 py-1.5 text-left text-sm text-slate-100 transition hover:border-rose-300/60 hover:bg-rose-500/15"
+              >
+                <span className="leading-tight">Borrar el progreso local</span>
+                <span className="text-[0.64rem] leading-snug text-slate-400">Como un visitante nuevo, sin cuenta: se borra todo lo que el sitio guardó en este navegador y recarga. Conserva «Entrar como».</span>
+              </button>
+              <button
+                type="button"
+                data-ensayo-completada
+                onClick={() => saltar('memoria')}
+                className="flex flex-col rounded-lg border border-emerald-300/30 bg-emerald-500/[0.06] px-2.5 py-1.5 text-left text-sm text-slate-100 transition hover:border-emerald-300/60 hover:bg-emerald-500/15"
+              >
+                <span className="leading-tight">Forma completada</span>
+                <span className="text-[0.64rem] leading-snug text-slate-400">La forma elegida arriba queda terminada (regreso y Memoria contestados) y baja a Las nueve formas.</span>
+              </button>
+            </div>
+          </div>
 
           <div className="space-y-1.5">
             <p className="text-[0.6rem] uppercase tracking-[0.3em] text-amber-200/80">Saltar a</p>
