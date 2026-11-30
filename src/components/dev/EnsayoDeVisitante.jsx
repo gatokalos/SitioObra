@@ -252,8 +252,11 @@ const EnsayoDeVisitante = () => {
   // Atajos (Carlos, 30 nov 2026: «Ponme un botón para resetear el progreso
   // local y otro bypass para que se detecte que ya completé la forma. No puedo
   // trabajar si no puedo simular yo mismo a un usuario sin cuenta en local»).
-  // Borrar deja el navegador como el de un visitante nuevo: todo lo guardado
-  // por el sitio se va, menos «Entrar como» y el ajuste del teléfono.
+  // Borrar deja el navegador como el de un visitante que acaba de salir del
+  // Primer acto: todo lo guardado por el sitio se va, menos «Entrar como» y el
+  // ajuste del teléfono, y queda el pase con la forma recomendada del
+  // selector (Carlos, 30 nov 2026: «necesito que por lo menos haya una forma
+  // recomendada»).
   const borrarElProgresoLocal = () => {
     const conservar = new Set([DEV_AUTH_KEY, DORSO_MOVIL_KEY]);
     try {
@@ -262,6 +265,11 @@ const EnsayoDeVisitante = () => {
         .forEach(quitar);
       window.sessionStorage.clear();
     } catch { /* sin almacenamiento */ }
+    poner(DEV_AUTH_KEY, modo === '1' ? '1' : 'pase');
+    poner(FORMA_KEY, forma.showcase);
+    poner('gatoencerrado:bienvenida-completed', '1');
+    poner('gatoencerrado:transmedia-unlocked:v1', '1');
+    poner('gatoencerrado:oraculo-recommended-showcase', forma.showcase);
     window.scrollTo(0, 0);
     recargar('');
   };
@@ -325,7 +333,7 @@ const EnsayoDeVisitante = () => {
                 className="flex flex-col rounded-lg border border-rose-300/30 bg-rose-500/[0.06] px-2.5 py-1.5 text-left text-sm text-slate-100 transition hover:border-rose-300/60 hover:bg-rose-500/15"
               >
                 <span className="leading-tight">Borrar el progreso local</span>
-                <span className="text-[0.64rem] leading-snug text-slate-400">Como un visitante nuevo, sin cuenta: se borra todo lo que el sitio guardó en este navegador y recarga. Conserva «Entrar como».</span>
+                <span className="text-[0.64rem] leading-snug text-slate-400">Como quien acaba de salir del Primer acto, sin cuenta: se borra todo lo que el sitio guardó en este navegador, queda el pase con la forma recomendada de arriba, y recarga.</span>
               </button>
               <button
                 type="button"
