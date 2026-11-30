@@ -9743,3 +9743,51 @@ header.fixed {
    mínimo de tres renglones): la bandeja queda mínima y la esfera elegida solo
    muerde su orilla, sin tapar el texto (Carlos, 27 nov 2026). */
 .bandeja-de-vidrio [data-espera-desplegada] .memoria-descripcion { min-height: 0; }
+
+/* ── La ficha se vuelve tablero (Carlos, 30 nov 2026) ──
+   Desde «Improvisa una respuesta» la ficha se limpia: la cabecera con el
+   emblema, el título del recuadro y el video de la obra de origen se apagan;
+   el emblema vive solo en la puerta. Cada cuadrante toma un paso del método. */
+[data-cabecera-de-la-ficha], .ficha-duda-titulo, [data-obra-neutra] { transition: opacity 0.6s ease, filter 0.6s ease; }
+[data-metodo-en-la-ficha] [data-cabecera-de-la-ficha],
+[data-metodo-en-la-ficha] .ficha-duda-titulo { opacity: 0; pointer-events: none; }
+[data-metodo-en-la-ficha] [data-obra-neutra] { opacity: 0.18; filter: saturate(0.2); pointer-events: none; }
+[data-metodo-en-la-ficha] [data-pulse-reaction] { display: none; }
+/* El campo es el de La Réplica (tu-texto__campo): oscuro, no el blanco del
+   dorso (Carlos, 30 nov 2026). */
+.metodo-ficha__campo { min-height: 9rem; }
+.metodo-ficha__campo--rastro { opacity: 0.6; border-style: dashed; font-style: italic; color: #f1e9ff; }
+.metodo-ficha__bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(196, 181, 253, 0.25);
+  background: linear-gradient(90deg, rgba(42, 23, 72, 0.9), rgba(30, 18, 56, 0.9));
+  padding: 0.9rem 1.2rem;
+}
+.metodo-ficha__puerta { flex-direction: row; align-items: center; gap: 1.2rem; padding: 1rem 1.4rem; }
+.metodo-ficha__emblema {
+  flex: none;
+  display: block;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: #000;
+}
+.metodo-ficha__emblema img { width: 100%; height: 100%; object-fit: cover; }
+.metodo-ficha__emblema--encendido { border-color: rgba(94, 234, 212, 0.8); box-shadow: 0 0 2rem rgba(45, 212, 191, 0.45); }
+.metodo-ficha__chip--elegido { border-color: rgba(94, 234, 212, 0.8); background: rgba(94, 234, 212, 0.12); color: #fff; }
+.metodo-ficha__chips--hecho .metodo-ficha__chip:not(.metodo-ficha__chip--elegido) { opacity: 0.35; }
+.metodo-ficha__fila {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.5rem 0.7rem;
+}
+.metodo-ficha__fila--curso { border-color: rgba(255, 255, 255, 0.35); }

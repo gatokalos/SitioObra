@@ -66,6 +66,7 @@ import RelatedReadingTooltipButton from '@/components/portal/RelatedReadingToolt
 import MiniverseIconBadge from '@/components/transmedia/MiniverseIconBadge';
 import VitranaQuestionReveal from '@/components/portal/VitranaQuestionReveal';
 import { fichaEnPasado } from '@/lib/fichaEnPasado';
+import { useMetodoEnLaFicha, CampoDeLaIntuicion, FirmaOPuerta, RecuadroDelMetodo, LoQueFalta } from '@/components/transmedia/MetodoEnLaFicha';
 import { leerCarril } from '@/lib/carril';
 import BotonDeRetorno from '@/components/transmedia/BotonDeRetorno';
 import MemoriaSola from '@/components/transmedia/MemoriaSola';
@@ -936,8 +937,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // vestíbulo sideral (Carlos, 26 nov 2026). Se llena más abajo, cuando ya
   // existen la ficha y la Memoria.
   const abrirElCuadernoDesdeLaFichaRef = useRef(null);
+  // La ficha como tablero (30 nov 2026): en escritorio, «Improvisa una
+  // respuesta» ya no abre la pantalla vieja del método; la ficha se
+  // transforma cuadrante a cuadrante (MetodoEnLaFicha.jsx).
+  const empezarElMetodoEnLaFichaRef = useRef(null);
   const handleAnswerResonance = useCallback((openResonance) => {
     if (abrirElCuadernoDesdeLaFichaRef.current?.()) return;
+    if (empezarElMetodoEnLaFichaRef.current?.()) return;
     // La resonancia colectiva es del invitado también: dentro de su vitrina
     // recomendada responde sin cuenta, y el regreso a los tres días igual. La
     // sesión no es la puerta de la obra; es la puerta para cruzar a las otras
@@ -1930,6 +1936,48 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     miniversoSonoro: () => handleSonoroEnter(),
     oraculo: () => handleOpenOraculo(),
   };
+  const metodo = useMetodoEnLaFicha({
+    showcase: activeShowcase,
+    portal: SHOWCASE_TO_PORTAL[activeShowcase] ?? null,
+    question: VITRANA_QUESTION_BY_SHOWCASE[activeShowcase] ?? null,
+    isDevAuth,
+    userId: user?.id ?? null,
+    esEscritorio: !isVitrinaCarouselViewport,
+  });
+  empezarElMetodoEnLaFichaRef.current = () => {
+    const portal = SHOWCASE_TO_PORTAL[activeShowcase];
+    if (!portal || isVitrinaCarouselViewport) return false;
+    if (readResonanceProgress(portal).l1Done) return false;
+    return metodo.empezar();
+  };
+  // «Habitar la forma» desde la puerta: el artefacto, como desde la tarjeta.
+  const habitarDesdeLaFicha = () => {
+    const portal = SHOWCASE_TO_PORTAL[activeShowcase];
+    if (!portal) return;
+    marcarEscenaAbierta(portal);
+    if (ABRIR_ARTEFACTO_POR_VITRINA[activeShowcase]) {
+      ABRIR_ARTEFACTO_POR_VITRINA[activeShowcase]();
+      return;
+    }
+    marcarEscenaSinGesto(portal);
+    metodo.refrescar();
+  };
+  // Al avanzar el método, la ficha relee el registro; y mientras el método
+  // está en la ficha, el video de la obra de origen queda en neutro.
+  useEffect(() => { refreshActivePortalL1(); }, [metodo.paso]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const raiz = showcaseRef.current;
+    if (!raiz) return undefined;
+    const obras = [...raiz.querySelectorAll('p')]
+      .filter((e) => e.textContent.trim() === 'Obra de origen')
+      .map((e) => e.closest('.rounded-2xl'))
+      .filter(Boolean);
+    obras.forEach((o) => {
+      if (metodo.activo) { o.setAttribute('data-obra-neutra', ''); o.querySelectorAll('video').forEach((v) => v.pause()); }
+      else { o.removeAttribute('data-obra-neutra'); o.querySelectorAll('video').forEach((v) => v.play().catch(() => {})); }
+    });
+    return undefined;
+  }, [metodo.activo, activeShowcase]);
   const [tarjetaGirandoId, setTarjetaGirandoId] = useState(null);
   const [tarjetaGiradaId, setTarjetaGiradaId] = useState(null);
   const [artefactoPendienteId, setArtefactoPendienteId] = useState(null);
@@ -3145,6 +3193,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   }, [activeShowcase, fetchPublicComments, publicContributions]);
 
 const rendernotaAutoral = () => {
+  // La ficha como tablero (30 nov 2026): donde estaba el verso, lo que falta.
+  if (metodo.activo) return <LoQueFalta metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} />;
   if (!activeDefinition?.notaAutoral) return null;
 
   const activeId = activeDefinition.id ?? activeShowcase;
@@ -5711,6 +5761,7 @@ const renderDramaFeaturedWork = () => (
             />
             <motion.div
               ref={showcaseRef}
+              data-metodo-en-la-ficha={metodo.activo ? metodo.paso : undefined}
               className="relative z-10 my-10 w-[calc(100vw-2.5rem)] max-w-6xl lg:max-h-[88vh] rounded-[28px] border border-white/15 bg-slate-950/55 backdrop-blur-2xl shadow-[0_35px_120px_rgba(0,0,0,0.65)] flex flex-col"
               initial={fichaDesdeElVestibulo ? false : { scale: 0.96, opacity: 0, y: 18 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -5748,7 +5799,7 @@ const renderDramaFeaturedWork = () => (
                 <div className="grid gap-10 p-6 sm:p-8 lg:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                   <div className="space-y-6">
                     <div className="flex items-start justify-between gap-4">
-                      <div className="flex min-w-0 items-center gap-4">
+                      <div className="flex min-w-0 items-center gap-4" data-cabecera-de-la-ficha>
                         <MiniverseIconBadge formatId={activeShowcase} />
                         <div className="min-w-0 space-y-3">
                           <p className={`text-xs uppercase tracking-[0.4em] ${SHOWCASE_EYEBROW_COLOR[activeShowcase] ?? 'text-slate-400/70'}`}>#Miniversos</p>
@@ -5770,6 +5821,9 @@ const renderDramaFeaturedWork = () => (
                         </button>
                       </div>
                     </div>
+                    {metodo.activo ? (
+                      <CampoDeLaIntuicion metodo={metodo} />
+                    ) : (
                     <div className="space-y-4 text-lg text-slate-200/85 leading-relaxed font-light">
                       {activeDefinition.introNode ?? <p>{activeDefinition.intro}</p>}
                       {activeDefinition.narrative?.map((paragraph, index) => (
@@ -5778,7 +5832,10 @@ const renderDramaFeaturedWork = () => (
                         </p>
                       ))}
                     </div>
-                    {renderDeviceInfoDesktop('AL ENTRAR EN ESCENA…')}
+                    )}
+                    {metodo.activo ? (
+                      <FirmaOPuerta metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} />
+                    ) : renderDeviceInfoDesktop('AL ENTRAR EN ESCENA…')}
                     <div className="hidden lg:block">
                       {activeDefinition.type === 'movement-ritual' ? (
                         <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-4 space-y-3">
@@ -5840,13 +5897,14 @@ const renderDramaFeaturedWork = () => (
                     {activeDefinition.type === 'tragedia' ? (
                       <>
                         <div className="mb-1">
-                          <h4 className="font-display text-2xl question-heading-voice">Lo que deja la duda
+                          <h4 className="font-display text-2xl question-heading-voice ficha-duda-titulo">Lo que deja la duda
                           </h4>
                         </div>
                         <VitranaQuestionReveal
                           question={activePortalL1Done ? (buildL1Acknowledgment('obra', activePortalL2Answer) ?? LEVEL2_QUESTIONS['obra']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversos']) : VITRANA_QUESTION_BY_SHOWCASE['miniversos']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="obra"
                           l2Done={activePortalL2Done}
@@ -5882,13 +5940,14 @@ const renderDramaFeaturedWork = () => (
                     ) : activeShowcase === 'miniversoNovela' ? (
                       <>
                         <div className="mb-1">
-                          <h4 className="font-display text-2xl question-heading-voice">Lo que deja la duda
+                          <h4 className="font-display text-2xl question-heading-voice ficha-duda-titulo">Lo que deja la duda
                           </h4>
                         </div>
                         <VitranaQuestionReveal
                           question={activePortalL1Done ? (buildL1Acknowledgment('literatura', activePortalL2Answer) ?? LEVEL2_QUESTIONS['literatura']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversoNovela']) : VITRANA_QUESTION_BY_SHOWCASE['miniversoNovela']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="literatura"
                           l2Done={activePortalL2Done}
@@ -5922,13 +5981,14 @@ const renderDramaFeaturedWork = () => (
                     ) : activeShowcase === 'lataza' ? (
                       <>
                         <div className="mb-1">
-                          <h4 className="font-display text-2xl question-heading-voice">Lo que deja la duda
+                          <h4 className="font-display text-2xl question-heading-voice ficha-duda-titulo">Lo que deja la duda
                           </h4>
                         </div>
                         <VitranaQuestionReveal
                           question={activePortalL1Done ? (buildL1Acknowledgment('artesanias', activePortalL2Answer) ?? LEVEL2_QUESTIONS['artesanias']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['lataza']) : VITRANA_QUESTION_BY_SHOWCASE['lataza']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="artesanias"
                           l2Done={activePortalL2Done}
@@ -5962,13 +6022,14 @@ const renderDramaFeaturedWork = () => (
                     ) : activeShowcase === 'miniversoGrafico' ? (
                       <>
                         <div className="mb-1">
-                          <h4 className="font-display text-2xl question-heading-voice">Lo que deja la duda
+                          <h4 className="font-display text-2xl question-heading-voice ficha-duda-titulo">Lo que deja la duda
                           </h4>
                         </div>
                         <VitranaQuestionReveal
                           question={activePortalL1Done ? (buildL1Acknowledgment('grafico', activePortalL2Answer) ?? LEVEL2_QUESTIONS['grafico']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversoGrafico']) : VITRANA_QUESTION_BY_SHOWCASE['miniversoGrafico']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="grafico"
                           l2Done={activePortalL2Done}
@@ -6003,13 +6064,14 @@ const renderDramaFeaturedWork = () => (
                     ) : activeShowcase === 'copycats' ? (
                       <>
                         <div className="mb-1">
-                          <h4 className="font-display text-2xl question-heading-voice">Lo que deja la duda
+                          <h4 className="font-display text-2xl question-heading-voice ficha-duda-titulo">Lo que deja la duda
                           </h4>
                         </div>
                         <VitranaQuestionReveal
                           question={activePortalL1Done ? (buildL1Acknowledgment('cine', activePortalL2Answer) ?? LEVEL2_QUESTIONS['cine']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['cine']) : VITRANA_QUESTION_BY_SHOWCASE['cine']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="cine"
                           l2Done={activePortalL2Done}
@@ -6043,13 +6105,14 @@ const renderDramaFeaturedWork = () => (
                     ) : activeShowcase === 'miniversoSonoro' ? (
                       <>
                         <div className="mb-1">
-                          <h4 className="font-display text-2xl question-heading-voice">Lo que deja la duda
+                          <h4 className="font-display text-2xl question-heading-voice ficha-duda-titulo">Lo que deja la duda
                           </h4>
                         </div>
                         <VitranaQuestionReveal
                           question={activePortalL1Done ? (buildL1Acknowledgment('sonoridades', activePortalL2Answer) ?? LEVEL2_QUESTIONS['sonoridades']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversoSonoro']) : VITRANA_QUESTION_BY_SHOWCASE['miniversoSonoro']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="sonoridades"
                           l2Done={activePortalL2Done}
@@ -6083,13 +6146,14 @@ const renderDramaFeaturedWork = () => (
                     ) : activeShowcase === 'miniversoMovimiento' ? (
                       <>
                         <div className="mb-1">
-                          <h4 className="font-display text-2xl question-heading-voice">Lo que deja la duda
+                          <h4 className="font-display text-2xl question-heading-voice ficha-duda-titulo">Lo que deja la duda
                           </h4>
                         </div>
                         <VitranaQuestionReveal
                           question={activePortalL1Done ? (buildL1Acknowledgment('movimiento', activePortalL2Answer) ?? LEVEL2_QUESTIONS['movimiento']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversoMovimiento']) : VITRANA_QUESTION_BY_SHOWCASE['miniversoMovimiento']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="movimiento"
                           l2Done={activePortalL2Done}
@@ -6123,13 +6187,14 @@ const renderDramaFeaturedWork = () => (
                     ) : activeShowcase === 'apps' ? (
                       <>
                         <div className="mb-1">
-                          <h4 className="font-display text-2xl question-heading-voice">Lo que deja la duda
+                          <h4 className="font-display text-2xl question-heading-voice ficha-duda-titulo">Lo que deja la duda
                           </h4>
                         </div>
                         <VitranaQuestionReveal
                           question={activePortalL1Done ? (buildL1Acknowledgment('juegos', activePortalL2Answer) ?? LEVEL2_QUESTIONS['juegos']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['apps']) : VITRANA_QUESTION_BY_SHOWCASE['apps']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="juegos"
                           l2Done={activePortalL2Done}
@@ -6163,13 +6228,14 @@ const renderDramaFeaturedWork = () => (
                     ) : activeShowcase === 'oraculo' ? (
                       <>
                         <div className="mb-1">
-                          <h4 className="font-display text-2xl question-heading-voice">Lo que deja la duda
+                          <h4 className="font-display text-2xl question-heading-voice ficha-duda-titulo">Lo que deja la duda
                           </h4>
                         </div>
                         <VitranaQuestionReveal
                           question={activePortalL1Done ? (buildL1Acknowledgment('oraculo', activePortalL2Answer) ?? LEVEL2_QUESTIONS['oraculo']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['oraculo']) : VITRANA_QUESTION_BY_SHOWCASE['oraculo']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="oraculo"
                           l2Done={activePortalL2Done}

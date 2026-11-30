@@ -22,6 +22,7 @@ const PulseReactionCard = ({
 
   return (
     <div
+      data-pulse-reaction
       className={`mt-4 rounded-[1.75rem] border border-white/10 bg-[radial-gradient(circle_at_88%_50%,rgba(124,58,237,0.18),transparent_32%),linear-gradient(135deg,rgba(0,0,0,0.42),rgba(12,8,20,0.38)_52%,rgba(88,10,56,0.24))] p-4 shadow-[0_18px_50px_rgba(0,0,0,0.28)] sm:p-5 ${className}`}
     >
       <div className="space-y-3">

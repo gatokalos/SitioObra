@@ -66,6 +66,8 @@ const VitranaQuestionReveal = ({
   bitacoraCompleted = false,
   showAction = true,
   enLaFicha = false,
+  // La ficha como tablero (30 nov 2026): en su lugar, el recuadro del método.
+  reemplazo = null,
 }) => {
   const [isRevealed, setIsRevealed] = useState(autoReveal);
   const portalGradient = PORTAL_GRADIENT[portal] ?? 'from-purple-400 via-fuchsia-500 to-rose-500';
@@ -176,6 +178,7 @@ const VitranaQuestionReveal = ({
   const porTocar = velado || (!vista && !oracularPhrase);
   const aLaVista = !velado && (isRevealed || Boolean(oracularPhrase) || Boolean(vista));
 
+  if (reemplazo) return reemplazo;
   return (
     <div className="flex flex-col gap-5">
       {label ? <p className="text-xs uppercase tracking-[0.35em] text-slate-400/70">{label}</p> : null}
