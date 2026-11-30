@@ -7826,6 +7826,26 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   transition: border-color 0.2s, background-color 0.2s;
 }
 .caja-de-bambalinas__otras:hover { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.07); }
+/* La bisagra canónica (Carlos, 30 nov 2026: «homogeneizar los botones
+   bisagra para que todos se vean como el canónico de outline»): el mismo
+   delineado de «Ver las otras formas» para el botón fijo de la bisagra, el
+   de la curiosidad y el de la vecina. Sobre la orilla de la tarjeta lleva un
+   fondo oscuro casi sólido, para no dejar ver la costura entre imagen y panel. */
+.bisagra-canonica {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(11, 10, 18, 0.88);
+  font-weight: 600;
+  color: #ede9fe;
+  box-shadow: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.bisagra-canonica:hover,
+.bisagra-canonica:focus-visible { border-color: rgba(255, 255, 255, 0.55); background: rgba(30, 26, 44, 0.95); }
 
 /* El aviso por teléfono dentro del globo del gato, en la Memoria de escritorio. */
 .globo-aviso {
@@ -8853,14 +8873,15 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   min-height: 2.5rem;
   padding: 0.68rem 1.35rem;
   border-radius: 999px;
-  border: 1.4px solid rgba(207, 198, 228, 0.9);
-  background: #0b0a12;
-  box-shadow: 0 0 22px rgba(168, 123, 214, 0.35), 0 0 0 1px rgba(201, 160, 240, 0.12);
+  /* El mismo delineado que .bisagra-canonica (30 nov 2026). */
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(11, 10, 18, 0.88);
+  box-shadow: none;
   font-family: 'Inter', sans-serif;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.12;
-  color: rgba(248, 250, 252, 0.95);
+  color: #ede9fe;
   white-space: nowrap;
   cursor: pointer;
   opacity: 0;
@@ -8890,8 +8911,9 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 .vitrina-con-aviso .vitrina-bisagra__boton:hover,
 .vitrina-con-aviso .vitrina-bisagra__boton:focus-visible {
   outline: none;
-  border-color: #e6def6;
-  box-shadow: 0 0 30px rgba(168, 123, 214, 0.55), 0 0 0 1px rgba(201, 160, 240, 0.2);
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(30, 26, 44, 0.95);
+  box-shadow: none;
 }
 
 /* Los botones de siempre de la tarjeta («Improvisa una respuesta») también
@@ -8904,11 +8926,6 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   top: 0;
   white-space: nowrap;
   transform: translate(-50%, -50%);
-  background-color: #491b55 !important;
-}
-.vitrina-bisagra__fija:hover,
-.vitrina-bisagra__fija:focus-visible {
-  background-color: #672476 !important;
 }
 
 /* El glow: en el tiempo 2, el hover de escritorio. */
