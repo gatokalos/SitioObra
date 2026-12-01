@@ -17,8 +17,8 @@ import useScrambleText from '@/hooks/useScrambleText';
 // Conserva el id #next-show para los enlaces del Programa de mano.
 // «Bajar el telón…» en vez de «El aplauso…» (Carlos, 23 nov 2026): la parte
 // fija dice lo mismo que el Programa de mano; la segunda línea sigue siendo suya.
-const TITLE_FIRST_LINE = 'Bajar el telón…';
-const TITLE_SECOND_LINE = '¿decirnos adiós?';
+const TITLE_FIRST_LINE = 'Bajar el telón:';
+const TITLE_SECOND_LINE = '¿y después?';
 const TITLE = `${TITLE_FIRST_LINE} ${TITLE_SECOND_LINE}`;
 
 const NextShow = () => {

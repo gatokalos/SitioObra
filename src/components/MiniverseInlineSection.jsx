@@ -274,7 +274,7 @@ const MiniverseInlineSection = () => {
                 <span aria-hidden="true" className="titulo-perlado absolute inset-0">{titleDisplay}</span>
               </h3>
               <p className="text-slate-100/80 leading-relaxed mb-8 max-w-xl mx-auto font-light">
-                Echa un vistazo a lo que hace posible este universo: <br></br>
+                Antes de irte, echa un vistazo a lo que hace posible este universo: <br></br>
                 cómo se expande, qué hay para habitar <br></br>y de qué forma tu presencia lo impulsa.
               </p>
               <Button
