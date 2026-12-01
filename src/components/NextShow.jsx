@@ -1,6 +1,7 @@
 import React, { useCallback, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { DoorOpen } from 'lucide-react';
 import useScrambleText from '@/hooks/useScrambleText';
 
 // El aplauso (antes Caída del telón; Carlos, 23 nov 2026): la tercera escena
@@ -9,7 +10,8 @@ import useScrambleText from '@/hooks/useScrambleText';
 // ancla). Cada botón abre algo ahí mismo:
 // - «Cómo empezó» (antes «Visitar archivo») revela «El origen» (con las temporadas como
 //   última tarjeta) y sus créditos, y baja a ella;
-// - «Antes de irte» revela la taquilla.
+// - «La Salida» (antes «Antes de irte»; Carlos, 30 nov 2026), con una puerta
+//   abierta como icono, revela la taquilla.
 // El título y el copy son de Carlos; el nombre puede cambiar. El emblema,
 // «El anillo que vuelve al punto», contiene a la vez despedida y origen.
 // Conserva el id #next-show para los enlaces del Programa de mano.
@@ -101,7 +103,8 @@ const NextShow = () => {
                 onClick={handleOpenSystemPreview}
                 className="ge-chip-action ge-mobile-cta-width ge-chip-action--secondary"
               >
-                Antes de irte
+                <DoorOpen className="h-4 w-4" aria-hidden="true" />
+                La Salida
               </Button>
             </div>
           </div>
