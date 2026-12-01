@@ -5792,6 +5792,7 @@ const renderDramaFeaturedWork = () => (
             />
             <motion.div
               ref={showcaseRef}
+              data-ficha-del-miniverso
               data-metodo-en-la-ficha={metodo.activo ? metodo.paso : undefined}
               data-metodo-con-autor={conAutor ? '' : undefined}
               className="relative z-10 my-10 w-[calc(100vw-2.5rem)] max-w-6xl lg:max-h-[88vh] rounded-[28px] border border-white/15 bg-slate-950/55 backdrop-blur-2xl shadow-[0_35px_120px_rgba(0,0,0,0.65)] flex flex-col"
