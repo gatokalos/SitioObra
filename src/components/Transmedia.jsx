@@ -2258,8 +2258,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     })?.id ?? null,
     [registroDeLaTarjetaTick, registroDeLaForma, isAuthenticated, activeShowcase] // eslint-disable-line react-hooks/exhaustive-deps
   );
+  // La forma concluida nunca «espera»: dice que ya forma parte de la obra
+  // aunque otra esté en curso (30 nov 2026, noche, revisión en teléfono).
   const vitrinaEnEspera = (formatId) =>
-    enCarril && !isAuthenticated && hasBienvenidaPass && Boolean(formaEnCursoId) && formatId !== formaEnCursoId;
+    enCarril && !isAuthenticated && hasBienvenidaPass && Boolean(formaEnCursoId) && formatId !== formaEnCursoId && !formaCumplida(formatId);
   // La carta sola al volver del cuaderno (26 nov 2026) solo mientras las
   // vecinas están cerradas; abiertas, se vuelve con las nueve (Carlos, 30 nov
   // 2026: «Sí, hazlo así»). La marca guardada en la visita se quita en cuanto
@@ -6997,7 +6999,11 @@ const renderDramaFeaturedWork = () => (
                         // Lo que la tarjeta haría (abrir el regreso, la ficha
                         // o girar para seguir); si es girar, la tarjeta tiene
                         // que estar a la vista: se baja a ella y gira.
-                        if (laTarjetaTieneDorso(formaDelBoton)) saltarALaTarjeta(formaDelBoton);
+                        // Si el botón promete el cuaderno o el regreso, abre eso
+                        // (30 nov 2026, noche: «Hilar mi memoria» giraba la tarjeta
+                        // al dorso y había que tocar otra vez); girar, solo cuando
+                        // la tarjeta de verdad va a girar.
+                        if (laTarjetaTieneDorso(formaDelBoton) && !memoriaListaEnLaTarjeta(formaDelBoton) && !elRegresoYaVolvio(formaDelBoton)) saltarALaTarjeta(formaDelBoton);
                         else entrarPorLaTarjeta(formaDelBoton);
                         return;
                       }
