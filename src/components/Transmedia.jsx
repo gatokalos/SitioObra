@@ -1257,9 +1257,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // isVitrinaCarouselViewport (no isMobileViewport): tiene que coincidir con
       // el breakpoint del CSS que decide qué tarjeta está en pantalla (lg:hidden,
       // 1024px), o el toque actualiza un estado que la tarjeta visible no escucha.
+      // Con pase, una forma ya contestada es suya aunque no sea la recomendada
+      // (30 nov 2026, noche: El drama empezado desde el cuaderno decía «Entra
+      // en escena» y mandaba al aviso de login en vez de abrir su ficha).
+      const yaContestada = Boolean(SHOWCASE_TO_PORTAL[formatId]) && readResonanceProgress(SHOWCASE_TO_PORTAL[formatId]).l1Done;
       if (isVitrinaCarouselViewport && !isAuthenticated) {
         const hasBienvenida = safeGetItem('gatoencerrado:bienvenida-completed') === '1';
-        const hasUnlockedAccess = formatId === recommendedShowcaseId;
+        const hasUnlockedAccess = formatId === recommendedShowcaseId || yaContestada;
         if (hasBienvenida && hasUnlockedAccess) {
           if (navigateToMobilePortalIfReady(formatId)) return;
         }
@@ -1271,7 +1275,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // with GAT. Everyone else sees the login CTA.
       if (!isVitrinaCarouselViewport && !isAuthenticated) {
         const hasBienvenida = safeGetItem('gatoencerrado:bienvenida-completed') === '1';
-        const hasUnlockedAccess = formatId === recommendedShowcaseId;
+        const hasUnlockedAccess = formatId === recommendedShowcaseId || yaContestada;
         if (!(hasBienvenida && hasUnlockedAccess)) {
           registrarVitrinaBloqueada(formatId, { recomendada: recommendedShowcaseId, pantalla: 'escritorio' });
           setDesktopVitranaRevealId((prev) => (prev === formatId ? null : formatId));
