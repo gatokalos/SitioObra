@@ -9821,7 +9821,7 @@ header.fixed {
   background: linear-gradient(90deg, rgba(42, 23, 72, 0.9), rgba(30, 18, 56, 0.9));
   padding: 0.9rem 1.2rem;
 }
-.metodo-ficha__puerta { flex-direction: row; align-items: center; gap: 1.2rem; padding: 1rem 1.4rem; }
+.metodo-ficha__puerta { flex-direction: row; align-items: flex-start; gap: 1.2rem; padding: 1rem 1.4rem; }
 .metodo-ficha__emblema {
   flex: none;
   display: block;
@@ -9855,7 +9855,7 @@ header.fixed {
 [data-obra-con-autor] > :not([data-autor-en-la-obra]) { opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
 [data-autor-en-la-obra] { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 1.25rem; overflow: auto; background: #07050d; }
 [data-autor-en-la-obra] > * { width: 100%; max-width: 30rem; }
-.metodo-ficha__puerta-toggle { background: none; border: 0; padding: 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(221, 214, 254, 0.85); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.metodo-ficha__puerta-toggle { background: none; border: 0; padding: 0.2rem; margin-top: 0.2rem; cursor: pointer; flex: none; }
 .metodo-ficha__puerta-prosa { font-size: 0.9rem; line-height: 1.55; color: rgba(226, 232, 240, 0.9); }
 .metodo-ficha__emblema--hecho::after { content: "✓"; position: absolute; right: -0.2rem; bottom: -0.2rem; width: 1.4rem; height: 1.4rem; border-radius: 999px; background: #fff; color: #0b0912; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .metodo-ficha__emblema { position: relative; overflow: visible; }

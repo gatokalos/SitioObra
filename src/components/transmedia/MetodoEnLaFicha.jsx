@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, Flame, Sparkles, BookOpen } from 'lucide-react';
+import { Eye, Flame, Sparkles, BookOpen, ChevronDown } from 'lucide-react';
 import {
   LEVEL2_QUESTIONS,
   PORTAL_GRADIENT,
@@ -195,7 +195,7 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null, onHabitar = null })
           transition={{ duration: 0.5 }}
         >
           {hecha ? (
-            <span className="metodo-ficha__emblema metodo-ficha__emblema--encendido metodo-ficha__emblema--hecho" aria-hidden="true">
+            <span className="metodo-ficha__emblema metodo-ficha__emblema--encendido metodo-ficha__emblema--hecho" aria-hidden="true" data-emblema-de-la-ficha>
               {PORTAL_EMBLEM_URL[portal] ? <img src={PORTAL_EMBLEM_URL[portal]} alt="" /> : null}
             </span>
           ) : (
@@ -203,13 +203,13 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null, onHabitar = null })
                de pista (Carlos, 30 nov 2026). Si la puerta acaba de abrirse,
                llega después del pulso de arriba. */
             <button type="button" onClick={onHabitar} className="metodo-ficha__puerta-boton" data-metodo-habitar aria-label="Habitar la forma">
-              <span className={`metodo-ficha__emblema metodo-ficha__emblema--encendido metodo-ficha__emblema--respira${metodo.puertaRecienAbierta ? ' metodo-ficha__emblema--llega' : ''}`} aria-hidden="true">
+              <span className={`metodo-ficha__emblema metodo-ficha__emblema--encendido metodo-ficha__emblema--respira${metodo.puertaRecienAbierta ? ' metodo-ficha__emblema--llega' : ''}`} aria-hidden="true" data-emblema-de-la-ficha>
                 {PORTAL_EMBLEM_URL[portal] ? <img src={PORTAL_EMBLEM_URL[portal]} alt="" /> : null}
               </span>
               <span className="metodo-ficha__entra">Entra</span>
             </button>
           )}
-          <div className="min-w-0 space-y-1">
+          <div className="min-w-0 flex-1 space-y-1">
             {hecha ? (
               <>
                 <p className="text-[0.62rem] uppercase tracking-[0.3em] text-purple-200/80">Gesto hecho · la obra te dejó esto</p>
@@ -223,15 +223,15 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null, onHabitar = null })
                 {dramaturgia.entranceDesc ? <p className="text-sm leading-relaxed text-slate-300/80">{dramaturgia.entranceDesc}</p> : null}
               </>
             )}
-            {prosa ? (
-              <>
-                <button type="button" onClick={() => setAbierta((v) => !v)} aria-expanded={abierta} className="metodo-ficha__puerta-toggle mt-1" data-metodo-puerta-toggle>
-                  {abierta ? 'Cerrar' : 'Al entrar en escena…'}
-                </button>
-                {abierta ? <p className="metodo-ficha__puerta-prosa mt-1">{prosa}</p> : null}
-              </>
-            ) : null}
+            {prosa && abierta ? <p className="metodo-ficha__puerta-prosa mt-2">{prosa}</p> : null}
           </div>
+          {/* El chevron de los bloques de la ficha, sin verbo repetido (Carlos,
+              30 nov 2026: «mira cuántas veces se repite el verbo»). */}
+          {prosa ? (
+            <button type="button" onClick={() => setAbierta((v) => !v)} aria-expanded={abierta} aria-label={abierta ? 'Cerrar' : 'Leer más'} className="metodo-ficha__puerta-toggle self-start" data-metodo-puerta-toggle>
+              <ChevronDown size={18} className={`text-purple-200 transition ${abierta ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+          ) : null}
         </motion.div>
       ) : (
         <motion.div

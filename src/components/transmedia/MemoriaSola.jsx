@@ -79,7 +79,9 @@ export default function MemoriaSola({
     setViaje({ src, desde: caja ? { left: caja.left, top: caja.top, width: caja.width } : null, hasta: null });
     let intentos = 0;
     const buscar = () => {
-      const destino = document.querySelector('[data-emblema-de-la-ficha]');
+      // El primero que se vea: con el método en la ficha, el emblema de arriba
+      // se escondió y vive en la puerta (30 nov 2026); la esfera llega ahí.
+      const destino = [...document.querySelectorAll('[data-emblema-de-la-ficha]')].find((e) => e.getBoundingClientRect().width > 0);
       const r = destino?.getBoundingClientRect();
       if (r && r.width > 0) {
         setViaje((v) => (v ? { ...v, hasta: { left: r.left, top: r.top, width: r.width } } : v));
