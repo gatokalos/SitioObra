@@ -367,16 +367,47 @@ body {
   color: rgba(226, 232, 240, 0.92);
 }
 
-/* Las escenas cumplidas (30 nov 2026, noche): las nueve esferas de la obra,
-   encendidas y con palomita las terminadas, apagadas las demás. Solo se ven;
-   no son botones. Van en la entrada de La Réplica, en el lugar de las
-   comillas, y al fondo del pozo, compactas, encima de «Ahora te toca…». */
+/* Las escenas cumplidas (30 nov y 1 dic 2026): en su propio contenedor, con
+   la palomita encima, las nueve esferas de la obra, encendidas y con palomita
+   las terminadas, apagadas las demás. Dentro, «Ahora te toca…» y, en el pozo,
+   «Empezar otra forma». La misma pieza y del mismo tamaño al fondo del pozo y
+   en la entrada de La Réplica. */
 .escenas-cumplidas {
+  position: relative;
+  width: min(100%, 36rem);
+  margin: 1.3rem auto 0;
+  padding: 2.1rem 1.4rem 1.5rem;
+  border: 1px solid rgba(196, 181, 253, 0.3);
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(16, 11, 28, 0.74), rgba(5, 5, 12, 0.88));
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  text-align: center;
+  pointer-events: auto;
+}
+.escenas-cumplidas__sello {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  border: 2px solid rgba(196, 181, 253, 0.75);
+  background: #0d0a16;
+  color: #f5f3ff;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.35s ease;
+}
+.escenas-cumplidas__contenido {
   display: grid;
   justify-items: center;
-  gap: 0.85rem;
-  width: 100%;
-  margin-bottom: 1.6rem;
+  gap: 1rem;
+  transition: opacity 0.35s ease;
 }
 .escenas-cumplidas__ceja {
   margin: 0;
@@ -384,7 +415,7 @@ body {
   line-height: 1;
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: rgba(148, 163, 184, 0.72);
+  color: rgba(203, 213, 225, 0.8);
 }
 .escenas-cumplidas__lista {
   margin: 0;
@@ -393,16 +424,9 @@ body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.9rem 1.2rem;
-  /* Las nueve caben en una fila en escritorio; en teléfono, tres por fila. */
-  max-width: 56rem;
+  gap: 0.6rem;
 }
-.escenas-cumplidas__forma {
-  display: grid;
-  justify-items: center;
-  gap: 0.45rem;
-  width: 4.6rem;
-}
+.escenas-cumplidas__forma { display: block; }
 .escenas-cumplidas__esfera {
   position: relative;
   display: block;
@@ -419,29 +443,80 @@ body {
   border-radius: 999px;
   object-fit: cover;
 }
-.escenas-cumplidas__nombre {
-  font-size: 0.7rem;
-  line-height: 1.25;
-  text-align: center;
-  color: rgba(203, 213, 225, 0.85);
-}
 /* Las que faltan: apagadas, sin candado ni contador. */
 .escenas-cumplidas__forma--pendiente .escenas-cumplidas__esfera {
   opacity: 0.3;
   filter: grayscale(1);
   box-shadow: none;
 }
-.escenas-cumplidas__forma--pendiente .escenas-cumplidas__nombre { opacity: 0.4; }
-/* Compacta, al fondo del pozo: sin nombres, en una fila. */
-.escenas-cumplidas--compacta { gap: 0.7rem; margin-bottom: 0.4rem; }
-.escenas-cumplidas--compacta .escenas-cumplidas__lista { gap: 0.55rem; }
-.escenas-cumplidas--compacta .escenas-cumplidas__forma { width: auto; }
-.escenas-cumplidas--compacta .escenas-cumplidas__esfera { width: 2.45rem; height: 2.45rem; }
+.escenas-cumplidas .provoca-share-cta { width: min(100%, 22rem); }
+/* «Empezar otra forma», debajo, pequeño; al tocar «Ahora te toca…» se pliega
+   sin dejar hueco, para que el contenedor mida lo mismo que en el sitio. */
+.escenas-cumplidas__salidas {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+.escenas-cumplidas__otra {
+  overflow: hidden;
+  max-height: 3rem;
+  margin-top: 0.55rem;
+  transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.35s ease;
+}
+/* Al tocar «Ahora te toca…» en el sitio: se va el contenido y queda la caja,
+   que viaja hasta el bloque de la réplica. */
+.escenas-cumplidas--se-va .escenas-cumplidas__contenido,
+.escenas-cumplidas--se-va .escenas-cumplidas__sello { opacity: 0; }
 @media (max-width: 420px) {
   /* En teléfono no caben las nueve en una fila: cinco y cuatro, centradas. */
-  .escenas-cumplidas--compacta .escenas-cumplidas__lista { gap: 0.5rem; max-width: calc(5 * 2.3rem + 4 * 0.5rem); }
-  .escenas-cumplidas--compacta .escenas-cumplidas__esfera { width: 2.3rem; height: 2.3rem; }
+  .escenas-cumplidas { padding: 2rem 1rem 1.3rem; }
+  .escenas-cumplidas__lista { gap: 0.5rem; max-width: calc(5 * 2.6rem + 4 * 0.5rem); }
+  .escenas-cumplidas__esfera { width: 2.6rem; height: 2.6rem; }
 }
+
+/* La caja que viaja del contenedor de las escenas al bloque de la réplica. */
+.replica-fantasma {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  border: 1px solid rgba(196, 181, 253, 0.3);
+  background: linear-gradient(165deg, rgba(16, 11, 28, 0.74), rgba(5, 5, 12, 0.88));
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.45);
+}
+
+/* El fondo del pozo como entrada de La Réplica (1 dic 2026): a pantalla
+   completa sobre el gato, con la cabecera y la entrada en el mismo lugar que
+   en el sitio. «escenas»: la cabecera guarda su lugar sin verse. «contexto»:
+   el gato se oscurece, se pliega «Empezar otra forma» y la cabecera aparece
+   con el efecto del telón. «copia»: la misma composición, quieta, dentro del
+   telón que pasa al sitio. */
+.pozo-replica {
+  position: fixed;
+  inset: 0;
+  z-index: 305;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pozo-replica::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #03070b;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+.pozo-replica > .container { position: relative; }
+.pozo-replica[data-fase="escenas"] .provoca-stage-intro { visibility: hidden; }
+.pozo-replica[data-fase="contexto"]::before { opacity: 0.85; }
+.pozo-replica[data-fase="contexto"] .provoca-stage-intro { animation: telon-cabecera-llega 1.1s ease 0.35s both; }
+.pozo-replica[data-fase="contexto"] .escenas-cumplidas__otra,
+.pozo-replica[data-fase="copia"] .escenas-cumplidas__otra { max-height: 0; opacity: 0; margin-top: 0; }
+.pozo-replica[data-fase="contexto"] .escenas-cumplidas,
+.pozo-replica[data-fase="copia"] .escenas-cumplidas { pointer-events: none; }
+.pozo-replica[data-fase="copia"]::before { display: none; }
+/* En la ficha (rutas viejas del pozo), el contenedor solo. */
+.pozo-entrada-en-la-ficha .escenas-cumplidas { margin-top: 1.4rem; }
 
 /* Al llegar del pozo, La Réplica en foco: el recuadro de las voces de los
    demás no se ve hasta que la persona deja la suya (30 nov 2026, noche). Se
@@ -9354,6 +9429,12 @@ header.fixed {
 .telon-del-pozo__cabecera { position: fixed; margin: 0; animation: telon-cabecera-llega 1.1s ease both; }
 @keyframes telon-cabecera-llega { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: blur(0); } }
 .telon-del-pozo--fuera .telon-del-pozo__noche { opacity: 0; }
+/* Desde la entrada del pozo: el gato ya está tenue y la composición quieta;
+   al llegar el sitio, todo se retira a la vez. */
+.telon-del-pozo__gato--tenue { animation: none; opacity: 0.15; }
+.telon-del-pozo__composicion { transition: opacity 0.6s ease; }
+.telon-del-pozo--se-retira .telon-del-pozo__noche { opacity: 0; transition: opacity 0.6s ease; }
+.telon-del-pozo--se-retira .telon-del-pozo__composicion { opacity: 0; }
 .telon-del-pozo--fuera .telon-del-pozo__cabecera { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
   .telon-del-pozo__gato, .telon-del-pozo__cabecera { animation-duration: 0.01s; animation-delay: 0s; }
@@ -9794,14 +9875,7 @@ header.fixed {
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 .pozo-memoria__otra:hover, .pozo-memoria__otra:focus-visible { border-color: rgba(94, 234, 212, 0.8); color: #fff; background: rgba(94, 234, 212, 0.08); }
-/* El fondo del pozo como entrada del tercer acto (30 nov 2026, noche):
-   escenas, «Ahora te toca…» y, debajo, pequeño, «Empezar otra forma». */
-.pozo-memoria .pozo-memoria__salidas.pozo-memoria__salidas--escenas {
-  display: grid;
-  justify-items: center;
-  gap: 0.7rem;
-}
-.pozo-memoria__salidas--escenas > .ge-chip-action { width: 100%; max-width: 22rem; }
+/* «Empezar otra forma», pequeño (30 nov 2026, noche). */
 .pozo-memoria__otra.pozo-memoria__otra--pequena {
   min-height: 0;
   padding: 0.3rem 0.8rem;

@@ -4,7 +4,7 @@ import CuadernoHolografico from './CuadernoHolografico';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Bell, BookOpen, CalendarDays, Check, ChevronDown, Compass, Download, Eye, FastForward, Flame, Lock, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react';
-import { bajarElTelonHaciaLaReplica } from '@/lib/telonDelPozo';
+import { bajarElTelonHaciaLaReplica, marcarTelonHaciaLaReplica, pasarDelPozoALaReplica } from '@/lib/telonDelPozo';
 import { supabase } from '@/lib/supabaseClient';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -2039,8 +2039,11 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // Del pozo se pasa directo al acto final (Carlos, 14 nov 2026: «nos vamos a
   // saltar esos pasos de globo de texto dentro del pozo»): la palabra elegida
   // y la respuesta tentativa viajan a La Réplica igual que antes.
-  const pasarDelPozoAlActoFinal = (carga, { conTelon = false, desdeLaCabina = false } = {}) => {
+  const pasarDelPozoAlActoFinal = (carga, { conTelon = false, desdeLaCabina = false, desdeLaEntrada = false } = {}) => {
     if (!carga?.texto) return;
+    // Antes de escribir el borrador: con el telón de la entrada en curso, La
+    // Réplica no abre el bloque al recibirlo; espera su transformación.
+    if (conTelon && desdeLaEntrada) marcarTelonHaciaLaReplica();
     lsPatch(portal, { ultima_pregunta_abierta: true });
     setUltimaPreguntaVista(true);
     const termino = carga.termino ?? null;
@@ -2051,6 +2054,15 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       huella: { anonId: carga.anonId, sessionId: carga.sessionId, campo: carga.campo, original: carga.original },
       termino,
     });
+    if (conTelon && desdeLaEntrada) {
+      // Desde la entrada del pozo (1 dic 2026): la cabecera ya apareció encima
+      // de las escenas. El telón conserva esa composición tal cual mientras el
+      // sitio llega debajo, a la misma altura, y luego se retira: el
+      // contenedor se transforma en el bloque.
+      pasarDelPozoALaReplica({ fondo: GATO_DEL_POZO_URL });
+      window.setTimeout(() => irAlSitio('#provoca'), 120);
+      return;
+    }
     if (conTelon) {
       // El gato de neón se va, la cabecera de La Réplica se compone al fondo
       // del pozo y el sitio aparece debajo, ya en esa sección (26 nov 2026).
@@ -3682,12 +3694,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               <LoQueQuedo
                 key={portal}
                 enElPozo
+                comoEntrada={!ultimaPreguntaOpen}
                 gradiente={PORTAL_GRADIENT[portal]}
                 portal={portal}
                 entry={CATALOG.find((f) => f.key === portal)}
                 late={!ultimaPreguntaVista}
                 regresoRecien={regresoRecien}
-                onUltimaPregunta={(carga) => pasarDelPozoAlActoFinal(carga, { conTelon: true })}
+                onUltimaPregunta={(carga, extra) => pasarDelPozoAlActoFinal(carga, { conTelon: true, ...extra })}
                 onPedirPalabra={pedirPalabraDesdeElPozo}
                 onGoToSite={irAlSitio}
                 /* «Empezar otra forma» baja a las vitrinas, no al cuaderno

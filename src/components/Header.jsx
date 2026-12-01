@@ -35,6 +35,7 @@ import { leerCarril } from '@/lib/carril';
 import { apagarPantallita, encenderPantallita } from '@/lib/pantallita';
 import FormasDelProtagonista from '@/components/FormasDelProtagonista';
 import { writePendingContinuation } from '@/lib/pendingContinuation';
+import { irALaReplica } from '@/lib/llegadaALaReplica';
 
 // El Programa de mano va en la barra de arriba en escritorio con mouse y en
 // las tabletas grandes acostadas (desde 1024 px de ancho la fila cabe sin
@@ -915,6 +916,8 @@ const Header = ({
       abrirContacto();
       return;
     }
+    // La Réplica llega siempre a la misma altura (1 dic 2026).
+    if (href === '#provoca' && irALaReplica()) return;
     const element = document.querySelector(href);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });

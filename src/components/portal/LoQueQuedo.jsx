@@ -9,12 +9,15 @@
 // quedó se lee después de las preguntas del regreso (D-34), y lo dice el gato.
 // «Retirar lo que escribí» vive en La Réplica (D-38), no aquí.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, BookOpen, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
 import EscenasCumplidas from '@/components/acto-final/EscenasCumplidas';
+import CabeceraDeLaReplica from '@/components/acto-final/CabeceraDeLaReplica';
+import { llegadaDeLaReplica } from '@/lib/llegadaALaReplica';
 
 const OBRA_API_URL = (import.meta.env.VITE_OBRA_API_URL ?? 'https://api.gatoencerrado.ai').replace(/\/+$/, '');
 
@@ -257,7 +260,12 @@ const momentosDe = (sesion, termino, nombreForma = 'la obra', { recien = false }
 // la constelación y va al panel derecho, sobre el gato del fondo del pozo, como
 // una tarjeta de vidrio: las siete palabras de la obra a la vista y el botón
 // dorado. De ahí se pasa directo al acto final, sin los globos del gato.
-const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = false, enElPozo = false, gradiente = 'from-emerald-400 via-teal-500 to-cyan-500', onUltimaPregunta, onPedirPalabra, onGoToSite, onEmpezarOtraForma = null }) => {
+const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = false, enElPozo = false, gradiente = 'from-emerald-400 via-teal-500 to-cyan-500', onUltimaPregunta, onPedirPalabra, onGoToSite, onEmpezarOtraForma = null, comoEntrada = false }) => {
+  // El fondo del pozo como entrada de La Réplica (Carlos, 1 dic 2026): las
+  // escenas, en su contenedor, a la altura donde quedan en el sitio; al tocar
+  // «Ahora te toca…» se oscurece el gato y la cabecera aparece encima, donde
+  // se queda. «escenas» → «contexto» → el telón pasa al sitio.
+  const [faseDelPozo, setFaseDelPozo] = useState('escenas');
   const { isDevAuth } = useAuth();
   const anonId = useMemo(() => ensureAnonId(), []);
   const [sessions, setSessions] = useState(null);
@@ -446,44 +454,74 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
         </span>
       </span>
     );
-    return (
-      <section className={`bloque-forma bloque-forma--pozo tarjeta-del-pozo${!replicaPublicada && sesion && (palabraElegida || onPedirPalabra) ? ' pozo-memoria' : ''}`} data-bloque-en-el-pozo={portal}>
-        {!replicaPublicada && sesion && (palabraElegida || onPedirPalabra) ? (
-          /* Al fondo del pozo quedan solo las dos salidas (Carlos, 29 nov
-             2026: «ya que lleguemos al fondo del pozo, solo dejamos los
-             botones»): las cuatro fases, la Memoria incluida, pasan durante
-             la caída con lo que la persona contestó. Antes (27 nov) las
-             cuatro fases se palomeaban aquí en renglones; el 28 nov la
-             Memoria quedaba aquí como ficha. Si aún no hay palabra, el
-             botón lleva al gato, que la pide. */
-          <>
-            {/* El fondo del pozo es la entrada del tercer acto (Carlos, 30 nov
-                2026, noche, el «mashup»): primero las escenas cumplidas y
-                «Ahora te toca…»; al tocarlo baja el telón y la ceja, el título
-                y la descripción de La Réplica se leen en su lugar, con el
-                efecto de siempre. «Ahora te toca…» toma el lugar de «Pasar al
-                acto final…» y «Empezar otra forma» se queda debajo, pequeño
-                (propuesta aceptada; los dos botones son del 29 nov). */}
-            <div className="pozo-memoria__salidas pozo-memoria__salidas--escenas">
-              <EscenasCumplidas compacta />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={palabraElegida ? pasarAlActoFinal : pedirPalabra}
-                disabled={!palabra || cargando || !propuesta}
-                className="ge-chip-action ge-mobile-cta-width ge-chip-action--primary ge-chip-action--bisagra"
-                data-ahora-te-toca
-              >
-                Ahora te toca…
-              </Button>
-              {onEmpezarOtraForma ? (
-                <button type="button" onClick={onEmpezarOtraForma} className="pozo-memoria__otra pozo-memoria__otra--pequena" data-empezar-otra-forma>
-                  Empezar otra forma
-                </button>
-              ) : null}
+    // Al fondo del pozo quedan las escenas cumplidas y las dos salidas
+    // (Carlos, 29 y 30 nov 2026): «Ahora te toca…», que toma el lugar de
+    // «Pasar al acto final…», y, debajo, pequeño, «Empezar otra forma». Las
+    // cuatro fases, la Memoria incluida, pasan durante la caída. Si aún no hay
+    // palabra, el botón lleva al gato, que la pide.
+    if (!replicaPublicada && sesion && (palabraElegida || onPedirPalabra)) {
+      const entrarALaReplica = () => {
+        if (faseDelPozo !== 'escenas') return;
+        if (!palabraElegida) { pedirPalabra(); return; }
+        if (!sesion || !palabra) return;
+        if (!comoEntrada) { pasarAlActoFinal(); return; }
+        // Se va «Empezar otra forma», se oscurece el gato y la cabecera de La
+        // Réplica aparece encima, en su lugar; luego el telón pasa al sitio.
+        setFaseDelPozo('contexto');
+        const carga = cargaCon(termino);
+        window.setTimeout(() => onUltimaPregunta?.(carga, { desdeLaEntrada: true }), 1900);
+      };
+      const contenedor = (
+        <EscenasCumplidas siempre>
+          {/* Un solo renglón para las dos salidas: al plegarse «Empezar otra
+              forma» no queda separación y el contenedor mide lo mismo que en
+              el sitio. */}
+          <div className="escenas-cumplidas__salidas">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={entrarALaReplica}
+            disabled={!palabra || cargando || !propuesta}
+            className="ge-chip-action ge-mobile-cta-width provoca-share-cta ge-chip-action--primary ge-chip-action--bisagra"
+            data-ahora-te-toca
+          >
+            Ahora te toca…
+          </Button>
+          {onEmpezarOtraForma ? (
+            <div className="escenas-cumplidas__otra">
+              <button type="button" onClick={onEmpezarOtraForma} className="pozo-memoria__otra pozo-memoria__otra--pequena" data-empezar-otra-forma>
+                Empezar otra forma
+              </button>
             </div>
-          </>
-        ) : replicaPublicada ? (
+          ) : null}
+          </div>
+        </EscenasCumplidas>
+      );
+      if (!comoEntrada) return <div className="pozo-entrada-en-la-ficha" data-bloque-en-el-pozo={portal}>{contenedor}</div>;
+      // A pantalla completa, con la geometría de La Réplica en el sitio: la
+      // misma cabecera (escondida hasta el clic) y la misma entrada, con la
+      // cabecera a la altura a la que llega La Réplica.
+      const capa = (
+        <div
+          className="pozo-replica"
+          data-pozo-replica
+          data-bloque-en-el-pozo={portal}
+          data-fase={faseDelPozo}
+          style={{ paddingTop: `${llegadaDeLaReplica()}px` }}
+        >
+          <div className="container mx-auto px-6">
+            <CabeceraDeLaReplica />
+            <div className="provoca-stage-entry provoca-stage-entry--escenas">
+              {contenedor}
+            </div>
+          </div>
+        </div>
+      );
+      return typeof document !== 'undefined' ? createPortal(capa, document.body) : capa;
+    }
+    return (
+      <section className="bloque-forma bloque-forma--pozo tarjeta-del-pozo" data-bloque-en-el-pozo={portal}>
+        {replicaPublicada ? (
           <>
             <header className="tarjeta-del-pozo__cabecera">
               {nodoDeMemoria}

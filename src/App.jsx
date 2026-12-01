@@ -30,6 +30,7 @@ import {
   writeBeforeLeavingRevealedToSession,
   writeObraDestacadaRevealedToSession,
 } from '@/lib/heroActivation';
+import { irALaReplica, laReplicaEstaASuAltura } from '@/lib/llegadaALaReplica';
 
 const pageTitle = '#GatoEncerrado — La obra que ocurre en ti';
 const pageDescription =
@@ -426,6 +427,9 @@ const HashAnchorScroller = () => {
     const scrollToAnchor = () => {
       const target = document.getElementById(anchorId);
       if (!target) return false;
+      // La Réplica llega siempre a la misma altura, la del fondo del pozo
+      // (Carlos, 1 dic 2026).
+      if (anchorId === 'provoca' && irALaReplica()) return true;
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return true;
     };
@@ -452,6 +456,10 @@ const HashAnchorScroller = () => {
         }
         const target = document.getElementById(anchorId);
         if (!target) return;
+        if (anchorId === 'provoca') {
+          if (!laReplicaEstaASuAltura(8)) irALaReplica();
+          return;
+        }
         const { top } = target.getBoundingClientRect();
         if (Math.abs(top) > 80) {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });

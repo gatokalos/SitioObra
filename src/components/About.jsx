@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -33,6 +33,15 @@ import {
 } from '@/lib/misReplicas';
 import TuTexto from '@/components/acto-final/TuTexto';
 import EscenasCumplidas, { hayEscenasCumplidas, leerEscenasCumplidas } from '@/components/acto-final/EscenasCumplidas';
+import CabeceraDeLaReplica from '@/components/acto-final/CabeceraDeLaReplica';
+
+// Mientras el telón del pozo pasa a La Réplica, el sitio se queda en la
+// entrada (las escenas y «Ahora te toca…») aunque llegue el borrador: el
+// telón avisa cuándo transformar el contenedor en el bloque (1 dic 2026).
+const TELON_HACIA_LA_REPLICA_KEY = 'gatoencerrado:telon-hacia-la-replica';
+const telonEnCurso = () => {
+  try { return window.sessionStorage.getItem(TELON_HACIA_LA_REPLICA_KEY) === '1'; } catch { return false; }
+};
 
 const FEATURED_WORK_MEDIUM = { Icon: Drama, label: 'Teatro' };
 
@@ -220,7 +229,17 @@ export const ProvocaSection = () => {
   const [isObraInfoOpen, setIsObraInfoOpen] = useState(false);
   // En escritorio nace abierto, salvo con escenas cumplidas: entonces primero
   // se ven ellas y «Ahora te toca…» (Carlos, 30 nov 2026, noche).
-  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(() => isProvocaDesktopViewport() && !hayEscenasCumplidas());
+  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(() => !telonEnCurso() && isProvocaDesktopViewport() && !hayEscenasCumplidas());
+  // La transformación del contenedor de las escenas en el bloque de la
+  // réplica (Carlos, 1 dic 2026: «se desvanecen las escenas, y el bloque
+  // pareciera que se transforma en este otro bloque. Y se revelan los
+  // elementos»): primero se va el contenido del contenedor; luego una caja
+  // con su piel viaja del contenedor al bloque, y el bloque aparece.
+  const escenarioRef = useRef(null);
+  const contenedorDeEscenasRef = useRef(null);
+  const [escenasSeVan, setEscenasSeVan] = useState(false);
+  const [fantasma, setFantasma] = useState(null);
+  const abriendoConTransformacionRef = useRef(false);
   const [voiceName, setVoiceName] = useState('');
   const [voiceRole, setVoiceRole] = useState('');
   const [voiceDraft, setVoiceDraft] = useState('');
@@ -348,6 +367,13 @@ export const ProvocaSection = () => {
 
   useEffect(() => {
     if (!isVoiceInputOpen || isProvocaDesktopViewport()) return undefined;
+    // Cuando el contenedor de las escenas se transforma en el bloque, la
+    // cabecera se queda a la vista, como en el cuadro 3 del guion de Carlos
+    // (1 dic 2026): la página no sube hasta la ficha.
+    if (abriendoConTransformacionRef.current) {
+      abriendoConTransformacionRef.current = false;
+      return undefined;
+    }
     // Espera al commit que retira hidden antes de medir y alinear la ficha.
     const frame = window.requestAnimationFrame(scrollToReplicaCard);
     return () => window.cancelAnimationFrame(frame);
@@ -359,7 +385,7 @@ export const ProvocaSection = () => {
     const openDesktopComposer = () => {
       // Con escenas cumplidas, primero se ven ellas y «Ahora te toca…», también
       // en escritorio (Carlos, 30 nov 2026, noche).
-      if (media.matches && !hayEscenasCumplidas()) setIsVoiceInputOpen(true);
+      if (media.matches && !hayEscenasCumplidas() && !telonEnCurso()) setIsVoiceInputOpen(true);
     };
     openDesktopComposer();
     if (media.addEventListener) {
@@ -619,7 +645,7 @@ export const ProvocaSection = () => {
       const hasDraft = parsed?.quote || parsed?.name || parsed?.role;
       const shouldAutoOpen =
         typeof window !== 'undefined' && decodeURIComponent(window.location.hash || '') === '#provoca';
-      if (hasDraft && shouldAutoOpen) {
+      if (hasDraft && shouldAutoOpen && !telonEnCurso()) {
         setIsVoiceInputOpen(true);
       }
     } catch {
@@ -636,6 +662,8 @@ export const ProvocaSection = () => {
       if (e.detail?.borradorId) setBorradorId(e.detail.borradorId);
       if (e.detail?.portal) setBorradorPortal(e.detail.portal);
       if (e.detail?.portal) setLlegoDelPozo(true);
+      // Con el telón del pozo en curso, el bloque espera su transformación.
+      if (telonEnCurso()) return;
       setIsVoiceInputOpen(true);
       if (isVoiceInputOpen || isProvocaDesktopViewport()) {
         window.requestAnimationFrame(() => {
@@ -1055,6 +1083,61 @@ export const ProvocaSection = () => {
     if (isSubmittingVoice) return;
     setIsVoiceInputOpen(true);
   }, [isSubmittingVoice]);
+  const abrirConTransformacion = useCallback(() => {
+    if (isSubmittingVoice) return;
+    const contenedor = contenedorDeEscenasRef.current;
+    const escenario = escenarioRef.current;
+    if (!contenedor || !escenario || prefersReducedMotion) {
+      setIsVoiceInputOpen(true);
+      return;
+    }
+    setEscenasSeVan(true);
+    window.setTimeout(() => {
+      const re = escenario.getBoundingClientRect();
+      const rc = contenedor.getBoundingClientRect();
+      setFantasma({
+        desde: { top: rc.top - re.top, left: rc.left - re.left, width: rc.width, height: rc.height, borderRadius: 18 },
+        hasta: null,
+        llego: false,
+      });
+      abriendoConTransformacionRef.current = true;
+      setIsVoiceInputOpen(true);
+      setEscenasSeVan(false);
+    }, 420);
+  }, [isSubmittingVoice, prefersReducedMotion]);
+  // Ya abierto el bloque (oculto), se mide a dónde viaja la caja.
+  useLayoutEffect(() => {
+    if (!fantasma || fantasma.hasta || !isVoiceInputOpen) return;
+    const escenario = escenarioRef.current;
+    const bloque = replicaCardRef.current;
+    if (!escenario || !bloque) { setFantasma(null); return; }
+    const re = escenario.getBoundingClientRect();
+    const rb = bloque.getBoundingClientRect();
+    setFantasma((f) => (f ? { ...f, hasta: { top: rb.top - re.top, left: rb.left - re.left, width: rb.width, height: rb.height, borderRadius: 13.6 } } : f));
+  }, [fantasma, isVoiceInputOpen]);
+  useEffect(() => {
+    if (!fantasma?.llego) return undefined;
+    const t = window.setTimeout(() => setFantasma(null), 520);
+    return () => window.clearTimeout(t);
+  }, [fantasma?.llego]);
+  const bloqueEnTransformacion = Boolean(fantasma && !fantasma.llego);
+  // El telón del pozo deja el sitio en la entrada y, ya a la vista, pide la
+  // transformación.
+  const abrirConTransformacionRef = useRef(abrirConTransformacion);
+  abrirConTransformacionRef.current = abrirConTransformacion;
+  useEffect(() => {
+    const aLaEntrada = () => { if (hayEscenasCumplidas()) setIsVoiceInputOpen(false); };
+    const desdeElPozo = () => {
+      if (!hayEscenasCumplidas()) { setIsVoiceInputOpen(true); return; }
+      abrirConTransformacionRef.current();
+    };
+    window.addEventListener('gatoencerrado:replica-a-la-entrada', aLaEntrada);
+    window.addEventListener('gatoencerrado:replica-desde-el-pozo', desdeElPozo);
+    return () => {
+      window.removeEventListener('gatoencerrado:replica-a-la-entrada', aLaEntrada);
+      window.removeEventListener('gatoencerrado:replica-desde-el-pozo', desdeElPozo);
+    };
+  }, []);
 
   // La réplica que se toca en «Tus réplicas» ocupa el recuadro de la derecha,
   // donde se escucha con la voz de la obra; el texto no se repite a la
@@ -1192,41 +1275,41 @@ export const ProvocaSection = () => {
       <section id="provoca" className={`provoca-continuum${isVoiceInputOpen ? '' : ' provoca-continuum--collapsed'}${conEscenas && !isVoiceInputOpen ? ' provoca-continuum--escenas' : ''} relative pt-20 pb-24 md:pt-24 lg:pt-28`}>
         <div className="container mx-auto px-6">
           <motion.div
+          ref={escenarioRef}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' }}
           viewport={{ once: true }}
           className="relative py-8 md:py-12"
         >
-          <header className="provoca-stage-intro">
-            <p className="provoca-stage-eyebrow">
-              ACTO FINAL
-            </p>
-            <h2
-              className="provoca-act-title provoca-act-title--section"
-              aria-label="La réplica"
-            >
-              {/* La É es la del alfabeto, no una tilde dibujada aparte: con la
-                  capa de texto del Hero (index.css), Safari y Chrome la trazan
-                  con el mismo contorno que las demás letras (12 nov 2026). */}
-              <span aria-hidden="true">LA RÉPLICA</span>
-            </h2>
-            <p className="provoca-stage-description">
-              Lo que traes también forma parte. Una emoción, una pregunta, algo que todavía no sabes nombrar.
-              <span className="hidden lg:inline"><br /><em>Ahora te toca</em>.</span>
-            </p>
-          </header>
+          <CabeceraDeLaReplica />
 
           <div className={`provoca-stage-entry${isVoiceInputOpen ? ' provoca-stage-entry--open' : ''}${conEscenas && !isVoiceInputOpen ? ' provoca-stage-entry--escenas' : ''}`}>
             {/* El adorno de las comillas se va con el botón cuando aparece la
                 réplica (Carlos, 26 nov 2026). Con escenas cumplidas, ellas
                 toman su lugar (30 nov 2026, noche). */}
-            {!isVoiceInputOpen && (conEscenas ? <EscenasCumplidas /> : (
+            {!isVoiceInputOpen && conEscenas ? (
+              <EscenasCumplidas ref={contenedorDeEscenasRef} className={escenasSeVan ? 'escenas-cumplidas--se-va' : ''}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={abrirConTransformacion}
+                  disabled={isSubmittingVoice || escenasSeVan}
+                  aria-controls="provoca-replica-card"
+                  aria-expanded={isVoiceInputOpen}
+                  className="ge-chip-action ge-mobile-cta-width provoca-share-cta ge-chip-action--primary ge-chip-action--bisagra"
+                  data-ahora-te-toca
+                >
+                  Ahora te toca…
+                </Button>
+              </EscenasCumplidas>
+            ) : null}
+            {!isVoiceInputOpen && !conEscenas ? (
               <div className="miniverse-inline-threshold" aria-hidden="true">
                 <span className="miniverse-inline-threshold__mark"><Quote size={28} strokeWidth={1.5} /></span>
               </div>
-            ))}
-            {!isVoiceInputOpen && <Button
+            ) : null}
+            {!isVoiceInputOpen && !conEscenas && <Button
               type="button"
               variant="outline"
               onClick={handleOpenReplica}
@@ -1238,6 +1321,16 @@ export const ProvocaSection = () => {
               Ahora te toca…
             </Button>}
           </div>
+          {fantasma?.hasta ? (
+            <motion.div
+              aria-hidden="true"
+              className="replica-fantasma"
+              initial={{ ...fantasma.desde, opacity: 1 }}
+              animate={{ ...fantasma.hasta, opacity: fantasma.llego ? 0 : 1 }}
+              transition={{ duration: fantasma.llego ? 0.45 : 0.7, ease: [0.65, 0, 0.35, 1] }}
+              onAnimationComplete={() => setFantasma((f) => (f && !f.llego ? { ...f, llego: true } : f))}
+            />
+          ) : null}
           <motion.div
             id="provoca-replica-card"
             ref={replicaCardRef}
@@ -1246,8 +1339,8 @@ export const ProvocaSection = () => {
             role="region"
             aria-label="Tu réplica y las voces del público"
             initial={false}
-            animate={{ opacity: isVoiceInputOpen ? 1 : 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.28 }}
+            animate={{ opacity: isVoiceInputOpen && !bloqueEnTransformacion ? 1 : 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : bloqueEnTransformacion || fantasma ? 0.5 : 0.28 }}
             className="provoca-stage-shell"
           >
           {confettiBursts.map((burst) => (

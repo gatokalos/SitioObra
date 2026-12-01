@@ -11,7 +11,10 @@
 //   3. Cuando el sitio ya está en #provoca, lleva la copia al lugar de la
 //      cabecera de verdad, retira el fondo y se va: queda el sitio.
 
+import { irALaReplica, laReplicaEstaASuAltura } from '@/lib/llegadaALaReplica';
+
 const esperar = (ms) => new Promise((r) => window.setTimeout(r, ms));
+const TELON_HACIA_LA_REPLICA_KEY = 'gatoencerrado:telon-hacia-la-replica';
 
 const quieta = async (leer, { minimo = 700, maximo = 4000 } = {}) => {
   const inicio = performance.now();
@@ -109,6 +112,66 @@ export function bajarElTelonHaciaLaReplica({ fondo, encuadre = 'center' }) {
     telon.classList.add('telon-del-pozo--fuera');
     await esperar(1300);
     telon.remove();
+  };
+  run();
+}
+
+// Desde la entrada del pozo (Carlos, 1 dic 2026, guion de tres cuadros): al
+// tocar «Ahora te toca…» el gato ya se oscureció y la cabecera de La Réplica
+// apareció encima de las escenas, en el lugar donde se queda. Este telón
+// conserva esa composición tal cual (una copia quieta de la capa del pozo,
+// sobre el gato tenue) mientras la cabina se cierra y el sitio llega debajo,
+// con La Réplica en su entrada y a su altura. Entonces se retira, sin que nada
+// se mueva, y pide al sitio que transforme el contenedor en el bloque.
+export const marcarTelonHaciaLaReplica = () => {
+  try { window.sessionStorage.setItem(TELON_HACIA_LA_REPLICA_KEY, '1'); } catch { /* sin almacenamiento */ }
+};
+
+export function pasarDelPozoALaReplica({ fondo }) {
+  if (typeof document === 'undefined') return;
+  marcarTelonHaciaLaReplica();
+  // Si La Réplica ya estaba montada con el bloque abierto, vuelve a la entrada.
+  window.dispatchEvent(new CustomEvent('gatoencerrado:replica-a-la-entrada'));
+  const origen = document.querySelector('[data-pozo-replica]');
+  const telon = document.createElement('div');
+  telon.className = 'telon-del-pozo telon-del-pozo--entrada';
+  telon.setAttribute('aria-hidden', 'true');
+  telon.innerHTML = `<div class="telon-del-pozo__noche"><div class="telon-del-pozo__gato telon-del-pozo__gato--tenue" style="background-image:url('${fondo}')"></div></div>`;
+  if (origen) {
+    const copia = origen.cloneNode(true);
+    copia.removeAttribute('data-pozo-replica');
+    copia.removeAttribute('data-bloque-en-el-pozo');
+    copia.setAttribute('data-fase', 'copia');
+    copia.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    copia.querySelectorAll('button').forEach((el) => el.setAttribute('tabindex', '-1'));
+    copia.classList.add('telon-del-pozo__composicion');
+    telon.appendChild(copia);
+  }
+  document.body.appendChild(telon);
+
+  const soltar = () => {
+    try { window.sessionStorage.removeItem(TELON_HACIA_LA_REPLICA_KEY); } catch { /* sin almacenamiento */ }
+  };
+  const run = async () => {
+    const cabecera = await aparecer(() => document.querySelector(CABECERA));
+    if (cabecera) {
+      // La entrada con las escenas, y a su altura, quieta: debajo del telón el
+      // sitio todavía acomoda lo que tiene arriba un rato.
+      await aparecer(() => document.querySelector('#provoca .escenas-cumplidas'), 4000);
+      const inicio = performance.now();
+      let quietos = 0;
+      while (performance.now() - inicio < 6000) {
+        irALaReplica({ suave: false });
+        await new Promise((r) => window.requestAnimationFrame(r));
+        quietos = laReplicaEstaASuAltura(1) ? quietos + 1 : 0;
+        if (quietos >= 24 && performance.now() - inicio > 900) break;
+      }
+    }
+    soltar();
+    telon.classList.add('telon-del-pozo--se-retira');
+    await esperar(650);
+    telon.remove();
+    window.dispatchEvent(new CustomEvent('gatoencerrado:replica-desde-el-pozo'));
   };
   run();
 }
