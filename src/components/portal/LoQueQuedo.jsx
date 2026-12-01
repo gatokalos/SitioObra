@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
+import EscenasCumplidas from '@/components/acto-final/EscenasCumplidas';
 
 const OBRA_API_URL = (import.meta.env.VITE_OBRA_API_URL ?? 'https://api.gatoencerrado.ai').replace(/\/+$/, '');
 
@@ -456,18 +457,27 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
              Memoria quedaba aquí como ficha. Si aún no hay palabra, el
              botón lleva al gato, que la pide. */
           <>
-            <div className={`pozo-memoria__salidas${onEmpezarOtraForma ? ' pozo-memoria__salidas--dos' : ''}`}>
+            {/* El fondo del pozo es la entrada del tercer acto (Carlos, 30 nov
+                2026, noche, el «mashup»): primero las escenas cumplidas y
+                «Ahora te toca…»; al tocarlo baja el telón y la ceja, el título
+                y la descripción de La Réplica se leen en su lugar, con el
+                efecto de siempre. «Ahora te toca…» toma el lugar de «Pasar al
+                acto final…» y «Empezar otra forma» se queda debajo, pequeño
+                (propuesta aceptada; los dos botones son del 29 nov). */}
+            <div className="pozo-memoria__salidas pozo-memoria__salidas--escenas">
+              <EscenasCumplidas compacta />
               <Button
                 type="button"
                 variant="outline"
                 onClick={palabraElegida ? pasarAlActoFinal : pedirPalabra}
                 disabled={!palabra || cargando || !propuesta}
                 className="ge-chip-action ge-mobile-cta-width ge-chip-action--primary ge-chip-action--bisagra"
+                data-ahora-te-toca
               >
-                Pasar al acto final…
+                Ahora te toca…
               </Button>
               {onEmpezarOtraForma ? (
-                <button type="button" onClick={onEmpezarOtraForma} className="pozo-memoria__otra" data-empezar-otra-forma>
+                <button type="button" onClick={onEmpezarOtraForma} className="pozo-memoria__otra pozo-memoria__otra--pequena" data-empezar-otra-forma>
                   Empezar otra forma
                 </button>
               ) : null}

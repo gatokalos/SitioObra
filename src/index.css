@@ -367,16 +367,18 @@ body {
   color: rgba(226, 232, 240, 0.92);
 }
 
-/* Las escenas cumplidas en la cabecera de La Réplica (30 nov 2026, noche):
-   las esferas de las formas terminadas, con su palomita y su nombre. Solo se
-   ven; no son botones. */
-.provoca-escenas-cumplidas {
-  margin-top: 1.6rem;
+/* Las escenas cumplidas (30 nov 2026, noche): las nueve esferas de la obra,
+   encendidas y con palomita las terminadas, apagadas las demás. Solo se ven;
+   no son botones. Van en la entrada de La Réplica, en el lugar de las
+   comillas, y al fondo del pozo, compactas, encima de «Ahora te toca…». */
+.escenas-cumplidas {
   display: grid;
   justify-items: center;
   gap: 0.85rem;
+  width: 100%;
+  margin-bottom: 1.6rem;
 }
-.provoca-escenas-cumplidas__ceja {
+.escenas-cumplidas__ceja {
   margin: 0;
   font-size: 0.66rem;
   line-height: 1;
@@ -384,7 +386,7 @@ body {
   text-transform: uppercase;
   color: rgba(148, 163, 184, 0.72);
 }
-.provoca-escenas-cumplidas__lista {
+.escenas-cumplidas__lista {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -395,13 +397,13 @@ body {
   /* Las nueve caben en una fila en escritorio; en teléfono, tres por fila. */
   max-width: 56rem;
 }
-.provoca-escenas-cumplidas__forma {
+.escenas-cumplidas__forma {
   display: grid;
   justify-items: center;
   gap: 0.45rem;
   width: 4.6rem;
 }
-.provoca-escenas-cumplidas__esfera {
+.escenas-cumplidas__esfera {
   position: relative;
   display: block;
   width: 2.9rem;
@@ -411,17 +413,34 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.25);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
-.provoca-escenas-cumplidas__esfera img {
+.escenas-cumplidas__esfera img {
   width: 100%;
   height: 100%;
   border-radius: 999px;
   object-fit: cover;
 }
-.provoca-escenas-cumplidas__nombre {
+.escenas-cumplidas__nombre {
   font-size: 0.7rem;
   line-height: 1.25;
   text-align: center;
   color: rgba(203, 213, 225, 0.85);
+}
+/* Las que faltan: apagadas, sin candado ni contador. */
+.escenas-cumplidas__forma--pendiente .escenas-cumplidas__esfera {
+  opacity: 0.3;
+  filter: grayscale(1);
+  box-shadow: none;
+}
+.escenas-cumplidas__forma--pendiente .escenas-cumplidas__nombre { opacity: 0.4; }
+/* Compacta, al fondo del pozo: sin nombres, en una fila. */
+.escenas-cumplidas--compacta { gap: 0.7rem; margin-bottom: 0.4rem; }
+.escenas-cumplidas--compacta .escenas-cumplidas__lista { gap: 0.55rem; }
+.escenas-cumplidas--compacta .escenas-cumplidas__forma { width: auto; }
+.escenas-cumplidas--compacta .escenas-cumplidas__esfera { width: 2.45rem; height: 2.45rem; }
+@media (max-width: 420px) {
+  /* En teléfono no caben las nueve en una fila: cinco y cuatro, centradas. */
+  .escenas-cumplidas--compacta .escenas-cumplidas__lista { gap: 0.5rem; max-width: calc(5 * 2.3rem + 4 * 0.5rem); }
+  .escenas-cumplidas--compacta .escenas-cumplidas__esfera { width: 2.3rem; height: 2.3rem; }
 }
 
 /* Al llegar del pozo, La Réplica en foco: el recuadro de las voces de los
@@ -9775,6 +9794,36 @@ header.fixed {
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 .pozo-memoria__otra:hover, .pozo-memoria__otra:focus-visible { border-color: rgba(94, 234, 212, 0.8); color: #fff; background: rgba(94, 234, 212, 0.08); }
+/* El fondo del pozo como entrada del tercer acto (30 nov 2026, noche):
+   escenas, «Ahora te toca…» y, debajo, pequeño, «Empezar otra forma». */
+.pozo-memoria .pozo-memoria__salidas.pozo-memoria__salidas--escenas {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+}
+.pozo-memoria__salidas--escenas > .ge-chip-action { width: 100%; max-width: 22rem; }
+.pozo-memoria__otra.pozo-memoria__otra--pequena {
+  min-height: 0;
+  padding: 0.3rem 0.8rem;
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.82rem;
+  color: rgba(204, 251, 241, 0.78);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pozo-memoria__otra.pozo-memoria__otra--pequena:hover,
+.pozo-memoria__otra.pozo-memoria__otra--pequena:focus-visible { border-color: transparent; background: transparent; color: #fff; }
+
+/* La entrada de La Réplica con escenas: más ancha que la de las comillas y
+   visible también en escritorio, donde sin escenas el bloque se abre solo. */
+.provoca-stage-entry.provoca-stage-entry--escenas { width: min(100%, 56rem); }
+@media (min-width: 1024px) {
+  /* Como en teléfono, la entrada con escenas ocupa una pantalla. */
+  .provoca-continuum--escenas { min-height: 100vh; min-height: 100dvh; }
+  .provoca-stage-entry.provoca-stage-entry--escenas { display: flex; }
+  .provoca-stage-entry.provoca-stage-entry--escenas .provoca-share-cta { width: min(100%, 23rem); }
+}
 @media (max-width: 420px) { .pozo-memoria__salidas--dos { grid-template-columns: 1fr; } }
 
 /* ── El bloque de la espera en el vestíbulo (Carlos, 27 nov 2026) ──

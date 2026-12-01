@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Users, Headphones, Quote, Send, HeartHandshake, RefreshCw, Heart, Play, Camera, Drama, Info, X, ArrowUpRight, LogIn, Check } from 'lucide-react';
+import { Users, Headphones, Quote, Send, HeartHandshake, RefreshCw, Heart, Play, Camera, Drama, Info, X, ArrowUpRight, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -25,14 +25,14 @@ import {
 import { useSilvestreVoice } from '@/hooks/useSilvestreVoice';
 import { irALaAlianza } from '@/lib/revelarAlianza';
 import { FUERA_DE_LA_LISTA, PREGUNTA_FUERA_DE_LA_LISTA, palabraEnPrimeraPersona } from '@/lib/provocaDraft';
-import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
-import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
+import { CATALOG } from '@/lib/bitacoraShared';
 import {
   useMisReplicas,
   anotarMiReplica,
   siguienteBorradorPendiente,
 } from '@/lib/misReplicas';
 import TuTexto from '@/components/acto-final/TuTexto';
+import EscenasCumplidas, { hayEscenasCumplidas, leerEscenasCumplidas } from '@/components/acto-final/EscenasCumplidas';
 
 const FEATURED_WORK_MEDIUM = { Icon: Drama, label: 'Teatro' };
 
@@ -218,7 +218,9 @@ export const ProvocaSection = () => {
   const prefersReducedMotion = useReducedMotion();
   const [confettiBursts, setConfettiBursts] = useState([]);
   const [isObraInfoOpen, setIsObraInfoOpen] = useState(false);
-  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(isProvocaDesktopViewport);
+  // En escritorio nace abierto, salvo con escenas cumplidas: entonces primero
+  // se ven ellas y «Ahora te toca…» (Carlos, 30 nov 2026, noche).
+  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(() => isProvocaDesktopViewport() && !hayEscenasCumplidas());
   const [voiceName, setVoiceName] = useState('');
   const [voiceRole, setVoiceRole] = useState('');
   const [voiceDraft, setVoiceDraft] = useState('');
@@ -329,8 +331,10 @@ export const ProvocaSection = () => {
   // Las formas que la persona ya terminó (regreso y Memoria contestados): el
   // tercer acto las enseña (Carlos, 30 nov 2026, noche: «en el tercer acto es
   // donde se debe demostrar la forma o las formas que se han completado»).
-  // Se lee en cada render: es el registro de este navegador.
-  const formasCumplidas = CATALOG.filter((f) => readResonanceProgress(f.key).bitacoraDone);
+  // No conviven con el bloque de la réplica: van en la entrada, en el lugar
+  // de las comillas, y «Ahora te toca…» las cambia por el bloque. Se lee en
+  // cada render: es el registro de este navegador.
+  const conEscenas = leerEscenasCumplidas().length > 0;
   // «Leer otra» se apaga mientras escribe su réplica: así no se contagia de las
   // voces de los demás (Carlos, 19 nov 2026).
   const escribiendoSuReplica = !formularioApagado && hasVoiceDraftText;
@@ -353,7 +357,9 @@ export const ProvocaSection = () => {
     // ampliar una ventana que se montó con el formulario móvil cerrado.
     const media = window.matchMedia('(min-width: 1024px)');
     const openDesktopComposer = () => {
-      if (media.matches) setIsVoiceInputOpen(true);
+      // Con escenas cumplidas, primero se ven ellas y «Ahora te toca…», también
+      // en escritorio (Carlos, 30 nov 2026, noche).
+      if (media.matches && !hayEscenasCumplidas()) setIsVoiceInputOpen(true);
     };
     openDesktopComposer();
     if (media.addEventListener) {
@@ -1183,7 +1189,7 @@ export const ProvocaSection = () => {
 
   return (
     <>
-      <section id="provoca" className={`provoca-continuum${isVoiceInputOpen ? '' : ' provoca-continuum--collapsed'} relative pt-20 pb-24 md:pt-24 lg:pt-28`}>
+      <section id="provoca" className={`provoca-continuum${isVoiceInputOpen ? '' : ' provoca-continuum--collapsed'}${conEscenas && !isVoiceInputOpen ? ' provoca-continuum--escenas' : ''} relative pt-20 pb-24 md:pt-24 lg:pt-28`}>
         <div className="container mx-auto px-6">
           <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -1209,35 +1215,17 @@ export const ProvocaSection = () => {
               Lo que traes también forma parte. Una emoción, una pregunta, algo que todavía no sabes nombrar.
               <span className="hidden lg:inline"><br /><em>Ahora te toca</em>.</span>
             </p>
-            {/* Las escenas cumplidas, con la palomita de escena y el nombre
-                de la forma (30 nov 2026, noche). Solo se ven, no se tocan.
-                Ceja de Claude, por revisar: la del chip de la galería. */}
-            {formasCumplidas.length ? (
-              <div className="provoca-escenas-cumplidas" data-escenas-cumplidas={formasCumplidas.length}>
-                <p className="provoca-escenas-cumplidas__ceja">{formasCumplidas.length === 1 ? 'Escena cumplida' : 'Escenas cumplidas'}</p>
-                <ul className="provoca-escenas-cumplidas__lista">
-                  {formasCumplidas.map((f) => (
-                    <li key={f.key} className="provoca-escenas-cumplidas__forma">
-                      <span className="provoca-escenas-cumplidas__esfera">
-                        {PORTAL_EMBLEM_URL[f.key] ? <img src={PORTAL_EMBLEM_URL[f.key]} alt="" decoding="async" /> : null}
-                        <span className="palomita-de-escena"><Check size={10} strokeWidth={3.2} aria-hidden="true" /></span>
-                      </span>
-                      <span className="provoca-escenas-cumplidas__nombre">{f.form ?? f.name}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
           </header>
 
-          <div className={`provoca-stage-entry${isVoiceInputOpen ? ' provoca-stage-entry--open' : ''}`}>
+          <div className={`provoca-stage-entry${isVoiceInputOpen ? ' provoca-stage-entry--open' : ''}${conEscenas && !isVoiceInputOpen ? ' provoca-stage-entry--escenas' : ''}`}>
             {/* El adorno de las comillas se va con el botón cuando aparece la
-                réplica (Carlos, 26 nov 2026). */}
-            {!isVoiceInputOpen && (
+                réplica (Carlos, 26 nov 2026). Con escenas cumplidas, ellas
+                toman su lugar (30 nov 2026, noche). */}
+            {!isVoiceInputOpen && (conEscenas ? <EscenasCumplidas /> : (
               <div className="miniverse-inline-threshold" aria-hidden="true">
                 <span className="miniverse-inline-threshold__mark"><Quote size={28} strokeWidth={1.5} /></span>
               </div>
-            )}
+            ))}
             {!isVoiceInputOpen && <Button
               type="button"
               variant="outline"
