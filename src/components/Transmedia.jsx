@@ -2329,6 +2329,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // va a quedar parejito»). Lo único que cambia de una a otra es el hueco del
     // artefacto.
     const progreso = readResonanceProgress(SHOWCASE_TO_PORTAL[formatId]);
+    // La forma que va por la ficha como tablero (empezada desde el cuaderno)
+    // no lleva el tablero en la tarjeta: la tarjeta abre la ficha (30 nov
+    // 2026, noche; Carlos: «si veo el botón, me tiene que abrir la ficha»).
+    if (progreso.record.metodo_en_la_ficha) return false;
     if (!progreso.l1Done || progreso.record.ficha_revelada || progreso.bitacoraDone) return false;
     // Si la pregunta ya volvió, el regreso se vive en la ficha, como siempre.
     const regreso = progreso.record.bitacora_available_at;

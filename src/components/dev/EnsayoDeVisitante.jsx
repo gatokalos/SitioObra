@@ -80,7 +80,17 @@ const REPLICAS_DE_ENSAYO = [
 ];
 const CON_REPLICAS = new Set(['replica', 'dos-replicas']);
 
-const registroDelPaso = (paso, forma) => {
+// enLaFicha (30 nov 2026, noche): la forma iba por la ficha como tablero
+// (empezada desde el cuaderno, «Interpretar [forma]»); el salto la deja ahí,
+// con la ficha revelada y sin el recorrido en la tarjeta, y la tarjeta abre la
+// ficha en su paso. Si no, el recorrido en la tarjeta, como siempre.
+const registroDelPaso = (paso, forma, enLaFicha = false) => {
+  const r0 = registroDelPasoEnLaTarjeta(paso, forma);
+  if (!r0 || !enLaFicha) return r0;
+  const { recorrido_en_tarjeta: _t, ...r } = r0;
+  return { ...r, metodo_en_la_ficha: true, ficha_revelada: true };
+};
+const registroDelPasoEnLaTarjeta = (paso, forma) => {
   const ahora = Date.now();
   const enTarjeta = RECORRIDO_EN_TARJETA.has(forma.showcase);
   const opcion = LEVEL2_QUESTIONS[forma.key]?.options?.[0] ?? null;
@@ -174,10 +184,15 @@ const EnsayoDeVisitante = () => {
     // giran; sin cuenta, solo la recomendada.
     poner(DEV_AUTH_KEY, modo === '1' ? '1' : 'pase');
     poner(FORMA_KEY, forma.showcase);
-    // Lo que deja el primer acto: el pase, la galería abierta y la forma recomendada.
+    // Lo que deja el primer acto: el pase, la galería abierta y la forma
+    // recomendada. La recomendada solo se fija si no hay ninguna (30 nov 2026,
+    // noche): los saltos actúan sobre la forma elegida arriba sin volverla la
+    // recomendada, para poder avanzar una segunda forma —la que se empezó desde
+    // el cuaderno— sin mover la primera. Para cambiarla: «Borrar el progreso
+    // local».
     poner('gatoencerrado:bienvenida-completed', '1');
     poner('gatoencerrado:transmedia-unlocked:v1', '1');
-    poner('gatoencerrado:oraculo-recommended-showcase', forma.showcase);
+    if (!leer('gatoencerrado:oraculo-recommended-showcase')) poner('gatoencerrado:oraculo-recommended-showcase', forma.showcase);
     const conReplicas = CON_REPLICAS.has(paso);
     try {
       window.sessionStorage.removeItem('gatoencerrado:dorso-cerrado-session');
@@ -193,8 +208,13 @@ const EnsayoDeVisitante = () => {
     // lo contestado en las nueve formas.
     quitar('gatoencerrado:curiosidad-gano');
     if (paso === 'carril') CATALOG.forEach((f) => quitar(`gatoencerrado:resonance:${f.key}`));
-    const registro = registroDelPaso(paso, forma);
     const clave = `gatoencerrado:resonance:${forma.key}`;
+    let previo = {};
+    try { previo = JSON.parse(leer(clave) ?? '{}') || {}; } catch { previo = {}; }
+    const registro = registroDelPaso(paso, forma, Boolean(previo.metodo_en_la_ficha));
+    // Lo que no es del paso se conserva: las vecinas abiertas con «Ver las
+    // otras formas» siguen abiertas.
+    if (registro && previo.vecinas_abiertas) registro.vecinas_abiertas = true;
     if (registro) poner(clave, JSON.stringify(registro)); else quitar(clave);
     // El acto final: cada salto empieza sin borradores ni texto armado; los
     // dos últimos dejan una o dos réplicas en «Tus réplicas».
@@ -291,7 +311,7 @@ const EnsayoDeVisitante = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="ensayo-forma" className="block text-[0.6rem] uppercase tracking-[0.3em] text-amber-200/80">{modo === '1' ? 'Forma' : 'Forma recomendada'}</label>
+            <label htmlFor="ensayo-forma" className="block text-[0.6rem] uppercase tracking-[0.3em] text-amber-200/80">Forma</label>
             <select
               id="ensayo-forma"
               value={forma.showcase}
@@ -302,6 +322,9 @@ const EnsayoDeVisitante = () => {
                 <option key={f.showcase} value={f.showcase}>{f.form}</option>
               ))}
             </select>
+            <p className="text-[0.66rem] leading-snug text-slate-400">
+              Los saltos actúan sobre esta forma sin volverla la recomendada. La recomendada solo cambia con «Borrar el progreso local».
+            </p>
             {!RECORRIDO_EN_TARJETA.has(forma.showcase) ? (
               <p className="text-[0.66rem] leading-snug text-slate-400">
                 Esta forma todavía no tiene artefacto: hace el mismo recorrido en la tarjeta y pasa la escena «sin gesto».
@@ -345,7 +368,7 @@ const EnsayoDeVisitante = () => {
                 className="flex flex-col rounded-lg border border-emerald-300/30 bg-emerald-500/[0.06] px-2.5 py-1.5 text-left text-sm text-slate-100 transition hover:border-emerald-300/60 hover:bg-emerald-500/15"
               >
                 <span className="leading-tight">Gesto hecho en el artefacto</span>
-                <span className="text-[0.64rem] leading-snug text-slate-400">La forma elegida arriba queda con la escena terminada y el gesto hecho, como si hubieras salido del artefacto; sin espera ni regreso todavía. Baja a Las nueve formas.</span>
+                <span className="text-[0.64rem] leading-snug text-slate-400">La forma elegida arriba queda con la escena terminada y el gesto hecho, como si hubieras salido del artefacto; sin espera ni regreso todavía. Si iba por la ficha (desde el cuaderno), sigue en la ficha. Baja a Las nueve formas.</span>
               </button>
             </div>
           </div>
