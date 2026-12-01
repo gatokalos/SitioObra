@@ -7233,7 +7233,7 @@ const renderDramaFeaturedWork = () => (
                             aria-hidden="true"
                           />
                         </button>
-                      ) : isVitrinaRevelada ? (
+                      ) : isVitrinaRevelada && !formaCumplida(format.id) ? (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -7572,7 +7572,7 @@ const renderDramaFeaturedWork = () => (
                             aria-hidden="true"
                           />
                         </button>
-                      ) : isVitrinaRevelada ? (
+                      ) : isVitrinaRevelada && !formaCumplida(format.id) ? (
                         <button
                           type="button"
                           onClick={(e) => {
