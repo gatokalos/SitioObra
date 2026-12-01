@@ -2111,10 +2111,16 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     cerrarLaMemoriaSola();
     return false;
   };
+  // El botón del recuadro de la ficha abre el cuaderno del vestíbulo en los
+  // tres momentos que lo tienen: «Entre bambalinas» (26 nov 2026), «Termina la
+  // escena» y «Tu memoria» (1 dic 2026), como la tarjeta. Los dos últimos
+  // abrían la cabina dividida de antes; el pozo a pantalla completa la tapaba
+  // hasta que «Empezar otra forma» empezó a abrir el cuaderno de debajo
+  // (Carlos, 1 dic 2026: «Yo pensé que ya no existía esta arquitectura»).
   abrirElCuadernoDesdeLaFichaRef.current = () => {
     if (!activeShowcase || isMobileViewport) return false;
     const portalDeLaFicha = SHOWCASE_TO_PORTAL[activeShowcase];
-    if (!portalDeLaFicha || momentoDeLaForma(portalDeLaFicha) !== 'espera') return false;
+    if (!portalDeLaFicha || !['espera', 'regreso', 'memoria'].includes(momentoDeLaForma(portalDeLaFicha))) return false;
     const id = activeShowcase;
     handleCloseShowcase();
     irALaMemoriaDesdeLaTarjeta(id);

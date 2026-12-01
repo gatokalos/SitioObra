@@ -2076,10 +2076,21 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   pasarAlActoFinalRef.current = pasarDelPozoAlActoFinal;
   const abrirElCuadernoDesdeElPozo = () => {
     if (pozoAlCuaderno) return;
+    // Solo donde el cuaderno de debajo es el del vestíbulo (la Memoria sola
+    // del sitio, que además lleva a las nueve vitrinas al volver). Desde las
+    // otras puertas —la ficha de cada forma, las páginas de portal, el enlace
+    // del correo— debajo queda la cabina dividida de antes: ahí el botón sigue
+    // bajando a las vitrinas, como del 29 nov al 1 dic (Carlos, 1 dic 2026:
+    // «Yo pensé que ya no existía esta arquitectura»).
+    if (!enElVestibulo || !onEmpezarOtraForma) {
+      onEmpezarOtraForma?.();
+      irAlSitio('#transmedia');
+      return;
+    }
     // El sitio, debajo, se prepara con todas las tarjetas (30 nov 2026): al
     // volver del cuaderno con la flecha, la persona que quiso otra forma ve
     // las vitrinas, no una sola tarjeta.
-    onEmpezarOtraForma?.();
+    onEmpezarOtraForma();
     setPozoAlCuaderno('saliendo');
     // La esfera de la ficha pulsa y se va; en el cuaderno la constelación se
     // dibuja y la elegida llega al final, después de las otras ocho.
