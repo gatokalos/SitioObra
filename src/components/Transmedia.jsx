@@ -7050,7 +7050,11 @@ const renderDramaFeaturedWork = () => (
               const isVitrinaRevelada =
                 (mobileVitranaRevealId === format.id ||
                   (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !mobileVitranaRevealId && !(dosTiempos && curiosidadGano)) ||
-                  formaConRecorrido(format.id)) &&
+                  formaConRecorrido(format.id) ||
+                  // La forma concluida lo dice al frente con o sin cuenta (Carlos,
+                  // 30 nov 2026, noche: con su cuenta de prueba el chip «Escena
+                  // cumplida» del 28 nov no aparecía).
+                  formaCumplida(format.id)) &&
                 !vitrinaEnEspera(format.id);
               const curiosidad = curiosidadDeLaTarjeta(format);
               return (
@@ -7410,7 +7414,9 @@ const renderDramaFeaturedWork = () => (
                     // Las vitrinas no compiten (Carlos, 13 nov 2026): si la persona
                     // enciende otra, la recomendada se apaga hasta que la suelte.
                     (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !desktopVitranaRevealId && !(dosTiempos && curiosidadGano)) ||
-                    formaConRecorrido(format.id)) &&
+                    formaConRecorrido(format.id) ||
+                    // La forma concluida lo dice al frente con o sin cuenta (30 nov 2026, noche).
+                    formaCumplida(format.id)) &&
                   // En espera (dos tiempos): ni pregunta ni botón.
                   !vitrinaEnEspera(format.id);
                 const isFocusCenterTile = enCarril
