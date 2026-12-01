@@ -1983,22 +1983,16 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         return caja && caja !== raiz ? caja : e.closest('[class*="rounded"]');
       })
       .filter(Boolean);
+    // El video de la obra sigue corriendo, apagado y sin tocarse: un cuadro
+    // detenido no siempre es estético (Carlos, 30 nov 2026).
     const apagado = metodo.activo || metodo.entrando;
     obras.forEach((o) => {
       o.removeAttribute('data-obra-neutra'); o.removeAttribute('data-obra-con-autor');
       if (conAutor) o.setAttribute('data-obra-con-autor', '');
       else if (apagado) o.setAttribute('data-obra-neutra', '');
-      else o.querySelectorAll('video').forEach((v) => v.play().catch(() => {}));
     });
     setObraDeOrigenEl(conAutor ? obras[0] ?? null : null);
-    if (!apagado) return undefined;
-    // El video de la obra se vuelve a arrancar solo en cada repintado (su ref
-    // lo pone a correr): mientras el método va en la ficha, se detiene cada
-    // medio segundo. El del autor (data-autor-en-la-obra) no se toca.
-    const pausar = () => obras.forEach((o) => o.querySelectorAll('video').forEach((v) => { if (!v.closest('[data-autor-en-la-obra]') && !v.paused) v.pause(); }));
-    pausar();
-    const reloj = window.setInterval(pausar, 500);
-    return () => window.clearInterval(reloj);
+    return undefined;
   }, [metodo.activo, metodo.entrando, conAutor, activeShowcase]);
   const cerrarYVerLasOtrasFormas = () => {
     handleCloseShowcase();
