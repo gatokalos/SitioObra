@@ -9753,27 +9753,58 @@ header.fixed {
    campo y el recuadro suban a la misma línea (Carlos, 30 nov 2026: «espacio
    desperdiciado […] alinear con el grid invisible»). La flecha de cierre se
    queda en su esquina. */
-[data-metodo-en-la-ficha] [data-cabecera-de-la-ficha],
+/* El emblema se queda arriba, solo el icono, sin «#Miniversos» ni el
+   nombre: la esfera que viaja desde el cuaderno tiene a dónde llegar
+   (Carlos, 30 nov 2026). Al abrirse la puerta pulsa «como de que ya se va» y
+   desaparece; aparece abajo, respirando. */
+[data-metodo-en-la-ficha] [data-cabecera-de-la-ficha] > div,
 [data-metodo-en-la-ficha] .ficha-duda-titulo { display: none; }
+[data-metodo-emblema-se-va] [data-cabecera-de-la-ficha] { animation: emblema-se-va 0.9s ease forwards; }
+[data-metodo-en-la-ficha="puerta"]:not([data-metodo-emblema-se-va]) [data-cabecera-de-la-ficha],
+[data-metodo-en-la-ficha="foco"] [data-cabecera-de-la-ficha],
+[data-metodo-en-la-ficha="bambalinas"] [data-cabecera-de-la-ficha] { display: none; }
+@keyframes emblema-se-va {
+  0% { transform: scale(1); filter: brightness(1); opacity: 1; }
+  40% { transform: scale(1.22); filter: brightness(1.7) drop-shadow(0 0 18px rgba(94, 234, 212, 0.8)); opacity: 1; }
+  100% { transform: scale(0.5); filter: brightness(2); opacity: 0; }
+}
+.metodo-ficha__puerta-boton { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; background: none; border: 0; padding: 0; cursor: pointer; flex: none; }
+.metodo-ficha__entra { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(167, 243, 208, 0.9); }
+.metodo-ficha__emblema--respira { animation: emblema-respira 3.2s ease-in-out infinite; }
+.metodo-ficha__emblema--llega { animation: emblema-llega 0.8s ease 0.75s both, emblema-respira 3.2s ease-in-out 1.55s infinite; }
+@keyframes emblema-respira {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 1.2rem rgba(45, 212, 191, 0.35); }
+  50% { transform: scale(1.06); box-shadow: 0 0 2.4rem rgba(45, 212, 191, 0.7); }
+}
+@keyframes emblema-llega {
+  0% { opacity: 0; transform: scale(0.5); filter: brightness(2); }
+  55% { opacity: 1; transform: scale(1.2); filter: brightness(1.5); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .metodo-ficha__emblema--respira, .metodo-ficha__emblema--llega { animation: none; }
+  [data-metodo-emblema-se-va] [data-cabecera-de-la-ficha] { animation: none; opacity: 0; }
+}
 /* La transformación (30 nov 2026): al tocar «Improvisa», lo de la ficha se
    retira en fundido hacia arriba; medio segundo después entran las piezas
    del método, escalonadas (MetodoEnLaFicha.jsx). */
-[data-cabecera-de-la-ficha], .ficha-duda-titulo, [data-copy-de-la-ficha], [data-acordeon-de-la-ficha], [data-verso-de-la-ficha], [data-recuadro-de-siempre] button, [data-recuadro-de-siempre] .absolute.right-2 { transition: opacity 0.5s ease, transform 0.5s ease; }
-[data-metodo-entrando] [data-cabecera-de-la-ficha],
+[data-cabecera-de-la-ficha] > div, .ficha-duda-titulo, [data-copy-de-la-ficha], [data-acordeon-de-la-ficha], [data-verso-de-la-ficha], [data-recuadro-de-siempre] button, [data-recuadro-de-siempre] .absolute.right-2 { transition: opacity 0.5s ease, transform 0.5s ease; }
+[data-metodo-entrando] [data-cabecera-de-la-ficha] > div,
 [data-metodo-entrando] .ficha-duda-titulo,
 [data-metodo-entrando] [data-copy-de-la-ficha],
 [data-metodo-entrando] [data-acordeon-de-la-ficha],
 [data-metodo-entrando] [data-verso-de-la-ficha],
 [data-metodo-entrando] [data-recuadro-de-siempre] button,
 [data-metodo-entrando] [data-recuadro-de-siempre] .absolute.right-2 { opacity: 0; transform: translateY(-8px); pointer-events: none; }
-[data-metodo-entrando] [data-obra-neutra] { opacity: 0.18; filter: saturate(0.2); }
+[data-metodo-entrando] [data-obra-neutra] { opacity: 0.18 !important; filter: saturate(0.2); }
 /* Los cómplices se esconden mientras se hace el método (Carlos, 30 nov 2026). */
 [data-complices-de-la-ficha] { transition: opacity 0.5s ease; }
 [data-metodo-entrando] [data-complices-de-la-ficha] { opacity: 0; pointer-events: none; }
 [data-metodo-en-la-ficha] [data-complices-de-la-ficha] { display: none; }
 [data-metodo-en-la-ficha] [data-recuadro-del-metodo] { margin-top: -0.25rem; }
 [data-metodo-en-la-ficha] [data-controles-de-la-ficha] { margin-left: auto; }
-[data-metodo-en-la-ficha] [data-obra-neutra] { opacity: 0.18; filter: saturate(0.2); pointer-events: none; }
+/* !important: en algunas fichas la caja de la obra es un motion.div con su opacidad en línea (El objeto). */
+[data-metodo-en-la-ficha] [data-obra-neutra] { opacity: 0.18 !important; filter: saturate(0.2); pointer-events: none; }
 /* «De las nueve formas, ¿esta es una de tus favoritas?» escondido en toda la
    ficha, no solo con el método (Carlos, 30 nov 2026: «para no atiborrar»). */
 [data-ficha-del-miniverso] [data-pulse-reaction] { display: none; }

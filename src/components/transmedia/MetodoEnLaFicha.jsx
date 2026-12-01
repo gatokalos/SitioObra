@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, Flame, Sparkles, BookOpen } from 'lucide-react';
 import {
@@ -67,6 +67,22 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   // segundo (index.css, data-metodo-entrando) y después entran las piezas del
   // método, escalonadas.
   const [entrando, setEntrando] = useState(false);
+  // Entrelazamiento (Carlos, 30 nov 2026): nada viaja. Al abrirse la puerta,
+  // el emblema de arriba pulsa «como de que ya se va» y aparece abajo con una
+  // respiración. Solo cuando el paso cambia en esta visita, no al recargar.
+  const [emblemaSeVa, setEmblemaSeVa] = useState(false);
+  const [puertaRecienAbierta, setPuertaRecienAbierta] = useState(false);
+  const pasoPrevio = useRef(paso);
+  useEffect(() => {
+    if (pasoPrevio.current === 'sentir' && paso === 'puerta') {
+      setEmblemaSeVa(true); setPuertaRecienAbierta(true);
+      const t = window.setTimeout(() => setEmblemaSeVa(false), 900);
+      return () => window.clearTimeout(t);
+    }
+    pasoPrevio.current = paso;
+    return undefined;
+  }, [paso]);
+  useEffect(() => { pasoPrevio.current = paso; }, [paso]);
   // El video del autor y la caja escriben el registro por su cuenta
   // (ResonanceModal): mientras la ficha está en esos cuadros se relee cada
   // segundo, para que el recuadro y el recorrido sigan al día.
@@ -111,6 +127,8 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   return {
     activo,
     entrando,
+    emblemaSeVa,
+    puertaRecienAbierta,
     paso,
     empezar,
     enviar,
@@ -150,7 +168,7 @@ export const CampoDeLaIntuicion = ({ metodo }) => {
 };
 
 // ── El bloque morado: la firma; al elegir el chip, la puerta de la forma ──
-export const FirmaOPuerta = ({ metodo, portal, prosa = null }) => {
+export const FirmaOPuerta = ({ metodo, portal, prosa = null, onHabitar = null }) => {
   const dramaturgia = getResonanceDramaturgy(portal);
   const [abierta, setAbierta] = useState(false);
   const { paso, registro } = metodo;
@@ -176,9 +194,21 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null }) => {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <span className={`metodo-ficha__emblema metodo-ficha__emblema--encendido${hecha ? ' metodo-ficha__emblema--hecho' : ' motion-safe:animate-[latido_3.2s_ease-in-out_infinite]'}`} aria-hidden="true">
-            {PORTAL_EMBLEM_URL[portal] ? <img src={PORTAL_EMBLEM_URL[portal]} alt="" /> : null}
-          </span>
+          {hecha ? (
+            <span className="metodo-ficha__emblema metodo-ficha__emblema--encendido metodo-ficha__emblema--hecho" aria-hidden="true">
+              {PORTAL_EMBLEM_URL[portal] ? <img src={PORTAL_EMBLEM_URL[portal]} alt="" /> : null}
+            </span>
+          ) : (
+            /* El emblema es el botón: respira hasta que lo tocan, con «Entra»
+               de pista (Carlos, 30 nov 2026). Si la puerta acaba de abrirse,
+               llega después del pulso de arriba. */
+            <button type="button" onClick={onHabitar} className="metodo-ficha__puerta-boton" data-metodo-habitar aria-label="Habitar la forma">
+              <span className={`metodo-ficha__emblema metodo-ficha__emblema--encendido metodo-ficha__emblema--respira${metodo.puertaRecienAbierta ? ' metodo-ficha__emblema--llega' : ''}`} aria-hidden="true">
+                {PORTAL_EMBLEM_URL[portal] ? <img src={PORTAL_EMBLEM_URL[portal]} alt="" /> : null}
+              </span>
+              <span className="metodo-ficha__entra">Entra</span>
+            </button>
+          )}
           <div className="min-w-0 space-y-1">
             {hecha ? (
               <>
@@ -241,7 +271,7 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null }) => {
 };
 
 // ── El recuadro: las esferas logradas, la pregunta y la acción ──
-export const RecuadroDelMetodo = ({ metodo, portal, question, onHabitar = null }) => {
+export const RecuadroDelMetodo = ({ metodo, portal, question }) => {
   const uid = useId();
   const [leyendo, setLeyendo] = useState(false);
   const dramaturgia = getResonanceDramaturgy(portal);
@@ -278,11 +308,10 @@ export const RecuadroDelMetodo = ({ metodo, portal, question, onHabitar = null }
             {logradas.map(({ id, Icono, rotulo }) => (
               <motion.div
                 key={id}
-                layoutId={`esfera-${portal}-${id}`}
                 className={`flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br ${gradiente} shadow-[0_4px_18px_rgba(0,0,0,0.4)]`}
-                initial={{ opacity: 0, scale: 0.55, y: 6 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+                initial={{ opacity: 0, scale: 0.4 }}
+                animate={{ opacity: 1, scale: [0.4, 1.25, 1] }}
+                transition={{ duration: 0.6, delay: 0.55, ease: 'easeOut' }}
                 title={rotulo}
               >
                 <Icono size={20} className="text-white drop-shadow-sm" />
@@ -318,10 +347,8 @@ export const RecuadroDelMetodo = ({ metodo, portal, question, onHabitar = null }
         /* El botón va donde va, en el lugar de la acción, y los chips abajo;
            deshabilitado hasta elegir un chip (Carlos, 30 nov 2026). */
         <div className="mx-auto w-full max-w-md space-y-3">
-        <button type="button" onClick={onHabitar} disabled={paso !== 'puerta'} className="bisagra-canonica w-full px-4 py-2.5 text-sm disabled:opacity-40" data-metodo-habitar>
-          Habitar la forma
-        </button>
-        {paso !== 'puerta' ? <p className="metodo-ficha__pista">Elige una opción para abrir la puerta.</p> : null}
+        {/* Sin botón de bisagra: peleaba con los chips. La puerta es el
+            emblema que respira, a la izquierda (Carlos, 30 nov 2026). */}
         <div className={`flex flex-wrap justify-center gap-1.5${paso === 'puerta' ? ' metodo-ficha__chips--hecho' : ''}`} data-metodo-accion="chips">
           {calibracion.options.map((opcion) => {
             const elegida = registro.l2_option === opcion;
@@ -370,13 +397,13 @@ export const LoQueFalta = ({ metodo, portal }) => {
                 className={`metodo-ficha__fila${enCurso ? ' metodo-ficha__fila--curso' : ''}`}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: enCurso ? 1 : 0.45, y: 0 }}
-                exit={{ opacity: 0, y: -10, transition: { duration: 0.35 } }}
+                exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.3 } }}
                 transition={{ duration: 0.45, delay: 0.45 + i * 0.12, ease: 'easeOut' }}
               >
                 <motion.span
-                  layoutId={enCurso ? `esfera-${portal}-${id}` : undefined}
                   className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${enCurso ? 'border border-dashed border-white/80' : 'border border-dashed border-white/40'}`}
                   aria-hidden="true"
+                  exit={{ scale: [1, 1.5, 0], opacity: [1, 1, 0], transition: { duration: 0.55, ease: 'easeInOut' } }}
                 >
                   <Icono size={16} className="text-white/85" />
                 </motion.span>

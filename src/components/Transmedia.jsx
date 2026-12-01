@@ -1972,18 +1972,33 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   useEffect(() => {
     const raiz = showcaseRef.current;
     if (!raiz) return undefined;
+    // La caja de la obra de origen no es la misma en las nueve fichas (La
+    // proyección, por ejemplo, la lleva en un carrusel): se sube desde la
+    // ceja hasta la primera caja redondeada que tenga la foto o el video.
     const obras = [...raiz.querySelectorAll('p')]
       .filter((e) => e.textContent.trim() === 'Obra de origen')
-      .map((e) => e.closest('.rounded-2xl'))
+      .map((e) => {
+        let caja = e.parentElement;
+        while (caja && caja !== raiz && !(/rounded/.test(caja.className ?? '') && caja.querySelector('img, video'))) caja = caja.parentElement;
+        return caja && caja !== raiz ? caja : e.closest('[class*="rounded"]');
+      })
       .filter(Boolean);
+    const apagado = metodo.activo || metodo.entrando;
     obras.forEach((o) => {
       o.removeAttribute('data-obra-neutra'); o.removeAttribute('data-obra-con-autor');
-      if (conAutor) { o.setAttribute('data-obra-con-autor', ''); o.querySelectorAll(':scope > video, :scope > * > video').forEach((v) => v.pause()); }
-      else if (metodo.activo || metodo.entrando) { o.setAttribute('data-obra-neutra', ''); o.querySelectorAll('video').forEach((v) => v.pause()); }
+      if (conAutor) o.setAttribute('data-obra-con-autor', '');
+      else if (apagado) o.setAttribute('data-obra-neutra', '');
       else o.querySelectorAll('video').forEach((v) => v.play().catch(() => {}));
     });
     setObraDeOrigenEl(conAutor ? obras[0] ?? null : null);
-    return undefined;
+    if (!apagado) return undefined;
+    // El video de la obra se vuelve a arrancar solo en cada repintado (su ref
+    // lo pone a correr): mientras el método va en la ficha, se detiene cada
+    // medio segundo. El del autor (data-autor-en-la-obra) no se toca.
+    const pausar = () => obras.forEach((o) => o.querySelectorAll('video').forEach((v) => { if (!v.closest('[data-autor-en-la-obra]') && !v.paused) v.pause(); }));
+    pausar();
+    const reloj = window.setInterval(pausar, 500);
+    return () => window.clearInterval(reloj);
   }, [metodo.activo, metodo.entrando, conAutor, activeShowcase]);
   const cerrarYVerLasOtrasFormas = () => {
     handleCloseShowcase();
@@ -5794,6 +5809,7 @@ const renderDramaFeaturedWork = () => (
               ref={showcaseRef}
               data-ficha-del-miniverso
               data-metodo-entrando={metodo.entrando ? '' : undefined}
+              data-metodo-emblema-se-va={metodo.emblemaSeVa ? '' : undefined}
               data-metodo-en-la-ficha={metodo.activo ? metodo.paso : undefined}
               data-metodo-con-autor={conAutor ? '' : undefined}
               className="relative z-10 my-10 w-[calc(100vw-2.5rem)] max-w-6xl lg:max-h-[88vh] rounded-[28px] border border-white/15 bg-slate-950/55 backdrop-blur-2xl shadow-[0_35px_120px_rgba(0,0,0,0.65)] flex flex-col"
@@ -5871,7 +5887,7 @@ const renderDramaFeaturedWork = () => (
                     </div>
                     )}
                     {metodo.activo ? (
-                      <FirmaOPuerta metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} prosa={LEVEL2_QUESTIONS[SHOWCASE_TO_PORTAL[activeShowcase]]?.preview ?? null} />
+                      <FirmaOPuerta metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} prosa={LEVEL2_QUESTIONS[SHOWCASE_TO_PORTAL[activeShowcase]]?.preview ?? null} onHabitar={habitarDesdeLaFicha} />
                     ) : renderDeviceInfoDesktop('AL ENTRAR EN ESCENA…')}
                     <div className="hidden lg:block">
                       {activeDefinition.type === 'movement-ritual' ? (
@@ -5941,7 +5957,7 @@ const renderDramaFeaturedWork = () => (
                           question={activePortalL1Done ? (buildL1Acknowledgment('obra', activePortalL2Answer) ?? LEVEL2_QUESTIONS['obra']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversos']) : VITRANA_QUESTION_BY_SHOWCASE['miniversos']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="obra"
                           l2Done={activePortalL2Done}
@@ -5984,7 +6000,7 @@ const renderDramaFeaturedWork = () => (
                           question={activePortalL1Done ? (buildL1Acknowledgment('literatura', activePortalL2Answer) ?? LEVEL2_QUESTIONS['literatura']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversoNovela']) : VITRANA_QUESTION_BY_SHOWCASE['miniversoNovela']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="literatura"
                           l2Done={activePortalL2Done}
@@ -6025,7 +6041,7 @@ const renderDramaFeaturedWork = () => (
                           question={activePortalL1Done ? (buildL1Acknowledgment('artesanias', activePortalL2Answer) ?? LEVEL2_QUESTIONS['artesanias']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['lataza']) : VITRANA_QUESTION_BY_SHOWCASE['lataza']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="artesanias"
                           l2Done={activePortalL2Done}
@@ -6066,7 +6082,7 @@ const renderDramaFeaturedWork = () => (
                           question={activePortalL1Done ? (buildL1Acknowledgment('grafico', activePortalL2Answer) ?? LEVEL2_QUESTIONS['grafico']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversoGrafico']) : VITRANA_QUESTION_BY_SHOWCASE['miniversoGrafico']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="grafico"
                           l2Done={activePortalL2Done}
@@ -6108,7 +6124,7 @@ const renderDramaFeaturedWork = () => (
                           question={activePortalL1Done ? (buildL1Acknowledgment('cine', activePortalL2Answer) ?? LEVEL2_QUESTIONS['cine']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['cine']) : VITRANA_QUESTION_BY_SHOWCASE['cine']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="cine"
                           l2Done={activePortalL2Done}
@@ -6149,7 +6165,7 @@ const renderDramaFeaturedWork = () => (
                           question={activePortalL1Done ? (buildL1Acknowledgment('sonoridades', activePortalL2Answer) ?? LEVEL2_QUESTIONS['sonoridades']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversoSonoro']) : VITRANA_QUESTION_BY_SHOWCASE['miniversoSonoro']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="sonoridades"
                           l2Done={activePortalL2Done}
@@ -6190,7 +6206,7 @@ const renderDramaFeaturedWork = () => (
                           question={activePortalL1Done ? (buildL1Acknowledgment('movimiento', activePortalL2Answer) ?? LEVEL2_QUESTIONS['movimiento']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['miniversoMovimiento']) : VITRANA_QUESTION_BY_SHOWCASE['miniversoMovimiento']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="movimiento"
                           l2Done={activePortalL2Done}
@@ -6231,7 +6247,7 @@ const renderDramaFeaturedWork = () => (
                           question={activePortalL1Done ? (buildL1Acknowledgment('juegos', activePortalL2Answer) ?? LEVEL2_QUESTIONS['juegos']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['apps']) : VITRANA_QUESTION_BY_SHOWCASE['apps']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="juegos"
                           l2Done={activePortalL2Done}
@@ -6272,7 +6288,7 @@ const renderDramaFeaturedWork = () => (
                           question={activePortalL1Done ? (buildL1Acknowledgment('oraculo', activePortalL2Answer) ?? LEVEL2_QUESTIONS['oraculo']?.question ?? VITRANA_QUESTION_BY_SHOWCASE['oraculo']) : VITRANA_QUESTION_BY_SHOWCASE['oraculo']}
                           buttonLabel={activePortalL1Done ? 'Sigue donde quedaste →' : undefined}
                           enLaFicha
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} onHabitar={habitarDesdeLaFicha} /> : null}
+                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
                           autoReveal={activePortalL1Done}
                           portal="oraculo"
                           l2Done={activePortalL2Done}
