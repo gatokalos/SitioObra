@@ -69,6 +69,13 @@ const IAInsightCard = ({
   alterno = null,
   alternoActivo = false,
   alternoBoton = null,
+  // Con otra forma en escena (30 nov 2026, noche): el bloque conserva las
+  // texto de siempre, «Interpretar» se queda deshabilitado con la pista que
+  // dice por qué, e «Iniciar sesión» sigue activo. Antes el
+  // bloque se encogía a una sola frase (Carlos: «dejas un choricito de nada
+  // como bloque. Se ve feo»; «regresa el botón, solo deshabilítalo y usas un
+  // hint abajo»).
+  enEscena = null,
 }) => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -162,12 +169,20 @@ const IAInsightCard = ({
           <button
             type="button"
             onClick={enAlterno ? () => onTravel?.() : handleTravelClick}
+            disabled={Boolean(enEscena)}
             className="ultima-pregunta__salida ultima-pregunta__salida--cambia"
             data-cruzar=""
           >
             <span className="boton-que-cambia">{travelLabel}</span>
           </button>
         ) : null}
+        {enEscena ? (
+          <p className="bloque-forma__pista" data-bloque-en-escena="">
+            {enEscena}
+          </p>
+        ) : null}
+        {/* «Iniciar sesión» sigue activo aunque la forma espere (Carlos, 30
+            nov 2026, noche: «estás privando de una oportunidad de suscribirse»). */}
         {isTravelMode && enAlterno && alternoBoton ? (
           <button
             type="button"

@@ -6934,6 +6934,15 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   gap: 0.8rem;
   padding-bottom: 0.9rem;
 }
+/* Con otra forma en escena: el botón deshabilitado y, debajo, la pista que
+   dice por qué (30 nov 2026, noche). */
+.bloque-forma__pista {
+  margin-top: -0.2rem;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  text-align: center;
+  color: rgba(148, 163, 184, 0.85);
+}
 .bloque-forma--abierto .huella-puerta__flecha {
   transform: rotate(180deg);
 }
