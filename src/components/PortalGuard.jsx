@@ -12,9 +12,9 @@ import { ORACULO_RECOMMENDED_SHOWCASE_KEY } from '@/components/transmedia/transm
 // solo en el toque de la vitrina (`handleFormatClick` en Transmedia.jsx), así
 // que cualquier enlace directo la saltaba entera.
 //
-// La regla, ahora también en la puerta: quien tiene cuenta entra a las nueve;
-// quien no, entra únicamente a la forma que el Oráculo le recomendó, y sólo si
-// pasó por la Bienvenida. El resto vuelve al inicio, que es donde el recorrido
+// La regla, ahora también en la puerta: quien tiene cuenta entra a las nueve,
+// si pasó por la Bienvenida (desde el 30 nov 2026); quien no, entra únicamente
+// a la forma que el Oráculo le recomendó, y sólo si pasó por la Bienvenida. El resto vuelve al inicio, que es donde el recorrido
 // empieza de verdad.
 //
 // Dentro de su forma, el invitado hace todo: la resonancia colectiva es suya sin
@@ -50,20 +50,26 @@ const PortalGuard = ({ children }) => {
 
   const permitido = useMemo(() => {
     // La vista previa de desarrollo no se bloquea: es como se prueban los nueve.
-    if (user || isDevAuth) return true;
+    if (isDevAuth) return true;
     const formatId = rutaAFormatId.get(location.pathname);
     // Una ruta que no está en el registro no la gobierna este guardián.
     if (!formatId) return true;
+    // Con cuenta, las nueve, pero solo después del Primer acto (Carlos, 30 nov
+    // 2026, noche: «El segundo acto solo se revela cuando haces el primer
+    // acto»). Hasta ese día la cuenta bastaba.
+    if (user) return pasoPorBienvenida();
     return pasoPorBienvenida() && leerRecomendada() === formatId;
   }, [user, isDevAuth, location.pathname]);
 
   useEffect(() => {
     if (permitido) return;
     toast({
-      description:
-        'Esa forma se abre con tu sesión iniciada. Sin cuenta, el recorrido empieza por la que el Oráculo te recomendó.',
+      description: user
+        // Texto de Claude, por revisar.
+        ? 'Las formas se abren después del Primer acto.'
+        : 'Esa forma se abre con tu sesión iniciada. Sin cuenta, el recorrido empieza por la que el Oráculo te recomendó.',
     });
-  }, [permitido, toast]);
+  }, [permitido, toast, user]);
 
   if (!permitido) return <Navigate to="/" replace />;
   return children;

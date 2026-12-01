@@ -613,10 +613,16 @@ function App() {
     window.addEventListener('gatoencerrado:request-transmedia-unlock', handleUnlockRequest);
     return () => window.removeEventListener('gatoencerrado:request-transmedia-unlock', handleUnlockRequest);
   }, [isAuthenticated, hasGuestUnlockedTransmedia]);
-  // Un usuario autenticado ya cruzó el umbral por definición — ve Perspectivas
-  // y Miniversos desde el inicio, sin necesidad de completar Tercera Llamada
-  // (que igual se le sigue mostrando, con el CTA en modo "¿Reestrenamos?").
+  // Un usuario autenticado entra al universo: ve el tercer acto aunque no haya
+  // hecho el Primer acto («no tienes que empezar por el principio, también
+  // puedes empezar por el final», Carlos, 30 nov 2026).
   const hasEnteredUniverse = hasCompletedTerceraLlamada || isAuthenticated;
+  // Pero el Segundo acto solo se revela cuando se hace el Primer acto (Carlos,
+  // 30 nov 2026, noche: «que un usuario se autentique no significa que le va
+  // a revelar el segundo acto»; «El segundo acto solo se revela cuando haces
+  // el primer acto»). Hasta ese día la cuenta lo abría sola, con las nueve
+  // formas, sin pase ni recomendación.
+  const segundoActoAbierto = hasCompletedTerceraLlamada && (hasGuestUnlockedTransmedia || isAuthenticated);
   const canShowPostHeroContent = isHeroActivated || hasEnteredUniverse;
   // Curaduría: visibilidad controlada por el botón "Preguntar" (abre/cierra), no por acceso permanente.
   const [isCuradoriaVisible, setIsCuradoriaVisible] = useState(false);
@@ -992,7 +998,7 @@ function App() {
   }, [location, revealFractalGallery]);
 
   useEffect(() => {
-    if (!canAccessTransmedia) return undefined;
+    if (!segundoActoAbierto) return undefined;
     if (typeof window === 'undefined') return undefined;
     let timeoutId = null;
     let idleId = null;
@@ -1016,7 +1022,7 @@ function App() {
         window.cancelIdleCallback(idleId);
       }
     };
-  }, [canAccessTransmedia]);
+  }, [segundoActoAbierto]);
 
   return (
     <>
@@ -1032,7 +1038,7 @@ function App() {
               showAllianceNav={isAuthenticated}
               showCuradoriaNav={isCuradoriaVisible}
               showIntermedioNav={canShowPostHeroContent}
-              showTransmediaNav={canShowPostHeroContent && hasEnteredUniverse && canAccessTransmedia}
+              showTransmediaNav={canShowPostHeroContent && segundoActoAbierto}
               showPerspectivasNav={canShowPostHeroContent && hasEnteredUniverse && canAccessTransmedia}
               showObraDestacadaNav={isObraDestacadaVisible}
               showBeforeLeavingNav={isBeforeLeavingVisible}
@@ -1053,11 +1059,13 @@ function App() {
                   <>
                     <DeferredSection fallback={<SectionFallback id="bienvenida-creador" minHeight={520} />}>
                       <Suspense fallback={<SectionFallback id="bienvenida-creador" minHeight={520} />}>
-                        <CreatorWelcomeSection hasEnteredUniverse={hasEnteredUniverse} />
+                        {/* «¿Reestrenamos?» solo para quien ya hizo el Primer
+                            acto; con cuenta y sin él, «¿Comenzamos?». */}
+                        <CreatorWelcomeSection hasEnteredUniverse={hasCompletedTerceraLlamada} />
                       </Suspense>
                     </DeferredSection>
 
-                    {hasEnteredUniverse && canAccessTransmedia && (
+                    {segundoActoAbierto && (
                       <SectionErrorBoundary fallback={<SectionFallback id="transmedia" minHeight={1600} />}>
                         <Suspense fallback={<SectionFallback id="transmedia" minHeight={1600} />}>
                           <Transmedia />
@@ -1085,7 +1093,10 @@ function App() {
                     {/* La Réplica, bajo candado hasta que se revela el segundo
                         acto (Carlos, 23 nov 2026): primero va la pregunta madre
                         y las formas; si no, las preguntas rotativas se
-                        contestan sin pasar por ellas y el método se salta. */}
+                        contestan sin pasar por ellas y el método se salta.
+                        Con cuenta se ve aunque no haya Primer acto: es la
+                        entrada por el final, y dejar réplica pide sesión
+                        (candado del 30 nov 2026). */}
                     {hasEnteredUniverse && canAccessTransmedia && (
                     <DeferredSection fallback={<SectionFallback id="provoca" minHeight={900} />}>
                       <Suspense fallback={<SectionFallback id="provoca" minHeight={900} />}>
