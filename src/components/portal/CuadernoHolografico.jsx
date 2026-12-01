@@ -353,7 +353,7 @@ const izquierdaReservada = (ancho) => (import.meta.env.DEV ? (ancho >= 560 ? 320
 // la vista —el hilo se traza de punta a punta y las esferas van llegando por
 // el orden del hilo—, y después el bloque (Carlos, 26 nov 2026: «no nos prives
 // de cómo se arma la primera vez la constelación… solo me toca ver la colita»).
-function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, children = null }) {
+function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, children = null }) {
   const i0 = Math.max(0, CATALOG.findIndex(p => p.key === centerKey));
   const N = CATALOG.length;
   // Cada cambio de forma cuenta. La semilla base cambia en cada visita, así
@@ -584,9 +584,11 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
         <motion.div
           className="absolute inset-0 pointer-events-none"
           style={{ zIndex: 4 }}
-          initial={llegada ? { opacity: 0, y: 8 } : false}
+          /* Desde el fondo del pozo el bloque ya está ahí: es la ficha que se
+             queda, y la constelación se arma a su alrededor (1 dic 2026). */
+          initial={llegada && !bloqueQuieto ? { opacity: 0, y: 8 } : false}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: llegada ? 2.5 : 0, ease: 'easeOut' }}
+          transition={{ duration: 0.7, delay: llegada && !bloqueQuieto ? 2.5 : 0, ease: 'easeOut' }}
         >
           {children}
         </motion.div>
@@ -1342,6 +1344,9 @@ const CuadernoHolografico = ({
   soloElTitulo = false,
   onExplorarMiniverso = null,
   enElVestibulo = false,
+  // Se abre desde el fondo del pozo («Empezar otra forma»): la ficha ya está
+  // en el lugar del bloque y no vuelve a llegar.
+  bloqueQuieto = false,
 }) => {
   const navigate = useNavigate();
   const [nodoBandeja, setNodoBandeja] = useState(null);
@@ -1589,6 +1594,7 @@ const CuadernoHolografico = ({
                 marco={lado > 0 && alto > 0 ? { ancho: lado, alto, clave: anchoDeLaCaja } : null}
                 vestibulo={VESTIBULO_EN_ESCRITORIO}
                 llegada
+                bloqueQuieto={bloqueQuieto}
                 brinquito
               >
                 <div className="cuaderno-vestibulo__bloque pointer-events-auto">{panel}</div>

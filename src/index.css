@@ -9939,12 +9939,20 @@ header.fixed {
   border-color: rgba(153, 246, 228, 0.95) !important;
   box-shadow: 0 0 30px rgba(45, 212, 191, 0.5), 0 0 0 1px rgba(94, 234, 212, 0.2) !important;
 }
-.quinta-ficha .pozo-memoria__otra { margin-top: -0.2rem; }
-.quinta-ficha__pista { justify-content: center; margin-top: 0.1rem; }
+/* El pie: el enlace y la pista, uno encima del otro en la misma celda. En el
+   pozo se ve el enlace y en el cuaderno la pista; el pie mide lo mismo en las
+   dos fichas. */
+.quinta-ficha__pie { display: grid; justify-items: center; align-items: center; width: 100%; }
+.quinta-ficha__pie > * { grid-area: 1 / 1; margin: 0; }
+.quinta-ficha__pista { justify-content: center; }
+.quinta-ficha--pozo .quinta-ficha__pista,
+.quinta-ficha--cuaderno .quinta-ficha__otra { visibility: hidden; }
 @media (max-width: 1023px) {
   .quinta-ficha { --esfera: 129px; }
-  /* En teléfono, abajo, donde el cuaderno pone su bandeja. */
+  /* En teléfono, abajo, donde el cuaderno pone su bandeja, y con su mismo
+     ancho. */
   .torre-del-regreso__fondo--quinta { justify-content: flex-end; }
+  .torre-del-regreso__fondo--quinta > .quinta-ficha--pozo { margin-inline: 0.25rem; }
 }
 /* En escritorio la ficha crece hacia arriba desde la línea del bloque del
    cuaderno, con la esfera incluida: sin el tope de alto de la tarjeta vieja. */
@@ -9958,14 +9966,23 @@ header.fixed {
 .cabina-del-regreso[data-pozo-al-cuaderno] { background-color: transparent !important; transition: background-color 0.7s ease; }
 .cabina-del-regreso[data-pozo-al-cuaderno] .torre-del-regreso,
 .cabina-del-regreso[data-pozo-al-cuaderno] .cabina-bubble__volver,
+.cabina-del-regreso[data-pozo-al-cuaderno] .cabina-del-regreso__salida,
 .pozo-en-telefono[data-pozo-al-cuaderno] .fondo-del-pozo { opacity: 0; transition: opacity 0.7s ease; }
+/* Una sola flecha a la vista: la del pozo se va con el pozo y queda la del
+   cuaderno. */
+.cabina-del-regreso[data-pozo-al-cuaderno] .cabina-del-regreso__salida { pointer-events: none; transition-duration: 0.35s; }
 .pozo-en-telefono[data-pozo-al-cuaderno] { background: transparent; transition: background-color 0.7s ease; }
 [data-pozo-al-cuaderno] .quinta-ficha__esfera { animation: quinta-esfera-se-va 0.55s ease forwards; }
 /* Mientras la esfera se va, la ficha recoge su mitad de arriba y se despide
    del enlace: al cambiar por la del cuaderno ya mide lo mismo. */
 .quinta-ficha--pozo { transition: padding-top 0.55s ease 0.15s, margin-top 0.55s ease 0.15s; }
 [data-pozo-al-cuaderno] .quinta-ficha--pozo { padding-top: 1.5rem; margin-top: 0; }
-[data-pozo-al-cuaderno] .quinta-ficha--pozo [data-empezar-otra-forma] { opacity: 0; transition: opacity 0.3s ease; }
+[data-pozo-al-cuaderno] .quinta-ficha--pozo .quinta-ficha__otra { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+[data-pozo-al-cuaderno] .quinta-ficha--pozo .quinta-ficha__pista { visibility: visible; animation: quinta-pista-llega 0.35s ease 0.3s both; }
+@keyframes quinta-pista-llega { from { opacity: 0; } to { opacity: 1; } }
+/* La ficha del cuaderno espera debajo, sin verse a través del vidrio, y toma
+   el lugar de la del pozo cuando el pozo se va. */
+body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; }
 @keyframes quinta-esfera-se-va {
   0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   35% { transform: translate(-50%, -50%) scale(1.14); opacity: 1; }

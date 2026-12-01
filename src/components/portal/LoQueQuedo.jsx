@@ -490,15 +490,25 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
           >
             Ahora te toca…
           </Button>
-          {enElPozoMismo && onEmpezarOtraForma ? (
-            <button type="button" onClick={onEmpezarOtraForma} className="pozo-memoria__otra pozo-memoria__otra--pequena" data-empezar-otra-forma>
+          {/* El pie, con el enlace (pozo) y la pista (cuaderno) en el mismo
+              lugar: las dos fichas miden lo mismo y, al pasar del pozo al
+              cuaderno, el enlace se va, llega la pista y nada brinca. */}
+          <div className="quinta-ficha__pie">
+            <button
+              type="button"
+              onClick={enElPozoMismo && onEmpezarOtraForma ? onEmpezarOtraForma : undefined}
+              className="pozo-memoria__otra pozo-memoria__otra--pequena quinta-ficha__otra"
+              data-empezar-otra-forma={enElPozoMismo && onEmpezarOtraForma ? '' : undefined}
+              aria-hidden={enElPozoMismo && onEmpezarOtraForma ? undefined : true}
+              tabIndex={enElPozoMismo && onEmpezarOtraForma ? undefined : -1}
+            >
               Empezar otra forma
             </button>
-          ) : null}
-          {!enElPozoMismo ? (
-            /* Texto de Claude, por revisar (de la pista de la espera). */
-            <p className="bloque-espera__pista quinta-ficha__pista" data-pista-de-las-esferas>Toca otra esfera: cada una es otra forma de la obra.</p>
-          ) : null}
+            {/* Texto de Claude, por revisar (de la pista de la espera). */}
+            <p className="bloque-espera__pista quinta-ficha__pista" data-pista-de-las-esferas={enElPozoMismo ? undefined : ''} aria-hidden={enElPozoMismo ? true : undefined}>
+              Toca otra esfera: cada una es otra forma de la obra.
+            </p>
+          </div>
         </section>
       );
     }

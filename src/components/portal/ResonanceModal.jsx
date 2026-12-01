@@ -2607,6 +2607,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   const cuadernoHolografico = (
                     <CuadernoHolografico
                       enElVestibulo={enElVestibulo && vistaCuadernoEnElVestibulo}
+                      bloqueQuieto={Boolean(pozoAlCuaderno)}
                       portal={portal}
                       onDownloadSouvenir={l3Rec?.step3 ? handleDownloadSouvenir : null}
                       souvenirGenerando={isSouvenirGenerating}
@@ -3849,7 +3850,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   type="button"
                   onClick={handleClose}
                   aria-label="Volver"
-                  className="absolute right-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-slate-200 backdrop-blur-md transition hover:border-white/35 hover:text-white"
+                  className="cabina-del-regreso__salida absolute right-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-slate-200 backdrop-blur-md transition hover:border-white/35 hover:text-white"
                 >
                   <ArrowLeft size={18} />
                 </button>
