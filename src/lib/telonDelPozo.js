@@ -84,8 +84,26 @@ export function bajarElTelonHaciaLaReplica({ fondo, encuadre = 'center' }) {
     original.style.visibility = 'hidden';
     const caja = await quieta(() => original.getBoundingClientRect());
     const copia = componer(original, caja ?? original.getBoundingClientRect());
+    // La copia sigue a la de verdad cuadro a cuadro (30 nov 2026, noche):
+    // debajo del telón el sitio todavía se desplaza al ancla y acomoda lo que
+    // tiene arriba; si la copia se quedaba en el punto medido, al cambiarla
+    // por la de verdad las dos no coincidían y la cabecera brincaba (Carlos:
+    // «hay un parpadeo que me desconcierta»).
+    let siguiendo = true;
+    const seguir = () => {
+      if (!siguiendo) return;
+      const r = original.getBoundingClientRect();
+      if (r.width > 0) {
+        copia.style.left = `${r.left}px`;
+        copia.style.top = `${r.top}px`;
+        copia.style.width = `${r.width}px`;
+      }
+      window.requestAnimationFrame(seguir);
+    };
+    window.requestAnimationFrame(seguir);
     // Llega en su lugar (1.1 s) y se deja leer.
     await esperar(1100 + 2200);
+    siguiendo = false;
     original.style.visibility = '';
     copia.remove();
     telon.classList.add('telon-del-pozo--fuera');
