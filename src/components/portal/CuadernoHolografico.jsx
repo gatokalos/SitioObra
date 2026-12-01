@@ -353,7 +353,7 @@ const izquierdaReservada = (ancho) => (import.meta.env.DEV ? (ancho >= 560 ? 320
 // la vista —el hilo se traza de punta a punta y las esferas van llegando por
 // el orden del hilo—, y después el bloque (Carlos, 26 nov 2026: «no nos prives
 // de cómo se arma la primera vez la constelación… solo me toca ver la colita»).
-function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, children = null }) {
+function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, children = null }) {
   const i0 = Math.max(0, CATALOG.findIndex(p => p.key === centerKey));
   const N = CATALOG.length;
   // Cada cambio de forma cuenta. La semilla base cambia en cada visita, así
@@ -529,8 +529,13 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
             tabIndex={apagada ? -1 : undefined}
             style={{
               position: 'absolute',
-              left: enPixeles ? `${(lugar.x / W0) * 100}%` : `${lugar.x}%`,
-              top: enPixeles ? `${(lugar.y / H0) * 100}%` : `${lugar.y}%`,
+              // En teléfono, con la bandeja abierta, la elegida se sienta en el
+              // borde de la bandeja (`elegidaEn`, en píxeles de la caja): mitad
+              // fuera, mitad dentro, en la esquina vacía de la cabecera (Carlos,
+              // 30 nov 2026, noche: «construye la tercera»). Viaja hasta ahí con
+              // la misma transición de 0,6 s y vuelve a su sitio al cerrarse.
+              left: alFrente && elegidaEn ? `${elegidaEn.x}px` : enPixeles ? `${(lugar.x / W0) * 100}%` : `${lugar.x}%`,
+              top: alFrente && elegidaEn ? `${elegidaEn.y}px` : enPixeles ? `${(lugar.y / H0) * 100}%` : `${lugar.y}%`,
               transform: 'translate(-50%, -50%)',
               width: enPixeles ? `${lugar.d * escala}px` : `${lugar.d}%`,
               // En la figura dibujada las esferas chicas no bajan del tamaño
@@ -1431,6 +1436,47 @@ const CuadernoHolografico = ({
   // lleva línea. Se mide antes de que se toque otra esfera, para que la figura
   // se trace una sola vez (27 nov 2026).
   const cajaRef = useRef(null);
+  // La esfera elegida sobre la bandeja abierta (teléfono): se mide el borde
+  // superior de la hoja de vidrio respecto a la caja de la constelación y la
+  // elegida se coloca ahí, a la derecha. La hoja anima su alto, así que el
+  // ResizeObserver la sigue cuadro a cuadro; cerrada, la esfera vuelve a su
+  // lugar de la figura. La cabecera del bloque le deja la esquina
+  // (`--esfera-d` y `data-esfera-en-el-borde`, en index.css).
+  const [bordeDeLaBandeja, setBordeDeLaBandeja] = useState(null);
+  useEffect(() => {
+    if (!nodoBandeja || typeof ResizeObserver === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
+    let ro = null;
+    const medir = () => {
+      const hoja = nodoBandeja.querySelector('[data-bandeja-abierta="true"]');
+      const caja = cajaRef.current;
+      const esfera = caja?.querySelector('button[aria-current="true"]');
+      if (!hoja || !caja || !esfera) {
+        nodoBandeja.removeAttribute('data-esfera-en-el-borde');
+        setBordeDeLaBandeja(null);
+        return;
+      }
+      const rh = hoja.getBoundingClientRect();
+      const rc = caja.getBoundingClientRect();
+      const d = esfera.getBoundingClientRect().width;
+      const x = Math.round(rh.right - 16 - d / 2 - rc.left);
+      const y = Math.round(rh.top - rc.top);
+      nodoBandeja.setAttribute('data-esfera-en-el-borde', '');
+      nodoBandeja.style.setProperty('--esfera-d', `${Math.round(d)}px`);
+      setBordeDeLaBandeja((previo) => (previo && previo.x === x && previo.y === y ? previo : { x, y }));
+    };
+    const observar = () => {
+      ro?.disconnect();
+      ro = new ResizeObserver(medir);
+      ro.observe(nodoBandeja);
+      const hoja = nodoBandeja.querySelector('.bandeja-de-vidrio--hoja');
+      if (hoja) ro.observe(hoja);
+      medir();
+    };
+    const mo = new MutationObserver(observar);
+    mo.observe(nodoBandeja, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-bandeja-abierta'] });
+    observar();
+    return () => { mo.disconnect(); ro?.disconnect(); };
+  }, [nodoBandeja]);
   const [espacioDeLaLinea, setEspacioDeLaLinea] = useState(0);
   useEffect(() => {
     if (enElVestibulo || !enOndas) return undefined;
@@ -1590,6 +1636,7 @@ const CuadernoHolografico = ({
             enOndas={enOndas}
             sinConstelacion={alFondoDelPozo || soloElTitulo}
             elegidaEncima
+            elegidaEn={bordeDeLaBandeja}
             extraAbajo={enOndas && sinLineaEnElCentro ? espacioDeLaLinea : 0}
           />
         </div>

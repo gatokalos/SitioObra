@@ -6891,6 +6891,11 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   justify-content: space-between;
   gap: 0.75rem;
 }
+/* Teléfono, bandeja abierta: la esfera elegida se sienta en el borde, a la
+   derecha, y la cabecera le deja esa esquina (30 nov 2026, noche). */
+[data-esfera-en-el-borde] [data-bandeja-abierta="true"] .bloque-forma__cabecera {
+  padding-right: calc(var(--esfera-d, 128px) / 2 + 14px);
+}
 /* 18 nov 2026: la cabecera es el renglón que despliega (sin el renglón de
    abajo), así que lleva su propio aire al pie. */
 .bloque-forma__cabecera--plegable {
