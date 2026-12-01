@@ -4,7 +4,7 @@ import CuadernoHolografico from './CuadernoHolografico';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Bell, BookOpen, CalendarDays, Check, ChevronDown, Compass, Download, Eye, FastForward, Flame, Lock, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react';
-import { bajarElTelonHaciaLaReplica, marcarTelonHaciaLaReplica, pasarDelPozoALaReplica } from '@/lib/telonDelPozo';
+import { bajarElTelonHaciaLaReplica } from '@/lib/telonDelPozo';
 import { supabase } from '@/lib/supabaseClient';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -1971,7 +1971,16 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // paso posterior: por ahora la cabina se funde con el pozo.
   // Mientras el regreso sigue abierto (el permiso para compartir llega con la
   // bitácora ya guardada) la cabina no se va: el pozo espera a que cierre.
-  const enElPozo = !enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen;
+  const enElPozoBase = !enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen;
+  // «Empezar otra forma» al fondo del pozo (Carlos, 1 dic 2026, maqueta «El
+  // fondo del pozo»): el cuaderno se abre alrededor de la ficha, que ya está
+  // en el lugar de su bloque. El gato se va, la esfera de la ficha pulsa y se
+  // va, y aparece en la constelación; la ficha se queda. «saliendo» mientras
+  // el pozo se apaga encima del cuaderno; «hecho» cuando ya solo queda el
+  // cuaderno.
+  const [pozoAlCuaderno, setPozoAlCuaderno] = useState(null);
+  useEffect(() => { if (!open) setPozoAlCuaderno(null); }, [open]);
+  const enElPozo = enElPozoBase && !pozoAlCuaderno;
   // El bloque sigue a la forma del primer plano de la constelación, si esa
   // forma ya tiene su Memoria; con otra forma al centro, el pozo calla.
   const formaAlCentro = holograficoPoster ?? portal;
@@ -2005,7 +2014,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // «Tu memoria» después del regreso, directo al fondo del pozo a pantalla
   // completa (Carlos, 27 nov 2026): sin la ficha dividida de antes y sin
   // caída, porque la persona ya bajó. En teléfono ya era así (pozoEnTelefono).
-  const pozoDirecto = enElPozo && !regresoRecien;
+  const pozoDirecto = enElPozoBase && !regresoRecien;
   const hayCaida = enElPozo && regresoRecien && !sinMovimiento && !caidaEnLaCabina;
   const cayendo = hayCaida && !caidaHecha;
   // En teléfono, lo mismo a pantalla completa (Carlos, 15 nov 2026: «el usuario
@@ -2013,7 +2022,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // diferidas. Debería de hacerse el scroll de la torre. Llegar hasta abajo y
   // ver lo que ya se muestra en el escritorio»). El pozo cubre la Memoria: la
   // tarjeta arriba, el gato Neo al fondo y el recuerdo al pie.
-  const pozoEnTelefono = enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen && !caidaEnLaCabina;
+  const pozoEnTelefono = enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen && !caidaEnLaCabina && pozoAlCuaderno !== 'hecho';
   const hayCaidaEnTelefono = pozoEnTelefono && regresoRecien && !sinMovimiento;
   const cayendoEnTelefono = hayCaidaEnTelefono && !caidaHecha;
   const laCaida = (
@@ -2039,11 +2048,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // Del pozo se pasa directo al acto final (Carlos, 14 nov 2026: «nos vamos a
   // saltar esos pasos de globo de texto dentro del pozo»): la palabra elegida
   // y la respuesta tentativa viajan a La Réplica igual que antes.
-  const pasarDelPozoAlActoFinal = (carga, { conTelon = false, desdeLaCabina = false, desdeLaEntrada = false } = {}) => {
+  const pasarDelPozoAlActoFinal = (carga, { conTelon = false, desdeLaCabina = false } = {}) => {
     if (!carga?.texto) return;
-    // Antes de escribir el borrador: con el telón de la entrada en curso, La
-    // Réplica no abre el bloque al recibirlo; espera su transformación.
-    if (conTelon && desdeLaEntrada) marcarTelonHaciaLaReplica();
     lsPatch(portal, { ultima_pregunta_abierta: true });
     setUltimaPreguntaVista(true);
     const termino = carga.termino ?? null;
@@ -2054,15 +2060,6 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       huella: { anonId: carga.anonId, sessionId: carga.sessionId, campo: carga.campo, original: carga.original },
       termino,
     });
-    if (conTelon && desdeLaEntrada) {
-      // Desde la entrada del pozo (1 dic 2026): la cabecera ya apareció encima
-      // de las escenas. El telón conserva esa composición tal cual mientras el
-      // sitio llega debajo, a la misma altura, y luego se retira: el
-      // contenedor se transforma en el bloque.
-      pasarDelPozoALaReplica({ fondo: GATO_DEL_POZO_URL });
-      window.setTimeout(() => irAlSitio('#provoca'), 120);
-      return;
-    }
     if (conTelon) {
       // El gato de neón se va, la cabecera de La Réplica se compone al fondo
       // del pozo y el sitio aparece debajo, ya en esa sección (26 nov 2026).
@@ -2077,6 +2074,17 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     irAlSitio('#provoca');
   };
   pasarAlActoFinalRef.current = pasarDelPozoAlActoFinal;
+  const abrirElCuadernoDesdeElPozo = () => {
+    if (pozoAlCuaderno) return;
+    // El sitio, debajo, se prepara con todas las tarjetas (30 nov 2026): al
+    // volver del cuaderno con la flecha, la persona que quiso otra forma ve
+    // las vitrinas, no una sola tarjeta.
+    onEmpezarOtraForma?.();
+    setPozoAlCuaderno('saliendo');
+    // La esfera de la ficha pulsa y se va; en el cuaderno la constelación se
+    // dibuja y la elegida llega al final, después de las otras ocho.
+    window.setTimeout(() => setPozoAlCuaderno('hecho'), 760);
+  };
 
   /* Nivel 3 — fetch recomendación */
   const fetchL3Recommendation = useCallback(async () => {
@@ -2685,7 +2693,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       onExplorarMiniverso={onExplorarMiniverso ?? handleClose}
                       huellaOpen={huellaOpen}
                       onHuellaOpenChange={setHuellaOpen}
-                      onUltimaPregunta={abrirUltimaPregunta}
+                      /* «Ahora te toca…» de la ficha de la forma cumplida, en el
+                         cuaderno, va al acto final como desde el pozo, con el
+                         telón (1 dic 2026); sin los globos del gato (14 nov). */
+                      onUltimaPregunta={(carga) => pasarDelPozoAlActoFinal(carga, { conTelon: true })}
                       ultimaPreguntaVista={ultimaPreguntaVista}
                       regresoRecien={regresoRecien}
                       recommendedFormatId={l3Rec?.recommended_format_id ?? null}
@@ -3490,6 +3501,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                 <LoQueQuedo
                   key={formaAlCentro}
                   enElPozo
+                  variante="pozo"
+                  onEmpezarOtraForma={abrirElCuadernoDesdeElPozo}
                   gradiente={PORTAL_GRADIENT[formaAlCentro]}
                   portal={formaAlCentro}
                   entry={CATALOG.find((f) => f.key === formaAlCentro)}
@@ -3545,16 +3558,18 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             </div>
           ) : null}
           {pozoEnTelefono ? (
-            <div className="pozo-en-telefono" data-pozo-en-telefono={cayendoEnTelefono ? 'cayendo' : 'al-fondo'}>
+            <div className="pozo-en-telefono" data-pozo-en-telefono={cayendoEnTelefono ? 'cayendo' : 'al-fondo'} data-pozo-al-cuaderno={pozoAlCuaderno ?? undefined}>
               <div aria-hidden="true" className="fondo-del-pozo">
                 <img src={GATO_DEL_POZO_URL} alt="" className="fondo-del-pozo__imagen" />
               </div>
               {hayCaidaEnTelefono ? laCaida : null}
               {!cayendoEnTelefono ? (
-                <div className="pozo-en-telefono__contenido" hidden={ultimaPreguntaOpen}>
+                <div className="pozo-en-telefono__contenido torre-del-regreso__fondo--quinta" hidden={ultimaPreguntaOpen}>
                   <LoQueQuedo
                     key={portal}
                     enElPozo
+                    variante="pozo"
+                    onEmpezarOtraForma={abrirElCuadernoDesdeElPozo}
                     gradiente={PORTAL_GRADIENT[portal]}
                     portal={portal}
                     entry={CATALOG.find((f) => f.key === portal)}
@@ -3590,8 +3605,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   return (
     <>
       {/* Con la cabina del regreso encima, debajo solo quedan las estrellas
-          (y no se dibuja dos veces la tarjeta del pozo). */}
-      {(enElVestibulo && (bitacoraOpen || caidaEnLaCabina)) || pozoDirecto
+          (y no se dibuja dos veces la tarjeta del pozo). Con «Empezar otra
+          forma» (1 dic 2026), el cuaderno se dibuja debajo mientras el pozo se
+          apaga encima: la ficha queda en el mismo lugar. */}
+      {((enElVestibulo && (bitacoraOpen || caidaEnLaCabina)) || pozoDirecto) && !pozoAlCuaderno
         ? null
         : vistaCuadernoEnElVestibulo
           ? cuadernoHolografico
@@ -3655,7 +3672,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           exactamente la pantalla, sin adivinar el modelo de teléfono. Es lo
           que daba la ruta separada de la versión anterior, pero sin cambiar de
           ruta: no se pierde el estado ni se recarga nada (Carlos, 18 sep 2026). */}
-      {open && (bitacoraOpen || caidaEnLaCabina || pozoDirecto) && typeof document !== 'undefined'
+      {open && (bitacoraOpen || ((caidaEnLaCabina || pozoDirecto) && pozoAlCuaderno !== 'hecho')) && typeof document !== 'undefined'
         ? createPortal(
             <motion.div
               className="cabina-del-regreso fixed inset-0 z-[300] overscroll-contain bg-[rgb(5,3,9)]"
@@ -3666,6 +3683,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               animate={{ opacity: 1 }}
               transition={{ duration: enElVestibulo ? 1.2 : 0.3, ease: 'easeOut' }}
               data-cabina-del-regreso={pozoDirecto && !bitacoraOpen ? 'al-fondo' : caidaEnLaCabina ? (caidaHecha || sinMovimiento ? 'al-fondo' : 'cayendo') : 'preguntas'}
+              data-pozo-al-cuaderno={pozoAlCuaderno ?? undefined}
             >
           {/* Una sola torre: la cabina arriba, el túnel dos veces y el gato de
               neón al fondo. Las preguntas se hacen sobre el primer tramo; al
@@ -3690,23 +3708,23 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             <TitulosDeLaCaida portal={portal} gradiente={PORTAL_GRADIENT[portal] ?? PORTAL_GRADIENT.obra} />
           ) : null}
           {(caidaEnLaCabina && (caidaHecha || sinMovimiento)) || (pozoDirecto && !bitacoraOpen) ? (
-            <div className="pozo-en-telefono__contenido torre-del-regreso__fondo" hidden={ultimaPreguntaOpen}>
+            <div className="pozo-en-telefono__contenido torre-del-regreso__fondo torre-del-regreso__fondo--quinta" hidden={ultimaPreguntaOpen}>
               <LoQueQuedo
                 key={portal}
                 enElPozo
-                comoEntrada={!ultimaPreguntaOpen}
+                variante="pozo"
                 gradiente={PORTAL_GRADIENT[portal]}
                 portal={portal}
                 entry={CATALOG.find((f) => f.key === portal)}
                 late={!ultimaPreguntaVista}
                 regresoRecien={regresoRecien}
-                onUltimaPregunta={(carga, extra) => pasarDelPozoAlActoFinal(carga, { conTelon: true, ...extra })}
+                onUltimaPregunta={(carga) => pasarDelPozoAlActoFinal(carga, { conTelon: true })}
                 onPedirPalabra={pedirPalabraDesdeElPozo}
                 onGoToSite={irAlSitio}
-                /* «Empezar otra forma» baja a las vitrinas, no al cuaderno
-                   (Carlos, 29 nov 2026: volver al cuaderno con la misma
-                   tarjeta «hubiera sido lo mismo que ir directo»). */
-                onEmpezarOtraForma={() => { onEmpezarOtraForma?.(); irAlSitio('#transmedia'); }}
+                /* «Empezar otra forma» abre el cuaderno alrededor de la ficha
+                   (Carlos, 1 dic 2026, maqueta «El fondo del pozo»); del 29
+                   nov a esa noche bajaba a las vitrinas. */
+                onEmpezarOtraForma={abrirElCuadernoDesdeElPozo}
               />
             </div>
           ) : null}

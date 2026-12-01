@@ -796,7 +796,49 @@ function CompletedScenePanel({
   regresoRecien = false,
   bloqueEnLaCabina = false,
   sinLinea = false,
+  enElVestibulo = false,
+  nodoLinea = null,
 }) {
+  // En el cuaderno del vestíbulo, la forma cumplida lleva la quinta ficha de
+  // la caída, sin esfera (la esfera está en la constelación): es la misma
+  // ficha del fondo del pozo, que se queda en su lugar cuando «Empezar otra
+  // forma» abre el cuaderno (Carlos, 1 dic 2026, maqueta «El fondo del pozo»).
+  // Su línea va abajo de la constelación, donde el vestíbulo pone la de la
+  // forma activa (26 nov 2026). En teléfono (sin el bloque en la cabina),
+  // igual: la línea de la forma y, abajo, la misma ficha.
+  if (enElVestibulo || !bloqueEnLaCabina) {
+    const ficha = (
+      <LoQueQuedo
+        portal={portal}
+        entry={entry}
+        late={!ultimaPreguntaVista}
+        regresoRecien={regresoRecien}
+        onUltimaPregunta={onUltimaPregunta}
+        onGoToSite={onGoToSite}
+        enElPozo
+        variante="cuaderno"
+      />
+    );
+    if (enElVestibulo) {
+      return (
+        <>
+          {sinLinea || !nodoLinea ? null : createPortal(
+            <div data-linea-de-la-forma-cumplida data-linea-en-el-vestibulo>
+              <LineaDeLaForma portal={portal} enFoco focoCompleto enEscena />
+            </div>,
+            nodoLinea,
+          )}
+          {ficha}
+        </>
+      );
+    }
+    return (
+      <div className="flex flex-col gap-4">
+        {sinLinea ? null : <LineaDeLaForma portal={portal} enFoco focoCompleto enEscena />}
+        {ficha}
+      </div>
+    );
+  }
   // El recuerdo comparte renglón con el nombre de la forma (Carlos, 20 sep
   // 2026). En escritorio vive al pie de la cabina.
   const chip = onDownloadSouvenir ? (
@@ -1213,6 +1255,8 @@ function HolograficoPanel({
               regresoRecien={regresoRecien}
               bloqueEnLaCabina={bloqueEnLaCabina}
               sinLinea={alFondoDelPozo}
+              enElVestibulo={enElVestibulo}
+              nodoLinea={nodoLinea}
               recommendedFormatId={recommendedFormatId}
               onNavigateToRecommendation={onNavigateToRecommendation}
               onGoToSite={onGoToSite}
