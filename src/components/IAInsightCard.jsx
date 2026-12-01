@@ -128,7 +128,12 @@ const IAInsightCard = ({
     // tamaño y a la hora de hacer el clic debe haber una animación suave… el
     // botón debe de cambiar de color»).
     const conAlterno = Boolean(alterno) && !user;
-    const enAlterno = conAlterno && alternoActivo;
+    // Sin sesión, la explicación se ve desde el principio y hay dos botones
+    // (maqueta de Carlos, 30 nov 2026): «Interpretar la forma» abre la ficha
+    // sin cuenta, e «Iniciar sesión» abre el login. Lo de la cuenta queda
+    // pendiente de dónde pedirla; mientras, no bloquea.
+    const enAlterno = conAlterno;
+    void alternoActivo;
     const capa = (visible) => ({
       gridArea: '1 / 1',
       opacity: visible ? 1 : 0,
@@ -156,14 +161,21 @@ const IAInsightCard = ({
         {isTravelMode ? (
           <button
             type="button"
-            onClick={enAlterno ? alternoBoton?.onClick : handleTravelClick}
-            className={`ultima-pregunta__salida ultima-pregunta__salida--cambia${enAlterno ? ' ultima-pregunta__salida--sesion' : ''}`}
-            data-cruzar={enAlterno ? undefined : ''}
-            data-entrar-con-correo={enAlterno ? '' : undefined}
+            onClick={enAlterno ? () => onTravel?.() : handleTravelClick}
+            className="ultima-pregunta__salida ultima-pregunta__salida--cambia"
+            data-cruzar=""
           >
-            <span key={enAlterno ? 'sesion' : 'cruzar'} className="boton-que-cambia">
-              {enAlterno ? alternoBoton?.label : travelLabel}
-            </span>
+            <span className="boton-que-cambia">{travelLabel}</span>
+          </button>
+        ) : null}
+        {isTravelMode && enAlterno && alternoBoton ? (
+          <button
+            type="button"
+            onClick={alternoBoton.onClick}
+            className="ultima-pregunta__salida ultima-pregunta__salida--cambia ultima-pregunta__salida--sesion mt-2"
+            data-entrar-con-correo=""
+          >
+            <span className="boton-que-cambia">{alternoBoton.label}</span>
           </button>
         ) : null}
         {/* Sin el aviso «Necesitas iniciar sesión para continuar» (Carlos, 16

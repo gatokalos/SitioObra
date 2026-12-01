@@ -9749,8 +9749,14 @@ header.fixed {
    emblema, el título del recuadro y el video de la obra de origen se apagan;
    el emblema vive solo en la puerta. Cada cuadrante toma un paso del método. */
 [data-cabecera-de-la-ficha], .ficha-duda-titulo, [data-obra-neutra] { transition: opacity 0.6s ease, filter 0.6s ease; }
+/* La cabecera y el título no solo se apagan: dejan su sitio, para que el
+   campo y el recuadro suban a la misma línea (Carlos, 30 nov 2026: «espacio
+   desperdiciado […] alinear con el grid invisible»). La flecha de cierre se
+   queda en su esquina. */
 [data-metodo-en-la-ficha] [data-cabecera-de-la-ficha],
-[data-metodo-en-la-ficha] .ficha-duda-titulo { opacity: 0; pointer-events: none; }
+[data-metodo-en-la-ficha] .ficha-duda-titulo { display: none; }
+[data-metodo-en-la-ficha] [data-recuadro-del-metodo] { margin-top: -0.25rem; }
+[data-metodo-en-la-ficha] [data-controles-de-la-ficha] { margin-left: auto; }
 [data-metodo-en-la-ficha] [data-obra-neutra] { opacity: 0.18; filter: saturate(0.2); pointer-events: none; }
 [data-metodo-en-la-ficha] [data-pulse-reaction] { display: none; }
 /* El campo es el de La Réplica (tu-texto__campo): oscuro, no el blanco del
