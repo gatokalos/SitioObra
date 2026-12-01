@@ -483,8 +483,8 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               <span className="palomita-de-escena"><Check strokeWidth={3.2} /></span>
             </span>
           ) : null}
-          {/* Textos de Claude, por revisar: la ceja y «ya tiene nombre»
-              (variación de la línea que Carlos eligió el 14 nov). */}
+          {/* Textos de Claude, aprobados por Carlos el 1 dic 2026: la ceja y
+              «ya tiene nombre» (variación de la línea que eligió el 14 nov). */}
           <p className="quinta-ficha__ceja">Escena cumplida{forma ? ` · ${forma}` : ''}</p>
           {conNombre ? (
             <>
@@ -526,7 +526,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
             >
               Empezar otra forma
             </button>
-            {/* Texto de Claude, por revisar (de la pista de la espera). */}
+            {/* Texto de Claude, aprobado por Carlos el 1 dic 2026 (de la pista de la espera). */}
             <p className="bloque-espera__pista quinta-ficha__pista" data-pista-de-las-esferas={enElPozoMismo ? undefined : ''} aria-hidden={enElPozoMismo ? true : undefined}>
               Toca otra esfera: cada una es otra forma de la obra.
             </p>
