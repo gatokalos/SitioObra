@@ -59,6 +59,10 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   esperaWhatsAppEscritorio: 'Cuando vuelva la pregunta te escribo por WhatsApp. Desde ese mensaje sigues en tu celular, aunque hayas empezado aquí.',
   // En teléfono, corto (Carlos, 27 nov 2026: la bandeja mínima).
   esperaWhatsAppTelefono: 'Cuando vuelva la pregunta te escribo por WhatsApp.',
+  // Con el recordatorio ya bajado y sin número: el bloque del cuaderno no
+  // vuelve a pedir el WhatsApp (Carlos, 30 nov 2026, noche). Copy provisional
+  // mío, por revisar.
+  esperaConRecordatorio: 'Llevas tu recordatorio. En tres días vuelve la pregunta.',
   pistaDeLasEsferas: 'Mientras tanto, toca otra esfera: cada una es otra forma de la obra.',
   bambalinasCajaPlaceholder: 'Tu número de WhatsApp',
   bambalinasCajaAvisar: 'Avísame',

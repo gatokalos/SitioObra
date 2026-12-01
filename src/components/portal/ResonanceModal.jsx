@@ -2634,7 +2634,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                           ? (avisoCanal === 'correo'
                             ? `En tres días, una nueva pregunta volverá a buscarte. ${avisoDoneHint}`
                             : esTelefono ? dramaturgy.esperaWhatsAppTelefono : dramaturgy.esperaWhatsAppEscritorio)
-                          : dramaturgy.bambalinasCajaTexto,
+                          : souvenirDeliveredAt ? dramaturgy.esperaConRecordatorio : dramaturgy.bambalinasCajaTexto,
                         /* «Seguir en mi compu / celular» se quitó (Carlos, 27
                            nov 2026): iniciar sesión no lleva el recorrido a
                            otro aparato (las lecturas van por anon_id), así que
@@ -2650,14 +2650,18 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                            decía «Conoce este miniverso»). */
                         salida: `${dramaturgy.closingLine.replace(/\.$/, '')}…`,
                         pistaAlFinal: true,
-                        telefono: bitacoraConsented || bitacoraAvailable ? null : {
+                        /* Solo en este bloque (Carlos, 30 nov 2026, noche): con
+                           el número dado ya no se insiste con el recordatorio,
+                           y con el recordatorio bajado ya no se pide el número.
+                           La caja de la tarjeta sigue como estaba. */
+                        telefono: bitacoraConsented || bitacoraAvailable || souvenirDeliveredAt ? null : {
                           valor: phoneInput,
                           onCambio: setPhoneInput,
                           onEnviar: () => { if (phoneInput.trim().length >= 8) void handleBitacoraConsent('whatsapp', phoneInput.trim()); },
                           placeholder: dramaturgy.bambalinasCajaPlaceholder,
                           boton: dramaturgy.bambalinasCajaAvisar,
                         },
-                        recuerdo: l3Rec?.step3 && !souvenirDeliveredAt ? {
+                        recuerdo: l3Rec?.step3 && !souvenirDeliveredAt && !bitacoraConsented ? {
                           titulo: isSouvenirGenerating ? 'Preparando el recordatorio…' : dramaturgy.souvenirCta,
                           ocupado: isSouvenirGenerating,
                           onRecuerdo: handleDownloadSouvenir,
