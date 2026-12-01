@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Users, Headphones, Quote, Send, HeartHandshake, RefreshCw, Heart, Play, Camera, Drama, Info, X, ArrowUpRight } from 'lucide-react';
+import { Users, Headphones, Quote, Send, HeartHandshake, RefreshCw, Heart, Play, Camera, Drama, Info, X, ArrowUpRight, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -304,6 +304,12 @@ export const ProvocaSection = () => {
     && Boolean(borradorPortal)
     && !misReplicas.some((r) => r.portal === borradorPortal);
   const formularioApagado = actoFinalTransformado && !traeBorradorDeOtraForma;
+  // El candado del tercer acto (Carlos, 30 nov 2026, noche: «el tercer acto
+  // tiene que tener un lock donde no puedas dejar réplica a menos que hayas
+  // iniciado sesión»; «no tienes que empezar por el principio, también puedes
+  // empezar por el final»). Aquí es donde se pide la cuenta: la réplica se
+  // lee y se escucha sin ella, pero no se deja. Con sesión, todo igual.
+  const candadoDeSesion = !user;
   // «Leer otra» se apaga mientras escribe su réplica: así no se contagia de las
   // voces de los demás (Carlos, 19 nov 2026).
   const escribiendoSuReplica = !formularioApagado && hasVoiceDraftText;
@@ -853,6 +859,10 @@ export const ProvocaSection = () => {
   }, []);
 
   const handleSubmitVoice = useCallback(async () => {
+    if (!user) {
+      window.dispatchEvent(new CustomEvent('open-login-modal'));
+      return;
+    }
     const rawQuote = voiceDraft.trim();
     const rawName = voiceName.trim();
     const rawRole = voiceRole.trim();
@@ -1270,27 +1280,41 @@ export const ProvocaSection = () => {
                     transition={{ duration: 0.22, ease: 'easeOut' }}
                     className="mt-4"
                   >
-                    <div className={`provoca-stage-composer${formularioApagado ? ' provoca-stage-composer--apagado' : ''}`}>
+                    {/* Con candado solo se apaga el campo: el botón «Iniciar
+                        sesión» queda vivo. */}
+                    <div className={`provoca-stage-composer${formularioApagado ? ' provoca-stage-composer--apagado' : ''}`} data-candado-de-sesion={candadoDeSesion ? '' : undefined}>
                       <textarea
                         ref={voiceTextareaRef}
                         aria-label="Comparte algo que cambió tu forma de mirar, sentir o recordar"
-                        value={formularioApagado ? '' : voiceDraft}
+                        value={formularioApagado || candadoDeSesion ? '' : voiceDraft}
                         onChange={(event) => setVoiceDraft(event.target.value)}
                         rows={3}
-                        disabled={formularioApagado}
-                        className="form-surface w-full px-4 py-3 resize-none"
+                        disabled={formularioApagado || candadoDeSesion}
+                        className={`form-surface w-full px-4 py-3 resize-none${candadoDeSesion ? ' provoca-campo--apagado' : ''}`}
                         /* Texto de Claude, por revisar. */
-                        placeholder={formularioApagado ? 'Lo siguiente llega con otra forma.' : 'Contéstale lo que te provoca…'}
+                        placeholder={candadoDeSesion ? 'Para dejar tu réplica, inicia sesión.' : formularioApagado ? 'Lo siguiente llega con otra forma.' : 'Contéstale lo que te provoca…'}
                       />
-                      <button
-                        type="button"
-                        onClick={handleSubmitVoice}
-                        disabled={formularioApagado || !hasVoiceDraftText || isSendVoiceDisabled}
-                        className="cabina-escritura-accion provoca-stage-submit"
-                      >
-                        <Send size={15} aria-hidden="true" />
-                        {isSubmittingVoice ? 'Dejando…' : 'Dejar mi réplica'}
-                      </button>
+                      {candadoDeSesion ? (
+                        <button
+                          type="button"
+                          onClick={iniciarSesionDesdeElActoFinal}
+                          className="cabina-escritura-accion provoca-stage-submit"
+                          data-iniciar-sesion-para-replicar
+                        >
+                          <LogIn size={15} aria-hidden="true" />
+                          Iniciar sesión
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleSubmitVoice}
+                          disabled={formularioApagado || !hasVoiceDraftText || isSendVoiceDisabled}
+                          className="cabina-escritura-accion provoca-stage-submit"
+                        >
+                          <Send size={15} aria-hidden="true" />
+                          {isSubmittingVoice ? 'Dejando…' : 'Dejar mi réplica'}
+                        </button>
+                      )}
                     </div>
 
                     {/* Cuando el texto vino de la Memoria, aquí se cumplen las dos
@@ -1320,8 +1344,8 @@ export const ProvocaSection = () => {
                         aria-label="Tu nombre"
                         value={voiceName}
                         onChange={(event) => setVoiceName(event.target.value)}
-                        disabled={formularioApagado}
-                        className={`form-surface w-full px-4 py-2${formularioApagado ? ' provoca-campo--apagado' : ''}`}
+                        disabled={formularioApagado || candadoDeSesion}
+                        className={`form-surface w-full px-4 py-2${formularioApagado || candadoDeSesion ? ' provoca-campo--apagado' : ''}`}
                         placeholder="Tu nombre (recomendado)"
                         required
                       />
@@ -1329,8 +1353,8 @@ export const ProvocaSection = () => {
                         aria-label="Tu rol o ciudad"
                         value={voiceRole}
                         onChange={(event) => setVoiceRole(event.target.value)}
-                        disabled={formularioApagado}
-                        className={`form-surface w-full px-4 py-2${formularioApagado ? ' provoca-campo--apagado' : ''}`}
+                        disabled={formularioApagado || candadoDeSesion}
+                        className={`form-surface w-full px-4 py-2${formularioApagado || candadoDeSesion ? ' provoca-campo--apagado' : ''}`}
                         placeholder="Rol, ciudad o vínculo (opcional)"
                       />
                     </div>
