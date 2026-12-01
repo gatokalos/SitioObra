@@ -9755,6 +9755,22 @@ header.fixed {
    queda en su esquina. */
 [data-metodo-en-la-ficha] [data-cabecera-de-la-ficha],
 [data-metodo-en-la-ficha] .ficha-duda-titulo { display: none; }
+/* La transformación (30 nov 2026): al tocar «Improvisa», lo de la ficha se
+   retira en fundido hacia arriba; medio segundo después entran las piezas
+   del método, escalonadas (MetodoEnLaFicha.jsx). */
+[data-cabecera-de-la-ficha], .ficha-duda-titulo, [data-copy-de-la-ficha], [data-acordeon-de-la-ficha], [data-verso-de-la-ficha], [data-recuadro-de-siempre] button, [data-recuadro-de-siempre] .absolute.right-2 { transition: opacity 0.5s ease, transform 0.5s ease; }
+[data-metodo-entrando] [data-cabecera-de-la-ficha],
+[data-metodo-entrando] .ficha-duda-titulo,
+[data-metodo-entrando] [data-copy-de-la-ficha],
+[data-metodo-entrando] [data-acordeon-de-la-ficha],
+[data-metodo-entrando] [data-verso-de-la-ficha],
+[data-metodo-entrando] [data-recuadro-de-siempre] button,
+[data-metodo-entrando] [data-recuadro-de-siempre] .absolute.right-2 { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+[data-metodo-entrando] [data-obra-neutra] { opacity: 0.18; filter: saturate(0.2); }
+/* Los cómplices se esconden mientras se hace el método (Carlos, 30 nov 2026). */
+[data-complices-de-la-ficha] { transition: opacity 0.5s ease; }
+[data-metodo-entrando] [data-complices-de-la-ficha] { opacity: 0; pointer-events: none; }
+[data-metodo-en-la-ficha] [data-complices-de-la-ficha] { display: none; }
 [data-metodo-en-la-ficha] [data-recuadro-del-metodo] { margin-top: -0.25rem; }
 [data-metodo-en-la-ficha] [data-controles-de-la-ficha] { margin-left: auto; }
 [data-metodo-en-la-ficha] [data-obra-neutra] { opacity: 0.18; filter: saturate(0.2); pointer-events: none; }

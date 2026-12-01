@@ -1979,12 +1979,12 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     obras.forEach((o) => {
       o.removeAttribute('data-obra-neutra'); o.removeAttribute('data-obra-con-autor');
       if (conAutor) { o.setAttribute('data-obra-con-autor', ''); o.querySelectorAll(':scope > video, :scope > * > video').forEach((v) => v.pause()); }
-      else if (metodo.activo) { o.setAttribute('data-obra-neutra', ''); o.querySelectorAll('video').forEach((v) => v.pause()); }
+      else if (metodo.activo || metodo.entrando) { o.setAttribute('data-obra-neutra', ''); o.querySelectorAll('video').forEach((v) => v.pause()); }
       else o.querySelectorAll('video').forEach((v) => v.play().catch(() => {}));
     });
     setObraDeOrigenEl(conAutor ? obras[0] ?? null : null);
     return undefined;
-  }, [metodo.activo, conAutor, activeShowcase]);
+  }, [metodo.activo, metodo.entrando, conAutor, activeShowcase]);
   const cerrarYVerLasOtrasFormas = () => {
     handleCloseShowcase();
     asomarLasVecinas(activeShowcase);
@@ -2977,7 +2977,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       const avatarsToShow = normalized.filter((collab) => collab._avatarId !== selected?._avatarId);
       const inner = (
         <>
-          <div className="flex flex-col items-center gap-3">
+          <div className="flex flex-col items-center gap-3" data-complices-de-la-ficha>
             <motion.div layout className="flex items-center gap-3 flex-wrap justify-center">
               {avatarsToShow.map((collab) => {
                 const isActive = selected?._avatarId === collab._avatarId;
@@ -3235,7 +3235,7 @@ const rendernotaAutoral = () => {
   const effect = MINIVERSO_VERSE_EFFECTS[activeId] ?? MINIVERSO_VERSE_EFFECTS.default;
 
   return (
-    <div className="relative flex flex-col gap-3">
+    <div className="relative flex flex-col gap-3" data-verso-de-la-ficha>
       <p className="text-xs uppercase tracking-[0.35em] text-slate-400/70">Verso fundacional</p>
       <MiniVersoCard
         title={activeDefinition.cartaTitle || 'Nota autoral'}
@@ -3274,7 +3274,7 @@ const renderDeviceInfoDesktop = (title = 'AL ENTRAR EN ESCENA…', accordionCont
   // gesto registrado va en pasado y con su título (Carlos, 15 nov 2026).
   const enPasado = fichaEnPasado(SHOWCASE_TO_PORTAL[activeShowcase]);
   return (
-    <div className="hidden lg:block">
+    <div className="hidden lg:block" data-acordeon-de-la-ficha>
       <IAInsightCard
         {...activeDefinition.iaProfile}
         title={enPasado?.title ?? title}
@@ -5793,6 +5793,7 @@ const renderDramaFeaturedWork = () => (
             <motion.div
               ref={showcaseRef}
               data-ficha-del-miniverso
+              data-metodo-entrando={metodo.entrando ? '' : undefined}
               data-metodo-en-la-ficha={metodo.activo ? metodo.paso : undefined}
               data-metodo-con-autor={conAutor ? '' : undefined}
               className="relative z-10 my-10 w-[calc(100vw-2.5rem)] max-w-6xl lg:max-h-[88vh] rounded-[28px] border border-white/15 bg-slate-950/55 backdrop-blur-2xl shadow-[0_35px_120px_rgba(0,0,0,0.65)] flex flex-col"
@@ -5860,7 +5861,7 @@ const renderDramaFeaturedWork = () => (
                     {metodo.activo ? (
                       <CampoDeLaIntuicion metodo={metodo} />
                     ) : (
-                    <div className="space-y-4 text-lg text-slate-200/85 leading-relaxed font-light">
+                    <div className="space-y-4 text-lg text-slate-200/85 leading-relaxed font-light" data-copy-de-la-ficha>
                       {activeDefinition.introNode ?? <p>{activeDefinition.intro}</p>}
                       {activeDefinition.narrative?.map((paragraph, index) => (
                         <p key={`narrative-paragraph-${index}`} className="text-sm text-slate-300/90 leading-relaxed">

@@ -180,7 +180,7 @@ const VitranaQuestionReveal = ({
 
   if (reemplazo) return reemplazo;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5" data-recuadro-de-siempre>
       {label ? <p className="text-xs uppercase tracking-[0.35em] text-slate-400/70">{label}</p> : null}
 
       {/* Wrapper para los badges flotantes */}

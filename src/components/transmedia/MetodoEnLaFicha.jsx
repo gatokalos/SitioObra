@@ -62,6 +62,11 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   useEffect(() => { setNombre(''); setFirmando(false); setRespuesta(''); setAcepta(false); }, [showcase]);
 
   const activo = esEscritorio && Boolean(portal) && paso !== null && paso !== 'hecho';
+  // La transformación (Carlos, 30 nov 2026: «que se vea algo cinematográfico»):
+  // al tocar «Improvisa» lo de la ficha se retira en fundido durante medio
+  // segundo (index.css, data-metodo-entrando) y después entran las piezas del
+  // método, escalonadas.
+  const [entrando, setEntrando] = useState(false);
   // El video del autor y la caja escriben el registro por su cuenta
   // (ResonanceModal): mientras la ficha está en esos cuadros se relee cada
   // segundo, para que el recuadro y el recorrido sigan al día.
@@ -74,8 +79,12 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   // «Improvisa una respuesta»: la ficha se vuelve tablero.
   const empezar = () => {
     if (!portal || !esEscritorio) return false;
-    patchResonanceRecord(portal, { metodo_en_la_ficha: true });
-    setTick((n) => n + 1);
+    setEntrando(true);
+    window.setTimeout(() => {
+      patchResonanceRecord(portal, { metodo_en_la_ficha: true });
+      setTick((n) => n + 1);
+      setEntrando(false);
+    }, 560);
     return true;
   };
   const enviar = async () => {
@@ -101,6 +110,7 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   const registro = portal ? readResonanceProgress(portal).record : {};
   return {
     activo,
+    entrando,
     paso,
     empezar,
     enviar,
@@ -121,9 +131,9 @@ export const CampoDeLaIntuicion = ({ metodo }) => {
     <motion.div
       className="space-y-1"
       data-metodo-campo={rastro ? 'rastro' : 'abierto'}
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45 }}
+      transition={{ duration: 0.55, delay: 0.05, ease: 'easeOut' }}
     >
       <label htmlFor={`${uid}-intuicion`} className="text-xs font-medium uppercase tracking-[0.2em] text-purple-200/80">Tu intuición</label>
       <textarea
@@ -148,6 +158,7 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null }) => {
   const hecha = paso === 'foco' || paso === 'bambalinas';
   const fraseDeLaObra = (registro.l3_recommendation?.step3 ?? '').replace(/^por si quieres seguir:\s*/i, '').trim();
   return (
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.22, ease: 'easeOut' }}>
     <AnimatePresence mode="wait" initial={false}>
       {esPuerta ? (
         /* La puerta: el bloque de entrada en escena del tablero de la tarjeta
@@ -225,6 +236,7 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null }) => {
         </motion.div>
       )}
     </AnimatePresence>
+    </motion.div>
   );
 };
 
@@ -259,7 +271,7 @@ export const RecuadroDelMetodo = ({ metodo, portal, question, onHabitar = null }
         : { ceja: 'Entre bambalinas', frase: vuelveEn ?? 'Tu próxima pregunta te espera en tres días.' };
   const puedeEnviar = Boolean(metodo.campo.respuesta.trim()) && metodo.campo.acepta && !metodo.enviando;
   return (
-    <div className="flex flex-col gap-5" data-recuadro-del-metodo={paso}>
+    <motion.div className="flex flex-col gap-5" data-recuadro-del-metodo={paso} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.32, ease: 'easeOut' }}>
       <div className="relative pt-7">
         {logradas.length ? (
           <div className="absolute right-2 top-0 z-10 flex items-center gap-1.5">
@@ -329,7 +341,7 @@ export const RecuadroDelMetodo = ({ metodo, portal, question, onHabitar = null }
         </div>
         </div>
       ) : null}
-    </div>
+    </motion.div>
   );
 };
 
@@ -346,7 +358,7 @@ export const LoQueFalta = ({ metodo, portal }) => {
   ];
   return (
     <div className="relative flex flex-col gap-3" data-lo-que-falta>
-      <p className="text-xs uppercase tracking-[0.35em] text-slate-400/70">Lo que falta</p>
+      <motion.p className="text-xs uppercase tracking-[0.35em] text-slate-400/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.4 }}>Lo que falta</motion.p>
       <div className="flex flex-col gap-2">
         <AnimatePresence initial={false}>
           {fases.slice(desde).map(({ id, Icono, ceja, titulo }, i) => {
@@ -356,10 +368,10 @@ export const LoQueFalta = ({ metodo, portal }) => {
                 key={id}
                 layout
                 className={`metodo-ficha__fila${enCurso ? ' metodo-ficha__fila--curso' : ''}`}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: enCurso ? 1 : 0.45, y: 0 }}
                 exit={{ opacity: 0, y: -10, transition: { duration: 0.35 } }}
-                transition={{ duration: 0.35 }}
+                transition={{ duration: 0.45, delay: 0.45 + i * 0.12, ease: 'easeOut' }}
               >
                 <motion.span
                   layoutId={enCurso ? `esfera-${portal}-${id}` : undefined}
