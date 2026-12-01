@@ -2262,10 +2262,18 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // las vecinas se abren, también al recargar.
   const vecinasCerradas = !isAuthenticated && hasBienvenidaPass && Boolean(formaEnCursoId);
   useLayoutEffect(() => {
-    if (!soloSuTarjetaId || vecinasCerradas) return;
-    setSoloSuTarjetaId(null);
-    try { window.sessionStorage.removeItem(SOLO_SU_TARJETA_KEY); } catch { /* sin almacenamiento */ }
-  }, [soloSuTarjetaId, vecinasCerradas]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!soloSuTarjetaId) return;
+    if (!vecinasCerradas) {
+      setSoloSuTarjetaId(null);
+      try { window.sessionStorage.removeItem(SOLO_SU_TARJETA_KEY); } catch { /* sin almacenamiento */ }
+      return;
+    }
+    // La que queda sola es siempre la forma en curso (30 nov 2026, noche):
+    // la marca podía quedarse en la de la Memoria cuando otra forma empezaba
+    // desde la ficha abierta por el cuaderno, y la galería se quedaba con una
+    // sola tarjeta bloqueada «En espera», sin salida ni con recarga.
+    if (soloSuTarjetaId !== formaEnCursoId) quedarSoloSuTarjeta(formaEnCursoId);
+  }, [soloSuTarjetaId, vecinasCerradas, formaEnCursoId]); // eslint-disable-line react-hooks/exhaustive-deps
   const encenderLasNueve = (formatId) => {
     // El gato suelta su recomendación: su carta vuelve al frente y ya no gira sola.
     giroSoloHechoRef.current = true;
@@ -2368,6 +2376,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // que hacer con ella en el segundo acto; el puente vuelve a ser el gran
   // revelado del carril.
   const formaDelBotonDelCarril = () => {
+    // Con una forma en curso, el puente es suyo (30 nov 2026, noche): si lo
+    // tomaba la que está «Entre bambalinas», el botón decía «Hilar mi
+    // memoria» y no hacía nada, porque esa tarjeta espera a que la otra
+    // termine.
+    if (formaEnCursoId) return formaEnCursoId;
     for (const momento of ['regreso', 'espera']) {
       const forma = formats.find((f) => momentoDeLaForma(SHOWCASE_TO_PORTAL[f.id]) === momento);
       if (forma) return forma.id;
