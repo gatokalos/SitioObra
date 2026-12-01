@@ -271,6 +271,11 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   const [otrasAbiertas, setOtrasAbiertas] = useState(false);
   // Si la palabra ya se eligió en la cabina, el pozo no la vuelve a pedir.
   const [palabraElegida] = useState(() => palabraElegidaLocal(portal));
+  // El candado (Carlos, 1 dic 2026): quien ya saltó a La Réplica desde esta
+  // forma terminó con ella. «Necesita tener un punto de decir, ah, ya acabé»;
+  // nada de volver a pedir la palabra ni de saltar otra vez. Se lee al
+  // abrir: durante el telón la ficha no cambia.
+  const [escenaCerrada] = useState(() => Boolean(registroLocal(portal).ultima_pregunta_abierta));
 
   const fetchHuella = useCallback(async () => {
     if (isDevAuth) {
@@ -343,6 +348,9 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
 
   // Lo que viaja al acto final con una palabra dada.
   const cargaCon = (t) => ({
+    // La forma va con la carga: en el cuaderno la ficha puede ser de otra
+    // forma cumplida, no la de la cabina (1 dic 2026).
+    portal,
     anonId,
     sessionId: sesion.id,
     campo: palabra.campo,
@@ -486,16 +494,24 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
           ) : (
             <p className="quinta-ficha__titulo quinta-ficha__titulo--solo"><span className="block">Lo que aquí dijiste,</span><span className="block">todavía no tiene nombre.</span></p>
           )}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={palabraElegida ? pasarAlActoFinal : pedirPalabra}
-            disabled={!palabra || cargando || !propuesta}
-            className="ge-chip-action ge-mobile-cta-width quinta-ficha__ahora"
-            data-ahora-te-toca
-          >
-            Ahora te toca…
-          </Button>
+          {escenaCerrada ? (
+            /* En lugar del botón, la frase de la vitrina cumplida (28 nov). */
+            <p className="quinta-ficha__cierre" data-escena-cerrada>
+              <span className="quinta-ficha__cierre-marca" aria-hidden="true"><Check strokeWidth={3} /></span>
+              Ya forma parte de tu obra.
+            </p>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={palabraElegida ? pasarAlActoFinal : pedirPalabra}
+              disabled={!palabra || cargando || !propuesta}
+              className="ge-chip-action ge-mobile-cta-width quinta-ficha__ahora"
+              data-ahora-te-toca
+            >
+              Ahora te toca…
+            </Button>
+          )}
           {/* El pie, con el enlace (pozo) y la pista (cuaderno) en el mismo
               lugar: las dos fichas miden lo mismo y, al pasar del pozo al
               cuaderno, el enlace se va, llega la pista y nada brinca. */}

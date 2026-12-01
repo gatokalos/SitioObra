@@ -2360,10 +2360,17 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // Con pase, toda forma que ya tiene recorrido enseña su botón al frente sin
   // tocarla, como la recomendada (Carlos, 30 nov 2026: su segunda forma no
   // tenía botón y el toque se iba directo al cuaderno).
+  // Con cuenta también (Carlos, 1 dic 2026: «si el usuario ya hizo login y
+  // entra por su cuenta, no se sabe en qué forma está»): la cuenta no cambia
+  // el Segundo acto, y la bisagra dice dónde va la persona.
   const formaConRecorrido = (formatId) => {
     const portal = SHOWCASE_TO_PORTAL[formatId];
-    return Boolean(portal) && !isAuthenticated && hasBienvenidaPass && readResonanceProgress(portal).l1Done;
+    return Boolean(portal) && hasBienvenidaPass && readResonanceProgress(portal).l1Done;
   };
+  // La bisagra con cuenta (Carlos, 1 dic 2026): la forma en camino lleva el
+  // botón de su momento, como sin cuenta; la terminada, no. Sin cuenta, como
+  // siempre.
+  const bisagraDeLaForma = (formatId) => !isAuthenticated || (formaConRecorrido(formatId) && !formaCumplida(formatId));
   // La forma terminada (regreso y Memoria contestados) ya no promete nada al
   // frente: dice que ya forma parte de la obra y no lleva botón (opción A,
   // Carlos, 28 nov 2026; La Réplica es el tercer acto, no se vuelve aquí).
@@ -2783,7 +2790,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // Desde el 30 nov 2026 también en las vecinas abiertas, que se contestan
   // como la recomendada (laTarjetaLlevaElRecorrido).
   const botonDeSiempreEnLaBisagra = (format, revelada) =>
-    enCarril && revelada && laTarjetaLlevaElRecorrido(format.id) && !isAuthenticated && !formaCumplida(format.id) ? (
+    enCarril && revelada && laTarjetaLlevaElRecorrido(format.id) && bisagraDeLaForma(format.id) && !formaCumplida(format.id) ? (
       <div className="vitrina-bisagra">
         <button
           type="button"
@@ -7229,7 +7236,7 @@ const renderDramaFeaturedWork = () => (
                           {format.vitrinaCopy}
                         </p>
                       ) : null}
-                      {isVitrinaRevelada && (isRecommendedTile || laTarjetaLlevaElRecorrido(format.id)) && !isAuthenticated ? (enCarril ? null :
+                      {isVitrinaRevelada && (isRecommendedTile || laTarjetaLlevaElRecorrido(format.id)) && bisagraDeLaForma(format.id) ? (enCarril ? null :
                         <button
                           type="button"
                           onClick={(e) => {
@@ -7568,7 +7575,7 @@ const renderDramaFeaturedWork = () => (
                           {format.instruccion}
                         </p>
                       )}
-                      {isVitrinaRevelada && (isRecommendedTile || laTarjetaLlevaElRecorrido(format.id)) && !isAuthenticated ? (enCarril ? null :
+                      {isVitrinaRevelada && (isRecommendedTile || laTarjetaLlevaElRecorrido(format.id)) && bisagraDeLaForma(format.id) ? (enCarril ? null :
                         <button
                           type="button"
                           onClick={(e) => {

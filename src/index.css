@@ -7974,7 +7974,12 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   font-style: normal;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  opacity: 0.8;
+  /* Con color propio: la frase lleva letra de degradado (background-clip:
+     text) y la ceja, con su opacidad, se quedaba fuera del recorte y salía
+     transparente; desde el 28 nov no se veía (hallado el 1 dic 2026). El
+     verde de la ceja de la ficha cumplida. */
+  color: rgba(153, 246, 228, 0.9);
+  -webkit-text-fill-color: rgba(153, 246, 228, 0.9);
 }
 /* La bisagra canónica (Carlos, 30 nov 2026: «homogeneizar los botones
    bisagra para que todos se vean como el canónico de outline»): el mismo
@@ -9939,6 +9944,33 @@ header.fixed {
   border-color: rgba(153, 246, 228, 0.95) !important;
   box-shadow: 0 0 30px rgba(45, 212, 191, 0.5), 0 0 0 1px rgba(94, 234, 212, 0.2) !important;
 }
+/* La escena cerrada (el candado, 1 dic 2026): quien ya saltó a La Réplica
+   lee, en el lugar del botón y con su mismo alto, la frase de la vitrina
+   cumplida. No es un botón: sin marco. */
+.quinta-ficha__cierre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.5rem;
+  margin: 0;
+  font-family: "Vox Round", "Inter", sans-serif;
+  font-size: 1rem;
+  color: rgba(204, 251, 241, 0.95);
+  text-shadow: 0 0 18px rgba(45, 212, 191, 0.35);
+}
+.quinta-ficha__cierre-marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: rgba(45, 212, 191, 0.9);
+  color: #04221d;
+  box-shadow: 0 0 14px rgba(45, 212, 191, 0.45);
+}
+.quinta-ficha__cierre-marca svg { width: 0.8rem; height: 0.8rem; }
 /* El pie: el enlace y la pista, uno encima del otro en la misma celda. En el
    pozo se ve el enlace y en el cuaderno la pista; el pie mide lo mismo en las
    dos fichas. */

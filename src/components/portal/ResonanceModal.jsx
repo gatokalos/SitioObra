@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import CuadernoHolografico from './CuadernoHolografico';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -1982,7 +1982,15 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // cuaderno.
   const [pozoAlCuaderno, setPozoAlCuaderno] = useState(null);
   useEffect(() => { if (!open) setPozoAlCuaderno(null); }, [open]);
-  const enElPozo = enElPozoBase && !pozoAlCuaderno;
+  // El pozo es el momento de la bifurcación y se vive una vez (Carlos, 1 dic
+  // 2026): la forma que ya saltó a La Réplica no vuelve a él; se abre el
+  // cuaderno, con su ficha cerrada. Se lee al abrir, para que el pozo no se
+  // vaya durante el telón.
+  const pozoCerradoAlAbrir = useMemo(
+    () => (open ? Boolean(lsRead(portal).ultima_pregunta_abierta) : false),
+    [open, portal],
+  );
+  const enElPozo = enElPozoBase && !pozoAlCuaderno && !pozoCerradoAlAbrir;
   // El bloque sigue a la forma del primer plano de la constelación, si esa
   // forma ya tiene su Memoria; con otra forma al centro, el pozo calla.
   const formaAlCentro = holograficoPoster ?? portal;
@@ -2016,7 +2024,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // «Tu memoria» después del regreso, directo al fondo del pozo a pantalla
   // completa (Carlos, 27 nov 2026): sin la ficha dividida de antes y sin
   // caída, porque la persona ya bajó. En teléfono ya era así (pozoEnTelefono).
-  const pozoDirecto = enElPozoBase && !regresoRecien;
+  const pozoDirecto = enElPozoBase && !regresoRecien && !pozoCerradoAlAbrir;
   const hayCaida = enElPozo && regresoRecien && !sinMovimiento && !caidaEnLaCabina;
   const cayendo = hayCaida && !caidaHecha;
   // En teléfono, lo mismo a pantalla completa (Carlos, 15 nov 2026: «el usuario
@@ -2024,7 +2032,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // diferidas. Debería de hacerse el scroll de la torre. Llegar hasta abajo y
   // ver lo que ya se muestra en el escritorio»). El pozo cubre la Memoria: la
   // tarjeta arriba, el gato Neo al fondo y el recuerdo al pie.
-  const pozoEnTelefono = enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen && !caidaEnLaCabina && pozoAlCuaderno !== 'hecho';
+  const pozoEnTelefono = enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen && !caidaEnLaCabina && pozoAlCuaderno !== 'hecho'
+    && (regresoRecien || !pozoCerradoAlAbrir);
   const hayCaidaEnTelefono = pozoEnTelefono && regresoRecien && !sinMovimiento;
   const cayendoEnTelefono = hayCaidaEnTelefono && !caidaHecha;
   const laCaida = (
@@ -2052,13 +2061,17 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // y la respuesta tentativa viajan a La Réplica igual que antes.
   const pasarDelPozoAlActoFinal = (carga, { conTelon = false, desdeLaCabina = false } = {}) => {
     if (!carga?.texto) return;
-    lsPatch(portal, { ultima_pregunta_abierta: true });
-    setUltimaPreguntaVista(true);
+    // La marca es también el candado (1 dic 2026): la forma que ya saltó a La
+    // Réplica queda cerrada. Va en la forma de la carga, que en el cuaderno
+    // puede ser otra forma cumplida.
+    const formaDeLaCarga = carga.portal ?? portal;
+    lsPatch(formaDeLaCarga, { ultima_pregunta_abierta: true });
+    if (formaDeLaCarga === portal) setUltimaPreguntaVista(true);
     const termino = carga.termino ?? null;
     escribirBorradorDeReplica({
       quote: (termino && carga.respuestas?.[termino]) || carga.texto,
       borradorId: carga.borradorId ?? null,
-      portal,
+      portal: formaDeLaCarga,
       huella: { anonId: carga.anonId, sessionId: carga.sessionId, campo: carga.campo, original: carga.original },
       termino,
     });
