@@ -1029,7 +1029,23 @@ function HolograficoPanel({
       </>
     ) : null;
 
-    const cuerpoDeOtra = conNotas ? (
+    // Una forma a la vez también desde el cuaderno (Carlos, 30 nov 2026): con
+    // otra forma en curso, el bloque dice «En espera» y nombra cuál está en
+    // escena, sin «Interpretar». La activa se distingue sola: es la única con
+    // botón. Antes «Interpretar» abría cualquier ficha y se podía picotear.
+    const formaEnCurso = CATALOG.find((f) => {
+      if (f.key === centerKey) return false;
+      const { l1Done, bitacoraDone, record } = readResonanceProgress(f.key);
+      return l1Done && !bitacoraDone && !record.vecinas_abiertas;
+    }) ?? null;
+    const cuerpoEnEspera = formaEnCurso ? (
+      <div className="bloque-forma__abierto" data-bloque-en-espera-por={formaEnCurso.key}>
+        <p className="text-sm leading-relaxed text-slate-300/80">
+          <span className="font-semibold text-slate-100">{formaEnCurso.form ?? formaEnCurso.name}</span> está en escena. {nombre} espera a que termines.
+        </p>
+      </div>
+    ) : null;
+    const cuerpoDeOtra = cuerpoEnEspera ?? (conNotas ? (
       <IAInsightCard
         {...showcaseDefinitions[entry.showcase].iaProfile}
         compact
@@ -1061,7 +1077,7 @@ function HolograficoPanel({
         alternoBoton={{ label: 'Iniciar sesión', onClick: entrarConCorreo }}
         enBloque
       />
-    ) : null;
+    ) : null);
     const cuerpo = esEspera ? cuerpoDeEspera : cuerpoDeOtra;
     const marcas = esEspera ? { 'data-aviso-de-espera': true } : { 'data-bloque-de-otra-forma': true };
 

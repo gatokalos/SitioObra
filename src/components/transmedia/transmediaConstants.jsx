@@ -339,6 +339,11 @@ export const RESONANCE_BRIDGE_VIDEO_ENABLED =
 // intuición de Fase 1. Reactivar = poner
 // VITE_RESONANCE_FAREWELL_VIDEO=true y cargar las piezas en
 // `public/videos/autor/` siguiendo authorVideo.js.
+// El cobro de GAT en la voz de La Obra está obsoleto (Carlos, 30 nov 2026):
+// «ya no se cobra 50 pesos al mes para contestar; esos 50 pesos son para una
+// huella que es parte de una economía afectiva que llega al final». Apagado:
+// hablar con La Obra no descuenta ni pide activar la huella.
+export const OBRA_VOICE_GAT_ENABLED = false;
 export const RESONANCE_FAREWELL_VIDEO_ENABLED =
   import.meta.env?.VITE_RESONANCE_FAREWELL_VIDEO === 'true';
 // formatId (miniversePortalRegistry.js) <-> clave corta de "portal" que usan

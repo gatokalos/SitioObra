@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { OBRA_VOICE_MIN_GAT } from '@/components/transmedia/transmediaConstants';
+import { OBRA_VOICE_MIN_GAT, OBRA_VOICE_GAT_ENABLED } from '@/components/transmedia/transmediaConstants';
 
 /**
  * Manages the guardrail precare flow, showcase auth checks, and Obra voice GAT consumption.
@@ -69,6 +69,7 @@ const useShowcaseGuard = ({
 
   const consumeObraVoiceGAT = useCallback(
     async ({ actionLabel = 'Hablar con La Obra por micrófono', source = 'mic', modeId = null } = {}) => {
+      if (!OBRA_VOICE_GAT_ENABLED) return true;
       const normalizedMode = typeof modeId === 'string' && modeId.trim() ? modeId.trim() : 'default';
       const remainingBeforeSpend = Number.isFinite(availableGATokens)
         ? Math.max(Number(availableGATokens), 0)

@@ -2076,7 +2076,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       setSoloSuTarjetaId(null);
       try { window.sessionStorage.removeItem(SOLO_SU_TARJETA_KEY); } catch { /* sin almacenamiento */ }
     } else {
-      quedarSoloSuTarjeta(memoriaSolaId);
+      // La que queda sola es la forma en curso, con «Sigue donde quedaste», no
+      // la de la Memoria: así no hay callejón sin salida (Carlos, 30 nov 2026).
+      quedarSoloSuTarjeta(formaEnCursoId ?? memoriaSolaId);
     }
     setVestibuloDeGolpe(false);
     setMemoriaSolaId(null);
