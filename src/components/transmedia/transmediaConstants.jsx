@@ -1432,7 +1432,7 @@ export const formats = [
     title: 'La escritura',
     icon: BookOpen,
     iconClass: 'text-emerald-300',
-    vitrinaCopy: 'Es como El objeto,\nse puede volver a agarrar.\nPero viaja con el viento.',
+    vitrinaCopy: 'Es como El objeto,\nse puede volver a tomar.\nPero viaja con el viento.',
 
     iaTokensNote: 'Energía viva: ~150 GAT.',
     image: '/assets/vitrinas/poster_literatura.webp',
