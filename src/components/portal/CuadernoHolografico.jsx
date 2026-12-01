@@ -794,6 +794,7 @@ function CompletedScenePanel({
   souvenirGenerando,
   onGoToSite,
   onUltimaPregunta,
+  onPedirPalabra = null,
   ultimaPreguntaVista,
   regresoRecien = false,
   bloqueEnLaCabina = false,
@@ -816,6 +817,7 @@ function CompletedScenePanel({
         late={!ultimaPreguntaVista}
         regresoRecien={regresoRecien}
         onUltimaPregunta={onUltimaPregunta}
+        onPedirPalabra={onPedirPalabra}
         onGoToSite={onGoToSite}
         enElPozo
         variante="cuaderno"
@@ -897,6 +899,7 @@ function HolograficoPanel({
   homeKey,
   onStartBitacora,
   onUltimaPregunta,
+  onPedirPalabra = null,
   ultimaPreguntaVista,
   regresoRecien = false,
   recommendedFormatId,
@@ -1253,6 +1256,7 @@ function HolograficoPanel({
               souvenirGenerando={souvenirGenerando}
               entry={entry}
               onUltimaPregunta={onUltimaPregunta}
+              onPedirPalabra={onPedirPalabra}
               ultimaPreguntaVista={ultimaPreguntaVista}
               regresoRecien={regresoRecien}
               bloqueEnLaCabina={bloqueEnLaCabina}
@@ -1309,6 +1313,7 @@ function HolograficoPanel({
             souvenirGenerando={souvenirGenerando}
             entry={entry}
             onUltimaPregunta={onUltimaPregunta}
+            onPedirPalabra={onPedirPalabra}
             ultimaPreguntaVista={ultimaPreguntaVista}
             regresoRecien={regresoRecien}
             bloqueEnLaCabina={bloqueEnLaCabina}
@@ -1330,6 +1335,8 @@ const CuadernoHolografico = ({
   souvenirGenerando = false,
   onStartBitacora,
   onUltimaPregunta,
+  // La palabra que falta, pedida por el gato en su cabina (1 dic 2026).
+  onPedirPalabra = null,
   ultimaPreguntaVista = true,
   regresoRecien = false,
   recommendedFormatId,
@@ -1548,6 +1555,7 @@ const CuadernoHolografico = ({
       souvenirGenerando={souvenirGenerando}
       onStartBitacora={onStartBitacora}
       onUltimaPregunta={onUltimaPregunta}
+      onPedirPalabra={onPedirPalabra}
       ultimaPreguntaVista={ultimaPreguntaVista}
       regresoRecien={regresoRecien}
       recommendedFormatId={recommendedFormatId}
@@ -1706,6 +1714,7 @@ const CuadernoHolografico = ({
           souvenirGenerando={souvenirGenerando}
           onStartBitacora={onStartBitacora}
           onUltimaPregunta={onUltimaPregunta}
+          onPedirPalabra={onPedirPalabra}
           ultimaPreguntaVista={ultimaPreguntaVista}
           regresoRecien={regresoRecien}
           recommendedFormatId={recommendedFormatId}

@@ -9992,6 +9992,60 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   [data-pozo-al-cuaderno] .quinta-ficha__esfera { animation: none; }
 }
 
+/* El bloque del cuaderno, de la familia verde de la quinta ficha (Carlos, 1
+   dic 2026: «el bloque morado del cuaderno tiene que homogenizarse al verde,
+   como lo hicimos ahora»). En escritorio la caja ya llevaba la piel del pozo
+   (28 nov); ahora también la ceja, los botones, el campo y el recordatorio, y
+   en teléfono la bandeja de vidrio, que era violeta (24 nov). «Iniciar
+   sesión» conserva su degradado (Carlos, 18 nov 2026: «usa este estilo en el
+   de iniciar sesión») y el botón del aviso, su oro. */
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) [data-ceja-del-bloque] {
+  color: rgba(153, 246, 228, 0.82);
+}
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) .ultima-pregunta__salida:not(.ultima-pregunta__salida--sesion) {
+  color: #ecfeff;
+  background: #051114;
+  box-shadow: inset 0 0 0 1.4px rgba(94, 234, 212, 0.82), 0 0 22px rgba(45, 212, 191, 0.34);
+}
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) .ultima-pregunta__salida:not(.ultima-pregunta__salida--sesion):not(:disabled):hover,
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) .ultima-pregunta__salida:not(.ultima-pregunta__salida--sesion):not(:disabled):focus-visible {
+  filter: none;
+  box-shadow: inset 0 0 0 1.4px rgba(153, 246, 228, 0.95), 0 0 30px rgba(45, 212, 191, 0.5);
+}
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) .caja-de-bambalinas__campo {
+  border-color: rgba(94, 234, 212, 0.35);
+}
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) .caja-de-bambalinas__recuerdo {
+  border-color: rgba(94, 234, 212, 0.45);
+  background: rgba(45, 212, 191, 0.08);
+  color: #ecfeff;
+}
+.bandeja-de-vidrio {
+  border-color: rgba(94, 234, 212, 0.26);
+  background-color: rgba(6, 18, 24, 0.5);
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(45, 212, 191, 0.16), transparent 55%),
+    radial-gradient(circle at 86% 78%, rgba(45, 212, 191, 0.08), transparent 60%),
+    linear-gradient(165deg, rgba(9, 24, 32, 0.3), rgba(4, 8, 16, 0.5));
+  box-shadow:
+    0 -14px 40px rgba(0, 0, 0, 0.35),
+    0 0 34px rgba(45, 212, 191, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+/* Su raya de luz, como la de la ficha (adentro: la bandeja recorta). */
+.bandeja-de-vidrio::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.4rem;
+  right: 1.4rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 138, 101, 0.95) 28%, rgba(94, 234, 212, 0.95) 72%, transparent);
+  box-shadow: 0 0 12px rgba(255, 138, 101, 0.55);
+  pointer-events: none;
+  z-index: 1;
+}
+
 /* «Empezar otra forma», pequeño (30 nov 2026, noche). */
 .pozo-memoria__otra.pozo-memoria__otra--pequena {
   min-height: 0;

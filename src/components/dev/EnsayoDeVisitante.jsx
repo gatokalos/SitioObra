@@ -141,6 +141,10 @@ const registroDelPasoEnLaTarjeta = (paso, forma) => {
     bitacora_p1_response: 'Sí, regresó algo',
     bitacora_p2_response: 'En el camión, de regreso del trabajo.',
     bitacora_p3_response: 'Que hay cosas que solo se entienden al contarlas.',
+    // Desde el 27 nov 2026 el regreso termina con la palabra elegida con el
+    // gato en su cabina; sin ella el salto dejaba una Memoria que el recorrido
+    // real no deja (1 dic 2026). Es la primera de la propuesta de ensayo.
+    palabra_elegida: 'la desconexión',
   };
 };
 

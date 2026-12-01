@@ -362,7 +362,9 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   // ahí baja el telón al acto final. Es el mismo paso de todos, no uno nuevo.
   const pedirPalabra = () => {
     if (!sesion || !palabra || !propuesta) return;
-    onPedirPalabra?.({ propuesta, armarCarga: cargaCon });
+    // La forma va con la petición: en el cuaderno la ficha puede ser la de
+    // otra forma cumplida, no la de la cabina (1 dic 2026).
+    onPedirPalabra?.({ propuesta, armarCarga: cargaCon, portal });
   };
 
   const retirarReplica = async () => {
@@ -456,8 +458,12 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
     // con el telón, y «Empezar otra forma», que abre el cuaderno alrededor de
     // la ficha. En el cuaderno la ficha se queda sin esfera (la esfera está en
     // la constelación) y, en vez del enlace, la pista de las esferas. Si aún
-    // no hay palabra, el botón lleva al gato, que la pide.
-    if (!replicaPublicada && sesion && (palabraElegida || onPedirPalabra)) {
+    // no hay palabra, el botón lleva al gato, que la pide, también desde el
+    // cuaderno: ahí la tarjeta que volvía a pedir la palabra «es vieja, ya
+    // escogió, ya se escribió… debería de dar la tranquilidad de que la
+    // escena ya forma parte de su obra» (Carlos, 1 dic 2026). Mientras se lee
+    // lo que dejó, la misma ficha con el botón apagado, no la tarjeta vieja.
+    if (!replicaPublicada && (sesion || cargandoSesion) && (palabraElegida || onPedirPalabra)) {
       const enElPozoMismo = variante === 'pozo';
       const forma = entry?.form ?? entry?.name ?? '';
       const conNombre = Boolean(palabraElegida) && palabraElegida !== FUERA_DE_LA_LISTA;

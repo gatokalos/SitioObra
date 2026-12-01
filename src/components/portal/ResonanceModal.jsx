@@ -1815,11 +1815,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     }
     cerrarElActo();
   }, [formaEnTurno, turnoDePalabra, ordenDePalabras.length, cerrarElActo]);
-  const pedirPalabraDesdeElPozo = useCallback(({ propuesta, armarCarga }) => {
+  // También desde el cuaderno (1 dic 2026), donde la ficha cumplida puede ser
+  // la de otra forma: la palabra se pide y se guarda para esa forma.
+  const pedirPalabraDesdeElPozo = useCallback(({ propuesta, armarCarga, portal: forma = portal }) => {
     armarCargaDesdeElPozo.current = armarCarga;
     propuestaPedida.current = true;
-    setPropuestas((previas) => ({ ...previas, [portal]: propuesta }));
-    setOrdenDePalabras([portal]);
+    setPropuestas((previas) => ({ ...previas, [forma]: propuesta }));
+    setOrdenDePalabras([forma]);
     setTurnoDePalabra(0);
     setElegidasEnEsteRegreso([]);
     setPalabraDesdeElPozo(true);
@@ -2619,6 +2621,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                     <CuadernoHolografico
                       enElVestibulo={enElVestibulo && vistaCuadernoEnElVestibulo}
                       bloqueQuieto={Boolean(pozoAlCuaderno)}
+                      onPedirPalabra={pedirPalabraDesdeElPozo}
                       portal={portal}
                       onDownloadSouvenir={l3Rec?.step3 ? handleDownloadSouvenir : null}
                       souvenirGenerando={isSouvenirGenerating}
@@ -3570,7 +3573,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             </div>
           ) : null}
           {pozoEnTelefono ? (
-            <div className="pozo-en-telefono" data-pozo-en-telefono={cayendoEnTelefono ? 'cayendo' : 'al-fondo'} data-pozo-al-cuaderno={pozoAlCuaderno ?? undefined}>
+            <div className="pozo-en-telefono" data-pozo-en-telefono={cayendoEnTelefono ? 'cayendo' : 'al-fondo'} data-pozo-al-cuaderno={pozoAlCuaderno === 'saliendo' ? 'saliendo' : undefined}>
               <div aria-hidden="true" className="fondo-del-pozo">
                 <img src={GATO_DEL_POZO_URL} alt="" className="fondo-del-pozo__imagen" />
               </div>
@@ -3620,7 +3623,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           (y no se dibuja dos veces la tarjeta del pozo). Con «Empezar otra
           forma» (1 dic 2026), el cuaderno se dibuja debajo mientras el pozo se
           apaga encima: la ficha queda en el mismo lugar. */}
-      {((enElVestibulo && (bitacoraOpen || caidaEnLaCabina)) || pozoDirecto) && !pozoAlCuaderno
+      {((enElVestibulo && (bitacoraOpen || caidaEnLaCabina)) || pozoDirecto) && (!pozoAlCuaderno || bitacoraOpen)
         ? null
         : vistaCuadernoEnElVestibulo
           ? cuadernoHolografico
@@ -3695,7 +3698,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               animate={{ opacity: 1 }}
               transition={{ duration: enElVestibulo ? 1.2 : 0.3, ease: 'easeOut' }}
               data-cabina-del-regreso={pozoDirecto && !bitacoraOpen ? 'al-fondo' : caidaEnLaCabina ? (caidaHecha || sinMovimiento ? 'al-fondo' : 'cayendo') : 'preguntas'}
-              data-pozo-al-cuaderno={pozoAlCuaderno ?? undefined}
+              data-pozo-al-cuaderno={pozoAlCuaderno === 'saliendo' ? 'saliendo' : undefined}
             >
           {/* Una sola torre: la cabina arriba, el túnel dos veces y el gato de
               neón al fondo. Las preguntas se hacen sobre el primer tramo; al
