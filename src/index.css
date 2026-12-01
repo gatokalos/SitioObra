@@ -9401,6 +9401,9 @@ header.fixed {
 .telon-del-pozo__cabecera { position: fixed; margin: 0; animation: telon-cabecera-llega 1.1s ease both; }
 @keyframes telon-cabecera-llega { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: blur(0); } }
 .telon-del-pozo--fuera .telon-del-pozo__noche { opacity: 0; }
+/* Desde el cuaderno, la noche llega despacio (con la misma transición con que
+   se va), sin imagen encima (1 dic 2026). */
+.telon-del-pozo--entra .telon-del-pozo__noche { opacity: 0; }
 .telon-del-pozo--fuera .telon-del-pozo__cabecera { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
   .telon-del-pozo__gato, .telon-del-pozo__cabecera { animation-duration: 0.01s; animation-delay: 0s; }

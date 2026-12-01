@@ -46,13 +46,19 @@ const aparecer = async (buscar, maximo = 9000) => {
 // aparecer en medio y no mejor aparece donde ya tiene su lugar fijo?»). Ahora
 // aparece donde va a quedarse: el sitio baja a #provoca bajo el telón, se
 // espera a que la cabecera esté quieta y la copia nace encima, en su sitio.
-export function bajarElTelonHaciaLaReplica({ fondo, encuadre = 'center' }) {
+// Sin fondo (desde el cuaderno, 1 dic 2026): no hay imagen que cubrir con la
+// misma imagen; la noche llega despacio sobre el cuaderno, sin el gato del
+// pozo de golpe.
+export function bajarElTelonHaciaLaReplica({ fondo = null, encuadre = 'center' } = {}) {
   if (typeof document === 'undefined') return;
   const telon = document.createElement('div');
-  telon.className = 'telon-del-pozo';
+  telon.className = fondo ? 'telon-del-pozo' : 'telon-del-pozo telon-del-pozo--entra';
   telon.setAttribute('aria-hidden', 'true');
-  telon.innerHTML = `<div class="telon-del-pozo__noche"><div class="telon-del-pozo__gato" style="background-image:url('${fondo}');background-position:${encuadre}"></div></div>`;
+  telon.innerHTML = fondo
+    ? `<div class="telon-del-pozo__noche"><div class="telon-del-pozo__gato" style="background-image:url('${fondo}');background-position:${encuadre}"></div></div>`
+    : '<div class="telon-del-pozo__noche"></div>';
   document.body.appendChild(telon);
+  if (!fondo) window.requestAnimationFrame(() => window.requestAnimationFrame(() => telon.classList.remove('telon-del-pozo--entra')));
 
   // La copia de la cabecera, exactamente sobre la de verdad.
   const componer = (original, caja) => {

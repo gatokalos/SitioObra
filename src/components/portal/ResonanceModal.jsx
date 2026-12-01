@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import CuadernoHolografico from './CuadernoHolografico';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -1982,15 +1982,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // cuaderno.
   const [pozoAlCuaderno, setPozoAlCuaderno] = useState(null);
   useEffect(() => { if (!open) setPozoAlCuaderno(null); }, [open]);
-  // El pozo es el momento de la bifurcación y se vive una vez (Carlos, 1 dic
-  // 2026): la forma que ya saltó a La Réplica no vuelve a él; se abre el
-  // cuaderno, con su ficha cerrada. Se lee al abrir, para que el pozo no se
-  // vaya durante el telón.
-  const pozoCerradoAlAbrir = useMemo(
-    () => (open ? Boolean(lsRead(portal).ultima_pregunta_abierta) : false),
-    [open, portal],
-  );
-  const enElPozo = enElPozoBase && !pozoAlCuaderno && !pozoCerradoAlAbrir;
+  // El pozo se vive una vez: al bajar por el túnel, en la visita en que se
+  // contestó el regreso (Carlos, 28 nov 2026: «La caída al pozo se ve una
+  // sola vez»; 1 dic: «solamente hay un momento que es el cinematográfico… Y
+  // ahí tiene una bifurcación»). Quien vuelve otro día no regresa al pozo: se
+  // abre el cuaderno, con la ficha de la forma cumplida en su lugar (cerrada
+  // si ya saltó a La Réplica, LoQueQuedo).
+  const enElPozo = enElPozoBase && !pozoAlCuaderno && regresoRecien;
   // El bloque sigue a la forma del primer plano de la constelación, si esa
   // forma ya tiene su Memoria; con otra forma al centro, el pozo calla.
   const formaAlCentro = holograficoPoster ?? portal;
@@ -2021,10 +2019,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // terminar, esa misma torre cae al pozo, sin cambiar de cabina. Al fondo, la
   // tarjeta del nombre; de ahí, el telón hacia La Réplica.
   const caidaEnLaCabina = bitacoraCompleted && holograficoOpen && !bitacoraOpen && regresoRecien;
-  // «Tu memoria» después del regreso, directo al fondo del pozo a pantalla
-  // completa (Carlos, 27 nov 2026): sin la ficha dividida de antes y sin
-  // caída, porque la persona ya bajó. En teléfono ya era así (pozoEnTelefono).
-  const pozoDirecto = enElPozoBase && !regresoRecien && !pozoCerradoAlAbrir;
+  // Del 27 nov al 1 dic 2026, «Tu memoria» abría el pozo directo, sin caída;
+  // ya no (ver enElPozo): el pozo es solo el de la caída.
   const hayCaida = enElPozo && regresoRecien && !sinMovimiento && !caidaEnLaCabina;
   const cayendo = hayCaida && !caidaHecha;
   // En teléfono, lo mismo a pantalla completa (Carlos, 15 nov 2026: «el usuario
@@ -2033,7 +2029,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // ver lo que ya se muestra en el escritorio»). El pozo cubre la Memoria: la
   // tarjeta arriba, el gato Neo al fondo y el recuerdo al pie.
   const pozoEnTelefono = enPantallaChica && bitacoraCompleted && holograficoOpen && !bitacoraOpen && !caidaEnLaCabina && pozoAlCuaderno !== 'hecho'
-    && (regresoRecien || !pozoCerradoAlAbrir);
+    && regresoRecien;
   const hayCaidaEnTelefono = pozoEnTelefono && regresoRecien && !sinMovimiento;
   const cayendoEnTelefono = hayCaidaEnTelefono && !caidaHecha;
   const laCaida = (
@@ -2059,7 +2055,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // Del pozo se pasa directo al acto final (Carlos, 14 nov 2026: «nos vamos a
   // saltar esos pasos de globo de texto dentro del pozo»): la palabra elegida
   // y la respuesta tentativa viajan a La Réplica igual que antes.
-  const pasarDelPozoAlActoFinal = (carga, { conTelon = false, desdeLaCabina = false } = {}) => {
+  const pasarDelPozoAlActoFinal = (carga, { conTelon = false, desdeLaCabina = false, desdeElCuaderno = false } = {}) => {
     if (!carga?.texto) return;
     // La marca es también el candado (1 dic 2026): la forma que ya saltó a La
     // Réplica queda cerrada. Va en la forma de la carga, que en el cuaderno
@@ -2080,9 +2076,11 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       // del pozo y el sitio aparece debajo, ya en esa sección (26 nov 2026).
       // Desde la cabina (la palabra se pidió desde el pozo), el telón cubre
       // con la misma cabina, con su encuadre, para que nada brinque.
+      // Desde el cuaderno (la ficha de la forma cumplida), sin imagen: el
+      // cuaderno se oscurece y la cabecera llega en su lugar (1 dic 2026).
       bajarElTelonHaciaLaReplica(desdeLaCabina
         ? { fondo: enPantallaChica ? CAT_CABINA_URL : CABINA_DE_ESCRITORIO_URL, encuadre: enPantallaChica ? 'center top' : '50% 28%' }
-        : { fondo: GATO_DEL_POZO_URL });
+        : desdeElCuaderno ? {} : { fondo: GATO_DEL_POZO_URL });
       window.setTimeout(() => irAlSitio('#provoca'), 2300);
       return;
     }
@@ -2724,7 +2722,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       /* «Ahora te toca…» de la ficha de la forma cumplida, en el
                          cuaderno, va al acto final como desde el pozo, con el
                          telón (1 dic 2026); sin los globos del gato (14 nov). */
-                      onUltimaPregunta={(carga) => pasarDelPozoAlActoFinal(carga, { conTelon: true })}
+                      onUltimaPregunta={(carga) => pasarDelPozoAlActoFinal(carga, { conTelon: true, desdeElCuaderno: true })}
                       ultimaPreguntaVista={ultimaPreguntaVista}
                       regresoRecien={regresoRecien}
                       recommendedFormatId={l3Rec?.recommended_format_id ?? null}
@@ -3636,7 +3634,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           (y no se dibuja dos veces la tarjeta del pozo). Con «Empezar otra
           forma» (1 dic 2026), el cuaderno se dibuja debajo mientras el pozo se
           apaga encima: la ficha queda en el mismo lugar. */}
-      {((enElVestibulo && (bitacoraOpen || caidaEnLaCabina)) || pozoDirecto) && (!pozoAlCuaderno || bitacoraOpen)
+      {enElVestibulo && (bitacoraOpen || caidaEnLaCabina) && (!pozoAlCuaderno || bitacoraOpen)
         ? null
         : vistaCuadernoEnElVestibulo
           ? cuadernoHolografico
@@ -3700,7 +3698,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           exactamente la pantalla, sin adivinar el modelo de teléfono. Es lo
           que daba la ruta separada de la versión anterior, pero sin cambiar de
           ruta: no se pierde el estado ni se recarga nada (Carlos, 18 sep 2026). */}
-      {open && (bitacoraOpen || ((caidaEnLaCabina || pozoDirecto) && pozoAlCuaderno !== 'hecho')) && typeof document !== 'undefined'
+      {open && (bitacoraOpen || (caidaEnLaCabina && pozoAlCuaderno !== 'hecho')) && typeof document !== 'undefined'
         ? createPortal(
             <motion.div
               className="cabina-del-regreso fixed inset-0 z-[300] overscroll-contain bg-[rgb(5,3,9)]"
@@ -3710,7 +3708,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: enElVestibulo ? 1.2 : 0.3, ease: 'easeOut' }}
-              data-cabina-del-regreso={pozoDirecto && !bitacoraOpen ? 'al-fondo' : caidaEnLaCabina ? (caidaHecha || sinMovimiento ? 'al-fondo' : 'cayendo') : 'preguntas'}
+              data-cabina-del-regreso={caidaEnLaCabina ? (caidaHecha || sinMovimiento ? 'al-fondo' : 'cayendo') : 'preguntas'}
               data-pozo-al-cuaderno={pozoAlCuaderno === 'saliendo' ? 'saliendo' : undefined}
             >
           {/* Una sola torre: la cabina arriba, el túnel dos veces y el gato de
@@ -3720,7 +3718,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             <motion.div
               className="torre-del-regreso__torre"
               initial={false}
-              animate={{ y: caidaEnLaCabina || (pozoDirecto && !bitacoraOpen) ? FONDO_DE_LA_TORRE : '0%' }}
+              animate={{ y: caidaEnLaCabina ? FONDO_DE_LA_TORRE : '0%' }}
               transition={{ duration: sinMovimiento || !caidaEnLaCabina ? 0 : SEGUNDOS_DE_LA_CAIDA, ease: [0.65, 0, 0.35, 1] }}
               onAnimationComplete={() => { if (caidaEnLaCabina) setCaidaHecha(true); }}
               style={{ '--tramos': TRAMOS_DE_LA_TORRE }}
@@ -3735,7 +3733,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           {caidaEnLaCabina && !caidaHecha && !sinMovimiento ? (
             <TitulosDeLaCaida portal={portal} gradiente={PORTAL_GRADIENT[portal] ?? PORTAL_GRADIENT.obra} />
           ) : null}
-          {(caidaEnLaCabina && (caidaHecha || sinMovimiento)) || (pozoDirecto && !bitacoraOpen) ? (
+          {caidaEnLaCabina && (caidaHecha || sinMovimiento) ? (
             <div className="pozo-en-telefono__contenido torre-del-regreso__fondo torre-del-regreso__fondo--quinta" hidden={ultimaPreguntaOpen}>
               <LoQueQuedo
                 key={portal}
