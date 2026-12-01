@@ -367,6 +367,70 @@ body {
   color: rgba(226, 232, 240, 0.92);
 }
 
+/* Las escenas cumplidas en la cabecera de La Réplica (30 nov 2026, noche):
+   las esferas de las formas terminadas, con su palomita y su nombre. Solo se
+   ven; no son botones. */
+.provoca-escenas-cumplidas {
+  margin-top: 1.6rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+}
+.provoca-escenas-cumplidas__ceja {
+  margin: 0;
+  font-size: 0.66rem;
+  line-height: 1;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.72);
+}
+.provoca-escenas-cumplidas__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem 1.2rem;
+  /* Las nueve caben en una fila en escritorio; en teléfono, tres por fila. */
+  max-width: 56rem;
+}
+.provoca-escenas-cumplidas__forma {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  width: 4.6rem;
+}
+.provoca-escenas-cumplidas__esfera {
+  position: relative;
+  display: block;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 999px;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.provoca-escenas-cumplidas__esfera img {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+}
+.provoca-escenas-cumplidas__nombre {
+  font-size: 0.7rem;
+  line-height: 1.25;
+  text-align: center;
+  color: rgba(203, 213, 225, 0.85);
+}
+
+/* Al llegar del pozo, La Réplica en foco: el recuadro de las voces de los
+   demás no se ve hasta que la persona deja la suya (30 nov 2026, noche). Se
+   esconde, no se borra. */
+.provoca-stage-response[data-foco-del-pozo="esperando"] > :not(.provoca-stage-response__spacer) {
+  display: none;
+}
+
 /* Perlado de los títulos de sección. Lo estrenaron el Intermedio («Cambia
    de lugar en la obra») y la Salida el 10 nov 2026; el 12 nov Carlos lo
    extendió a las cuatro tarjetas de transición (Tercera llamada, Hacemos una

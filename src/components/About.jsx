@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Users, Headphones, Quote, Send, HeartHandshake, RefreshCw, Heart, Play, Camera, Drama, Info, X, ArrowUpRight, LogIn } from 'lucide-react';
+import { Users, Headphones, Quote, Send, HeartHandshake, RefreshCw, Heart, Play, Camera, Drama, Info, X, ArrowUpRight, LogIn, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -25,7 +25,8 @@ import {
 import { useSilvestreVoice } from '@/hooks/useSilvestreVoice';
 import { irALaAlianza } from '@/lib/revelarAlianza';
 import { FUERA_DE_LA_LISTA, PREGUNTA_FUERA_DE_LA_LISTA, palabraEnPrimeraPersona } from '@/lib/provocaDraft';
-import { CATALOG } from '@/lib/bitacoraShared';
+import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
+import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import {
   useMisReplicas,
   anotarMiReplica,
@@ -271,6 +272,10 @@ export const ProvocaSection = () => {
   const actoFinalTransformado = misReplicas.length > 0;
   const ultimaReplica = misReplicas[misReplicas.length - 1] ?? null;
   const [replicaEnElRecuadro, setReplicaEnElRecuadro] = useState(null);
+  // Llegó del pozo con su borrador (Carlos, 30 nov 2026, noche: «cuando se
+  // hace el salto del segundo acto al tercer acto, vamos a cambiar cómo se
+  // presenta la réplica […] para que esté más el foco»). Dura la visita.
+  const [llegoDelPozo, setLlegoDelPozo] = useState(false);
   // Al volver al acto final, el recuadro empieza con su última réplica; «Leer
   // otra» pasa a las voces de los demás.
   const [miraOtrasVoces, setMiraOtrasVoces] = useState(false);
@@ -313,6 +318,19 @@ export const ProvocaSection = () => {
   // iniciar sesión), y en el lugar de «Dejar mi réplica» va «Iniciar sesión».
   // Con sesión, todo igual.
   const candadoDeSesion = !user;
+  // En foco, las voces de los demás no se ven: se esconden, no se borran
+  // (Carlos: «ya no vamos a poner lo que dicen otras personas. Pero no lo
+  // borraremos tal cual. Es decir, estará invisible y cuando el usuario ponga
+  // enviar a su réplica, va a aparecer su réplica allí. Para que pueda
+  // escuchar las cosas con drama»). Antes de enviarla, el recuadro de la
+  // derecha queda vacío; enviada, aparece la suya con el botón del drama y sin
+  // «Leer otra». Al volver otro día, el acto final es el de siempre.
+  const focoDelPozo = llegoDelPozo && (Boolean(replicaEnElRecuadro) || !formularioApagado);
+  // Las formas que la persona ya terminó (regreso y Memoria contestados): el
+  // tercer acto las enseña (Carlos, 30 nov 2026, noche: «en el tercer acto es
+  // donde se debe demostrar la forma o las formas que se han completado»).
+  // Se lee en cada render: es el registro de este navegador.
+  const formasCumplidas = CATALOG.filter((f) => readResonanceProgress(f.key).bitacoraDone);
   // «Leer otra» se apaga mientras escribe su réplica: así no se contagia de las
   // voces de los demás (Carlos, 19 nov 2026).
   const escribiendoSuReplica = !formularioApagado && hasVoiceDraftText;
@@ -587,6 +605,9 @@ export const ProvocaSection = () => {
       if (parsed?.termino) setTerminoFijado(parsed.termino);
       if (parsed?.borradorId) setBorradorId(parsed.borradorId);
       if (parsed?.portal) setBorradorPortal(parsed.portal);
+      // El borrador que trae forma es el del pozo: también al volver de
+      // iniciar sesión, la réplica se presenta en foco.
+      if (parsed?.portal && parsed?.quote) setLlegoDelPozo(true);
       if (parsed?.name) setVoiceName(parsed.name);
       if (parsed?.role) setVoiceRole(parsed.role);
       const hasDraft = parsed?.quote || parsed?.name || parsed?.role;
@@ -608,6 +629,7 @@ export const ProvocaSection = () => {
       if (e.detail?.termino) setTerminoFijado(e.detail.termino);
       if (e.detail?.borradorId) setBorradorId(e.detail.borradorId);
       if (e.detail?.portal) setBorradorPortal(e.detail.portal);
+      if (e.detail?.portal) setLlegoDelPozo(true);
       setIsVoiceInputOpen(true);
       if (isVoiceInputOpen || isProvocaDesktopViewport()) {
         window.requestAnimationFrame(() => {
@@ -1187,6 +1209,25 @@ export const ProvocaSection = () => {
               Lo que traes también forma parte. Una emoción, una pregunta, algo que todavía no sabes nombrar.
               <span className="hidden lg:inline"><br /><em>Ahora te toca</em>.</span>
             </p>
+            {/* Las escenas cumplidas, con la palomita de escena y el nombre
+                de la forma (30 nov 2026, noche). Solo se ven, no se tocan.
+                Ceja de Claude, por revisar: la del chip de la galería. */}
+            {formasCumplidas.length ? (
+              <div className="provoca-escenas-cumplidas" data-escenas-cumplidas={formasCumplidas.length}>
+                <p className="provoca-escenas-cumplidas__ceja">{formasCumplidas.length === 1 ? 'Escena cumplida' : 'Escenas cumplidas'}</p>
+                <ul className="provoca-escenas-cumplidas__lista">
+                  {formasCumplidas.map((f) => (
+                    <li key={f.key} className="provoca-escenas-cumplidas__forma">
+                      <span className="provoca-escenas-cumplidas__esfera">
+                        {PORTAL_EMBLEM_URL[f.key] ? <img src={PORTAL_EMBLEM_URL[f.key]} alt="" decoding="async" /> : null}
+                        <span className="palomita-de-escena"><Check size={10} strokeWidth={3.2} aria-hidden="true" /></span>
+                      </span>
+                      <span className="provoca-escenas-cumplidas__nombre">{f.form ?? f.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </header>
 
           <div className={`provoca-stage-entry${isVoiceInputOpen ? ' provoca-stage-entry--open' : ''}`}>
@@ -1418,6 +1459,7 @@ export const ProvocaSection = () => {
             <div
               className="provoca-stage-response min-w-0 space-y-4"
               data-voice-state={isSilvestrePlaying ? 'speaking' : isSilvestreThinking ? 'thinking' : 'idle'}
+              data-foco-del-pozo={focoDelPozo ? (replicaEnElRecuadro ? 'con-su-replica' : 'esperando') : undefined}
             >
               <div className="provoca-stage-response__spacer flex items-center justify-between gap-3" />
               {vocesEnElRecuadro.map((item, index) => (
@@ -1508,7 +1550,8 @@ export const ProvocaSection = () => {
                 </span>
                 <span className="provoca-stage-resonance__line" />
               </div>
-              <div className="provoca-stage-actions ui-segmented ui-segmented--rect grid-cols-2 w-full">
+              <div className={`provoca-stage-actions ui-segmented ui-segmented--rect ${focoDelPozo ? 'grid-cols-1' : 'grid-cols-2'} w-full`}>
+                {focoDelPozo ? null : (
                 <Button
                   type="button"
                   variant="outline"
@@ -1520,11 +1563,12 @@ export const ProvocaSection = () => {
                   <RefreshCw size={14} />
                   Leer otra
                 </Button>
+                )}
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => handleListenToObra(vocesEnElRecuadro[0])}
-                  disabled={isEscucharButtonDisabled || visibleTestimonials.length === 0}
+                  disabled={isEscucharButtonDisabled || vocesEnElRecuadro.length === 0}
                   className={`provoca-stage-listen ui-segmented__btn ui-segmented__btn--secondary w-full justify-center gap-2 text-center whitespace-normal ${
                     isEscucharButtonActive ? 'ui-segmented__btn--active' : ''
                   } ${isSilvestreThinking ? 'thinking-blink' : ''}`}
