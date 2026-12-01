@@ -338,7 +338,13 @@ export const ProvocaSection = () => {
   // se escribe y se corrige (se guarda en el navegador y vuelve después de
   // iniciar sesión), y en el lugar de «Dejar mi réplica» va «Iniciar sesión».
   // Con sesión, todo igual.
-  const candadoDeSesion = !user;
+  // Solo para quien empieza por el final (Carlos, 1 dic 2026): «Iniciar sesión
+  // para dejar una réplica es para el usuario que quiere empezar. Desde el
+  // tercer acto siendo un anónimo. Es el costo… es seguridad incluso. Ese
+  // botón de dejar la réplica debe estar libre para quien ya recorrió forma y
+  // esperó 3 días, de lo contrario es una grosería». Con una escena cumplida
+  // en este navegador, la réplica se deja sin cuenta.
+  const candadoDeSesion = !user && !hayEscenasCumplidas();
   // En foco, las voces de los demás no se ven: se esconden, no se borran
   // (Carlos: «ya no vamos a poner lo que dicen otras personas. Pero no lo
   // borraremos tal cual. Es decir, estará invisible y cuando el usuario ponga
@@ -918,7 +924,8 @@ export const ProvocaSection = () => {
   }, []);
 
   const handleSubmitVoice = useCallback(async () => {
-    if (!user) {
+    // El mismo candado: solo sin cuenta y sin ninguna escena cumplida.
+    if (!user && !hayEscenasCumplidas()) {
       window.dispatchEvent(new CustomEvent('open-login-modal'));
       return;
     }
