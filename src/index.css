@@ -518,6 +518,71 @@ body {
 /* En la ficha (rutas viejas del pozo), el contenedor solo. */
 .pozo-entrada-en-la-ficha .escenas-cumplidas { margin-top: 1.4rem; }
 
+/* Al fondo del pozo, la ficha de la escena cumplida es de la familia del
+   pozo: la piel verde de las fichas de la caída y de la tarjeta del fondo,
+   con su raya de luz arriba (Carlos, 1 dic 2026). Al tocar «Ahora te
+   toca…», el verde se ahúma y queda la piel de La Réplica, la de siempre.
+   Las dos pieles van en capas (::before la de La Réplica, ::after la del
+   pozo) porque los degradados no se funden solos. */
+.pozo-replica .escenas-cumplidas {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.pozo-replica .escenas-cumplidas::before,
+.pozo-replica .escenas-cumplidas::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pozo-replica .escenas-cumplidas::before {
+  border: 1px solid rgba(196, 181, 253, 0.3);
+  background: linear-gradient(165deg, rgba(16, 11, 28, 0.74), rgba(5, 5, 12, 0.88));
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+.pozo-replica .escenas-cumplidas::after {
+  border: 1px solid rgba(94, 234, 212, 0.26);
+  background:
+    linear-gradient(90deg, transparent, rgba(255, 138, 101, 0.95) 28%, rgba(94, 234, 212, 0.95) 72%, transparent) top center / calc(100% - 2.8rem) 1px no-repeat,
+    linear-gradient(165deg, rgba(9, 24, 32, 0.58), rgba(4, 8, 16, 0.8));
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.6),
+    0 0 34px rgba(45, 212, 191, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 1;
+  transition: opacity 1.6s ease, filter 1.6s ease, transform 1.6s ease;
+}
+.pozo-replica[data-fase="contexto"] .escenas-cumplidas::before,
+.pozo-replica[data-fase="copia"] .escenas-cumplidas::before { opacity: 1; }
+/* Se ahúma: la piel verde sube un poco y se deshace como humo. */
+.pozo-replica[data-fase="contexto"] .escenas-cumplidas::after,
+.pozo-replica[data-fase="copia"] .escenas-cumplidas::after {
+  opacity: 0;
+  filter: blur(10px) saturate(0.2) brightness(0.8);
+  transform: translateY(-6px) scale(1.015);
+}
+.escenas-cumplidas__contenido { position: relative; z-index: 1; }
+.escenas-cumplidas__sello { z-index: 2; }
+/* El sello y la ceja también son del pozo, y pasan a los de La Réplica. */
+.pozo-replica .escenas-cumplidas__sello {
+  border-color: rgba(94, 234, 212, 0.75);
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.45);
+  transition: opacity 0.35s ease, border-color 1.6s ease, box-shadow 1.6s ease;
+}
+.pozo-replica[data-fase="contexto"] .escenas-cumplidas__sello,
+.pozo-replica[data-fase="copia"] .escenas-cumplidas__sello {
+  border-color: rgba(196, 181, 253, 0.75);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+}
+.pozo-replica .escenas-cumplidas__ceja { color: rgba(153, 246, 228, 0.82); transition: color 1.6s ease; }
+.pozo-replica[data-fase="contexto"] .escenas-cumplidas__ceja,
+.pozo-replica[data-fase="copia"] .escenas-cumplidas__ceja { color: rgba(203, 213, 225, 0.8); }
+
 /* Al llegar del pozo, La Réplica en foco: el recuadro de las voces de los
    demás no se ve hasta que la persona deja la suya (30 nov 2026, noche). Se
    esconde, no se borra. */
