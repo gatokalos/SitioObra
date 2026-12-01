@@ -307,8 +307,11 @@ export const ProvocaSection = () => {
   // El candado del tercer acto (Carlos, 30 nov 2026, noche: «el tercer acto
   // tiene que tener un lock donde no puedas dejar réplica a menos que hayas
   // iniciado sesión»; «no tienes que empezar por el principio, también puedes
-  // empezar por el final»). Aquí es donde se pide la cuenta: la réplica se
-  // lee y se escucha sin ella, pero no se deja. Con sesión, todo igual.
+  // empezar por el final»). Aquí es donde se pide la cuenta. El candado cierra
+  // solo el acto de dejarla: sin sesión se lee el borrador que trae del pozo,
+  // se escribe y se corrige (se guarda en el navegador y vuelve después de
+  // iniciar sesión), y en el lugar de «Dejar mi réplica» va «Iniciar sesión».
+  // Con sesión, todo igual.
   const candadoDeSesion = !user;
   // «Leer otra» se apaga mientras escribe su réplica: así no se contagia de las
   // voces de los demás (Carlos, 19 nov 2026).
@@ -1280,19 +1283,17 @@ export const ProvocaSection = () => {
                     transition={{ duration: 0.22, ease: 'easeOut' }}
                     className="mt-4"
                   >
-                    {/* Con candado solo se apaga el campo: el botón «Iniciar
-                        sesión» queda vivo. */}
                     <div className={`provoca-stage-composer${formularioApagado ? ' provoca-stage-composer--apagado' : ''}`} data-candado-de-sesion={candadoDeSesion ? '' : undefined}>
                       <textarea
                         ref={voiceTextareaRef}
                         aria-label="Comparte algo que cambió tu forma de mirar, sentir o recordar"
-                        value={formularioApagado || candadoDeSesion ? '' : voiceDraft}
+                        value={formularioApagado ? '' : voiceDraft}
                         onChange={(event) => setVoiceDraft(event.target.value)}
                         rows={3}
-                        disabled={formularioApagado || candadoDeSesion}
-                        className={`form-surface w-full px-4 py-3 resize-none${candadoDeSesion ? ' provoca-campo--apagado' : ''}`}
+                        disabled={formularioApagado}
+                        className="form-surface w-full px-4 py-3 resize-none"
                         /* Texto de Claude, por revisar. */
-                        placeholder={candadoDeSesion ? 'Para dejar tu réplica, inicia sesión.' : formularioApagado ? 'Lo siguiente llega con otra forma.' : 'Contéstale lo que te provoca…'}
+                        placeholder={formularioApagado ? 'Lo siguiente llega con otra forma.' : candadoDeSesion ? 'Contéstale lo que te provoca. Para dejarla, inicia sesión.' : 'Contéstale lo que te provoca…'}
                       />
                       {candadoDeSesion ? (
                         <button
@@ -1344,8 +1345,8 @@ export const ProvocaSection = () => {
                         aria-label="Tu nombre"
                         value={voiceName}
                         onChange={(event) => setVoiceName(event.target.value)}
-                        disabled={formularioApagado || candadoDeSesion}
-                        className={`form-surface w-full px-4 py-2${formularioApagado || candadoDeSesion ? ' provoca-campo--apagado' : ''}`}
+                        disabled={formularioApagado}
+                        className={`form-surface w-full px-4 py-2${formularioApagado ? ' provoca-campo--apagado' : ''}`}
                         placeholder="Tu nombre (recomendado)"
                         required
                       />
@@ -1353,8 +1354,8 @@ export const ProvocaSection = () => {
                         aria-label="Tu rol o ciudad"
                         value={voiceRole}
                         onChange={(event) => setVoiceRole(event.target.value)}
-                        disabled={formularioApagado || candadoDeSesion}
-                        className={`form-surface w-full px-4 py-2${formularioApagado || candadoDeSesion ? ' provoca-campo--apagado' : ''}`}
+                        disabled={formularioApagado}
+                        className={`form-surface w-full px-4 py-2${formularioApagado ? ' provoca-campo--apagado' : ''}`}
                         placeholder="Rol, ciudad o vínculo (opcional)"
                       />
                     </div>
