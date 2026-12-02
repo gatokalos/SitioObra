@@ -349,7 +349,13 @@ export const ProvocaSection = () => {
   // botón de dejar la réplica debe estar libre para quien ya recorrió forma y
   // esperó 3 días, de lo contrario es una grosería». Con una escena cumplida
   // en este navegador, la réplica se deja sin cuenta.
-  const candadoDeSesion = !user && !hayEscenasCumplidas();
+  // 1 dic 2026, noche: el candado se va. Carlos: la sesión se pide «después,
+  // con "Al entrar, tu texto…"», no antes de dejar la réplica. Cuadra con D-10
+  // (el primer contacto es anónimo). Las réplicas siguen pasando por revisión
+  // antes de mostrarse, y el tope de una por forma se cuenta por navegador o por
+  // cuenta. La variable se queda en falso hasta la limpieza de la arquitectura
+  // vieja, para no tocar ahora las ramas que dependían de ella.
+  const candadoDeSesion = false;
   // En foco, las voces de los demás no se ven: se esconden, no se borran
   // (Carlos: «ya no vamos a poner lo que dicen otras personas. Pero no lo
   // borraremos tal cual. Es decir, estará invisible y cuando el usuario ponga
@@ -933,11 +939,8 @@ export const ProvocaSection = () => {
   }, []);
 
   const handleSubmitVoice = useCallback(async () => {
-    // El mismo candado: solo sin cuenta y sin ninguna escena cumplida.
-    if (!user && !hayEscenasCumplidas()) {
-      window.dispatchEvent(new CustomEvent('open-login-modal'));
-      return;
-    }
+    // Sin candado antes de la réplica (Carlos, 1 dic 2026, noche): la sesión
+    // se pide después, con «Al entrar, tu texto…».
     const rawQuote = voiceDraft.trim();
     const rawName = voiceName.trim();
     const rawRole = voiceRole.trim();
