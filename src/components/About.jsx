@@ -1893,20 +1893,21 @@ export const ProvocaSection = () => {
                   >
                     {/* Después de la primera réplica (Carlos, 19 nov 2026):
                         «Armar mi texto», que da vuelta a la ficha; y al volver
-                        del texto, «Sostener con mi huella», como antes. La
-                        variante sin cuenta («Para guardarlas, tu correo») se fue
-                        el 1 dic 2026: la cuenta se pide con la tarjeta en línea.
-                        Textos de Claude, por revisar, salvo el de sostener. */}
-                    <motion.p
-                      variants={{ oculto: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
-                      className="text-[15px] leading-relaxed text-slate-100"
-                    >
-                      {!volvioDelTexto
-                        ? 'Tus réplicas se juntan aquí. Puedes armar con ellas un texto tuyo y decidir si lo compartes.'
-                        : (acabaDePublicar === 'recorrido' || (!acabaDePublicar && misReplicas.some((r) => r.portal)))
+                        del texto, «Sostener con mi huella», como antes. Sobre
+                        «Armar mi texto» ya no va frase: lo dice el otro lado
+                        (Carlos, 1 dic 2026, noche: «quita el copy que está por
+                        fuera porque ya lo tenemos dentro»). Texto de sostener,
+                        de Claude, por revisar. */}
+                    {volvioDelTexto ? (
+                      <motion.p
+                        variants={{ oculto: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
+                        className="text-[15px] leading-relaxed text-slate-100"
+                      >
+                        {(acabaDePublicar === 'recorrido' || (!acabaDePublicar && misReplicas.some((r) => r.portal)))
                           ? 'Entraste con una intuición, volviste días después y ahora la dejas dicha. Para que ese camino llegue a quien acompaña a jóvenes, hace falta sostener a quien lo lee.'
                           : 'Ya dejaste tu palabra. Para que llegue a quien acompaña a jóvenes, hace falta sostener a quien la lee.'}
-                    </motion.p>
+                      </motion.p>
+                    ) : null}
                     <motion.div
                       variants={{ oculto: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
                     >
