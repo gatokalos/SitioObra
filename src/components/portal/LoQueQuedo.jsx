@@ -478,7 +478,12 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
     // escogió, ya se escribió… debería de dar la tranquilidad de que la
     // escena ya forma parte de su obra» (Carlos, 1 dic 2026). Mientras se lee
     // lo que dejó, la misma ficha con el botón apagado, no la tarjeta vieja.
-    if (!replicaPublicada && (sesion || cargandoSesion) && (palabraElegida || onPedirPalabra)) {
+    // En el cuaderno, también después de la réplica de su forma: la ficha
+    // verde con «Ya forma parte de tu obra», en lugar de la tarjeta vieja «Tu
+    // réplica · Ya está en el acto final» (Carlos, 2 dic 2026: las
+    // discrepancias del cuaderno con lo que se había hecho, «son evidentes»).
+    const fichaVerdeTrasLaReplica = variante === 'cuaderno' && replicaPublicada;
+    if ((fichaVerdeTrasLaReplica || !replicaPublicada) && (sesion || cargandoSesion) && (palabraElegida || onPedirPalabra || fichaVerdeTrasLaReplica)) {
       const enElPozoMismo = variante === 'pozo';
       const forma = entry?.form ?? entry?.name ?? '';
       const conNombre = Boolean(palabraElegida) && palabraElegida !== FUERA_DE_LA_LISTA;
@@ -501,7 +506,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
           ) : (
             <p className="quinta-ficha__titulo quinta-ficha__titulo--solo"><span className="block">Lo que aquí dijiste,</span><span className="block">todavía no tiene nombre.</span></p>
           )}
-          {escenaCerrada ? (
+          {escenaCerrada || fichaVerdeTrasLaReplica ? (
             /* En lugar del botón, la frase de la vitrina cumplida (28 nov). */
             <p className="quinta-ficha__cierre" data-escena-cerrada>
               <span className="quinta-ficha__cierre-marca" aria-hidden="true"><Check strokeWidth={3} /></span>

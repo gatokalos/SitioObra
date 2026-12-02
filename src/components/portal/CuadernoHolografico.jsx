@@ -1307,6 +1307,9 @@ function HolograficoPanel({
             </div>
           )
         ) : (
+          /* La forma cumplida que se toca en la constelación también va con
+             el modo del vestíbulo: la ficha verde y su línea abajo de la
+             constelación, no la vista de la cabina (2 dic 2026). */
           <CompletedScenePanel
             portal={centerKey}
             onDownloadSouvenir={onDownloadSouvenir}
@@ -1317,6 +1320,8 @@ function HolograficoPanel({
             ultimaPreguntaVista={ultimaPreguntaVista}
             regresoRecien={regresoRecien}
             bloqueEnLaCabina={bloqueEnLaCabina}
+            enElVestibulo={enElVestibulo}
+            nodoLinea={nodoLinea}
             recommendedFormatId={progress.l3Recommendation?.recommended_format_id ?? null}
             onNavigateToRecommendation={onNavigateToRecommendation}
             onGoToSite={onGoToSite}
