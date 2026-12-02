@@ -270,9 +270,17 @@ const VitranaQuestionReveal = ({
               transition={{ duration: 0.55, ease: 'easeOut' }}
             >
               {question ? (
-                <p className="text-slate-800 text-base leading-relaxed italic text-center font-light select-none">
-                  {question}
-                </p>
+                <>
+                  {/* La ceja desde el principio, la misma del recuadro del
+                      método: al pasar a «Improvisa una respuesta» la pregunta
+                      se queda quieta y no brinca (Carlos, 2 dic 2026). */}
+                  {enLaFicha ? (
+                    <p className="mb-3 text-[0.62rem] uppercase tracking-[0.3em] text-slate-500/70 text-center select-none">Antes de entrar</p>
+                  ) : null}
+                  <p className="text-slate-800 text-base leading-relaxed italic text-center font-light select-none">
+                    {question}
+                  </p>
+                </>
               ) : (
                 <p className="text-slate-400/60 text-sm text-center py-2 select-none">···</p>
               )}

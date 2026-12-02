@@ -301,8 +301,12 @@ export const RecuadroDelMetodo = ({ metodo, portal, question }) => {
         : { ceja: 'Entre bambalinas', frase: vuelveEn ?? 'Tu próxima pregunta te espera en tres días.' };
   const puedeEnviar = Boolean(metodo.campo.respuesta.trim()) && metodo.campo.acepta && !metodo.enviando;
   return (
-    <motion.div className="flex flex-col gap-5" data-recuadro-del-metodo={paso} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.32, ease: 'easeOut' }}>
-      <div className="relative pt-7">
+    /* El recuadro no entra ni se va: toma el lugar del de la ficha, igual de
+       alto y en el mismo sitio, y solo cambia lo de alrededor (Carlos, 2 dic
+       2026: «lo bonito sería que no se perdiera el foco… se ve muy bien cuando
+       todo desaparece y la pregunta se mantiene»). */
+    <div className="flex flex-col gap-5" data-recuadro-del-metodo={paso}>
+      <div className={`relative ${logradas.length ? 'pt-7' : ''}`}>
         {logradas.length ? (
           <div className="absolute right-2 top-0 z-10 flex items-center gap-1.5">
             {logradas.map(({ id, Icono, rotulo }) => (
@@ -368,7 +372,7 @@ export const RecuadroDelMetodo = ({ metodo, portal, question }) => {
         </div>
         </div>
       ) : null}
-    </motion.div>
+    </div>
   );
 };
 

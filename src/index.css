@@ -10598,6 +10598,16 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 [data-metodo-entrando] [data-recuadro-de-siempre] button,
 [data-metodo-entrando] [data-recuadro-de-siempre] .absolute.right-2 { opacity: 0; transform: translateY(-8px); pointer-events: none; }
 [data-metodo-entrando] [data-obra-neutra] { opacity: 0.18 !important; filter: saturate(0.2); }
+/* La pregunta no brinca (Carlos, 2 dic 2026: «lo bonito sería que no se
+   perdiera el foco… se ve muy bien cuando todo desaparece y la pregunta se
+   mantiene»). Mientras lo demás se apaga, el título «Lo que deja la duda» se
+   pliega y el recuadro sube a su lugar en el mismo medio segundo; cuando
+   entra el método ya está donde va (con su -0.25rem, más abajo). 2rem es lo
+   que mide el título: un renglón de text-2xl. */
+.ficha-duda-titulo { max-height: 2rem; transition: opacity 0.5s ease, transform 0.5s ease, max-height 0.5s ease; }
+[data-metodo-entrando] .ficha-duda-titulo { max-height: 0; overflow: hidden; }
+[data-recuadro-de-siempre] { transition: margin-top 0.5s ease; }
+[data-metodo-entrando] [data-recuadro-de-siempre] { margin-top: -0.25rem; }
 /* Los cómplices se esconden mientras se hace el método (Carlos, 30 nov 2026). */
 [data-complices-de-la-ficha] { transition: opacity 0.5s ease; }
 [data-metodo-entrando] [data-complices-de-la-ficha] { opacity: 0; pointer-events: none; }
