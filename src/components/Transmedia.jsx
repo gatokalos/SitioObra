@@ -2103,13 +2103,26 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     openMiniverseById(formatId);
     return true;
   };
+  // El cuaderno de donde salió la ficha: su flecha regresa ahí.
+  const cuadernoDeLaFichaRef = useRef(null);
   const abrirMiniversoDesdeElVestibulo = (showcaseId) => {
     const id = showcaseId ?? memoriaSolaId;
-    if (abrirLaFichaDesdeElVestibulo(id)) return true;
+    const cuaderno = memoriaSolaId;
+    if (abrirLaFichaDesdeElVestibulo(id)) { cuadernoDeLaFichaRef.current = cuaderno; return true; }
     if (!showcaseId) { deLaMemoriaALaFicha(); return false; }
     // Otra forma, en teléfono: el cuaderno navega a su página.
     cerrarLaMemoriaSola();
     return false;
+  };
+  // La flecha de una ficha abierta desde el cuaderno regresa al cuaderno, no
+  // a las vitrinas (Carlos, 2 dic 2026: «pensaría uno que me regresaría al
+  // cuaderno, pero me regresó a las galerías»). El cuaderno aparece de golpe,
+  // encima, para que no se asome la galería en el cambio.
+  const cerrarLaFichaConLaFlecha = () => {
+    const cuaderno = fichaDesdeElVestibulo ? cuadernoDeLaFichaRef.current : null;
+    cuadernoDeLaFichaRef.current = null;
+    handleCloseShowcase();
+    if (cuaderno) irALaMemoriaDesdeLaTarjeta(cuaderno, { deGolpe: true });
   };
   // El botón del recuadro de la ficha abre el cuaderno del vestíbulo en los
   // tres momentos que lo tienen: «Entre bambalinas» (26 nov 2026), «Termina la
@@ -5873,7 +5886,7 @@ const renderDramaFeaturedWork = () => (
                     tenga caso conservar el botón de la bocina»); la música la
                     detiene el video del autor. */}
                 <button
-                  onClick={handleCloseShowcase}
+                  onClick={cerrarLaFichaConLaFlecha}
                   className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200/90 hover:border-purple-300/40 hover:text-white transition"
                   aria-label="Cerrar vitrina"
                 >
@@ -5898,7 +5911,7 @@ const renderDramaFeaturedWork = () => (
                           bocina se quitó el 19 nov 2026. */}
                       <div className="hidden shrink-0 items-center gap-2 lg:flex" data-controles-de-la-ficha>
                         <button
-                          onClick={handleCloseShowcase}
+                          onClick={cerrarLaFichaConLaFlecha}
                           className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200/90 hover:border-purple-300/40 hover:text-white transition"
                           aria-label="Cerrar vitrina"
                         >
