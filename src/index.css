@@ -512,9 +512,26 @@ body {
    una versión de login inline», con sus ejemplos de escritorio y teléfono). En
    la columna de la derecha, en lugar de las voces; la tarjeta es de vidrio y el
    ojo del tigre se ve a través. */
-.provoca-stage-response[data-login-en-linea] > :not(.provoca-stage-response__spacer):not([data-login-en-linea-card]) {
+.provoca-stage-response[data-login-en-linea] > :not(.provoca-stage-response__spacer):not([data-login-en-linea-card]):not([data-login-ahora-no]) {
   display: none;
 }
+/* «Ahora no», discreto, debajo de la tarjeta (Carlos, 1 dic 2026, noche). */
+.login-en-linea__ahora-no {
+  display: block;
+  margin: 1rem auto 0;
+  border: 0;
+  background: none;
+  padding: 0.35rem 0.75rem;
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(226, 232, 240, 0.35);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.login-en-linea__ahora-no:hover,
+.login-en-linea__ahora-no:focus-visible { color: #fff; }
 .login-en-linea {
   position: relative;
   overflow: hidden;

@@ -1196,7 +1196,10 @@ export const ProvocaSection = () => {
   const vocesEsperan = !focoDelPozo && !replicaEnElRecuadro && !actoFinalTransformado && !acabaDePublicar;
   // Sin sesión, después de la réplica: el login en línea ocupa la columna de la
   // derecha, como en los ejemplos de Carlos (1 dic 2026, noche).
-  const loginEnLinea = !user && (acabaDePublicar || actoFinalTransformado);
+  // «Ahora no» la cierra en esta visita y deja ver las voces y el drama (Carlos,
+  // 1 dic 2026, noche: «sí, agrega el "Ahora no"»). En otra visita vuelve.
+  const [loginEnLineaCerrado, setLoginEnLineaCerrado] = useState(false);
+  const loginEnLinea = !user && (acabaDePublicar || actoFinalTransformado) && !loginEnLineaCerrado;
   // Quién ve La Réplica antes de escribir (Carlos, 1 dic 2026, noche). Una vez
   // por visita, cuando la sección entra a la vista, con el estado de la
   // persona; y otra cuando, tras su réplica, las voces de los demás se ven.
@@ -1229,13 +1232,15 @@ export const ProvocaSection = () => {
   }, [estadoAlVerLaReplica, vocesEsperan, focoDelPozo, user?.id]);
   const vocesTrasSuReplicaRegistradas = useRef(false);
   useEffect(() => {
-    if (!acabaDePublicar || vocesTrasSuReplicaRegistradas.current) return;
+    // Las voces se ven de verdad cuando no las tapa el login en línea: al
+    // dejar la réplica con sesión, o tras «Ahora no» o tras entrar.
+    if (!acabaDePublicar || loginEnLinea || vocesTrasSuReplicaRegistradas.current) return;
     vocesTrasSuReplicaRegistradas.current = true;
     registrarReplicaVista(
       { momento: 'voces_tras_su_replica', voces_visibles: true, ...estadoAlVerLaReplica() },
       user?.id ?? null,
     );
-  }, [acabaDePublicar, estadoAlVerLaReplica, user?.id]);
+  }, [acabaDePublicar, loginEnLinea, estadoAlVerLaReplica, user?.id]);
   const vocesEnElRecuadro = vozEnElRecuadro ? [vozEnElRecuadro] : visibleTestimonials;
   const llevarAlRecuadro = useCallback((replica) => {
     stopSilvestreResponse();
@@ -1631,6 +1636,16 @@ export const ProvocaSection = () => {
                   frase="Al entrar, tu réplica se guarda en tu cuenta y puedes retomarla desde cualquier dispositivo."
                   boton="Cruzar al otro lado"
                 />
+              ) : null}
+              {loginEnLinea ? (
+                <button
+                  type="button"
+                  className="login-en-linea__ahora-no"
+                  onClick={() => setLoginEnLineaCerrado(true)}
+                  data-login-ahora-no
+                >
+                  Ahora no
+                </button>
               ) : null}
               {vocesEsperan ? (
                 <p className="provoca-stage-response__esperan">
