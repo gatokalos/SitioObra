@@ -99,7 +99,7 @@ const LOGIN_TIGER_ART_URL =
 // por Carlos, 26 nov 2026). `arte`, `ceja` y `titulo` son opcionales.
 // `frase` y `boton` (Carlos, 28 nov 2026): en el login de una forma no se
 // cruza a ella; es la escena que te espera, tu siguiente pie.
-const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase = null, boton = null, inline = false }) => {
+const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase = null, boton = null, inline = false, compacto = false }) => {
   const [email, setEmail] = useState(readPendingClaimEmail);
   const [submittedEmail, setSubmittedEmail] = useState('');
   const [step, setStep] = useState('email'); // 'email' | 'otp'
@@ -386,16 +386,22 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
                   </div>
                 ) : null}
 
-                {/* ── Divider ── */}
-                <div className="relative my-5">
+                {/* ── Divider ── (la versión compacta de «Tu texto» lo quita:
+                    Carlos, 1 dic 2026, noche, «le quité un renglón») */}
+                <div className={compacto ? 'mt-4' : 'relative my-5'}>
+                  {compacto ? null : (
+                  <>
                   <div className="border-t border-white/10" />
                   <span className="login-divisor-o absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#09060f] px-3 text-xs text-white/35">
                     o
                   </span>
+                  </>
+                  )}
                 </div>
 
-                {/* ── Social — opciones secundarias ── */}
-                <div className="space-y-3">
+                {/* ── Social — opciones secundarias ── (compacta: lado a lado,
+                    «Google» y «Apple», como en la maqueta de Carlos) */}
+                <div className={compacto ? 'grid grid-cols-2 gap-3' : 'space-y-3'}>
                   <button
                     type="button"
                     onClick={handleGoogleLogin}
@@ -403,7 +409,7 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
                     className="flex w-full items-center justify-center gap-3 rounded-full border border-white/18 bg-white/8 px-5 py-4 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition hover:border-white/35 hover:bg-white/12 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <GoogleIcon className="h-5 w-5" />
-                    {pendingProvider === 'google' ? 'Abriendo Google...' : 'Entrar con Google'}
+                    {pendingProvider === 'google' ? 'Abriendo Google...' : (compacto ? 'Google' : 'Entrar con Google')}
                   </button>
 
                   <button
@@ -413,7 +419,7 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
                     className="flex w-full items-center justify-center gap-3 rounded-full border border-white/18 bg-white/8 px-5 py-4 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition hover:border-white/35 hover:bg-white/12 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <AppleIcon className="h-5 w-5" />
-                    {pendingProvider === 'apple' ? 'Abriendo Apple...' : 'Entrar con Apple'}
+                    {pendingProvider === 'apple' ? 'Abriendo Apple...' : (compacto ? 'Apple' : 'Entrar con Apple')}
                   </button>
                 </div>
 

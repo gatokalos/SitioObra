@@ -23,7 +23,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ChevronQueSigue from '@/components/ChevronQueSigue';
-import { Download, HeartHandshake, Image as ImagenIcono, PenLine, Sparkles } from 'lucide-react';
+import { Download, FileText, HeartHandshake, Image as ImagenIcono, PenLine, Sparkles } from 'lucide-react';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { CATALOG } from '@/lib/bitacoraShared';
 import { leerTuTexto, guardarTuTexto, traerTuTextoDelServidor, guardarTuTextoEnElServidor, fechaCorta } from '@/lib/misReplicas';
@@ -41,7 +41,12 @@ const enLista = (nombres) => {
 // Lo guardado antes del 19 nov en la noche traía las fuentes como lista de ids.
 const desplegarFuentes = (fuentes) => (fuentes && !Array.isArray(fuentes) && typeof fuentes === 'object' ? fuentes : {});
 
-const TuTexto = ({ replicas, user = null, onVolver, onSostener }) => {
+// La versión repartida (Carlos, 1 dic 2026, noche): «Tu texto» a la izquierda y,
+// a la derecha, `aparte` (sin sesión, la tarjeta para entrar) o el archivo que
+// se genera: tarjeta para compartir si es microliteratura, PDF si es largo
+// («Aunque sea por icono»). `bloqueado`: sin sesión se ven sus réplicas, pero
+// no se editan, no se juntan ni pasan por la IA hasta que entra.
+const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, bloqueado = false }) => {
   const userId = user?.id ?? null;
   const guardado = useMemo(() => leerTuTexto(), []);
   const [ediciones, setEdiciones] = useState(() => guardado?.ediciones ?? {});
@@ -56,6 +61,8 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener }) => {
   const [limite, setLimite] = useState(3);
   const [usadas, setUsadas] = useState(null);
   const [etapa, setEtapa] = useState(() => (guardado?.texto?.trim() ? 'texto' : 'replicas'));
+  // Sin sesión solo se ven sus réplicas: lo armado vive con la cuenta.
+  const etapaVista = bloqueado ? 'replicas' : etapa;
   const [panelAgotadas, setPanelAgotadas] = useState(false);
   const [aviso, setAviso] = useState(null);
   const [estadoBlog, setEstadoBlog] = useState(() => (guardado?.compartidoAt ? 'propuesto' : 'listo'));
@@ -277,7 +284,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener }) => {
       {CATALOG.map((forma) => {
         const encendida = formasConReplica.has(forma.key);
         const suya = encendida ? [...replicas].reverse().find((r) => r.portal === forma.key) : null;
-        const activa = etapa === 'replicas' && suya && claveDe(suya) === elegida;
+        const activa = etapaVista === 'replicas' && suya && claveDe(suya) === elegida;
         return (
           <button
             key={forma.key}
@@ -301,7 +308,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener }) => {
           onClick={() => { setElegida(claveDe(enFrio)); setEtapa('replicas'); }}
           title="Desde el acto final"
           aria-label="Tu réplica escrita desde el acto final"
-          className={`tus-replicas__esfera tus-replicas__esfera--encendida tus-replicas__esfera--frio${etapa === 'replicas' && claveDe(enFrio) === elegida ? ' tus-replicas__esfera--en-el-recuadro' : ''}`}
+          className={`tus-replicas__esfera tus-replicas__esfera--encendida tus-replicas__esfera--frio${etapaVista === 'replicas' && claveDe(enFrio) === elegida ? ' tus-replicas__esfera--en-el-recuadro' : ''}`}
         >
           <PenLine size={14} aria-hidden="true" />
         </button>
@@ -324,7 +331,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener }) => {
   );
 
   const botonIA = (etiqueta, alTocar) => (
-    <button type="button" className="ultima-pregunta__salida ultima-pregunta__salida--cambia ultima-pregunta__salida--sesion tu-texto__boton-ia" onClick={alTocar} disabled={!material.length} data-pasar-por-la-ia>
+    <button type="button" className="ultima-pregunta__salida ultima-pregunta__salida--cambia ultima-pregunta__salida--sesion tu-texto__boton-ia" onClick={alTocar} disabled={!material.length || bloqueado} data-pasar-por-la-ia>
       <Sparkles size={16} aria-hidden="true" />
       {etiqueta}
     </button>
@@ -333,32 +340,33 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener }) => {
   let cuerpo = null;
   let pie = null;
 
-  if (etapa === 'replicas') {
+  if (etapaVista === 'replicas') {
     cuerpo = replicaElegida ? (
       <div className="tu-texto__replica">
         <p className="tu-texto__etiqueta">{nombreDe(replicaElegida.portal) ?? 'Desde el acto final'} · {fechaCorta(replicaElegida.fecha)}</p>
         <textarea
           key={claveDe(replicaElegida)}
           value={textoDe(replicaElegida)}
-          onChange={(e) => { tocado.current = true; const v = e.target.value; setEdiciones((prev) => ({ ...prev, [claveDe(replicaElegida)]: v })); }}
+          onChange={(e) => { if (bloqueado) return; tocado.current = true; const v = e.target.value; setEdiciones((prev) => ({ ...prev, [claveDe(replicaElegida)]: v })); }}
+          readOnly={bloqueado}
           rows={6}
           ref={replicaRef}
           aria-label={`Tu réplica de ${nombreDe(replicaElegida.portal) ?? 'el acto final'}`}
           className="tu-texto__campo tu-texto__campo--mide"
           data-replica-de-tu-texto
         />
-        <p className="tu-texto__nota">Cámbiala si quieres. La que ya publicaste se queda como está.</p>
+        {bloqueado ? null : <p className="tu-texto__nota">Cámbiala si quieres. La que ya publicaste se queda como está.</p>}
       </div>
     ) : null;
     pie = (
       <div className="tu-texto__pie-columna">
         {panelAgotadas ? panelDeHuella(
-          <button type="button" className="tu-texto__volver" onClick={juntarlasYo} data-juntarlas-yo>Juntarlas yo</button>,
+          <button type="button" className="tu-texto__volver" onClick={juntarlasYo} disabled={bloqueado} data-juntarlas-yo>Juntarlas yo</button>,
         ) : (
           <div className="tu-texto__acciones">
             {botonIA('Pasarlas por la IA de #GatoEncerrado', () => (sinMasVersiones ? setPanelAgotadas(true) : void hilar()))}
             <div className="tu-texto__acciones-par">
-              <button type="button" className="tu-texto__volver" onClick={juntarlasYo} data-juntarlas-yo>Juntarlas yo</button>
+              <button type="button" className="tu-texto__volver" onClick={juntarlasYo} disabled={bloqueado} data-juntarlas-yo>Juntarlas yo</button>
               <button type="button" className="tu-texto__volver" onClick={onVolver} data-volver-de-tu-texto>Volver</button>
             </div>
           </div>
@@ -366,7 +374,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener }) => {
         <p className="tu-texto__nota">{aviso ?? 'La IA lee solo tus réplicas y te propone cómo se hilan: un título, un género y un texto. Tú decides qué se queda.'}</p>
       </div>
     );
-  } else if (etapa === 'hilando') {
+  } else if (etapaVista === 'hilando') {
     const suyas = CATALOG.filter((f) => formasConReplica.has(f.key)).slice(0, 9);
     const n = Math.max(suyas.length, 1);
     const puntos = suyas.map((f, i) => ({ key: f.key, x: 30 + (n === 1 ? 120 : (i * 240) / (n - 1)), y: i % 2 === 0 ? 78 : 34 }));
@@ -489,18 +497,33 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener }) => {
     }
   }
 
+  const textoDelArchivo = texto.trim() ? texto : material.map((m) => m.texto).join('\n\n');
+  const archivoEnTarjeta = esMicroliteratura(textoDelArchivo);
+
   return (
-    <div className="tu-texto" data-tu-texto data-etapa={etapa} ref={raizRef}>
-      <div className="tu-texto__cabecera tu-texto__cabecera--esferas">
-        <div className="min-w-0">
-          <p className="huella-puerta__eyebrow">Tus réplicas, juntas</p>
-          <h3 className="tu-texto__titulo font-display italic">Tu texto</h3>
+    <div className="tu-texto-repartido" data-tu-texto-repartido={bloqueado ? 'sin-sesion' : 'con-sesion'}>
+      <div className="tu-texto" data-tu-texto data-etapa={etapaVista} ref={raizRef}>
+        <div className="tu-texto__cabecera tu-texto__cabecera--esferas">
+          <div className="min-w-0">
+            <p className="huella-puerta__eyebrow">Tus réplicas, juntas</p>
+            <h3 className="tu-texto__titulo font-display italic">Tu texto</h3>
+          </div>
+          {esferas}
         </div>
-        {esferas}
+        {cuerpo}
+        <div className="tu-texto__pie">{pie}</div>
+        {sigue ? <ChevronQueSigue className="tu-texto__sigue pointer-events-none" /> : null}
       </div>
-      {cuerpo}
-      <div className="tu-texto__pie">{pie}</div>
-      {sigue ? <ChevronQueSigue className="tu-texto__sigue pointer-events-none" /> : null}
+      <aside className="tu-texto-repartido__aparte" data-aparte={aparte ? 'entrar' : 'archivo'}>
+        {aparte ?? (
+          <div className="tu-texto-archivo" data-archivo={archivoEnTarjeta ? 'tarjeta' : 'pdf'}>
+            <span className="tu-texto-archivo__icono" aria-hidden="true">
+              {archivoEnTarjeta ? <ImagenIcono size={44} strokeWidth={1.25} /> : <FileText size={44} strokeWidth={1.25} />}
+            </span>
+            <p className="tu-texto-archivo__tipo">{archivoEnTarjeta ? 'Tarjeta para compartir' : 'PDF'}</p>
+          </div>
+        )}
+      </aside>
     </div>
   );
 };

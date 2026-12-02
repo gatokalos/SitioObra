@@ -508,15 +508,9 @@ body {
   line-height: 1.75;
   color: rgba(203, 213, 225, 0.8);
 }
-/* El login en línea después de la réplica (Carlos, 1 dic 2026, noche: «prefiero
-   una versión de login inline», con sus ejemplos de escritorio y teléfono). No
-   aparece solo: lo abre el hint «Iniciar sesión» junto a «¿Qué es la voz que
-   responde?», y entonces ocupa el lugar de las voces, a la altura de la ficha
-   («que reemplace el espacio. No quiero que se haga una escuadra»). Las voces se
-   esconden, no se borran; «Ahora no» las regresa. La tarjeta es de vidrio. */
-.provoca-stage-response[data-login-en-linea] > :not(.provoca-stage-response__spacer):not([data-login-en-linea-card]):not([data-login-ahora-no]) {
-  display: none;
-}
+/* El login en línea (Carlos, 1 dic 2026, noche: «prefiero una versión de login
+   inline», con sus ejemplos). Vive del otro lado de la ficha, en la versión
+   repartida de «Tu texto», sin marco (ver .tu-texto-repartido). */
 /* La invitación a las escenas: «sé parte de las escenas» es el enlace, sin
    botón (Carlos, 1 dic 2026, noche). */
 .invitacion-a-las-escenas__enlace {
@@ -534,23 +528,6 @@ body {
 }
 .invitacion-a-las-escenas__enlace:hover,
 .invitacion-a-las-escenas__enlace:focus-visible { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.7); }
-/* «Ahora no», discreto, debajo de la tarjeta (Carlos, 1 dic 2026, noche). */
-.login-en-linea__ahora-no {
-  display: block;
-  margin: 1rem auto 0;
-  border: 0;
-  background: none;
-  padding: 0.35rem 0.75rem;
-  color: rgba(226, 232, 240, 0.7);
-  font-size: 0.95rem;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgba(226, 232, 240, 0.35);
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-.login-en-linea__ahora-no:hover,
-.login-en-linea__ahora-no:focus-visible { color: #fff; }
 .login-en-linea {
   position: relative;
   overflow: hidden;
@@ -6966,6 +6943,103 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   }
   .provoca-stage-lado-texto .tu-texto { min-height: 100%; flex: 1 0 auto; }
   .provoca-stage-lado-texto .tu-texto__campo { flex: 1; min-height: 10rem; }
+}
+/* La versión repartida de «Tu texto» (Carlos, 1 dic 2026, noche, con su
+   maqueta): «Tu texto» a la izquierda, como la columna de la réplica (3fr), y a
+   la derecha (2fr), tras una línea vertical, la tarjeta para entrar o el
+   archivo que se genera. En teléfono, una debajo de la otra. */
+.tu-texto-repartido {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  width: 100%;
+}
+.provoca-stage-lado-texto .tu-texto-repartido { flex: 1; }
+.tu-texto-repartido__aparte {
+  min-width: 0;
+  border-top: 1px solid rgba(192, 132, 252, 0.22);
+  padding-top: 2rem;
+}
+@media (min-width: 1024px) {
+  .tu-texto-repartido {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0 clamp(2rem, 3.5vw, 3.25rem);
+    align-items: stretch;
+  }
+  .provoca-stage-lado-texto .tu-texto-repartido { min-height: 100%; flex: 1 0 auto; }
+  .tu-texto-repartido__aparte {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-top: 0;
+    border-left: 1px solid rgba(192, 132, 252, 0.22);
+    padding: 0 0 0 clamp(2rem, 3.5vw, 3.25rem);
+  }
+}
+/* La tarjeta para entrar, sin marco dentro de la ficha. */
+.tu-texto-repartido__aparte .login-en-linea {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.tu-texto-repartido__aparte .login-en-linea #tracking-overlay-desc { font-size: 1rem; }
+.tu-texto-repartido__aparte .login-en-linea .form-surface,
+.tu-texto-repartido__aparte .login-en-linea button[type="submit"] { padding-block: 0.8rem; font-size: 1.02rem; }
+.tu-texto-repartido__aparte .login-en-linea .grid > button { padding-block: 0.75rem; }
+/* Sin sesión, «Tu texto» se ve pero no se usa hasta entrar. */
+.tu-texto-repartido[data-tu-texto-repartido="sin-sesion"] .tu-texto__campo { cursor: default; opacity: 0.85; }
+.tu-texto-repartido[data-tu-texto-repartido="sin-sesion"] .tu-texto__pie button:disabled { opacity: 0.4; cursor: not-allowed; }
+/* Con sesión, el archivo que se genera, por ícono (Carlos: «Aunque sea por
+   icono. Si es PDF, si es meme»): tarjeta para compartir o PDF. */
+.tu-texto-archivo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+.tu-texto-archivo__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7.5rem;
+  height: 9.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(10, 8, 18, 0.55));
+  color: rgba(233, 213, 255, 0.9);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.tu-texto-archivo__tipo {
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(203, 213, 225, 0.8);
+}
+/* «Requiere sesión»: el hint de «Armar mi texto» sin sesión, montado en el
+   borde de arriba del botón para no agregar alto. */
+.armar-mi-texto__requiere {
+  position: absolute;
+  top: 0;
+  right: 1.25rem;
+  transform: translateY(-50%);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  border-radius: 999px;
+  background: #0b0812;
+  padding: 0.18rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(233, 213, 255, 0.85);
+  pointer-events: none;
 }
 /* Las cajas que miden lo que su texto no se encogen para caber en el marco:
    el marco se recorre. El chevron se queda pegado abajo mientras haya más. */

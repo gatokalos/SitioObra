@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
+import { ChevronDown, ChevronRight, Lock, LogIn } from 'lucide-react';
 import FormasDelProtagonista from '@/components/FormasDelProtagonista';
 import { encenderPantallita } from '@/lib/pantallita';
 
@@ -12,12 +12,14 @@ const MobileMenuOverlay = ({
   onNavigate,
   onClose,
   // Sesión (Carlos, 4 nov 2026): el programa de mano es el único lugar con
-  // saludo y «Cerrar sesión». Sin sesión la fila no existe; aquí no se ofrece
-  // «Iniciar sesión», porque una cuenta iniciada revela el segundo acto y
-  // ese es el premio de cruzar la Tercera llamada.
+  // saludo y «Cerrar sesión». Sin sesión, en ese mismo lugar, «Iniciar sesión»
+  // (Carlos, 1 dic 2026, noche: «Ponlo»), que abre la ventana con la
+  // invitación. La razón del 4 nov para no ofrecerlo (una cuenta revelaba el
+  // segundo acto) se fue el 30 nov: el Segundo acto exige el Primer acto.
   sessionGreeting = null,
   sessionEmail = null,
   onSignOut = null,
+  onSignIn = null,
 }) => {
   const [expandedSection, setExpandedSection] = useState(null);
   const [activeFaqKey, setActiveFaqKey] = useState('');
@@ -279,6 +281,19 @@ const MobileMenuOverlay = ({
               </div>
               <FormasDelProtagonista variante="telefono" className="shrink-0" />
               </div>
+            </section>
+          ) : onSignIn ? (
+            <section ref={encenderFranja} className="pantallita-de-la-cabina mt-2 rounded-2xl border p-2" aria-label="Sesión">
+              {/* Sin foquito: el punto esmeralda es solo sesión encendida. */}
+              <button
+                type="button"
+                onClick={onSignIn}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left font-display text-[1.02rem] leading-tight text-slate-100 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50"
+                data-iniciar-sesion-programa
+              >
+                <LogIn size={16} aria-hidden="true" className="shrink-0 text-slate-300" />
+                Iniciar sesión
+              </button>
             </section>
           ) : null}
 

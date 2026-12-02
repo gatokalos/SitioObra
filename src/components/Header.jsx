@@ -170,6 +170,10 @@ const Header = ({
   const [hasOpenedIndexOnce, setHasOpenedIndexOnce] = useState(false);
   const [hasHeroLeftViewportOnce, setHasHeroLeftViewportOnce] = useState(false);
   const [showLoginOverlay, setShowLoginOverlay] = useState(false);
+  // Abierta desde «Iniciar sesión» del programa de mano: la ventana dice la
+  // invitación (Carlos, 1 dic 2026, noche: «quiero que el copy diga pues las
+  // ventajas… lo que ya hemos dicho, la invitación»).
+  const [loginDesdeElPrograma, setLoginDesdeElPrograma] = useState(false);
   const [isGatInfoOpen, setIsGatInfoOpen] = useState(false);
   const [gatInfoPanelStyle, setGatInfoPanelStyle] = useState({});
   const [gatSpendRecommendation, setGatSpendRecommendation] = useState(null);
@@ -601,7 +605,18 @@ const Header = ({
     };
   }, [gatBalance]);
 
-  const handleCloseOverlay = useCallback(() => setShowLoginOverlay(false), []);
+  const handleCloseOverlay = useCallback(() => {
+    setShowLoginOverlay(false);
+    setLoginDesdeElPrograma(false);
+  }, []);
+  // «Iniciar sesión» en el programa de mano, para quien no tiene sesión
+  // (Carlos, 1 dic 2026, noche: «Ponlo»). Deja atrás la decisión del 4 nov: su
+  // razón (una cuenta abría el Segundo acto) se fue el 30 nov.
+  const abrirLoginDesdeElPrograma = useCallback(() => {
+    setIsMenuOpen(false);
+    setLoginDesdeElPrograma(true);
+    setShowLoginOverlay(true);
+  }, []);
 
   const handleLogout = useCallback(async () => {
     if (!user) {
@@ -1715,7 +1730,7 @@ const Header = ({
                   visible: { transition: { staggerChildren: prefersReducedMotion ? 0 : 0.07 } },
                   oculto: { transition: { staggerChildren: prefersReducedMotion ? 0 : 0.04, staggerDirection: -1 } },
                 }}
-                className={`programa-de-mano-barra ${user ? 'programa-de-mano-barra--con-sesion' : ''}`}
+                className="programa-de-mano-barra programa-de-mano-barra--con-sesion"
               >
                 {mobileMenuItems
                   // Con sesión, Contacto deja la fila: su lugar en la orilla
@@ -1810,6 +1825,28 @@ const Header = ({
                       </button>
                     </div>
                 ) : null}
+              </motion.div>
+            ) : null}
+            {/* Sin sesión, en el mismo lugar de la caja «Bajo el foco»:
+                «Iniciar sesión», sin foquito (el punto esmeralda es solo
+                sesión). Abre la ventana de siempre con la invitación. */}
+            {esBarraDeEscritorio && isBarraAbierta && !isGatLinktreeOpen && !user ? (
+              <motion.div
+                key="programa-de-mano-entrar"
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, filter: 'blur(0px)', transition: { duration: prefersReducedMotion ? 0.1 : 0.55, delay: prefersReducedMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] } }}
+                exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.25 } }}
+                className="absolute right-0 top-1/2 z-10 -translate-y-1/2"
+              >
+                <button
+                  type="button"
+                  onClick={abrirLoginDesdeElPrograma}
+                  className="pantallita-de-la-cabina flex items-center gap-2 rounded-md border px-3 py-1.5 font-display text-[1.02rem] leading-tight text-slate-50/95 transition-colors"
+                  data-iniciar-sesion-programa
+                >
+                  <LogIn size={15} aria-hidden="true" className="shrink-0" />
+                  Iniciar sesión
+                </button>
               </motion.div>
             ) : null}
           </AnimatePresence>
@@ -2136,10 +2173,23 @@ const Header = ({
           sessionGreeting={user ? greetingLabel : null}
           sessionEmail={user?.email ?? null}
           onSignOut={handleLogout}
+          onSignIn={user ? null : abrirLoginDesdeElPrograma}
         />
       ) : null}
 
-      {showLoginOverlay ? <LoginOverlay onClose={handleCloseOverlay} /> : null}
+      {showLoginOverlay ? (
+        <LoginOverlay
+          onClose={handleCloseOverlay}
+          {...(loginDesdeElPrograma
+            ? {
+                ceja: 'Iniciar sesión',
+                titulo: <>Tu obra,<br />en tu cuenta</>,
+                frase: 'Al entrar, armas con tus réplicas un texto tuyo, con o sin la IA de #GatoEncerrado, y lo retomas desde cualquier dispositivo.',
+                boton: 'Cruzar al otro lado',
+              }
+            : {})}
+        />
+      ) : null}
     </>
   );
 };
