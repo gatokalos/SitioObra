@@ -390,10 +390,10 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
           type="button"
           role="listitem"
           onClick={() => { setPanelAgotadas(false); setEtapa('juntas'); }}
-          className={`tu-texto__version${etapaVista === 'juntas' ? ' tu-texto__version--activa' : ''}`}
+          className={`tu-texto__volver tu-texto__version${etapaVista === 'juntas' ? ' tu-texto__version--activa' : ''}`}
           data-ver-juntas
         >
-          <Layers size={14} aria-hidden="true" />
+          <Layers size={15} aria-hidden="true" />
           Todas juntas
         </button>
       ) : null}
@@ -402,10 +402,10 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
           type="button"
           role="listitem"
           onClick={() => setEtapa('texto')}
-          className={`tu-texto__version${etapaVista === 'texto' ? ' tu-texto__version--activa' : ''}`}
+          className={`tu-texto__volver tu-texto__version${etapaVista === 'texto' ? ' tu-texto__version--activa' : ''}`}
           data-ver-tu-version
         >
-          <Sparkles size={14} aria-hidden="true" />
+          <Sparkles size={15} aria-hidden="true" />
           {genero ? `Tu ${genero.toLowerCase()}` : 'Tu versión'}
         </button>
       ) : null}
@@ -681,17 +681,18 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   return (
     <div className="tu-texto-repartido" data-tu-texto-repartido={bloqueado ? 'sin-sesion' : 'con-sesion'}>
       <div className={`tu-texto${ampliado ? ' tu-texto--ampliado' : ''}`} data-tu-texto data-etapa={etapaVista} ref={raizRef}>
-        {/* «Volver» deja la fila de las acciones y sube como flecha de regreso
-            (Carlos, 1 dic 2026, noche): lleva a las voces y al drama. */}
-        <button type="button" className="tu-texto__a-las-voces" onClick={onVolver} data-volver-de-tu-texto>
-          ← Las voces
-        </button>
+        {/* Sin ceja y con «← Las voces» a la derecha del título, para que todo
+            suba (Carlos, 1 dic 2026, noche: «mover el botón de volver… a ese
+            lado vacío»; «no estoy seguro si la ceja funciona. Se me hace que
+            me quita espacio»). La flecha lleva a las voces y al drama. */}
         <div className="tu-texto__cabecera">
           <div className="min-w-0">
-            <p className="huella-puerta__eyebrow">Tus réplicas, juntas</p>
             <h3 className="tu-texto__titulo font-display italic">Tu texto</h3>
             <p className="tu-texto__que-hace">Tus réplicas se vuelven un texto tuyo, en el género que elijas.</p>
           </div>
+          <button type="button" className="tu-texto__a-las-voces" onClick={onVolver} data-volver-de-tu-texto>
+            ← Las voces
+          </button>
         </div>
         {cuerpo}
         <div className="tu-texto__pie">{pie}</div>
