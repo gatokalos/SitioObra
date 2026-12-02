@@ -454,6 +454,12 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
     </button>
   );
 
+  const propuesto = estadoBlog === 'propuesto';
+  const enConsentimiento = estadoBlog === 'consentimiento' || estadoBlog === 'enviando';
+  // La base pide entre 20 y 2,000 caracteres (normalize_and_guard_blog_contributions).
+  const cortoParaProponer = largoParaProponer < 20;
+  const NOTA_DE_LA_IA = 'La IA lee solo tus réplicas y te propone título y texto; tú decides qué se queda. Tres versiones por persona.';
+
   const cuartillas = (
     <span className={pasado ? 'tu-texto__cuenta--pasado' : undefined} data-cuartillas>
       {largoParaProponer.toLocaleString('es-MX')} / {LIMITE_PARA_PROPONER.toLocaleString('es-MX')}{pasado ? ' · recórtalo para proponerlo' : micro ? ' · cabe en una tarjeta' : ''}
@@ -484,7 +490,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
               key={g}
               type="button"
               onClick={() => pedirGenero(g)}
-              disabled={bloqueado || !material.length}
+              disabled={bloqueado || !material.length || enConsentimiento}
               aria-pressed={actualIA}
               className={`tu-texto__genero-boton${actualIA ? ' tu-texto__genero-boton--actual' : ''}`}
               data-genero-boton={g}
@@ -495,7 +501,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
         })}
       </div>
       <p className="tu-texto__nota">
-        {aviso ?? 'La IA lee solo tus réplicas y te propone título y texto; tú decides qué se queda. Tres versiones por persona.'}
+        {enConsentimiento ? NOTA_DE_LA_IA : (aviso ?? NOTA_DE_LA_IA)}
       </p>
     </div>
   );
@@ -514,8 +520,6 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
     </div>
   );
 
-  const propuesto = estadoBlog === 'propuesto';
-  const enConsentimiento = estadoBlog === 'consentimiento' || estadoBlog === 'enviando';
   // Dentro del campo, como «Dejar mi réplica» en el frente de la ficha (Carlos,
   // 2 dic 2026: «para guardar la homogeneidad con el frente de la tarjeta»).
   const botonEnElCampo = enConsentimiento ? (
@@ -523,7 +527,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
       type="button"
       className="cabina-escritura-accion tu-texto__en-el-campo"
       onClick={() => void mandarAlBlog()}
-      disabled={!nombreBlog.trim() || estadoBlog === 'enviando'}
+      disabled={nombreBlog.trim().length < 2 || estadoBlog === 'enviando'}
       data-mandar-al-blog
     >
       <Send size={14} aria-hidden="true" />
@@ -534,30 +538,33 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
       type="button"
       className="cabina-escritura-accion tu-texto__en-el-campo"
       onClick={() => setEstadoBlog('consentimiento')}
-      disabled={!largo || pasado || propuesto}
+      disabled={!largo || pasado || cortoParaProponer || propuesto}
       data-proponer-al-blog
     >
       <Send size={14} aria-hidden="true" />
       {propuesto ? 'Propuesto' : 'Proponerlo para Narrativas'}
     </button>
   );
-  // El nombre, debajo del campo, como «Tu nombre» en el frente de la ficha; el
-  // botón para mandarlo está dentro del campo.
-  const consentimiento = (
-    <div className="tu-texto__consentimiento" data-consentimiento-del-blog>
-      <p className="tu-texto__nota">Se lee antes de publicarse en Expansiones Narrativas, en el blog. Si se publica, va con este nombre:</p>
-      <div className="tu-texto__consentimiento-fila">
-        <input
-          value={nombreBlog}
-          onChange={(e) => setNombreBlog(e.target.value)}
-          placeholder="Tu nombre"
-          aria-label="Tu nombre"
-          className="form-surface tu-texto__nombre-ficha"
-        />
-        <button type="button" className="tu-texto__todavia-no" onClick={() => { setEstadoBlog('listo'); setAviso(null); }}>Todavía no</button>
-      </div>
-      {aviso ? <p className="tu-texto__nota tu-texto__cuenta--pasado">{aviso}</p> : null}
-    </div>
+  // El nombre, «Todavía no» y el aviso van dentro del campo, en el renglón del
+  // contador: nada queda abajo, fuera de la vista (Carlos, 2 dic 2026: «se
+  // vuelve enfadoso… tener que hacer scroll 2 veces para darle continuidad a
+  // esta instrucción de enviar»).
+  const consentimientoEnElCampo = (
+    <>
+      <p className={`tu-texto__consentimiento-nota${aviso ? ' tu-texto__cuenta--pasado' : ''}`} role={aviso ? 'alert' : undefined}>
+        {aviso ?? 'Se lee antes de publicarse en Expansiones Narrativas, en el blog. Si se publica, va con este nombre:'}
+      </p>
+      <input
+        value={nombreBlog}
+        onChange={(e) => setNombreBlog(e.target.value)}
+        placeholder="Tu nombre"
+        aria-label="Tu nombre"
+        maxLength={80}
+        autoFocus
+        className="tu-texto__nombre-en-el-campo"
+      />
+      <button type="button" className="tu-texto__todavia-no" onClick={() => { setEstadoBlog('listo'); setAviso(null); }}>Todavía no</button>
+    </>
   );
 
   let cuerpo = null;
@@ -695,11 +702,13 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
             data-texto-de-tu-texto={enJuntas ? 'juntas' : 'version'}
           />
           {botonAmpliar}
-          <div className="tu-texto__marco-pie">
-            <span className="tu-texto__marco-cuentas">
-              {cuartillas}
-              {!enJuntas && version ? <span className={version >= limite ? 'tu-texto__cuenta--pasado' : undefined}>Versión {version} de {limite}</span> : null}
-            </span>
+          <div className="tu-texto__marco-pie" data-consentimiento-del-blog={enConsentimiento ? '' : undefined}>
+            {enConsentimiento ? consentimientoEnElCampo : (
+              <span className="tu-texto__marco-cuentas">
+                {cuartillas}
+                {!enJuntas && version ? <span className={version >= limite ? 'tu-texto__cuenta--pasado' : undefined}>Versión {version} de {limite}</span> : null}
+              </span>
+            )}
             {botonEnElCampo}
           </div>
         </div>
@@ -708,9 +717,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
           : enJuntas && !enConsentimiento ? <p className="tu-texto__nota">Quita y cambia lo que quieras; luego elige el género.</p> : null}
       </div>
     );
-    if (estadoBlog === 'consentimiento' || estadoBlog === 'enviando') {
-      pie = consentimiento;
-    } else if (panelAgotadas) {
+    if (panelAgotadas && !enConsentimiento) {
       pie = panelDeHuella(
         <button type="button" className="tu-texto__volver" onClick={() => setPanelAgotadas(false)}>Seguir con esta versión</button>,
       );

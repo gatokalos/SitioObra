@@ -7174,6 +7174,31 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
    «Descargar». */
 .tu-texto__marco-pie { align-items: center; flex-wrap: wrap; row-gap: 0.5rem; }
 .tu-texto__marco-cuentas { display: inline-flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+/* Al proponer, el nombre, «Todavía no» y el aviso entran al renglón del
+   contador, dentro del campo; abajo no se abre nada (Carlos, 2 dic 2026:
+   bajar dos veces para mandar era «enfadoso»). */
+.tu-texto__marco-pie[data-consentimiento-del-blog] { gap: 0.5rem 0.75rem; }
+.tu-texto__consentimiento-nota { flex: 1 0 100%; margin: 0; font-size: 0.78rem; line-height: 1.45; color: rgba(203, 213, 225, 0.8); }
+.tu-texto__consentimiento-nota.tu-texto__cuenta--pasado { color: rgba(251, 191, 36, 0.95); }
+/* En teléfono, el nombre a todo lo ancho y abajo «Todavía no» y «Mandarlo». */
+@media (max-width: 639px) {
+  .tu-texto__marco-pie[data-consentimiento-del-blog] .tu-texto__nombre-en-el-campo { flex-basis: 100%; }
+  .tu-texto__marco-pie[data-consentimiento-del-blog] [data-mandar-al-blog] { margin-left: auto; }
+}
+.tu-texto__nombre-en-el-campo {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #fff;
+}
+.tu-texto__nombre-en-el-campo::placeholder { color: rgba(203, 213, 225, 0.55); }
+.tu-texto__nombre-en-el-campo:focus-visible { outline: none; border-color: rgba(216, 180, 254, 0.7); }
 .tu-texto__en-el-campo { flex-shrink: 0; min-height: 2.25rem; cursor: pointer; }
 .tu-texto__en-el-campo:disabled { opacity: 0.45; cursor: not-allowed; }
 .tu-texto__consentimiento-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; width: 100%; }
