@@ -6993,7 +6993,6 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
 .tu-texto-repartido__aparte .login-en-linea button[type="submit"] { padding-block: 0.8rem; font-size: 1.02rem; }
 .tu-texto-repartido__aparte .login-en-linea .grid > button { padding-block: 0.75rem; }
 /* Sin sesión, «Tu texto» se ve pero no se usa hasta entrar. */
-.tu-texto-repartido[data-tu-texto-repartido="sin-sesion"] .tu-texto__campo { cursor: default; opacity: 0.85; }
 .tu-texto-repartido[data-tu-texto-repartido="sin-sesion"] .tu-texto__pie button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* Con sesión, el archivo que se genera, por ícono (Carlos: «Aunque sea por
    icono. Si es PDF, si es meme»): tarjeta para compartir o PDF. */
@@ -7022,6 +7021,142 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   text-transform: uppercase;
   color: rgba(203, 213, 225, 0.8);
 }
+/* «Tu texto», tercera versión (Carlos, 1 dic 2026, noche, con su maqueta):
+   «← Las voces» arriba, una frase que dice qué hace, el campo con el estilo de
+   la réplica de esta ficha (con contador y botón para ampliarlo), «Juntarlas
+   todas» con protagonismo y los nueve géneros de la IA como fichas. */
+.tu-texto__a-las-voces {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: -0.4rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.92rem;
+  color: rgba(203, 213, 225, 0.85);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.tu-texto__a-las-voces:hover,
+.tu-texto__a-las-voces:focus-visible { color: #fff; }
+.tu-texto__que-hace { margin: 0.45rem 0 0; font-size: 1.02rem; line-height: 1.5; color: rgba(226, 232, 240, 0.86); }
+.tu-texto__marco { position: relative; display: flex; flex-direction: column; padding: 0.85rem 1rem 0.6rem; }
+.provoca-stage-lado-texto .tu-texto__marco { flex: 0 0 auto; }
+.provoca-stage-shell .tu-texto__marco:focus-within {
+  border-color: rgba(216, 180, 254, 0.85);
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.16), inset 0 1px 0 rgba(245, 237, 255, 0.18);
+}
+.tu-texto__campo-ficha {
+  width: 100%;
+  min-height: 3.6rem;
+  border: 0;
+  background: transparent;
+  padding: 0 2.1rem 0 0;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.65;
+  resize: none;
+}
+.tu-texto__campo-ficha:focus { outline: none; }
+.tu-texto__marco--quieto { opacity: 0.85; }
+.tu-texto__marco--quieto .tu-texto__campo-ficha { cursor: default; }
+.tu-texto__ampliar {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: rgba(226, 232, 240, 0.75);
+  cursor: pointer;
+}
+.tu-texto__ampliar:hover,
+.tu-texto__ampliar:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.tu-texto__marco-pie {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 0.55rem;
+  font-size: 0.8rem;
+  color: rgba(203, 213, 225, 0.72);
+}
+.tu-texto--ampliado .tu-texto__pie,
+.tu-texto--ampliado .tu-texto__que-hace,
+.tu-texto--ampliado .tu-texto__replica > .tu-texto__nota,
+.tu-texto--ampliado .tu-texto__propuesta > .tu-texto__nota { display: none; }
+.tu-texto--ampliado .tu-texto__campo-ficha { min-height: 55vh; }
+.tu-texto__juntar.ultima-pregunta__salida { display: flex; align-items: center; justify-content: center; gap: 0.55rem; width: 100%; }
+/* La versión repartida cabe en el alto de la ficha: un poco menos de aire. */
+.tu-texto-repartido .tu-texto { gap: 0.95rem; }
+.tu-texto__generos-bloque { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
+.tu-texto__generos { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.tu-texto__genero-boton {
+  border: 1px solid rgba(192, 132, 252, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.34rem 0.85rem;
+  color: rgba(241, 245, 249, 0.94);
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.tu-texto__genero-boton:hover:not(:disabled),
+.tu-texto__genero-boton:focus-visible { background: rgba(168, 85, 247, 0.18); border-color: rgba(216, 180, 254, 0.75); }
+.tu-texto__genero-boton--actual { background: rgba(168, 85, 247, 0.28); border-color: rgba(216, 180, 254, 0.9); }
+.tu-texto__genero-boton:disabled { opacity: 0.5; cursor: not-allowed; }
+.tu-texto__rejuntar {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  color: rgba(216, 180, 254, 0.9);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.tu-texto__salidas { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; margin-top: 0.4rem; }
+/* A la derecha, con sesión: el archivo arriba y, tras una línea, las esferas
+   y las versiones (Carlos: «cuando haya sesión, las esferas irán al lado
+   derecho»). */
+.tu-texto-repartido__con-sesion { display: flex; flex-direction: column; align-items: center; gap: 1.75rem; width: 100%; }
+.tu-texto-repartido__navegador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  border-top: 1px solid rgba(192, 132, 252, 0.3);
+  padding-top: 1.5rem;
+}
+.tu-texto-repartido__navegador .tu-texto__esferas { flex-wrap: wrap; justify-content: center; }
+.tu-texto__versiones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
+.tu-texto__version {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.32rem 0.8rem;
+  color: rgba(241, 245, 249, 0.92);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.tu-texto__version--activa { border-color: rgba(216, 180, 254, 0.85); background: rgba(168, 85, 247, 0.22); }
 /* «Requiere sesión»: el hint de «Armar mi texto» sin sesión, montado en el
    borde de arriba del botón para no agregar alto. */
 .armar-mi-texto__requiere {

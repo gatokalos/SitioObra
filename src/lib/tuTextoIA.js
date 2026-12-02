@@ -25,7 +25,7 @@ async function tokenDeLaSesion() {
 // agotadas, usadas, limite } o { ok: false, error }.
 // `anteriores`: las versiones de la IA que ya vio, [{ genero, titulo }], para que
 // la siguiente no repita ninguna.
-export async function hilarConLaIA({ replicas, anteriores = [], signal }) {
+export async function hilarConLaIA({ replicas, anteriores = [], genero = null, signal }) {
   // Sin sesión el servidor contesta 401; se manda igual para que el ensayo
   // local (?devAuth) pueda simular la respuesta.
   const token = await tokenDeLaSesion();
@@ -33,7 +33,8 @@ export async function hilarConLaIA({ replicas, anteriores = [], signal }) {
     const res = await fetch(`${OBRA_API_URL}/api/tu-texto/hilar`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ replicas, ...(anteriores.length ? { anteriores } : {}) }),
+      // `genero`: el que eligió la persona (1 dic 2026); el servidor lo respeta.
+      body: JSON.stringify({ replicas, ...(anteriores.length ? { anteriores } : {}), ...(genero ? { genero } : {}) }),
       signal,
     });
     const data = await res.json().catch(() => null);

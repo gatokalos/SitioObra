@@ -1,29 +1,41 @@
 // «Tu texto»: el otro lado de la ficha del acto final (Carlos, 19 nov 2026:
 // «necesito toda la ficha… que se vea todo el protagonismo de ese otro lado»).
-// Se abre con «Armar mi texto» y ocupa la ficha entera; «Volver» la regresa.
+// Se abre con «Armar mi texto»; «← Las voces» la regresa.
 //
 // Segunda versión, 19 nov 2026, noche (maqueta aprobada: «Lo único que no me
 // gustó fue el botón kilométrico…», corregido). Carlos: «vamos a quitar las
 // esferas de la ficha y las vamos a poner adentro de arma mi texto… ahí puede
 // ver botón esfera por esfera, qué es lo que ha puesto, lo puede editar si
 // quiere y ahí vamos a tener abajo la botón de pasarlo por la IA de gato
-// encerrado y eso va a ser lo increíble». Tres momentos:
-//   1. Sus réplicas: las nueve esferas; la que toca se ve y se edita aquí (la
-//      publicada no cambia). Abajo, «Pasarlas por la IA de #GatoEncerrado» y
-//      «Juntarlas yo».
-//   2. La IA hilando: sus esferas unidas por el hilo dorado de la constelación.
-//   3. El texto: título y género propuestos (con IA), el texto editable, el
-//      contador de cuartillas (dos como máximo para proponerlo), las versiones
-//      (tres por persona; agotadas, la invitación a dejar una huella con
-//      palabras de Carlos) y las dos salidas: «Llevármelo» (PDF, privado) y
-//      «Proponerlo para el blog» (con nombre, lo lee el equipo; D-76).
+// encerrado y eso va a ser lo increíble».
+//
+// Tercera versión, 1 dic 2026, noche, con su maqueta: «no hay un aliciente…
+// Debería de estar muy claro la interfaz sin sorpresas»; «en lugar de pasarlas
+// por la IA, debería de decir los botones de cambiar de género»; «cuando haya
+// sesión, las esferas irán al lado derecho»; «tiene que tener más protagonismo
+// el botón de juntarlo todo, porque… puedo quitar algunas, modificar y ya
+// después picarle para que me haga el género». Queda así:
+//   1. Sus réplicas: la que toca en las esferas se ve y se edita aquí (la
+//      publicada no cambia).
+//   2. «Juntarlas todas»: todas en un solo campo, para quitar y cambiar.
+//   3. «¿En qué género?»: los nueve géneros de la IA; cada uno pide una
+//      versión en ese género, hecha con lo juntado si ya lo juntó, o con sus
+//      réplicas. Tres versiones por persona; agotadas, la invitación a dejar
+//      una huella con palabras de Carlos.
+//   4. Lo juntado y la versión de la IA se guardan por separado, y las dos se
+//      vuelven a ver desde «Todas juntas» y «Tu carta», «Tu monólogo»…
+//   5. Las dos salidas: «Llevármelo» (tarjeta o PDF, privado) y «Proponerlo
+//      para Narrativas» (con nombre, lo lee el equipo; D-76).
+// Con sesión, las esferas y las versiones van a la derecha, bajo el archivo que
+// se genera. Sin sesión todo se ve, apagado, como muestra («es más que nada
+// como un dummy»), y a la derecha va la tarjeta para entrar.
 // Lo que es suyo se guarda solo, en el navegador y en su cuenta. De lo que no
 // comparte queda solo el gesto, sin contenido (D-76). Textos de Claude, por
 // revisar, salvo la invitación de la huella.
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ChevronQueSigue from '@/components/ChevronQueSigue';
-import { Download, FileText, HeartHandshake, Image as ImagenIcono, PenLine, Sparkles } from 'lucide-react';
+import { Download, FileText, HeartHandshake, Image as ImagenIcono, Layers, Maximize2, Minimize2, PenLine, Sparkles } from 'lucide-react';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { CATALOG } from '@/lib/bitacoraShared';
 import { leerTuTexto, guardarTuTexto, traerTuTextoDelServidor, guardarTuTextoEnElServidor, fechaCorta } from '@/lib/misReplicas';
@@ -33,6 +45,12 @@ import { tarjetaDeTuTexto, esMicroliteratura } from '@/lib/tarjetaDeTuTexto';
 
 const CUARTILLA = 1700;
 const LIMITE_PARA_PROPONER = 2 * CUARTILLA;
+// Lo que la IA lee de cada pieza y cuántas piezas recibe (servidor, 19 nov).
+const MAX_POR_REPLICA = 700;
+const MAX_PIEZAS = 9;
+// Los nueve géneros de la IA (servidor, lib/tuTextoIA.js), de los más
+// cercanos a los más raros.
+const GENEROS_DE_LA_IA = ['Carta', 'Diario íntimo', 'Monólogo', 'Crónica poética', 'Guion escénico', 'Ensayo breve', 'Prosa alegórica', 'Ensayo dramático', 'Informe simbólico'];
 const nombreDe = (portal) => CATALOG.find((f) => f.key === portal)?.form ?? null;
 const claveDe = (r) => (r.perspectiveId ? `p-${r.perspectiveId}` : String(r.id));
 const enLista = (nombres) => {
@@ -41,28 +59,33 @@ const enLista = (nombres) => {
 // Lo guardado antes del 19 nov en la noche traía las fuentes como lista de ids.
 const desplegarFuentes = (fuentes) => (fuentes && !Array.isArray(fuentes) && typeof fuentes === 'object' ? fuentes : {});
 
-// La versión repartida (Carlos, 1 dic 2026, noche): «Tu texto» a la izquierda y,
-// a la derecha, `aparte` (sin sesión, la tarjeta para entrar) o el archivo que
-// se genera: tarjeta para compartir si es microliteratura, PDF si es largo
-// («Aunque sea por icono»). `bloqueado`: sin sesión se ven sus réplicas, pero
-// no se editan, no se juntan ni pasan por la IA hasta que entra.
+// `aparte`: lo de la derecha sin sesión (la tarjeta para entrar). `bloqueado`:
+// sin sesión se ve todo, pero no se edita, no se junta ni pasa por la IA.
 const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, bloqueado = false }) => {
   const userId = user?.id ?? null;
   const guardado = useMemo(() => leerTuTexto(), []);
+  // Hasta el 1 dic 2026, «Juntarlas yo» guardaba lo juntado como el texto, sin IA.
+  const juntasDeAntes = guardado && !guardado.conIA && !guardado.juntas && guardado.texto?.trim() ? guardado.texto : '';
   const [ediciones, setEdiciones] = useState(() => guardado?.ediciones ?? {});
-  const [texto, setTexto] = useState(() => guardado?.texto ?? '');
-  const [titulo, setTitulo] = useState(() => guardado?.titulo ?? '');
-  const [genero, setGenero] = useState(() => guardado?.genero ?? null);
+  const [juntas, setJuntas] = useState(() => guardado?.juntas ?? juntasDeAntes);
+  const [texto, setTexto] = useState(() => (guardado?.conIA ? guardado.texto ?? '' : ''));
+  const [titulo, setTitulo] = useState(() => (guardado?.conIA ? guardado.titulo ?? '' : ''));
+  const [genero, setGenero] = useState(() => (guardado?.conIA ? guardado.genero ?? null : null));
   const [conIA, setConIA] = useState(() => Boolean(guardado?.conIA));
   const [version, setVersion] = useState(() => guardado?.version ?? null);
   // Título y género de cada versión que ya le dio la IA: la siguiente no repite
-  // ninguno (19 nov 2026: con solo la última, la tercera repetía la primera).
+  // título (19 nov 2026: con solo la última, la tercera repetía la primera).
   const [vistas, setVistas] = useState(() => (Array.isArray(guardado?.vistas) ? guardado.vistas : []));
   const [limite, setLimite] = useState(3);
   const [usadas, setUsadas] = useState(null);
-  const [etapa, setEtapa] = useState(() => (guardado?.texto?.trim() ? 'texto' : 'replicas'));
+  const [etapa, setEtapa] = useState(() => {
+    if (guardado?.conIA && guardado.texto?.trim()) return 'texto';
+    if ((guardado?.juntas ?? juntasDeAntes)?.trim()) return 'juntas';
+    return 'replicas';
+  });
   // Sin sesión solo se ven sus réplicas: lo armado vive con la cuenta.
   const etapaVista = bloqueado ? 'replicas' : etapa;
+  const [ampliado, setAmpliado] = useState(false);
   const [panelAgotadas, setPanelAgotadas] = useState(false);
   const [aviso, setAviso] = useState(null);
   const [estadoBlog, setEstadoBlog] = useState(() => (guardado?.compartidoAt ? 'propuesto' : 'listo'));
@@ -87,7 +110,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   const material = replicas
     .map((r) => ({ forma: nombreDe(r.portal), texto: String(textoDe(r) ?? '').trim() }))
     .filter((m) => m.texto.length >= 10)
-    .slice(-9);
+    .slice(-MAX_PIEZAS);
   const formasDelMaterial = [...new Set(material.map((m) => m.forma).filter(Boolean))];
 
   // Con cuenta, lo de la cuenta manda si es más reciente que lo del navegador.
@@ -99,14 +122,24 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
       const local = leerTuTexto();
       if (local && String(delServidor.updatedAt) <= String(local.updatedAt)) return;
       const extra = desplegarFuentes(delServidor.fuentes);
-      setTexto(delServidor.texto);
-      setTitulo(extra.titulo ?? '');
-      setGenero(extra.genero ?? null);
-      setConIA(Boolean(extra.conIA));
+      if (extra.conIA) {
+        setTexto(delServidor.texto);
+        setTitulo(extra.titulo ?? '');
+        setGenero(extra.genero ?? null);
+        setConIA(true);
+        setJuntas(extra.juntas ?? '');
+        setEtapa('texto');
+      } else {
+        setJuntas(extra.juntas ?? delServidor.texto);
+        setTexto('');
+        setTitulo('');
+        setGenero(null);
+        setConIA(false);
+        setEtapa('juntas');
+      }
       setVersion(extra.version ?? null);
       if (extra.ediciones) setEdiciones(extra.ediciones);
       if (delServidor.compartidoAt) setEstadoBlog('propuesto');
-      setEtapa('texto');
     });
     void versionesDeLaIA().then((v) => {
       if (!vigente || !v) return;
@@ -119,13 +152,13 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   // Se guarda solo: en el navegador siempre; en la cuenta cuando ella tocó algo.
   useEffect(() => {
     const ids = replicas.map((r) => r.perspectiveId ?? r.id);
-    const extra = { titulo, genero, conIA, version, ediciones };
+    const extra = { titulo, genero, conIA, version, ediciones, juntas };
     const t = window.setTimeout(() => {
       guardarTuTexto(texto, ids, { ...extra, vistas, ...(estadoBlog === 'propuesto' ? { compartidoAt: leerTuTexto()?.compartidoAt ?? new Date().toISOString() } : {}) });
-      if (userId && tocado.current) void guardarTuTextoEnElServidor(userId, texto, { ids, ...extra });
+      if (userId && tocado.current) void guardarTuTextoEnElServidor(userId, texto || juntas, { ids, ...extra });
     }, 800);
     return () => window.clearTimeout(t);
-  }, [texto, titulo, genero, conIA, version, vistas, ediciones, replicas, userId, estadoBlog]);
+  }, [texto, juntas, titulo, genero, conIA, version, vistas, ediciones, replicas, userId, estadoBlog]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -151,7 +184,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
     }
     medirMarco();
   }, [medirMarco]);
-  useLayoutEffect(() => { medirCampos(); }, [texto, etapa, elegida, ediciones, panelAgotadas, estadoBlog, medirCampos]);
+  useLayoutEffect(() => { medirCampos(); }, [texto, juntas, etapa, elegida, ediciones, panelAgotadas, estadoBlog, ampliado, medirCampos]);
   useEffect(() => {
     const marco = raizRef.current?.closest('.provoca-stage-lado-texto');
     marco?.addEventListener('scroll', medirMarco, { passive: true });
@@ -170,29 +203,50 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
     el.style.height = `${el.scrollHeight}px`;
   }, [titulo, etapa]);
 
-  const juntarlasYo = () => {
+  // «Juntarlas todas»: si ya las juntó, vuelve a lo suyo; si no, las junta.
+  const juntarDeNuevo = () => {
     tocado.current = true;
-    setTexto(material.map((m) => m.texto).join('\n\n'));
-    setTitulo('');
-    setGenero(null);
-    setConIA(false);
-    setVersion(null);
+    setJuntas(material.map((m) => m.texto).join('\n\n'));
     setPanelAgotadas(false);
     setAviso(null);
-    setEtapa('texto');
+    setEtapa('juntas');
     void anotarGestoDeTuTexto(userId, 'juntado', { formas: formasDelMaterial, nReplicas: material.length });
   };
+  const juntarlasTodas = () => {
+    if (juntas.trim()) {
+      setPanelAgotadas(false);
+      setAviso(null);
+      setEtapa('juntas');
+      return;
+    }
+    juntarDeNuevo();
+  };
 
-  const hilar = useCallback(async () => {
-    if (!material.length) return;
+  // Lo que recibe la IA: lo juntado, si ya lo juntó y lo editó (párrafo por
+  // párrafo, como piezas), o sus réplicas.
+  const piezasParaLaIA = () => {
+    const comoReplicas = material.map((m) => ({ forma: m.forma, texto: m.texto.slice(0, MAX_POR_REPLICA) }));
+    if (!juntas.trim()) return comoReplicas;
+    const piezas = juntas.split(/\n\s*\n/).map((t) => t.trim()).filter((t) => t.length >= 10);
+    if (!piezas.length) return comoReplicas;
+    return piezas.slice(0, MAX_PIEZAS).map((t) => {
+      const de = material.find((m) => t.includes(m.texto.slice(0, 40)) || m.texto.includes(t.slice(0, 40)));
+      return { forma: de?.forma ?? null, texto: t.slice(0, MAX_POR_REPLICA) };
+    });
+  };
+
+  const hilar = async (generoElegido) => {
+    const piezas = piezasParaLaIA();
+    if (!piezas.length) return;
     setAviso(null);
     etapaAntes.current = etapa;
     setEtapa('hilando');
     const control = new AbortController();
     abortRef.current = control;
     const respuesta = await hilarConLaIA({
-      replicas: material,
+      replicas: piezas,
       anteriores: vistas,
+      genero: generoElegido,
       signal: control.signal,
     });
     abortRef.current = null;
@@ -217,28 +271,38 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
       setPanelAgotadas(true);
       return;
     }
-    if (respuesta?.error !== 'cancelado') setAviso('La IA no contestó esta vez. Inténtalo de nuevo en un momento.');
-  }, [material, etapa, vistas]);
+    if (respuesta?.error === 'cancelado') return;
+    // Sin sesión real (por ejemplo, la cuenta de prueba del ensayo), el servidor
+    // dice que hace falta iniciar sesión: se dice eso y no «no contestó».
+    setAviso(/sesi[oó]n/i.test(String(respuesta?.error ?? ''))
+      ? 'Para pedirle un género a la IA hace falta iniciar sesión.'
+      : 'La IA no contestó esta vez. Inténtalo de nuevo en un momento.');
+  };
 
   const cancelar = () => abortRef.current?.abort();
+
+  // Lo que se ve y se lleva: lo juntado o la versión de la IA.
+  const actual = etapa === 'juntas'
+    ? { titulo: '', genero: null, texto: juntas, conIA: false }
+    : { titulo, genero, texto, conIA };
 
   // Carlos, 20 nov 2026: la microliteratura se lleva en una tarjeta para
   // compartir; lo largo (el diario íntimo), en PDF. El nombre de la tarjeta es
   // el que ella puso al firmar sus réplicas.
-  const micro = esMicroliteratura(texto);
+  const micro = esMicroliteratura(actual.texto);
   const llevarmelo = async () => {
     let como;
     if (micro) {
       const nombre = [...replicas].reverse().find((r) => r.nombre)?.nombre ?? null;
-      const blob = await tarjetaDeTuTexto({ titulo, genero, texto, nombre, formas: [...formasConReplica] });
+      const blob = await tarjetaDeTuTexto({ titulo: actual.titulo, genero: actual.genero, texto: actual.texto, nombre, formas: [...formasConReplica] });
       if (!blob) return;
       como = await llevarseElArchivo(blob, 'tu-texto-gatoencerrado.png', 'image/png');
     } else {
       const fecha = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
-      const blob = pdfDeTuTexto({ titulo, texto, pie: `#GatoEncerrado · universo.gatoencerrado.org · ${fecha}` });
+      const blob = pdfDeTuTexto({ titulo: actual.titulo, texto: actual.texto, pie: `#GatoEncerrado · universo.gatoencerrado.org · ${fecha}` });
       como = await llevarseElPdf(blob);
     }
-    if (como !== 'cancelado') void anotarGestoDeTuTexto(userId, 'llevado', { conIA, version, formas: formasDelMaterial, nReplicas: material.length });
+    if (como !== 'cancelado') void anotarGestoDeTuTexto(userId, 'llevado', { conIA: actual.conIA, version, formas: formasDelMaterial, nReplicas: material.length });
   };
 
   const mandarAlBlog = async () => {
@@ -247,15 +311,15 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
     const listo = await proponerParaElBlog({
       nombre: nombreBlog.trim().slice(0, 80),
       correo: user?.email ?? null,
-      titulo: titulo.trim(),
-      texto: texto.trim(),
+      titulo: actual.titulo.trim(),
+      texto: actual.texto.trim(),
       meta: {
         // La sección del blog a la que se propone (Carlos, 20 nov 2026:
         // «Proponerlo para Narrativas»; en el blog, Expansiones Narrativas).
         categoria: 'expansiones',
         microliteratura: micro,
-        genero,
-        con_ia: conIA,
+        genero: actual.genero,
+        con_ia: actual.conIA,
         version,
         formas: formasDelMaterial,
         n_replicas: material.length,
@@ -270,13 +334,14 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
     }
     setEstadoBlog('propuesto');
     setAviso(null);
-    if (userId) void guardarTuTextoEnElServidor(userId, texto, { ids: replicas.map((r) => r.perspectiveId ?? r.id), titulo, genero, conIA, version, ediciones }, { compartido_at: new Date().toISOString() });
-    void anotarGestoDeTuTexto(userId, 'propuesto', { conIA, version, formas: formasDelMaterial, nReplicas: material.length });
+    if (userId) void guardarTuTextoEnElServidor(userId, texto || juntas, { ids: replicas.map((r) => r.perspectiveId ?? r.id), titulo, genero, conIA, version, ediciones, juntas }, { compartido_at: new Date().toISOString() });
+    void anotarGestoDeTuTexto(userId, 'propuesto', { conIA: actual.conIA, version, formas: formasDelMaterial, nReplicas: material.length });
   };
 
-  const largo = texto.trim().length;
+  const largo = actual.texto.trim().length;
   const pasado = largo > LIMITE_PARA_PROPONER;
   const sinMasVersiones = usadas != null && usadas >= limite;
+  const pedirGenero = (g) => (sinMasVersiones ? setPanelAgotadas(true) : void hilar(g));
 
   // ── Piezas ────────────────────────────────────────────────────────────────
   const esferas = (
@@ -316,6 +381,96 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
     </div>
   );
 
+  // Lo juntado y la versión de la IA, para volver a verlos.
+  const hayVersionIA = conIA && texto.trim();
+  const versiones = !bloqueado && (juntas.trim() || hayVersionIA) ? (
+    <div className="tu-texto__versiones" role="list">
+      {juntas.trim() ? (
+        <button
+          type="button"
+          role="listitem"
+          onClick={() => { setPanelAgotadas(false); setEtapa('juntas'); }}
+          className={`tu-texto__version${etapaVista === 'juntas' ? ' tu-texto__version--activa' : ''}`}
+          data-ver-juntas
+        >
+          <Layers size={14} aria-hidden="true" />
+          Todas juntas
+        </button>
+      ) : null}
+      {hayVersionIA ? (
+        <button
+          type="button"
+          role="listitem"
+          onClick={() => setEtapa('texto')}
+          className={`tu-texto__version${etapaVista === 'texto' ? ' tu-texto__version--activa' : ''}`}
+          data-ver-tu-version
+        >
+          <Sparkles size={14} aria-hidden="true" />
+          {genero ? `Tu ${genero.toLowerCase()}` : 'Tu versión'}
+        </button>
+      ) : null}
+    </div>
+  ) : null;
+
+  const botonAmpliar = (
+    <button
+      type="button"
+      className="tu-texto__ampliar"
+      onClick={() => setAmpliado((a) => !a)}
+      aria-label={ampliado ? 'Achicar el campo' : 'Ampliar el campo'}
+      aria-pressed={ampliado}
+      data-ampliar-campo
+    >
+      {ampliado ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+    </button>
+  );
+
+  const cuartillas = (
+    <span className={pasado ? 'tu-texto__cuenta--pasado' : undefined} data-cuartillas>
+      {(largo / CUARTILLA).toFixed(1)} de 2 cuartillas{pasado ? ' · recórtalo para proponerlo' : micro ? ' · cabe en una tarjeta' : ''}
+    </span>
+  );
+
+  const botonJuntar = (
+    <button
+      type="button"
+      className="ultima-pregunta__salida tu-texto__juntar"
+      onClick={juntarlasTodas}
+      disabled={bloqueado || !material.length}
+      data-juntarlas-todas
+    >
+      <Layers size={16} aria-hidden="true" />
+      Juntarlas todas
+    </button>
+  );
+
+  const generos = (
+    <div className="tu-texto__generos-bloque">
+      <p className="tu-texto__etiqueta">¿En qué género?</p>
+      <div className="tu-texto__generos" role="group" aria-label="Géneros">
+        {GENEROS_DE_LA_IA.map((g) => {
+          const actualIA = etapaVista === 'texto' && conIA && genero === g;
+          return (
+            <button
+              key={g}
+              type="button"
+              onClick={() => pedirGenero(g)}
+              disabled={bloqueado || !material.length}
+              aria-pressed={actualIA}
+              className={`tu-texto__genero-boton${actualIA ? ' tu-texto__genero-boton--actual' : ''}`}
+              data-genero-boton={g}
+            >
+              {g}
+            </button>
+          );
+        })}
+      </div>
+      <p className="tu-texto__nota">
+        {aviso ?? 'La IA lee solo tus réplicas y te propone título y texto; tú decides qué se queda. Tres versiones por persona.'}
+      </p>
+    </div>
+  );
+
   const panelDeHuella = (seguir) => (
     <div className="tu-texto__agotadas" data-versiones-agotadas>
       {/* Palabras de Carlos (19 nov 2026). */}
@@ -330,48 +485,100 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
     </div>
   );
 
-  const botonIA = (etiqueta, alTocar) => (
-    <button type="button" className="ultima-pregunta__salida ultima-pregunta__salida--cambia ultima-pregunta__salida--sesion tu-texto__boton-ia" onClick={alTocar} disabled={!material.length || bloqueado} data-pasar-por-la-ia>
-      <Sparkles size={16} aria-hidden="true" />
-      {etiqueta}
-    </button>
+  const propuesto = estadoBlog === 'propuesto';
+  const salidas = (
+    <div className="tu-texto__salidas">
+      <div className="tu-texto__acciones tu-texto__acciones--texto">
+        <button type="button" className="tu-texto__volver" onClick={() => void llevarmelo()} disabled={!largo} data-llevarmelo={micro ? 'tarjeta' : 'pdf'}>
+          {micro ? <ImagenIcono size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
+          {micro ? 'Llevarme la tarjeta' : 'Llevármelo'}
+        </button>
+        <button
+          type="button"
+          className="ultima-pregunta__salida tu-texto__principal"
+          onClick={() => setEstadoBlog('consentimiento')}
+          disabled={!largo || pasado || propuesto}
+          data-proponer-al-blog
+        >
+          {propuesto ? 'Propuesto' : 'Proponerlo para Narrativas'}
+        </button>
+      </div>
+      <p className={`tu-texto__nota${propuesto ? ' tu-texto__nota--hecho' : ''}`}>
+        {propuesto
+          ? 'Llegó. Se lee antes de publicarse en Expansiones Narrativas.'
+          : actual.conIA
+            ? 'Es una propuesta: edítala como quieras. Se guarda sola y no se publica hasta que lo propongas.'
+            : 'Se guarda solo. No se publica hasta que lo propongas.'}
+      </p>
+    </div>
+  );
+
+  const consentimiento = (
+    <div className="tu-texto__consentimiento" data-consentimiento-del-blog>
+      <div className="tu-texto__consentimiento-texto">
+        <p>Se lee antes de publicarse en Expansiones Narrativas, en el blog. Si se publica, va con este nombre:</p>
+        <input value={nombreBlog} onChange={(e) => setNombreBlog(e.target.value)} aria-label="Tu nombre" className="tu-texto__nombre" />
+        {aviso ? <p className="tu-texto__nota">{aviso}</p> : null}
+      </div>
+      <div className="tu-texto__acciones">
+        <button type="button" className="tu-texto__volver" onClick={() => { setEstadoBlog('listo'); setAviso(null); }}>Todavía no</button>
+        <button type="button" className="ultima-pregunta__salida tu-texto__principal" onClick={() => void mandarAlBlog()} disabled={!nombreBlog.trim() || estadoBlog === 'enviando'}>
+          {estadoBlog === 'enviando' ? 'Mandando…' : 'Mandarlo'}
+        </button>
+      </div>
+    </div>
   );
 
   let cuerpo = null;
   let pie = null;
 
   if (etapaVista === 'replicas') {
+    const etiquetaDeLaReplica = replicaElegida
+      ? `${nombreDe(replicaElegida.portal) ?? 'Desde el acto final'} · ${fechaCorta(replicaElegida.fecha)}`
+      : '';
+    const largoDeLaReplica = replicaElegida ? String(textoDe(replicaElegida) ?? '').length : 0;
     cuerpo = replicaElegida ? (
       <div className="tu-texto__replica">
-        <p className="tu-texto__etiqueta">{nombreDe(replicaElegida.portal) ?? 'Desde el acto final'} · {fechaCorta(replicaElegida.fecha)}</p>
-        <textarea
-          key={claveDe(replicaElegida)}
-          value={textoDe(replicaElegida)}
-          onChange={(e) => { if (bloqueado) return; tocado.current = true; const v = e.target.value; setEdiciones((prev) => ({ ...prev, [claveDe(replicaElegida)]: v })); }}
-          readOnly={bloqueado}
-          rows={6}
-          ref={replicaRef}
-          aria-label={`Tu réplica de ${nombreDe(replicaElegida.portal) ?? 'el acto final'}`}
-          className="tu-texto__campo tu-texto__campo--mide"
-          data-replica-de-tu-texto
-        />
-        {bloqueado ? null : <p className="tu-texto__nota">Cámbiala si quieres. La que ya publicaste se queda como está.</p>}
+        {bloqueado ? null : <p className="tu-texto__etiqueta">{etiquetaDeLaReplica}</p>}
+        <div className={`form-surface tu-texto__marco${bloqueado ? ' tu-texto__marco--quieto' : ''}`}>
+          <textarea
+            key={claveDe(replicaElegida)}
+            value={textoDe(replicaElegida)}
+            onChange={(e) => { if (bloqueado) return; tocado.current = true; const v = e.target.value; setEdiciones((prev) => ({ ...prev, [claveDe(replicaElegida)]: v })); }}
+            readOnly={bloqueado}
+            rows={4}
+            ref={replicaRef}
+            aria-label={`Tu réplica de ${nombreDe(replicaElegida.portal) ?? 'el acto final'}`}
+            className="tu-texto__campo-ficha tu-texto__campo--mide"
+            data-replica-de-tu-texto
+          />
+          {bloqueado ? null : botonAmpliar}
+          <div className="tu-texto__marco-pie">
+            <span className={largoDeLaReplica > MAX_POR_REPLICA ? 'tu-texto__cuenta--pasado' : undefined} title="La IA lee hasta 700 caracteres de cada réplica.">
+              {largoDeLaReplica} / {MAX_POR_REPLICA}
+            </span>
+          </div>
+        </div>
+        {bloqueado ? (
+          <>
+            {esferas}
+            <p className="tu-texto__etiqueta">{etiquetaDeLaReplica}</p>
+          </>
+        ) : (
+          <p className="tu-texto__nota">Cámbiala si quieres. La que ya publicaste se queda como está.</p>
+        )}
       </div>
     ) : null;
     pie = (
       <div className="tu-texto__pie-columna">
         {panelAgotadas ? panelDeHuella(
-          <button type="button" className="tu-texto__volver" onClick={juntarlasYo} disabled={bloqueado} data-juntarlas-yo>Juntarlas yo</button>,
+          <button type="button" className="tu-texto__volver" onClick={juntarlasTodas} disabled={bloqueado}>Juntarlas todas</button>,
         ) : (
-          <div className="tu-texto__acciones">
-            {botonIA('Pasarlas por la IA de #GatoEncerrado', () => (sinMasVersiones ? setPanelAgotadas(true) : void hilar()))}
-            <div className="tu-texto__acciones-par">
-              <button type="button" className="tu-texto__volver" onClick={juntarlasYo} disabled={bloqueado} data-juntarlas-yo>Juntarlas yo</button>
-              <button type="button" className="tu-texto__volver" onClick={onVolver} data-volver-de-tu-texto>Volver</button>
-            </div>
-          </div>
+          <>
+            {botonJuntar}
+            {generos}
+          </>
         )}
-        <p className="tu-texto__nota">{aviso ?? 'La IA lee solo tus réplicas y te propone cómo se hilan: un título, un género y un texto. Tú decides qué se queda.'}</p>
       </div>
     );
   } else if (etapaVista === 'hilando') {
@@ -403,112 +610,88 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
       </div>
     );
   } else {
+    const enJuntas = etapaVista === 'juntas';
     cuerpo = (
       <div className="tu-texto__propuesta">
         <div className="tu-texto__titulo-fila">
-          <span className="tu-texto__etiqueta">{conIA ? 'Título propuesto' : 'Título'}</span>
-          {genero ? <span className="tu-texto__genero" data-genero>{genero}</span> : null}
+          <span className="tu-texto__etiqueta">{enJuntas ? 'Todas juntas' : 'Título propuesto'}</span>
+          {enJuntas ? (
+            <button type="button" className="tu-texto__rejuntar" onClick={juntarDeNuevo} data-juntar-de-nuevo>
+              Juntarlas de nuevo
+            </button>
+          ) : genero ? (
+            <span className="tu-texto__genero" data-genero>{genero}</span>
+          ) : null}
         </div>
-        {/* El título crece si no cabe en un renglón (en teléfono, sobre todo). */}
-        <textarea
-          ref={tituloRef}
-          value={titulo}
-          onChange={(e) => { tocado.current = true; setTitulo(e.target.value.replace(/\n/g, ' ').slice(0, 120)); }}
-          rows={1}
-          placeholder="Ponle un título, si quieres"
-          aria-label="Título de tu texto"
-          className="tu-texto__titulo-propio font-display italic"
-          data-titulo-de-tu-texto
-        />
-        <textarea
-          value={texto}
-          onChange={(e) => { tocado.current = true; setTexto(e.target.value); }}
-          rows={9}
-          ref={campoRef}
-          aria-label="Tu texto"
-          className="tu-texto__campo tu-texto__campo--mide"
-          data-texto-de-tu-texto
-        />
-        <div className="tu-texto__cuenta">
-          <span className={pasado ? 'tu-texto__cuenta--pasado' : undefined} data-cuartillas>
-            {(largo / CUARTILLA).toFixed(1)} de 2 cuartillas{pasado ? ' · recórtalo para proponerlo' : micro ? ' · cabe en una tarjeta' : ''}
-          </span>
-          {conIA && version ? <span className={version >= limite ? 'tu-texto__cuenta--pasado' : undefined}>Versión {version} de {limite}</span> : null}
+        {enJuntas ? null : (
+          /* El título crece si no cabe en un renglón (en teléfono, sobre todo). */
+          <textarea
+            ref={tituloRef}
+            value={titulo}
+            onChange={(e) => { tocado.current = true; setTitulo(e.target.value.replace(/\n/g, ' ').slice(0, 120)); }}
+            rows={1}
+            placeholder="Ponle un título, si quieres"
+            aria-label="Título de tu texto"
+            className="tu-texto__titulo-propio font-display italic"
+            data-titulo-de-tu-texto
+          />
+        )}
+        <div className="form-surface tu-texto__marco">
+          <textarea
+            key={enJuntas ? 'juntas' : 'version'}
+            value={enJuntas ? juntas : texto}
+            onChange={(e) => { tocado.current = true; const v = e.target.value; if (enJuntas) setJuntas(v); else setTexto(v); }}
+            rows={9}
+            ref={campoRef}
+            aria-label={enJuntas ? 'Tus réplicas, juntas' : 'Tu texto'}
+            className="tu-texto__campo-ficha tu-texto__campo--mide"
+            data-texto-de-tu-texto={enJuntas ? 'juntas' : 'version'}
+          />
+          {botonAmpliar}
+          <div className="tu-texto__marco-pie">
+            {cuartillas}
+            {!enJuntas && version ? <span className={version >= limite ? 'tu-texto__cuenta--pasado' : undefined}>Versión {version} de {limite}</span> : null}
+          </div>
         </div>
+        {enJuntas ? <p className="tu-texto__nota">Quita y cambia lo que quieras; luego elige el género.</p> : null}
       </div>
     );
     if (estadoBlog === 'consentimiento' || estadoBlog === 'enviando') {
-      pie = (
-        <div className="tu-texto__consentimiento" data-consentimiento-del-blog>
-          <div className="tu-texto__consentimiento-texto">
-            <p>Se lee antes de publicarse en Expansiones Narrativas, en el blog. Si se publica, va con este nombre:</p>
-            <input value={nombreBlog} onChange={(e) => setNombreBlog(e.target.value)} aria-label="Tu nombre" className="tu-texto__nombre" />
-            {aviso ? <p className="tu-texto__nota">{aviso}</p> : null}
-          </div>
-          <div className="tu-texto__acciones">
-            <button type="button" className="tu-texto__volver" onClick={() => { setEstadoBlog('listo'); setAviso(null); }}>Todavía no</button>
-            <button type="button" className="ultima-pregunta__salida tu-texto__principal" onClick={() => void mandarAlBlog()} disabled={!nombreBlog.trim() || estadoBlog === 'enviando'} data-mandar-al-blog>
-              {estadoBlog === 'enviando' ? 'Mandando…' : 'Mandarlo'}
-            </button>
-          </div>
-        </div>
-      );
+      pie = consentimiento;
     } else if (panelAgotadas) {
       pie = panelDeHuella(
         <button type="button" className="tu-texto__volver" onClick={() => setPanelAgotadas(false)}>Seguir con esta versión</button>,
       );
     } else {
-      const propuesto = estadoBlog === 'propuesto';
       pie = (
         <div className="tu-texto__pie-columna">
-          <div className="tu-texto__acciones tu-texto__acciones--texto">
-            <button type="button" className="tu-texto__volver" onClick={() => setEtapa('replicas')} data-volver-a-mis-replicas>Volver a mis réplicas</button>
-            {conIA ? (
-              <button type="button" className="tu-texto__volver" onClick={() => (sinMasVersiones ? setPanelAgotadas(true) : void hilar())} data-otra-version>
-                {/* Carlos, 20 nov 2026: «Otro género» con una mano escribiendo, para
-                    que se note que es otra forma de escribirlo y no otra versión
-                    cualquiera. Lucide no trae la mano: es el emoji en gris. */}
-                <span className="tu-texto__mano" aria-hidden="true">✍️</span>Otro género
-              </button>
-            ) : null}
-            <button type="button" className="tu-texto__volver" onClick={() => void llevarmelo()} disabled={!largo} data-llevarmelo={micro ? 'tarjeta' : 'pdf'}>
-              {micro ? <ImagenIcono size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-              {micro ? 'Llevarme la tarjeta' : 'Llevármelo'}
-            </button>
-            <button
-              type="button"
-              className="ultima-pregunta__salida tu-texto__principal"
-              onClick={() => setEstadoBlog('consentimiento')}
-              disabled={!largo || pasado || propuesto}
-              data-proponer-al-blog
-            >
-              {propuesto ? 'Propuesto' : 'Proponerlo para Narrativas'}
-            </button>
-          </div>
-          <p className={`tu-texto__nota${propuesto ? ' tu-texto__nota--hecho' : ''}`}>
-            {aviso ?? (propuesto
-              ? 'Llegó. Se lee antes de publicarse en Expansiones Narrativas.'
-              : conIA
-                ? 'Es una propuesta: edítala como quieras. Se guarda sola y no se publica hasta que lo propongas.'
-                : 'Se guarda solo. No se publica hasta que lo propongas.')}
-          </p>
+          {generos}
+          {salidas}
         </div>
       );
     }
   }
 
-  const textoDelArchivo = texto.trim() ? texto : material.map((m) => m.texto).join('\n\n');
+  // El archivo que se genera, por ícono: de lo que se ve, o de lo juntado.
+  const textoDelArchivo = etapaVista === 'replicas'
+    ? (juntas.trim() || material.map((m) => m.texto).join('\n\n'))
+    : actual.texto;
   const archivoEnTarjeta = esMicroliteratura(textoDelArchivo);
 
   return (
     <div className="tu-texto-repartido" data-tu-texto-repartido={bloqueado ? 'sin-sesion' : 'con-sesion'}>
-      <div className="tu-texto" data-tu-texto data-etapa={etapaVista} ref={raizRef}>
-        <div className="tu-texto__cabecera tu-texto__cabecera--esferas">
+      <div className={`tu-texto${ampliado ? ' tu-texto--ampliado' : ''}`} data-tu-texto data-etapa={etapaVista} ref={raizRef}>
+        {/* «Volver» deja la fila de las acciones y sube como flecha de regreso
+            (Carlos, 1 dic 2026, noche): lleva a las voces y al drama. */}
+        <button type="button" className="tu-texto__a-las-voces" onClick={onVolver} data-volver-de-tu-texto>
+          ← Las voces
+        </button>
+        <div className="tu-texto__cabecera">
           <div className="min-w-0">
             <p className="huella-puerta__eyebrow">Tus réplicas, juntas</p>
             <h3 className="tu-texto__titulo font-display italic">Tu texto</h3>
+            <p className="tu-texto__que-hace">Tus réplicas se vuelven un texto tuyo, en el género que elijas.</p>
           </div>
-          {esferas}
         </div>
         {cuerpo}
         <div className="tu-texto__pie">{pie}</div>
@@ -516,11 +699,20 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
       </div>
       <aside className="tu-texto-repartido__aparte" data-aparte={aparte ? 'entrar' : 'archivo'}>
         {aparte ?? (
-          <div className="tu-texto-archivo" data-archivo={archivoEnTarjeta ? 'tarjeta' : 'pdf'}>
-            <span className="tu-texto-archivo__icono" aria-hidden="true">
-              {archivoEnTarjeta ? <ImagenIcono size={44} strokeWidth={1.25} /> : <FileText size={44} strokeWidth={1.25} />}
-            </span>
-            <p className="tu-texto-archivo__tipo">{archivoEnTarjeta ? 'Tarjeta para compartir' : 'PDF'}</p>
+          <div className="tu-texto-repartido__con-sesion">
+            <div className="tu-texto-archivo" data-archivo={archivoEnTarjeta ? 'tarjeta' : 'pdf'}>
+              <span className="tu-texto-archivo__icono" aria-hidden="true">
+                {archivoEnTarjeta ? <ImagenIcono size={44} strokeWidth={1.25} /> : <FileText size={44} strokeWidth={1.25} />}
+              </span>
+              <p className="tu-texto-archivo__tipo">{archivoEnTarjeta ? 'Tarjeta para compartir' : 'PDF'}</p>
+            </div>
+            {/* Con sesión, las esferas van a la derecha (Carlos, 1 dic 2026,
+                noche): ahí se tocan para ver cada réplica, lo juntado o la
+                versión de la IA. */}
+            <div className="tu-texto-repartido__navegador">
+              {esferas}
+              {versiones}
+            </div>
           </div>
         )}
       </aside>
