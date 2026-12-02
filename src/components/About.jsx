@@ -1690,7 +1690,7 @@ export const ProvocaSection = () => {
               <div className="provoca-stage-response__spacer flex items-center justify-between gap-3" />
               {vocesEsperan ? (
                 <p className="provoca-stage-response__esperan">
-                  Las voces de quienes ya pasaron por la obra aparecen cuando dejas la tuya.
+                  Las voces de quienes ya pasaron por #GatoEncerrado aparecen cuando dejas la tuya.
                 </p>
               ) : null}
               {vocesEnElRecuadro.map((item, index) => (

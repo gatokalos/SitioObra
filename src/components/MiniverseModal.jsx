@@ -334,7 +334,7 @@ export const MINIVERSE_CARDS = [
     glassTint: '304 65% 60%',
     title: '04 - La imagen',
     titleShort: '🎧 "La imagen de sí" (30 seg)',
-    description: 'Luego me vi diseñando y no supe si estaba creando... o si algo dentro de mí me diseñaba a mí.',
+    description: 'Luego me vi creando y, por un instante, no supe quién estaba diseñando a quién.',
     videoUrl: null,
     narrativeVideoUrl: null,
     narrativeVideoUrlDesktop: null,
@@ -351,7 +351,7 @@ export const MINIVERSE_CARDS = [
     glassTint: '352 70% 60%',
     title: '05 - La proyección',
     titleShort: '🎧 "El quiebre" (30 seg)',
-    description: 'Por primera vez pensé en detenerme. Tal vez no acabaría bien yo.',
+    description: 'Por primera vez pensé en detenerme. Tal vez esto no acabaría bien.',
     videoUrl: null,
     narrativeVideoUrl: null,
     narrativeVideoUrlDesktop: null,
@@ -388,7 +388,7 @@ export const MINIVERSE_CARDS = [
     glassTint: '176 62% 52%',
     title: '07 - El cuerpo',
     titleShort: '🎧 "El límite" (30 seg)',
-    description: 'Sentí que la obra respiriba por sí misma. Mi presencia ya no era necesaria.',
+    description: 'Sentí que la obra respiraba por sí misma. Mi presencia ya no era necesaria.',
     videoUrl: null,
     narrativeVideoUrl: null,
     narrativeVideoUrlDesktop: null,
@@ -1032,7 +1032,7 @@ const MiniverseModal = ({
         videoUrl: prologueVideoUrl,
         fullscreenVideoUrlDesktop: dramaShowcaseCard?.narrativeVideoUrlDesktop ?? NARRATIVE_VIDEO_URL_DESKTOP,
         fullscreenVideoUrlMobile: dramaShowcaseCard?.narrativeVideoUrl ?? NARRATIVE_VIDEO_URL_MOBILE,
-        eyebrow: 'Una autoficción',
+        eyebrow: 'Una micro-autoficción',
         isPrologue: true,
         portalLabel: 'Prólogo',
         customGradient: MINIVERSE_DISCOVER_INTRO_MESH,
@@ -2157,7 +2157,7 @@ const MiniverseModal = ({
                                   aria-label="Ver el impacto de dejar una huella"
                                   className="white-glass-btn h-11 min-w-[10.5rem] px-6 text-base font-semibold tracking-[0.2px]"
                                 >
-                                  ¿Cómo se apoya?
+                                  ¿Cómo se activa?
                                 </Button>
                               </div>
                             </div>
@@ -2602,7 +2602,7 @@ const MiniverseModal = ({
                             </div>
                             <div className="hero-inline-card-title-frame min-w-0 flex-1">
                               <p className="text-xs uppercase tracking-[0.35em] text-slate-300/80">
-                                Una autoficción
+                                Una micro-autoficción
                               </p>
                               <h3
                                 className={`${isInlineMode
