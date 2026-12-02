@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabaseClient';
+import { VOLVER_A_LA_REPLICA_KEY } from '@/lib/llegadaALaReplica';
 import { safeGetItem, safeSetItem, safeStorageType } from '@/lib/safeStorage';
 import { buildCurrentSiteRedirectUrl, normalizeSiteRedirectUrl } from '@/lib/checkoutRedirectUrls';
 
@@ -98,7 +99,7 @@ const LOGIN_TIGER_ART_URL =
 // por Carlos, 26 nov 2026). `arte`, `ceja` y `titulo` son opcionales.
 // `frase` y `boton` (Carlos, 28 nov 2026): en el login de una forma no se
 // cruza a ella; es la escena que te espera, tu siguiente pie.
-const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase = null, boton = null }) => {
+const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase = null, boton = null, inline = false }) => {
   const [email, setEmail] = useState(readPendingClaimEmail);
   const [submittedEmail, setSubmittedEmail] = useState('');
   const [step, setStep] = useState('email'); // 'email' | 'otp'
@@ -215,6 +216,8 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
     }
     setPendingProvider('google');
     safeSetItem('gatoencerrado:resume-contribution', 'true');
+    // Desde La Réplica, al volver la página regresa a ella (1 dic 2026).
+    if (inline) safeSetItem(VOLVER_A_LA_REPLICA_KEY, String(Date.now()));
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -229,7 +232,7 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
     }
 
     onClose?.();
-  }, [onClose, pendingSend, pendingProvider, redirectTo, storageBlocked]);
+  }, [onClose, pendingSend, pendingProvider, redirectTo, storageBlocked, inline]);
 
   const handleAppleLogin = useCallback(async () => {
     setFeedback(null);
@@ -245,6 +248,8 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
     }
     setPendingProvider('apple');
     safeSetItem('gatoencerrado:resume-contribution', 'true');
+    // Desde La Réplica, al volver la página regresa a ella (1 dic 2026).
+    if (inline) safeSetItem(VOLVER_A_LA_REPLICA_KEY, String(Date.now()));
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'apple',
       options: {
@@ -259,7 +264,7 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
     }
 
     onClose?.();
-  }, [onClose, pendingSend, pendingProvider, redirectTo, storageBlocked]);
+  }, [onClose, pendingSend, pendingProvider, redirectTo, storageBlocked, inline]);
 
   useEffect(() => {
     const handleEsc = (event) => {
@@ -272,71 +277,9 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
     return () => window.removeEventListener('keydown', handleEsc);
   }, [onClose]);
 
-  const overlay = (
-    <motion.div
-      className="fixed inset-0 z-[260] flex items-stretch justify-center overflow-y-auto overflow-x-hidden overscroll-none sm:items-center"
-      initial="hidden"
-      animate="visible"
-      exit="hidden"
-      variants={overlayBackdropVariants}
-    >
-      <motion.button
-        type="button"
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-        onClick={onClose}
-        aria-label="Cerrar overlay de autenticación"
-        variants={overlayBackdropVariants}
-      />
-
-      <motion.div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tracking-overlay-title"
-        aria-describedby="tracking-overlay-desc"
-        className="relative z-10 h-full w-full sm:my-6 sm:h-auto sm:w-[calc(100vw-1.25rem)] sm:max-w-[29rem]"
-        initial="hidden"
-        animate="visible"
-        exit="hidden"
-        variants={overlayCardVariants}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 pwa-safe-top z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/35 text-base text-slate-300 backdrop-blur-md transition hover:border-white/35 hover:text-white sm:right-3 sm:top-3"
-          style={{ '--pwa-safe-top-gap': '1rem' }}
-          aria-label="Cerrar overlay"
-        >
-          ✕
-        </button>
-
-        <div className="relative h-full bg-[#05030a] shadow-[0_28px_100px_rgba(0,0,0,0.72)] sm:rounded-[2.9rem] sm:border sm:border-white/10 sm:p-2.5">
-
-          <div className="relative h-full overflow-y-auto bg-[#09060f] sm:max-h-[88vh] sm:rounded-[2.35rem] sm:border sm:border-white/10">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0"
-              style={{
-                backgroundImage:
-                  `linear-gradient(180deg, rgba(7,4,13,0.18) 0%, rgba(9,5,16,0.84) 42%, rgba(7,4,11,0.96) 100%), url(${arte ?? LOGIN_TIGER_ART_URL})`,
-                backgroundPosition: 'center top',
-                backgroundSize: 'cover',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% -10%, rgba(255,255,255,0.08), transparent 34%), radial-gradient(circle at 10% 72%, rgba(255,120,40,0.34), transparent 28%), radial-gradient(circle at 85% 62%, rgba(255,135,48,0.26), transparent 24%), linear-gradient(180deg, rgba(20,8,36,0.18) 0%, rgba(16,7,25,0.7) 48%, rgba(8,5,14,0.92) 100%)',
-              }}
-            />
-
-            <div className="relative z-10 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pb-8 sm:pt-4">
-              <div
-                aria-hidden="true"
-                className="h-[11rem] sm:h-[13rem]"
-              />
-              <div>
+  // Lo mismo dentro de la ventana y en línea: textos, correo con código, Google y Apple.
+  const contenido = (
+    <>
                 <div className="space-y-3">
                   <div className="inline-flex rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[0.62rem] uppercase tracking-[0.32em] text-white/70 backdrop-blur-md">
                     {ceja ?? 'Login'}
@@ -446,7 +389,7 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
                 {/* ── Divider ── */}
                 <div className="relative my-5">
                   <div className="border-t border-white/10" />
-                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#09060f] px-3 text-xs text-white/35">
+                  <span className="login-divisor-o absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#09060f] px-3 text-xs text-white/35">
                     o
                   </span>
                 </div>
@@ -492,6 +435,88 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
                     ) : null}
                   </div>
                 ) : null}
+
+    </>
+  );
+
+  // En línea, dentro de la página y sin ventana encima (Carlos, 1 dic 2026, noche:
+  // «prefiero una versión de login inline», con sus ejemplos de escritorio y
+  // teléfono). La tarjeta es de vidrio: el ojo del tigre de La Réplica se ve a
+  // través. Sin la ✕ ni el pie «Todo va a estar bien. Nada se pierde.».
+  if (inline) {
+    return (
+      <section className="login-en-linea" aria-labelledby="tracking-overlay-title" data-login-en-linea-card>
+        <div className="login-en-linea__cuerpo">{contenido}</div>
+      </section>
+    );
+  }
+
+  const overlay = (
+    <motion.div
+      className="fixed inset-0 z-[260] flex items-stretch justify-center overflow-y-auto overflow-x-hidden overscroll-none sm:items-center"
+      initial="hidden"
+      animate="visible"
+      exit="hidden"
+      variants={overlayBackdropVariants}
+    >
+      <motion.button
+        type="button"
+        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        onClick={onClose}
+        aria-label="Cerrar overlay de autenticación"
+        variants={overlayBackdropVariants}
+      />
+
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tracking-overlay-title"
+        aria-describedby="tracking-overlay-desc"
+        className="relative z-10 h-full w-full sm:my-6 sm:h-auto sm:w-[calc(100vw-1.25rem)] sm:max-w-[29rem]"
+        initial="hidden"
+        animate="visible"
+        exit="hidden"
+        variants={overlayCardVariants}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute right-4 pwa-safe-top z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/35 text-base text-slate-300 backdrop-blur-md transition hover:border-white/35 hover:text-white sm:right-3 sm:top-3"
+          style={{ '--pwa-safe-top-gap': '1rem' }}
+          aria-label="Cerrar overlay"
+        >
+          ✕
+        </button>
+
+        <div className="relative h-full bg-[#05030a] shadow-[0_28px_100px_rgba(0,0,0,0.72)] sm:rounded-[2.9rem] sm:border sm:border-white/10 sm:p-2.5">
+
+          <div className="relative h-full overflow-y-auto bg-[#09060f] sm:max-h-[88vh] sm:rounded-[2.35rem] sm:border sm:border-white/10">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                backgroundImage:
+                  `linear-gradient(180deg, rgba(7,4,13,0.18) 0%, rgba(9,5,16,0.84) 42%, rgba(7,4,11,0.96) 100%), url(${arte ?? LOGIN_TIGER_ART_URL})`,
+                backgroundPosition: 'center top',
+                backgroundSize: 'cover',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% -10%, rgba(255,255,255,0.08), transparent 34%), radial-gradient(circle at 10% 72%, rgba(255,120,40,0.34), transparent 28%), radial-gradient(circle at 85% 62%, rgba(255,135,48,0.26), transparent 24%), linear-gradient(180deg, rgba(20,8,36,0.18) 0%, rgba(16,7,25,0.7) 48%, rgba(8,5,14,0.92) 100%)',
+              }}
+            />
+
+            <div className="relative z-10 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pb-8 sm:pt-4">
+              <div
+                aria-hidden="true"
+                className="h-[11rem] sm:h-[13rem]"
+              />
+              <div>
+                {contenido}
 
                 <p className="mt-6 text-center text-[1.1rem] text-white/68">
                   Todo va a estar bien. Nada se pierde.

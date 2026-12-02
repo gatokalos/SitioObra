@@ -4,7 +4,7 @@ import { useTransicionesAlEje } from '@/hooks/useTransicionesAlEje';
 import { CONTACTO_EVENTO, leerContactoAbierto, recordarContactoAbierto } from '@/lib/contacto';
 
 const CREDITOS_SESION = 'gatoencerrado:creditos-revealed-session';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Toaster } from '@/components/ui/toaster';
 import ArticleDrawer from '@/components/ArticleDrawer';
 import Header from '@/components/Header';
@@ -17,7 +17,7 @@ import { useBlogPosts } from '@/hooks/useBlogPosts';
 import { useEmailRedirect } from '@/hooks/useEmailRedirect';
 import LoginToast from '@/components/LoginToast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
-import { safeGetItem, safeSetItem } from '@/lib/safeStorage';
+import { safeGetItem, safeRemoveItem, safeSetItem } from '@/lib/safeStorage';
 import { markIntermedioVisto } from '@/lib/intermedio';
 import { vigilarAppInstalada } from '@/lib/registroSitio';
 import { agrandarLaVentanaDeLaApp } from '@/lib/pwaDetection';
@@ -30,7 +30,7 @@ import {
   writeBeforeLeavingRevealedToSession,
   writeObraDestacadaRevealedToSession,
 } from '@/lib/heroActivation';
-import { irALaReplica, laReplicaEstaASuAltura } from '@/lib/llegadaALaReplica';
+import { irALaReplica, laReplicaEstaASuAltura, VOLVER_A_LA_REPLICA_KEY } from '@/lib/llegadaALaReplica';
 
 const pageTitle = '#GatoEncerrado — La obra que ocurre en ti';
 const pageDescription =
@@ -547,6 +547,19 @@ function App() {
     };
   }, [location.pathname]);
   const { user } = useAuth();
+  // Al volver de Google o Apple desde el login en línea de La Réplica, la página
+  // regresa sola a La Réplica, a la altura de siempre (Carlos, 1 dic 2026, noche:
+  // «esto va a hacer que se refresque la página, ¿verdad?»). La marca la deja
+  // LoginOverlay antes de salir y vale quince minutos.
+  const navigateApp = useNavigate();
+  useEffect(() => {
+    if (!user) return;
+    const marca = Number(safeGetItem(VOLVER_A_LA_REPLICA_KEY) || 0);
+    if (!marca) return;
+    safeRemoveItem(VOLVER_A_LA_REPLICA_KEY);
+    if (Date.now() - marca > 15 * 60 * 1000) return;
+    navigateApp({ hash: '#provoca' }, { replace: true });
+  }, [user, navigateApp]);
   const { shouldShowToast, dismissToast, emailHash } = useEmailRedirect();
   const [isMobileViewport, setIsMobileViewport] = useState(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;

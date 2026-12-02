@@ -11,6 +11,11 @@
 
 const CABECERA = '#provoca .provoca-stage-intro';
 
+// La marca que deja el login en línea de La Réplica antes de salir a Google o
+// Apple: al volver con sesión, la página regresa a La Réplica (App.jsx). Guarda
+// la hora; vale quince minutos (1 dic 2026).
+export const VOLVER_A_LA_REPLICA_KEY = 'gatoencerrado:volver-a-la-replica';
+
 export const llegadaDeLaReplica = () => {
   if (typeof window === 'undefined') return 128;
   const raiz = document.documentElement;

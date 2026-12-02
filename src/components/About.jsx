@@ -27,6 +27,7 @@ import { irALaAlianza } from '@/lib/revelarAlianza';
 import { FUERA_DE_LA_LISTA, PREGUNTA_FUERA_DE_LA_LISTA, palabraEnPrimeraPersona } from '@/lib/provocaDraft';
 import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
 import { registrarReplicaVista } from '@/lib/registroSitio';
+import LoginOverlay from '@/components/ContributionModal/LoginOverlay';
 import {
   useMisReplicas,
   anotarMiReplica,
@@ -1193,6 +1194,9 @@ export const ProvocaSection = () => {
   // el recorrido por sus formas»). Al llegar del pozo ya pasaba (focoDelPozo),
   // y ahí el recuadro sigue vacío, como se aprobó el 30 nov.
   const vocesEsperan = !focoDelPozo && !replicaEnElRecuadro && !actoFinalTransformado && !acabaDePublicar;
+  // Sin sesión, después de la réplica: el login en línea ocupa la columna de la
+  // derecha, como en los ejemplos de Carlos (1 dic 2026, noche).
+  const loginEnLinea = !user && (acabaDePublicar || actoFinalTransformado);
   // Quién ve La Réplica antes de escribir (Carlos, 1 dic 2026, noche). Una vez
   // por visita, cuando la sección entra a la vista, con el estado de la
   // persona; y otra cuando, tras su réplica, las voces de los demás se ven.
@@ -1612,8 +1616,22 @@ export const ProvocaSection = () => {
               data-voice-state={isSilvestrePlaying ? 'speaking' : isSilvestreThinking ? 'thinking' : 'idle'}
               data-foco-del-pozo={focoDelPozo ? (replicaEnElRecuadro ? 'con-su-replica' : 'esperando') : undefined}
               data-voces-esperan={vocesEsperan ? '' : undefined}
+              data-login-en-linea={loginEnLinea ? '' : undefined}
             >
               <div className="provoca-stage-response__spacer flex items-center justify-between gap-3" />
+              {/* La sesión se pide después de la réplica, en línea y sin ventana
+                  encima (Carlos, 1 dic 2026, noche: «después, con "Al entrar, tu
+                  texto…"»; «prefiero una versión de login inline», con sus
+                  ejemplos). Textos tomados de sus ejemplos. */}
+              {loginEnLinea ? (
+                <LoginOverlay
+                  inline
+                  ceja="Iniciar sesión"
+                  titulo={<>Puedes empezar<br />por el final</>}
+                  frase="Al entrar, tu réplica se guarda en tu cuenta y puedes retomarla desde cualquier dispositivo."
+                  boton="Cruzar al otro lado"
+                />
+              ) : null}
               {vocesEsperan ? (
                 <p className="provoca-stage-response__esperan">
                   Las voces de quienes ya pasaron por la obra aparecen cuando dejas la tuya.
@@ -1764,7 +1782,9 @@ export const ProvocaSection = () => {
                   compite con la réplica de la voz; espera debajo. Copy provisional:
                   el definitivo lo escribe Carlos. */}
               <AnimatePresence>
-                {acabaDePublicar || actoFinalTransformado ? (
+                {/* Sin sesión, después de la réplica, en lugar de esto va el
+                    login en línea de la columna de la derecha (1 dic 2026). */}
+                {(acabaDePublicar || actoFinalTransformado) && user ? (
                   <motion.div
                     key="devolucion"
                     initial="oculto"

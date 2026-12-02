@@ -508,6 +508,48 @@ body {
   line-height: 1.75;
   color: rgba(203, 213, 225, 0.8);
 }
+/* El login en línea después de la réplica (Carlos, 1 dic 2026, noche: «prefiero
+   una versión de login inline», con sus ejemplos de escritorio y teléfono). En
+   la columna de la derecha, en lugar de las voces; la tarjeta es de vidrio y el
+   ojo del tigre se ve a través. */
+.provoca-stage-response[data-login-en-linea] > :not(.provoca-stage-response__spacer):not([data-login-en-linea-card]) {
+  display: none;
+}
+.login-en-linea {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(192, 132, 252, 0.6);
+  border-radius: 1.75rem;
+  padding: 2rem 2.25rem 2.25rem;
+  background: linear-gradient(200deg, rgba(10, 7, 18, 0.12) 0%, rgba(8, 6, 14, 0.72) 42%, rgba(6, 5, 10, 0.92) 100%);
+  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.12), 0 0 34px rgba(168, 85, 247, 0.22);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.login-en-linea__cuerpo { position: relative; z-index: 1; }
+/* El correo, claro y redondo como en el ejemplo de Carlos (la ficha de La
+   Réplica oscurece sus campos; aquí se devuelve el de la ventana). */
+.provoca-stage-shell .login-en-linea .form-surface {
+  border-radius: 999px;
+  border-color: rgba(120, 140, 255, 0.35);
+  background: linear-gradient(180deg, rgba(248, 250, 255, 0.57) 0%, rgba(235, 240, 255, 0.94) 100%);
+  color: #1e2433;
+  caret-color: #2a3358;
+  box-shadow: 0 8px 30px rgba(50, 80, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.provoca-stage-shell .login-en-linea .form-surface::placeholder { color: rgba(45, 57, 92, 0.56); }
+.login-en-linea #tracking-overlay-title { font-size: clamp(2rem, 3.1vw, 2.75rem); }
+.login-en-linea #tracking-overlay-desc { max-width: 34ch; font-size: 1.05rem; }
+.login-en-linea .login-divisor-o {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: #0a0812;
+  padding: 0.15rem 0.85rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+@media (max-width: 1023px) {
+  .login-en-linea { padding: 1.6rem 1.25rem 1.75rem; border-radius: 1.5rem; }
+}
 @media (min-width: 768px) {
   .provoca-stage-response[data-voces-esperan] {
     display: flex;
