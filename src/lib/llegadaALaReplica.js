@@ -16,6 +16,11 @@ const CABECERA = '#provoca .provoca-stage-intro';
 // la hora; vale quince minutos (1 dic 2026).
 export const VOLVER_A_LA_REPLICA_KEY = 'gatoencerrado:volver-a-la-replica';
 
+// La marca de quien tocó «Armar mi texto» sin sesión: al entrar, por correo o
+// al volver de Google o Apple, «Tu texto» se abre solo. Guarda la hora; vale
+// quince minutos (1 dic 2026, noche).
+export const TU_TEXTO_TRAS_ENTRAR_KEY = 'gatoencerrado:tu-texto-tras-entrar';
+
 export const llegadaDeLaReplica = () => {
   if (typeof window === 'undefined') return 128;
   const raiz = document.documentElement;

@@ -29,6 +29,7 @@ import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
 import { registrarReplicaVista } from '@/lib/registroSitio';
 import LoginOverlay from '@/components/ContributionModal/LoginOverlay';
 import { setBienvenidaReturnPath } from '@/lib/bienvenida';
+import { TU_TEXTO_TRAS_ENTRAR_KEY } from '@/lib/llegadaALaReplica';
 import {
   useMisReplicas,
   anotarMiReplica,
@@ -1195,15 +1196,33 @@ export const ProvocaSection = () => {
   // el recorrido por sus formas»). Al llegar del pozo ya pasaba (focoDelPozo),
   // y ahí el recuadro sigue vacío, como se aprobó el 30 nov.
   const vocesEsperan = !focoDelPozo && !replicaEnElRecuadro && !actoFinalTransformado && !acabaDePublicar;
-  // Sin sesión, después de la réplica: el login en línea ocupa la columna de la
-  // derecha, como en los ejemplos de Carlos (1 dic 2026, noche).
-  // «Ahora no» la cierra en esta visita y deja ver las voces y el drama (Carlos,
-  // 1 dic 2026, noche: «sí, agrega el "Ahora no"»). En otra visita vuelve.
-  const [loginEnLineaCerrado, setLoginEnLineaCerrado] = useState(false);
-  const loginEnLinea = !user && (acabaDePublicar || actoFinalTransformado) && !loginEnLineaCerrado;
+  // Sin sesión, después de la réplica, la tarjeta de iniciar sesión no aparece
+  // sola: la abre un hint discreto junto a «¿Qué es la voz que responde?», y al
+  // abrirse ocupa el lugar de las voces, a la altura de la ficha (Carlos, 1 dic
+  // 2026, noche: «aparece automáticamente el login sin pedirlo»; «que cuando
+  // abra se abra, que reemplace el espacio. No quiero que se haga una
+  // escuadra»). «Ahora no» la cierra y regresan las voces y el drama.
+  const puedeIniciarSesion = !user && (acabaDePublicar || actoFinalTransformado);
+  const [loginAbierto, setLoginAbierto] = useState(false);
+  const loginEnLinea = puedeIniciarSesion && loginAbierto;
+  useEffect(() => {
+    if (user) setLoginAbierto(false);
+  }, [user]);
+  // En teléfono la tarjeta empieza más arriba de donde se tocó el hint: si su
+  // borde de arriba quedó fuera de la vista, se trae a la vista.
+  useEffect(() => {
+    if (!loginEnLinea || typeof document === 'undefined') return;
+    const tarjeta = document.querySelector('#provoca [data-login-en-linea-card]');
+    if (!tarjeta) return;
+    const orilla = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 80;
+    if (tarjeta.getBoundingClientRect().top < orilla) {
+      tarjeta.scrollIntoView({ behavior: prefersReducedMotion ? 'instant' : 'smooth', block: 'start' });
+    }
+  }, [loginEnLinea, prefersReducedMotion]);
   // La invitación a las escenas: después de la réplica, sin ninguna escena
-  // cumplida y sin el login en línea encima (Carlos, 1 dic 2026, noche).
-  const invitacionALasEscenas = (acabaDePublicar || actoFinalTransformado) && !conEscenas && !loginEnLinea;
+  // cumplida (Carlos, 1 dic 2026, noche). Con la tarjeta abierta se esconde
+  // junto con las voces.
+  const invitacionALasEscenas = (acabaDePublicar || actoFinalTransformado) && !conEscenas;
   // «sé parte de las escenas»: quien no ha hecho el Primer acto entra a él por
   // la misma puerta que «¿Comenzamos?» (fundido y camino de regreso); quien ya
   // lo hizo vuelve a las formas del Segundo acto.
@@ -1280,6 +1299,24 @@ export const ProvocaSection = () => {
     // Al volver aparece «Sostener con mi huella» (Carlos, 19 nov 2026).
     setVolvioDelTexto(true);
   }, []);
+  // «Armar mi texto» se ve también sin sesión (Carlos, 1 dic 2026, noche: «no
+  // hay señal del botón para abrir "Tu texto"»). Sin sesión abre la misma
+  // tarjeta de iniciar sesión, porque la IA de «Tu texto» y el registro de sus
+  // gestos (D-76) van con la cuenta; al entrar, «Tu texto» se abre solo, también
+  // al volver de Google o Apple.
+  const pedirSesionParaTuTexto = useCallback(() => {
+    safeSetItem(TU_TEXTO_TRAS_ENTRAR_KEY, String(Date.now()));
+    setLoginAbierto(true);
+  }, []);
+  useEffect(() => {
+    if (!user || !conEscenas || !(acabaDePublicar || actoFinalTransformado)) return;
+    const marca = Number(safeGetItem(TU_TEXTO_TRAS_ENTRAR_KEY) || 0);
+    if (!marca) return;
+    safeRemoveItem(TU_TEXTO_TRAS_ENTRAR_KEY);
+    if (Date.now() - marca > 15 * 60 * 1000) return;
+    setIsVoiceInputOpen(true);
+    abrirTuTexto();
+  }, [user, conEscenas, acabaDePublicar, actoFinalTransformado, abrirTuTexto]);
   // «Compartirlo» se fue el 19 nov 2026: las dos salidas («Llevármelo» y
   // «Proponerlo para el blog») viven dentro de «Tu texto».
   const iniciarSesionDesdeElActoFinal = useCallback(() => {
@@ -1637,8 +1674,44 @@ export const ProvocaSection = () => {
               data-voice-state={isSilvestrePlaying ? 'speaking' : isSilvestreThinking ? 'thinking' : 'idle'}
               data-foco-del-pozo={focoDelPozo ? (replicaEnElRecuadro ? 'con-su-replica' : 'esperando') : undefined}
               data-voces-esperan={vocesEsperan ? '' : undefined}
+              data-login-en-linea={loginEnLinea ? '' : undefined}
             >
               <div className="provoca-stage-response__spacer flex items-center justify-between gap-3" />
+              {/* La tarjeta de iniciar sesión, en el lugar de las voces y solo
+                  cuando se pide con el hint (Carlos, 1 dic 2026, noche: «que
+                  cuando abra se abra, que reemplace el espacio»; «el tamaño era
+                  perfecto para que abarcara la ficha en su altura»). Textos de
+                  sus ejemplos. */}
+              {loginEnLinea ? (
+                <motion.div
+                  key="login-en-linea"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.45 }}
+                  data-login-en-linea-card
+                >
+                  <LoginOverlay
+                    inline
+                    ceja="Iniciar sesión"
+                    titulo={<>Puedes empezar<br />por el final</>}
+                    frase="Al entrar, tu réplica se guarda en tu cuenta y puedes retomarla desde cualquier dispositivo."
+                    boton="Cruzar al otro lado"
+                  />
+                </motion.div>
+              ) : null}
+              {loginEnLinea ? (
+                <button
+                  type="button"
+                  className="login-en-linea__ahora-no"
+                  onClick={() => {
+                    setLoginAbierto(false);
+                    safeRemoveItem(TU_TEXTO_TRAS_ENTRAR_KEY);
+                  }}
+                  data-login-ahora-no
+                >
+                  Ahora no
+                </button>
+              ) : null}
               {vocesEsperan ? (
                 <p className="provoca-stage-response__esperan">
                   Las voces de quienes ya pasaron por la obra aparecen cuando dejas la tuya.
@@ -1768,6 +1841,7 @@ export const ProvocaSection = () => {
                 <p className="w-full text-xs text-red-200/90">{micError}</p>
               ) : null}
    
+              <div className="provoca-stage-ayudas flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
               <button
               
                 type="button"
@@ -1783,6 +1857,27 @@ export const ProvocaSection = () => {
                 ¿Qué es la voz que responde?
            
               </button>
+              {/* El hint que abre la tarjeta de iniciar sesión: al lado de «¿Qué
+                  es la voz que responde?» y con su mismo peso, para no competir
+                  (Carlos, 1 dic 2026, noche: «un pequeño botón, un pequeño hint,
+                  algo que no compita con todo lo demás»). */}
+              {puedeIniciarSesion ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    safeRemoveItem(TU_TEXTO_TRAS_ENTRAR_KEY);
+                    setLoginAbierto(true);
+                  }}
+                  className="group/sesion inline-flex w-fit items-center gap-2 text-left text-[14px] text-slate-300 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50"
+                  data-abrir-login-en-linea
+                >
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 transition group-hover/sesion:border-cyan-200/40 group-hover/sesion:text-white">
+                    <LogIn size={13} aria-hidden="true" />
+                  </span>
+                  Iniciar sesión
+                </button>
+              ) : null}
+              </div>
 
               {/* La devolución. Entra en cascada un segundo después del confeti,
                   en el punto que la persona ya está mirando: su propia cita. No
@@ -1794,41 +1889,8 @@ export const ProvocaSection = () => {
                     funcione como link. También así para los Con cuenta»). Para
                     quien deja su réplica sin ninguna escena cumplida, con o sin
                     cuenta: «no se le va a otorgar escribir más réplicas… se le va
-                    a invitar a ser parte de las escenas». Sin sesión aparece al
-                    cerrar el login en línea con «Ahora no». */}
-                {/* La sesión se pide después de la réplica, en línea y sin
-                    ventana encima (Carlos, 1 dic 2026, noche: «después, con "Al
-                    entrar, tu texto…"»; «prefiero una versión de login inline»,
-                    con sus ejemplos). Va debajo de las voces, no en su lugar:
-                    «Acabo de hacer una réplica en local y no me apareció las
-                    voces del público. Me llevó directo a hacer login!!»; las
-                    voces se muestran después de la réplica. */}
-                {loginEnLinea ? (
-                  <motion.div
-                    key="login-en-linea"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    transition={{ duration: 0.6, delay: acabaDePublicar ? 0.8 : 0 }}
-                    className="pt-5"
-                  >
-                    <LoginOverlay
-                      inline
-                      ceja="Iniciar sesión"
-                      titulo={<>Puedes empezar<br />por el final</>}
-                      frase="Al entrar, tu réplica se guarda en tu cuenta y puedes retomarla desde cualquier dispositivo."
-                      boton="Cruzar al otro lado"
-                    />
-                    <button
-                      type="button"
-                      className="login-en-linea__ahora-no"
-                      onClick={() => setLoginEnLineaCerrado(true)}
-                      data-login-ahora-no
-                    >
-                      Ahora no
-                    </button>
-                  </motion.div>
-                ) : null}
+                    a invitar a ser parte de las escenas». Aparece justo después
+                    de la réplica, con o sin sesión. */}
                 {invitacionALasEscenas ? (
                   <motion.div
                     key="invitacion-a-las-escenas"
@@ -1848,10 +1910,11 @@ export const ProvocaSection = () => {
                     </p>
                   </motion.div>
                 ) : null}
-                {/* Sin sesión, después de la réplica, en lugar de esto va el
-                    login en línea de la columna de la derecha (1 dic 2026). Y
-                    solo quien ya cumplió una escena llega a «Armar mi texto». */}
-                {(acabaDePublicar || actoFinalTransformado) && user && conEscenas ? (
+                {/* Solo quien ya cumplió una escena llega a «Armar mi texto», con
+                    o sin sesión (Carlos, 1 dic 2026, noche: «no hay señal del
+                    botón para abrir "Tu texto"»). Sin sesión, el botón abre la
+                    tarjeta de iniciar sesión y al entrar se abre «Tu texto». */}
+                {(acabaDePublicar || actoFinalTransformado) && conEscenas ? (
                   <motion.div
                     key="devolucion"
                     initial="oculto"
@@ -1862,45 +1925,31 @@ export const ProvocaSection = () => {
                       visible: { transition: { delayChildren: acabaDePublicar ? 1 : 0, staggerChildren: 0.35 } },
                     }}
                     className="mt-4 w-full space-y-4 border-t border-emerald-200/15 pt-5"
-                    data-devolucion={!user ? 'iniciar-sesion' : volvioDelTexto ? 'sostener' : 'armar'}
+                    data-devolucion={volvioDelTexto ? 'sostener' : 'armar'}
                   >
-                    {/* Después de la primera réplica (Carlos, 19 nov 2026): sin
-                        cuenta, la invitación a guardarlas con el correo —ya
-                        puede decir «réplica», porque acaba de dejar una—; con
-                        cuenta, «Armar mi texto», que da vuelta a la ficha; y al
-                        volver del texto, «Sostener con mi huella», como antes.
+                    {/* Después de la primera réplica (Carlos, 19 nov 2026):
+                        «Armar mi texto», que da vuelta a la ficha; y al volver
+                        del texto, «Sostener con mi huella», como antes. La
+                        variante sin cuenta («Para guardarlas, tu correo») se fue
+                        el 1 dic 2026: la cuenta se pide con la tarjeta en línea.
                         Textos de Claude, por revisar, salvo el de sostener. */}
                     <motion.p
                       variants={{ oculto: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
                       className="text-[15px] leading-relaxed text-slate-100"
                     >
-                      {!user
-                        ? 'Si interpretas otra forma, tus réplicas se juntan aquí y puedes armar con ellas un texto tuyo. Compartirlo o no, lo decides tú.'
-                        : !volvioDelTexto
-                          ? 'Tus réplicas se juntan aquí. Puedes armar con ellas un texto tuyo y decidir si lo compartes.'
-                          : (acabaDePublicar === 'recorrido' || (!acabaDePublicar && misReplicas.some((r) => r.portal)))
-                            ? 'Entraste con una intuición, volviste días después y ahora la dejas dicha. Para que ese camino llegue a quien acompaña a jóvenes, hace falta sostener a quien lo lee.'
-                            : 'Ya dejaste tu palabra. Para que llegue a quien acompaña a jóvenes, hace falta sostener a quien la lee.'}
-                      {!user ? (
-                        <span className="mt-1.5 block text-[13px] text-slate-400">Para guardarlas, tu correo.</span>
-                      ) : null}
+                      {!volvioDelTexto
+                        ? 'Tus réplicas se juntan aquí. Puedes armar con ellas un texto tuyo y decidir si lo compartes.'
+                        : (acabaDePublicar === 'recorrido' || (!acabaDePublicar && misReplicas.some((r) => r.portal)))
+                          ? 'Entraste con una intuición, volviste días después y ahora la dejas dicha. Para que ese camino llegue a quien acompaña a jóvenes, hace falta sostener a quien lo lee.'
+                          : 'Ya dejaste tu palabra. Para que llegue a quien acompaña a jóvenes, hace falta sostener a quien la lee.'}
                     </motion.p>
                     <motion.div
                       variants={{ oculto: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
                     >
-                      {!user ? (
+                      {!volvioDelTexto ? (
                         <button
                           type="button"
-                          onClick={iniciarSesionDesdeElActoFinal}
-                          className="ultima-pregunta__salida ultima-pregunta__salida--cambia ultima-pregunta__salida--sesion"
-                          data-iniciar-sesion-acto-final
-                        >
-                          Iniciar sesión
-                        </button>
-                      ) : !volvioDelTexto ? (
-                        <button
-                          type="button"
-                          onClick={abrirTuTexto}
+                          onClick={user ? abrirTuTexto : pedirSesionParaTuTexto}
                           className="ultima-pregunta__salida"
                           data-armar-mi-texto
                         >

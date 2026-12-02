@@ -509,10 +509,14 @@ body {
   color: rgba(203, 213, 225, 0.8);
 }
 /* El login en línea después de la réplica (Carlos, 1 dic 2026, noche: «prefiero
-   una versión de login inline», con sus ejemplos de escritorio y teléfono). En
-   la columna de la derecha, debajo de las voces y no en su lugar: las voces se
-   muestran después de la réplica («no me apareció las voces del público. Me
-   llevó directo a hacer login!!»). La tarjeta es de vidrio. */
+   una versión de login inline», con sus ejemplos de escritorio y teléfono). No
+   aparece solo: lo abre el hint «Iniciar sesión» junto a «¿Qué es la voz que
+   responde?», y entonces ocupa el lugar de las voces, a la altura de la ficha
+   («que reemplace el espacio. No quiero que se haga una escuadra»). Las voces se
+   esconden, no se borran; «Ahora no» las regresa. La tarjeta es de vidrio. */
+.provoca-stage-response[data-login-en-linea] > :not(.provoca-stage-response__spacer):not([data-login-en-linea-card]):not([data-login-ahora-no]) {
+  display: none;
+}
 /* La invitación a las escenas: «sé parte de las escenas» es el enlace, sin
    botón (Carlos, 1 dic 2026, noche). */
 .invitacion-a-las-escenas__enlace {
