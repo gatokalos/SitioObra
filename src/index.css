@@ -9396,6 +9396,25 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   transition: opacity 0.8s ease;
 }
 
+/* Lejos de la vista, la tarjeta no lleva desenfoques ni filtros (Transmedia.jsx
+   marca data-lejos; Carlos, 2 dic 2026: la app instalada «truena» al bajar de
+   la cinta a la tarjeta). Vuelven antes de que la tarjeta entre a la vista. Sin
+   transición: apagándose despacio (hasta 1.8 s) seguían pesando. */
+.vitrina-pozo-glass[data-lejos],
+.vitrina-pozo-glass[data-lejos] .vitrina-curiosidad__capa,
+.vitrina-pozo-glass[data-lejos] .vitrina-curiosidad__velo {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: none !important;
+}
+.vitrina-pozo-glass[data-lejos] .vitrina-curiosidad__gris,
+.vitrina-pozo-glass[data-lejos] .vitrina-curiosidad__pregunta,
+.vitrina-pozo-glass[data-lejos] .vitrina-curiosidad__aviso,
+.vitrina-pozo-glass[data-lejos] .vitrina-curiosidad__verso {
+  filter: none !important;
+  transition: none !important;
+}
+
 /* El reflejo que recorre la foto solo corre con la tarjeta a todo color: en
    gris distrae, y vuelve a apagarse en espera (Carlos, 26 nov 2026). Durante
    la ola tampoco; arranca de cero cuando las nueve ya terminaron de encenderse. */

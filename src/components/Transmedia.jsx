@@ -2581,6 +2581,58 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       if (giro) window.clearTimeout(giro);
     };
   }, [saltoALaTarjetaId, activeShowcase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Las tarjetas lejos de la vista no llevan sus desenfoques (Carlos, 2 dic
+  // 2026: la app instalada «truena» al bajar de la cinta a la tarjeta; en el
+  // teléfono, las nueve tarjetas montaban a la vez unas 45 capas de
+  // desenfoque). Se miden contra el carril que las desliza, con medio ancho
+  // de margen a cada lado: la que se ve y sus vecinas traen su vidrio. Las
+  // que se montan con el carril fuera de la pantalla (el salto desde la
+  // cinta) nacen sin él, y lo recuperan antes de verse.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
+    const raiz = transmediaSectionRef.current ?? document.body;
+    // globalThis: en este archivo «Map» es el ícono de lucide-react.
+    const vigias = new globalThis.Map();
+    const yaVistas = new WeakSet();
+    const marcar = (entradas) => {
+      entradas.forEach((e) => {
+        if (e.isIntersecting) e.target.removeAttribute('data-lejos');
+        else e.target.setAttribute('data-lejos', '');
+      });
+    };
+    let cuadro = 0;
+    const revisar = () => {
+      cuadro = 0;
+      const pistas = new Set(raiz.querySelectorAll('.carril-de-vitrinas'));
+      vigias.forEach((io, pista) => {
+        if (!pistas.has(pista)) { io.disconnect(); vigias.delete(pista); }
+      });
+      pistas.forEach((pista) => {
+        let io = vigias.get(pista);
+        if (!io) {
+          io = new IntersectionObserver(marcar, { root: pista, rootMargin: '0px 50%' });
+          vigias.set(pista, io);
+        }
+        const r = pista.getBoundingClientRect();
+        const fueraDeLaPantalla = r.bottom < 0 || r.top > window.innerHeight;
+        pista.querySelectorAll('.vitrina-pozo-glass').forEach((t) => {
+          if (!yaVistas.has(t)) {
+            yaVistas.add(t);
+            if (fueraDeLaPantalla) t.setAttribute('data-lejos', '');
+          }
+          io.observe(t);
+        });
+      });
+    };
+    revisar();
+    const mo = new MutationObserver(() => { if (!cuadro) cuadro = window.requestAnimationFrame(revisar); });
+    mo.observe(raiz, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      if (cuadro) window.cancelAnimationFrame(cuadro);
+      vigias.forEach((io) => io.disconnect());
+    };
+  }, []);
   // El umbral del regreso (Carlos, 21 nov 2026; lib/umbralDelRegreso.js):
   // quien pulsa el gato en la portada con algo pendiente llega aquí, a su
   // momento, por los caminos que la tarjeta ya tiene. Si la tarjeta lleva el
