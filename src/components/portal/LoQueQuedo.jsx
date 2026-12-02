@@ -13,6 +13,7 @@ import { ArrowRight, BookOpen, Check, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { useMisReplicas } from '@/lib/misReplicas';
 import { PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 
@@ -258,7 +259,8 @@ const momentosDe = (sesion, termino, nombreForma = 'la obra', { recien = false }
 // una tarjeta de vidrio: las siete palabras de la obra a la vista y el botón
 // dorado. De ahí se pasa directo al acto final, sin los globos del gato.
 const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = false, enElPozo = false, gradiente = 'from-emerald-400 via-teal-500 to-cyan-500', onUltimaPregunta, onPedirPalabra, onGoToSite, onEmpezarOtraForma = null, variante = 'cuaderno' }) => {
-  const { isDevAuth } = useAuth();
+  const { isDevAuth, user } = useAuth();
+  const misReplicas = useMisReplicas(user?.id ?? null);
   const anonId = useMemo(() => ensureAnonId(), []);
   const [sessions, setSessions] = useState(null);
   const [replicas, setReplicas] = useState([]);
@@ -307,7 +309,12 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
 
   const sesion = useMemo(() => sesionDeLaForma(sessions ?? [], portal), [sessions, portal]);
   const palabra = useMemo(() => ultimaPalabra(sesion), [sesion]);
-  const replicaPublicada = replicas.length > 0;
+  // La réplica que cuenta aquí es la de esta forma, no cualquiera del navegador
+  // (1 dic 2026, noche). Con La Réplica abierta para todos, alguien puede dejar
+  // la suya por el camino corto (D-45) antes o durante su forma; si el pozo la
+  // contara, al volver no habría «Ahora te toca…» ni borrador, y se perdería el
+  // camino largo, que es el dato de D-45. Carlos preguntó por ese caso el 1 dic.
+  const replicaPublicada = misReplicas.some((r) => r.portal === portal);
 
   // Al abrir la fila, el gato lee el recorrido y propone una o dos palabras
   // (POST /api/huella/ultima-pregunta). Si falla, la frase no propone ninguna y
