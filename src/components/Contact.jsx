@@ -258,8 +258,11 @@ const Contact = () => {
             email: trimmedEmail.toLowerCase(),
             proposal: trimmedMessage,
             topic: vieneAProponer ? 'propuesta' : 'contacto',
-            link: trimmedAttachmentUrl || null,
-            meta: {
+            // La tabla no tiene `link` ni `meta`: con ellas esta copia al
+            // Backstage fallaba en silencio desde dic 2025 (2 dic 2026).
+            attachment_url: trimmedAttachmentUrl || null,
+            role: trimmedRole || null,
+            extra_metadata: {
               route: 'contact',
               origen: proponeDesde,
               city: trimmedCity || null,

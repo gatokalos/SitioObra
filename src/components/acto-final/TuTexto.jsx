@@ -35,7 +35,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ChevronQueSigue from '@/components/ChevronQueSigue';
-import { Download, FileText, HeartHandshake, Image as ImagenIcono, Layers, Maximize2, Minimize2, PenLine, Sparkles } from 'lucide-react';
+import { Download, FileText, HeartHandshake, Image as ImagenIcono, Layers, Maximize2, Minimize2, PenLine, Send, Sparkles } from 'lucide-react';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { CATALOG } from '@/lib/bitacoraShared';
 import { leerTuTexto, guardarTuTexto, traerTuTextoDelServidor, guardarTuTextoEnElServidor, fechaCorta } from '@/lib/misReplicas';
@@ -43,8 +43,13 @@ import { hilarConLaIA, versionesDeLaIA, anotarGestoDeTuTexto, proponerParaElBlog
 import { pdfDeTuTexto, llevarseElPdf, llevarseElArchivo } from '@/lib/pdfDeTuTexto';
 import { tarjetaDeTuTexto, esMicroliteratura } from '@/lib/tarjetaDeTuTexto';
 
-const CUARTILLA = 1700;
-const LIMITE_PARA_PROPONER = 2 * CUARTILLA;
+// Para Narrativas, hasta 2,000 caracteres con el título: lo que acepta la base
+// (Carlos, 2 dic 2026: «Recortar»; antes, dos cuartillas).
+const LIMITE_PARA_PROPONER = 2000;
+// Sin sesión, el campo de la muestra apagada lleva una voz del laboratorio y
+// no la réplica de la persona (Carlos, 2 dic 2026: «que se vea algo del
+// laboratorio transmedia en vez de lo que puso el usuario»).
+const MUESTRA_DEL_LABORATORIO = 'Pensé que era la única que fingía entender. Resulta que no, y eso me tranquilizó menos de lo que pensaba.';
 // Lo que la IA lee de cada pieza y cuántas piezas recibe (servidor, 19 nov).
 const MAX_POR_REPLICA = 700;
 const MAX_PIEZAS = 9;
@@ -86,6 +91,12 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   // Sin sesión solo se ven sus réplicas: lo armado vive con la cuenta.
   const etapaVista = bloqueado ? 'replicas' : etapa;
   const [ampliado, setAmpliado] = useState(false);
+  // El archivo generado, para verlo en miniatura a la derecha y descargarlo ahí
+  // (Carlos, 2 dic 2026: «que diga generar en vez de llevarme y la podamos
+  // visualizar en el recuadro como miniatura y que ahí esté la opción de
+  // descargarla»).
+  const [archivo, setArchivo] = useState(null);
+  const [generando, setGenerando] = useState(false);
   const [panelAgotadas, setPanelAgotadas] = useState(false);
   const [aviso, setAviso] = useState(null);
   const [estadoBlog, setEstadoBlog] = useState(() => (guardado?.compartidoAt ? 'propuesto' : 'listo'));
@@ -290,18 +301,34 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   // compartir; lo largo (el diario íntimo), en PDF. El nombre de la tarjeta es
   // el que ella puso al firmar sus réplicas.
   const micro = esMicroliteratura(actual.texto);
-  const llevarmelo = async () => {
-    let como;
-    if (micro) {
-      const nombre = [...replicas].reverse().find((r) => r.nombre)?.nombre ?? null;
-      const blob = await tarjetaDeTuTexto({ titulo: actual.titulo, genero: actual.genero, texto: actual.texto, nombre, formas: [...formasConReplica] });
+  // El archivo vale para el texto con el que se generó: si el texto cambia, se
+  // vuelve a generar.
+  const claveDelArchivo = `${actual.titulo.trim()}\n${actual.texto.trim()}`;
+  const archivoAlDia = Boolean(archivo && archivo.clave === claveDelArchivo);
+  useEffect(() => () => { if (archivo?.url) URL.revokeObjectURL(archivo.url); }, [archivo]);
+  const generar = async () => {
+    if (!actual.texto.trim() || generando) return;
+    setGenerando(true);
+    try {
+      let blob;
+      if (micro) {
+        const nombre = [...replicas].reverse().find((r) => r.nombre)?.nombre ?? null;
+        blob = await tarjetaDeTuTexto({ titulo: actual.titulo, genero: actual.genero, texto: actual.texto, nombre, formas: [...formasConReplica] });
+      } else {
+        const fecha = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+        blob = pdfDeTuTexto({ titulo: actual.titulo, texto: actual.texto, pie: `#GatoEncerrado · universo.gatoencerrado.org · ${fecha}` });
+      }
       if (!blob) return;
-      como = await llevarseElArchivo(blob, 'tu-texto-gatoencerrado.png', 'image/png');
-    } else {
-      const fecha = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
-      const blob = pdfDeTuTexto({ titulo: actual.titulo, texto: actual.texto, pie: `#GatoEncerrado · universo.gatoencerrado.org · ${fecha}` });
-      como = await llevarseElPdf(blob);
+      setArchivo({ url: URL.createObjectURL(blob), blob, tipo: micro ? 'tarjeta' : 'pdf', clave: claveDelArchivo, titulo: actual.titulo, texto: actual.texto });
+    } finally {
+      setGenerando(false);
     }
+  };
+  const descargar = async () => {
+    if (!archivo) return;
+    const como = archivo.tipo === 'tarjeta'
+      ? await llevarseElArchivo(archivo.blob, 'tu-texto-gatoencerrado.png', 'image/png')
+      : await llevarseElPdf(archivo.blob);
     if (como !== 'cancelado') void anotarGestoDeTuTexto(userId, 'llevado', { conIA: actual.conIA, version, formas: formasDelMaterial, nReplicas: material.length });
   };
 
@@ -339,7 +366,8 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   };
 
   const largo = actual.texto.trim().length;
-  const pasado = largo > LIMITE_PARA_PROPONER;
+  const largoParaProponer = largo + (actual.titulo.trim() ? actual.titulo.trim().length + 2 : 0);
+  const pasado = largoParaProponer > LIMITE_PARA_PROPONER;
   const sinMasVersiones = usadas != null && usadas >= limite;
   const pedirGenero = (g) => (sinMasVersiones ? setPanelAgotadas(true) : void hilar(g));
 
@@ -349,14 +377,14 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
       {CATALOG.map((forma) => {
         const encendida = formasConReplica.has(forma.key);
         const suya = encendida ? [...replicas].reverse().find((r) => r.portal === forma.key) : null;
-        const activa = etapaVista === 'replicas' && suya && claveDe(suya) === elegida;
+        const activa = !bloqueado && etapaVista === 'replicas' && suya && claveDe(suya) === elegida;
         return (
           <button
             key={forma.key}
             type="button"
             role="listitem"
-            disabled={!encendida}
-            onClick={encendida ? () => { setElegida(claveDe(suya)); setEtapa('replicas'); } : undefined}
+            disabled={bloqueado || !encendida}
+            onClick={encendida && !bloqueado ? () => { setElegida(claveDe(suya)); setEtapa('replicas'); } : undefined}
             title={forma.form}
             aria-label={encendida ? `Tu réplica de ${forma.form}` : `${forma.form}: todavía sin réplica`}
             className={`tus-replicas__esfera${encendida ? ' tus-replicas__esfera--encendida' : ''}${activa ? ' tus-replicas__esfera--en-el-recuadro' : ''}`}
@@ -370,10 +398,11 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
         <button
           type="button"
           role="listitem"
-          onClick={() => { setElegida(claveDe(enFrio)); setEtapa('replicas'); }}
+          disabled={bloqueado}
+          onClick={bloqueado ? undefined : () => { setElegida(claveDe(enFrio)); setEtapa('replicas'); }}
           title="Desde el acto final"
           aria-label="Tu réplica escrita desde el acto final"
-          className={`tus-replicas__esfera tus-replicas__esfera--encendida tus-replicas__esfera--frio${etapaVista === 'replicas' && claveDe(enFrio) === elegida ? ' tus-replicas__esfera--en-el-recuadro' : ''}`}
+          className={`tus-replicas__esfera tus-replicas__esfera--encendida tus-replicas__esfera--frio${!bloqueado && etapaVista === 'replicas' && claveDe(enFrio) === elegida ? ' tus-replicas__esfera--en-el-recuadro' : ''}`}
         >
           <PenLine size={14} aria-hidden="true" />
         </button>
@@ -427,7 +456,7 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
 
   const cuartillas = (
     <span className={pasado ? 'tu-texto__cuenta--pasado' : undefined} data-cuartillas>
-      {(largo / CUARTILLA).toFixed(1)} de 2 cuartillas{pasado ? ' · recórtalo para proponerlo' : micro ? ' · cabe en una tarjeta' : ''}
+      {largoParaProponer.toLocaleString('es-MX')} / {LIMITE_PARA_PROPONER.toLocaleString('es-MX')}{pasado ? ' · recórtalo para proponerlo' : micro ? ' · cabe en una tarjeta' : ''}
     </span>
   );
 
@@ -486,46 +515,48 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   );
 
   const propuesto = estadoBlog === 'propuesto';
-  const salidas = (
-    <div className="tu-texto__salidas">
-      <div className="tu-texto__acciones tu-texto__acciones--texto">
-        <button type="button" className="tu-texto__volver" onClick={() => void llevarmelo()} disabled={!largo} data-llevarmelo={micro ? 'tarjeta' : 'pdf'}>
-          {micro ? <ImagenIcono size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-          {micro ? 'Llevarme la tarjeta' : 'Llevármelo'}
-        </button>
-        <button
-          type="button"
-          className="ultima-pregunta__salida tu-texto__principal"
-          onClick={() => setEstadoBlog('consentimiento')}
-          disabled={!largo || pasado || propuesto}
-          data-proponer-al-blog
-        >
-          {propuesto ? 'Propuesto' : 'Proponerlo para Narrativas'}
-        </button>
-      </div>
-      <p className={`tu-texto__nota${propuesto ? ' tu-texto__nota--hecho' : ''}`}>
-        {propuesto
-          ? 'Llegó. Se lee antes de publicarse en Expansiones Narrativas.'
-          : actual.conIA
-            ? 'Es una propuesta: edítala como quieras. Se guarda sola y no se publica hasta que lo propongas.'
-            : 'Se guarda solo. No se publica hasta que lo propongas.'}
-      </p>
-    </div>
+  const enConsentimiento = estadoBlog === 'consentimiento' || estadoBlog === 'enviando';
+  // Dentro del campo, como «Dejar mi réplica» en el frente de la ficha (Carlos,
+  // 2 dic 2026: «para guardar la homogeneidad con el frente de la tarjeta»).
+  const botonEnElCampo = enConsentimiento ? (
+    <button
+      type="button"
+      className="cabina-escritura-accion tu-texto__en-el-campo"
+      onClick={() => void mandarAlBlog()}
+      disabled={!nombreBlog.trim() || estadoBlog === 'enviando'}
+      data-mandar-al-blog
+    >
+      <Send size={14} aria-hidden="true" />
+      {estadoBlog === 'enviando' ? 'Mandando…' : 'Mandarlo'}
+    </button>
+  ) : (
+    <button
+      type="button"
+      className="cabina-escritura-accion tu-texto__en-el-campo"
+      onClick={() => setEstadoBlog('consentimiento')}
+      disabled={!largo || pasado || propuesto}
+      data-proponer-al-blog
+    >
+      <Send size={14} aria-hidden="true" />
+      {propuesto ? 'Propuesto' : 'Proponerlo para Narrativas'}
+    </button>
   );
-
+  // El nombre, debajo del campo, como «Tu nombre» en el frente de la ficha; el
+  // botón para mandarlo está dentro del campo.
   const consentimiento = (
     <div className="tu-texto__consentimiento" data-consentimiento-del-blog>
-      <div className="tu-texto__consentimiento-texto">
-        <p>Se lee antes de publicarse en Expansiones Narrativas, en el blog. Si se publica, va con este nombre:</p>
-        <input value={nombreBlog} onChange={(e) => setNombreBlog(e.target.value)} aria-label="Tu nombre" className="tu-texto__nombre" />
-        {aviso ? <p className="tu-texto__nota">{aviso}</p> : null}
+      <p className="tu-texto__nota">Se lee antes de publicarse en Expansiones Narrativas, en el blog. Si se publica, va con este nombre:</p>
+      <div className="tu-texto__consentimiento-fila">
+        <input
+          value={nombreBlog}
+          onChange={(e) => setNombreBlog(e.target.value)}
+          placeholder="Tu nombre"
+          aria-label="Tu nombre"
+          className="form-surface tu-texto__nombre-ficha"
+        />
+        <button type="button" className="tu-texto__todavia-no" onClick={() => { setEstadoBlog('listo'); setAviso(null); }}>Todavía no</button>
       </div>
-      <div className="tu-texto__acciones">
-        <button type="button" className="tu-texto__volver" onClick={() => { setEstadoBlog('listo'); setAviso(null); }}>Todavía no</button>
-        <button type="button" className="ultima-pregunta__salida tu-texto__principal" onClick={() => void mandarAlBlog()} disabled={!nombreBlog.trim() || estadoBlog === 'enviando'}>
-          {estadoBlog === 'enviando' ? 'Mandando…' : 'Mandarlo'}
-        </button>
-      </div>
+      {aviso ? <p className="tu-texto__nota tu-texto__cuenta--pasado">{aviso}</p> : null}
     </div>
   );
 
@@ -537,36 +568,52 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
       ? `${nombreDe(replicaElegida.portal) ?? 'Desde el acto final'} · ${fechaCorta(replicaElegida.fecha)}`
       : '';
     const largoDeLaReplica = replicaElegida ? String(textoDe(replicaElegida) ?? '').length : 0;
-    cuerpo = replicaElegida ? (
+    cuerpo = bloqueado ? (
+      /* Sin sesión, una muestra apagada: el campo con una voz del laboratorio,
+         no su réplica, y las esferas que no se tocan (Carlos, 2 dic 2026: «Los
+         que no tienen cuenta solo ven lo que está del otro lado»). Su réplica
+         sigue intacta del otro lado de la ficha. */
+      <div className="tu-texto__replica" data-muestra-apagada>
+        <div className="form-surface tu-texto__marco tu-texto__marco--quieto">
+          <textarea
+            value=""
+            readOnly
+            disabled
+            rows={4}
+            placeholder={MUESTRA_DEL_LABORATORIO}
+            aria-label="Una voz del laboratorio, como muestra"
+            className="tu-texto__campo-ficha"
+            data-replica-de-tu-texto
+          />
+          <div className="tu-texto__marco-pie">
+            <span>0 / {MAX_POR_REPLICA}</span>
+          </div>
+        </div>
+        {esferas}
+        <p className="tu-texto__etiqueta">Laboratorio transmedia · voz de ensayo</p>
+      </div>
+    ) : replicaElegida ? (
       <div className="tu-texto__replica">
-        {bloqueado ? null : <p className="tu-texto__etiqueta">{etiquetaDeLaReplica}</p>}
-        <div className={`form-surface tu-texto__marco${bloqueado ? ' tu-texto__marco--quieto' : ''}`}>
+        <p className="tu-texto__etiqueta">{etiquetaDeLaReplica}</p>
+        <div className="form-surface tu-texto__marco">
           <textarea
             key={claveDe(replicaElegida)}
             value={textoDe(replicaElegida)}
-            onChange={(e) => { if (bloqueado) return; tocado.current = true; const v = e.target.value; setEdiciones((prev) => ({ ...prev, [claveDe(replicaElegida)]: v })); }}
-            readOnly={bloqueado}
+            onChange={(e) => { tocado.current = true; const v = e.target.value; setEdiciones((prev) => ({ ...prev, [claveDe(replicaElegida)]: v })); }}
             rows={4}
             ref={replicaRef}
             aria-label={`Tu réplica de ${nombreDe(replicaElegida.portal) ?? 'el acto final'}`}
             className="tu-texto__campo-ficha tu-texto__campo--mide"
             data-replica-de-tu-texto
           />
-          {bloqueado ? null : botonAmpliar}
+          {botonAmpliar}
           <div className="tu-texto__marco-pie">
             <span className={largoDeLaReplica > MAX_POR_REPLICA ? 'tu-texto__cuenta--pasado' : undefined} title="La IA lee hasta 700 caracteres de cada réplica.">
               {largoDeLaReplica} / {MAX_POR_REPLICA}
             </span>
           </div>
         </div>
-        {bloqueado ? (
-          <>
-            {esferas}
-            <p className="tu-texto__etiqueta">{etiquetaDeLaReplica}</p>
-          </>
-        ) : (
-          <p className="tu-texto__nota">Cámbiala si quieres. La que ya publicaste se queda como está.</p>
-        )}
+        <p className="tu-texto__nota">Cámbiala si quieres. La que ya publicaste se queda como está.</p>
       </div>
     ) : null;
     pie = (
@@ -649,11 +696,16 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
           />
           {botonAmpliar}
           <div className="tu-texto__marco-pie">
-            {cuartillas}
-            {!enJuntas && version ? <span className={version >= limite ? 'tu-texto__cuenta--pasado' : undefined}>Versión {version} de {limite}</span> : null}
+            <span className="tu-texto__marco-cuentas">
+              {cuartillas}
+              {!enJuntas && version ? <span className={version >= limite ? 'tu-texto__cuenta--pasado' : undefined}>Versión {version} de {limite}</span> : null}
+            </span>
+            {botonEnElCampo}
           </div>
         </div>
-        {enJuntas ? <p className="tu-texto__nota">Quita y cambia lo que quieras; luego elige el género.</p> : null}
+        {propuesto
+          ? <p className="tu-texto__nota tu-texto__nota--hecho">Llegó. Se lee antes de publicarse en Expansiones Narrativas.</p>
+          : enJuntas && !enConsentimiento ? <p className="tu-texto__nota">Quita y cambia lo que quieras; luego elige el género.</p> : null}
       </div>
     );
     if (estadoBlog === 'consentimiento' || estadoBlog === 'enviando') {
@@ -666,17 +718,28 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
       pie = (
         <div className="tu-texto__pie-columna">
           {generos}
-          {salidas}
         </div>
       );
     }
   }
 
-  // El archivo que se genera, por ícono: de lo que se ve, o de lo juntado.
+  // El archivo que se genera: de lo que se ve, o de lo juntado. Por ícono
+  // hasta que se genera; luego, su miniatura.
   const textoDelArchivo = etapaVista === 'replicas'
     ? (juntas.trim() || material.map((m) => m.texto).join('\n\n'))
     : actual.texto;
   const archivoEnTarjeta = esMicroliteratura(textoDelArchivo);
+  const hayTextoParaGenerar = (etapaVista === 'juntas' || etapaVista === 'texto') && Boolean(actual.texto.trim());
+  const miniatura = archivoAlDia ? (
+    archivo.tipo === 'tarjeta' ? (
+      <img src={archivo.url} alt="Tu tarjeta" className="tu-texto-archivo__miniatura" data-miniatura="tarjeta" />
+    ) : (
+      <span className="tu-texto-archivo__pagina" data-miniatura="pdf" aria-label="Tu PDF">
+        {archivo.titulo ? <span className="tu-texto-archivo__pagina-titulo">{archivo.titulo}</span> : null}
+        <span className="tu-texto-archivo__pagina-texto">{archivo.texto.slice(0, 420)}</span>
+      </span>
+    )
+  ) : null;
 
   return (
     <div className="tu-texto-repartido" data-tu-texto-repartido={bloqueado ? 'sin-sesion' : 'con-sesion'}>
@@ -702,10 +765,34 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
         {aparte ?? (
           <div className="tu-texto-repartido__con-sesion">
             <div className="tu-texto-archivo" data-archivo={archivoEnTarjeta ? 'tarjeta' : 'pdf'}>
-              <span className="tu-texto-archivo__icono" aria-hidden="true">
-                {archivoEnTarjeta ? <ImagenIcono size={44} strokeWidth={1.25} /> : <FileText size={44} strokeWidth={1.25} />}
-              </span>
+              {miniatura ?? (
+                <span className="tu-texto-archivo__icono" aria-hidden="true">
+                  {archivoEnTarjeta ? <ImagenIcono size={44} strokeWidth={1.25} /> : <FileText size={44} strokeWidth={1.25} />}
+                </span>
+              )}
               <p className="tu-texto-archivo__tipo">{archivoEnTarjeta ? 'Tarjeta para compartir' : 'PDF'}</p>
+              {hayTextoParaGenerar ? (
+                <>
+                  {/* El aviso, junto al archivo: se edita antes de descargar
+                      (Carlos, 2 dic 2026). */}
+                  <p className="tu-texto-archivo__nota">
+                    {actual.conIA
+                      ? 'Es una propuesta: edítala como quieras. Se guarda sola y no se publica hasta que lo propongas.'
+                      : 'Se guarda solo. No se publica hasta que lo propongas.'}
+                  </p>
+                  {archivoAlDia ? (
+                    <button type="button" className="tu-texto__volver tu-texto-archivo__accion" onClick={() => void descargar()} data-descargar={archivo.tipo}>
+                      <Download size={15} aria-hidden="true" />
+                      Descargar
+                    </button>
+                  ) : (
+                    <button type="button" className="tu-texto__volver tu-texto-archivo__accion" onClick={() => void generar()} disabled={generando} data-generar={archivoEnTarjeta ? 'tarjeta' : 'pdf'}>
+                      {archivoEnTarjeta ? <ImagenIcono size={15} aria-hidden="true" /> : <FileText size={15} aria-hidden="true" />}
+                      {generando ? 'Generando…' : archivo ? 'Generar de nuevo' : 'Generar'}
+                    </button>
+                  )}
+                </>
+              ) : null}
             </div>
             {/* Con sesión, las esferas van a la derecha (Carlos, 1 dic 2026,
                 noche): ahí se tocan para ver cada réplica, lo juntado o la

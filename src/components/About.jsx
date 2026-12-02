@@ -1559,7 +1559,7 @@ export const ProvocaSection = () => {
                         disabled={formularioApagado}
                         className="form-surface w-full px-4 py-3 resize-none"
                         /* Texto de Claude, por revisar. */
-                        placeholder={formularioApagado ? (conEscenas ? 'Lo siguiente llega con otra forma.' : 'Para escribir más, entra a las escenas.') : candadoDeSesion ? 'Contéstale lo que te provoca. Para dejarla, inicia sesión.' : 'Contéstale lo que te provoca…'}
+                        placeholder={formularioApagado ? (conEscenas ? 'Ya dejaste tu réplica. La siguiente se abre cuando cumplas otra forma del Segundo acto.' : 'Para escribir más, entra a las escenas.') : candadoDeSesion ? 'Contéstale lo que te provoca. Para dejarla, inicia sesión.' : 'Contéstale lo que te provoca…'}
                       />
                       {candadoDeSesion ? (
                         <button

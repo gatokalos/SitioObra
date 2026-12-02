@@ -7158,15 +7158,70 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   font-size: 0.92rem;
   cursor: pointer;
 }
+.tu-texto__volver.tu-texto__version { border-color: rgba(94, 234, 212, 0.4); color: rgba(204, 251, 241, 0.95); }
 .tu-texto__volver.tu-texto__version:hover,
-.tu-texto__volver.tu-texto__version:focus-visible { border-color: rgba(216, 180, 254, 0.75); color: #fff; }
-.tu-texto__volver.tu-texto__version--activa { border-color: rgba(216, 180, 254, 0.9); background: rgba(168, 85, 247, 0.22); color: #fff; }
+.tu-texto__volver.tu-texto__version:focus-visible { border-color: rgba(94, 234, 212, 0.8); color: #fff; }
+.tu-texto__volver.tu-texto__version--activa { border-color: rgba(94, 234, 212, 0.9); background: rgba(45, 212, 191, 0.16); color: #fff; }
 /* En teléfono las esferas se tocan con el pulgar: 44 px, en dos renglones
    (Carlos: «esas esferas son las que va a usar con su pulgar»). */
 @media (max-width: 1023px) {
   .tu-texto-repartido .tu-texto__esferas { flex-wrap: wrap; gap: 0.6rem; }
   .tu-texto-repartido .tu-texto__esferas .tus-replicas__esfera { width: 2.75rem; max-width: none; height: 2.75rem; }
 }
+/* «Tu texto», 2 dic 2026: «Proponerlo para Narrativas» y «Mandarlo» dentro
+   del campo, como «Dejar mi réplica» en el frente de la ficha; el nombre y
+   «Todavía no» debajo; a la derecha, el archivo: «Generar», su miniatura y
+   «Descargar». */
+.tu-texto__marco-pie { align-items: center; flex-wrap: wrap; row-gap: 0.5rem; }
+.tu-texto__marco-cuentas { display: inline-flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+.tu-texto__en-el-campo { flex-shrink: 0; min-height: 2.25rem; cursor: pointer; }
+.tu-texto__en-el-campo:disabled { opacity: 0.45; cursor: not-allowed; }
+.tu-texto__consentimiento-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; width: 100%; }
+.tu-texto__nombre-ficha { flex: 1 1 14rem; min-width: 0; min-height: 2.75rem; padding: 0.6rem 1rem; }
+.tu-texto__todavia-no {
+  border: 0;
+  background: none;
+  padding: 0.35rem 0.25rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: rgba(226, 232, 240, 0.75);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(226, 232, 240, 0.35);
+  cursor: pointer;
+}
+.tu-texto__todavia-no:hover,
+.tu-texto__todavia-no:focus-visible { color: #fff; }
+.tu-texto__consentimiento[data-consentimiento-del-blog] { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0.6rem; }
+.tu-texto-archivo__miniatura {
+  width: 8.5rem;
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+.tu-texto-archivo__pagina {
+  display: flex;
+  width: 8rem;
+  max-width: 100%;
+  aspect-ratio: 1 / 1.414;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f7f3ec;
+  padding: 0.75rem 0.7rem;
+  color: #2a2230;
+  font-family: Georgia, "Times New Roman", serif;
+  text-align: left;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+.tu-texto-archivo__pagina-titulo { font-size: 0.62rem; font-weight: 700; line-height: 1.25; }
+.tu-texto-archivo__pagina-texto { font-size: 0.48rem; line-height: 1.45; white-space: pre-line; }
+.tu-texto-archivo__nota { max-width: 30ch; margin: 0; font-size: 0.8rem; line-height: 1.5; color: rgba(203, 213, 225, 0.8); text-align: center; }
+.tu-texto-archivo__accion { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; }
+.tu-texto-archivo__accion:disabled { opacity: 0.5; cursor: wait; }
 /* «Requiere sesión»: el hint de «Armar mi texto» sin sesión, montado en el
    borde de arriba del botón para no agregar alto. */
 .armar-mi-texto__requiere {

@@ -78,13 +78,14 @@ export async function anotarGestoDeTuTexto(userId, gesto, { conIA = false, versi
 // nombre que ella dejó. Esto sí entra al corpus: lo compartió (D-76, punto 1).
 export async function proponerParaElBlog({ nombre, correo, titulo, texto, meta = {} }) {
   try {
+    // La tabla guarda lo demás en `extra_metadata`: no tiene `link` ni `meta`,
+    // y con ellas el envío fallaba siempre (2 dic 2026: «No se pudo mandar»).
     const { error } = await supabase.from('blog_contributions').insert({
       name: nombre,
       email: correo,
       proposal: titulo ? `${titulo}\n\n${texto}` : texto,
       topic: 'texto_armado',
-      link: null,
-      meta: { route: 'tu-texto', ...meta },
+      extra_metadata: { route: 'tu-texto', ...meta },
     });
     return !error;
   } catch {
