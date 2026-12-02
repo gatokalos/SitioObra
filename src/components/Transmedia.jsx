@@ -2641,7 +2641,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // si ya pasó al acto final sin escribir, se baja a La Réplica.
   const [umbralDestino, setUmbralDestino] = useState(null);
   const umbralCaminosRef = useRef(null);
-  umbralCaminosRef.current = { laTarjetaTieneDorso, saltarALaTarjeta, elRegresoYaVolvio, handleFormatClick, irALaMemoriaDesdeLaTarjeta };
+  umbralCaminosRef.current = { laTarjetaTieneDorso, saltarALaTarjeta, elRegresoYaVolvio, handleFormatClick, irALaMemoriaDesdeLaTarjeta, enElTelefono: isVitrinaCarouselViewport };
   useEffect(() => {
     const tomar = () => {
       const destino = tomarElMomento();
@@ -2668,6 +2668,17 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       const { formatId, momento, destino } = umbralDestino;
       const caminos = umbralCaminosRef.current;
       setUmbralDestino(null);
+      // En el teléfono, sin saltos desde la portada (Carlos, 2 dic 2026:
+      // «quitar por lo menos en el teléfono estos saltos cuánticos desde el
+      // hero»; la app instalada tronaba en este salto). El gato solo enciende
+      // la escena: la tarjeta en curso espera al frente del carril, sin mover
+      // la página, y la recomendada gira sola al llegar a la vista, como
+      // siempre. El regreso sí abre su cuaderno (arriba): no recorre la página.
+      if (caminos.enElTelefono) {
+        const lugar = formats.findIndex((f) => f.id === formatId);
+        if (lugar >= 0) setMobileShowcaseIndex(lugar);
+        return;
+      }
       if (destino === 'acto-final') {
         document.getElementById('provoca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
