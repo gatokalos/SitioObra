@@ -1248,15 +1248,15 @@ export const ProvocaSection = () => {
   }, [estadoAlVerLaReplica, vocesEsperan, focoDelPozo, user?.id]);
   const vocesTrasSuReplicaRegistradas = useRef(false);
   useEffect(() => {
-    // Las voces se ven de verdad cuando no las tapa el login en línea: al
-    // dejar la réplica con sesión, o tras «Ahora no» o tras entrar.
-    if (!acabaDePublicar || loginEnLinea || vocesTrasSuReplicaRegistradas.current) return;
+    // Las voces se ven justo después de la réplica; el login en línea va
+    // debajo de ellas, no encima (1 dic 2026, noche).
+    if (!acabaDePublicar || vocesTrasSuReplicaRegistradas.current) return;
     vocesTrasSuReplicaRegistradas.current = true;
     registrarReplicaVista(
       { momento: 'voces_tras_su_replica', voces_visibles: true, ...estadoAlVerLaReplica() },
       user?.id ?? null,
     );
-  }, [acabaDePublicar, loginEnLinea, estadoAlVerLaReplica, user?.id]);
+  }, [acabaDePublicar, estadoAlVerLaReplica, user?.id]);
   const vocesEnElRecuadro = vozEnElRecuadro ? [vozEnElRecuadro] : visibleTestimonials;
   const llevarAlRecuadro = useCallback((replica) => {
     stopSilvestreResponse();
@@ -1637,32 +1637,8 @@ export const ProvocaSection = () => {
               data-voice-state={isSilvestrePlaying ? 'speaking' : isSilvestreThinking ? 'thinking' : 'idle'}
               data-foco-del-pozo={focoDelPozo ? (replicaEnElRecuadro ? 'con-su-replica' : 'esperando') : undefined}
               data-voces-esperan={vocesEsperan ? '' : undefined}
-              data-login-en-linea={loginEnLinea ? '' : undefined}
             >
               <div className="provoca-stage-response__spacer flex items-center justify-between gap-3" />
-              {/* La sesión se pide después de la réplica, en línea y sin ventana
-                  encima (Carlos, 1 dic 2026, noche: «después, con "Al entrar, tu
-                  texto…"»; «prefiero una versión de login inline», con sus
-                  ejemplos). Textos tomados de sus ejemplos. */}
-              {loginEnLinea ? (
-                <LoginOverlay
-                  inline
-                  ceja="Iniciar sesión"
-                  titulo={<>Puedes empezar<br />por el final</>}
-                  frase="Al entrar, tu réplica se guarda en tu cuenta y puedes retomarla desde cualquier dispositivo."
-                  boton="Cruzar al otro lado"
-                />
-              ) : null}
-              {loginEnLinea ? (
-                <button
-                  type="button"
-                  className="login-en-linea__ahora-no"
-                  onClick={() => setLoginEnLineaCerrado(true)}
-                  data-login-ahora-no
-                >
-                  Ahora no
-                </button>
-              ) : null}
               {vocesEsperan ? (
                 <p className="provoca-stage-response__esperan">
                   Las voces de quienes ya pasaron por la obra aparecen cuando dejas la tuya.
@@ -1820,6 +1796,39 @@ export const ProvocaSection = () => {
                     cuenta: «no se le va a otorgar escribir más réplicas… se le va
                     a invitar a ser parte de las escenas». Sin sesión aparece al
                     cerrar el login en línea con «Ahora no». */}
+                {/* La sesión se pide después de la réplica, en línea y sin
+                    ventana encima (Carlos, 1 dic 2026, noche: «después, con "Al
+                    entrar, tu texto…"»; «prefiero una versión de login inline»,
+                    con sus ejemplos). Va debajo de las voces, no en su lugar:
+                    «Acabo de hacer una réplica en local y no me apareció las
+                    voces del público. Me llevó directo a hacer login!!»; las
+                    voces se muestran después de la réplica. */}
+                {loginEnLinea ? (
+                  <motion.div
+                    key="login-en-linea"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: 0.6, delay: acabaDePublicar ? 0.8 : 0 }}
+                    className="pt-5"
+                  >
+                    <LoginOverlay
+                      inline
+                      ceja="Iniciar sesión"
+                      titulo={<>Puedes empezar<br />por el final</>}
+                      frase="Al entrar, tu réplica se guarda en tu cuenta y puedes retomarla desde cualquier dispositivo."
+                      boton="Cruzar al otro lado"
+                    />
+                    <button
+                      type="button"
+                      className="login-en-linea__ahora-no"
+                      onClick={() => setLoginEnLineaCerrado(true)}
+                      data-login-ahora-no
+                    >
+                      Ahora no
+                    </button>
+                  </motion.div>
+                ) : null}
                 {invitacionALasEscenas ? (
                   <motion.div
                     key="invitacion-a-las-escenas"
