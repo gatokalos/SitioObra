@@ -28,6 +28,7 @@ import { FUERA_DE_LA_LISTA, PREGUNTA_FUERA_DE_LA_LISTA, palabraEnPrimeraPersona 
 import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
 import { registrarReplicaVista } from '@/lib/registroSitio';
 import LoginOverlay from '@/components/ContributionModal/LoginOverlay';
+import { setBienvenidaReturnPath } from '@/lib/bienvenida';
 import {
   useMisReplicas,
   anotarMiReplica,
@@ -1200,6 +1201,21 @@ export const ProvocaSection = () => {
   // 1 dic 2026, noche: «sí, agrega el "Ahora no"»). En otra visita vuelve.
   const [loginEnLineaCerrado, setLoginEnLineaCerrado] = useState(false);
   const loginEnLinea = !user && (acabaDePublicar || actoFinalTransformado) && !loginEnLineaCerrado;
+  // La invitación a las escenas: después de la réplica, sin ninguna escena
+  // cumplida y sin el login en línea encima (Carlos, 1 dic 2026, noche).
+  const invitacionALasEscenas = (acabaDePublicar || actoFinalTransformado) && !conEscenas && !loginEnLinea;
+  // «sé parte de las escenas»: quien no ha hecho el Primer acto entra a él por
+  // la misma puerta que «¿Comenzamos?» (fundido y camino de regreso); quien ya
+  // lo hizo vuelve a las formas del Segundo acto.
+  const irALasEscenas = useCallback(() => {
+    if (safeGetItem('gatoencerrado:bienvenida-completed') === '1') {
+      navigate({ hash: '#transmedia' });
+      return;
+    }
+    if (typeof document !== 'undefined') document.documentElement.dataset.bienvenidaFade = 'true';
+    setBienvenidaReturnPath(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+    window.setTimeout(() => navigate('/primeracto', { replace: true }), 450);
+  }, [navigate]);
   // Quién ve La Réplica antes de escribir (Carlos, 1 dic 2026, noche). Una vez
   // por visita, cuando la sección entra a la vista, con el estado de la
   // persona; y otra cuando, tras su réplica, las voces de los demás se ven.
@@ -1494,7 +1510,7 @@ export const ProvocaSection = () => {
                         disabled={formularioApagado}
                         className="form-surface w-full px-4 py-3 resize-none"
                         /* Texto de Claude, por revisar. */
-                        placeholder={formularioApagado ? 'Lo siguiente llega con otra forma.' : candadoDeSesion ? 'Contéstale lo que te provoca. Para dejarla, inicia sesión.' : 'Contéstale lo que te provoca…'}
+                        placeholder={formularioApagado ? (conEscenas ? 'Lo siguiente llega con otra forma.' : 'Para escribir más, entra a las escenas.') : candadoDeSesion ? 'Contéstale lo que te provoca. Para dejarla, inicia sesión.' : 'Contéstale lo que te provoca…'}
                       />
                       {candadoDeSesion ? (
                         <button
@@ -1797,9 +1813,36 @@ export const ProvocaSection = () => {
                   compite con la réplica de la voz; espera debajo. Copy provisional:
                   el definitivo lo escribe Carlos. */}
               <AnimatePresence>
+                {/* La invitación a las escenas (Carlos, 1 dic 2026, noche: «A,
+                    pero sin botón, que la frase "sé parte de las escenas"
+                    funcione como link. También así para los Con cuenta»). Para
+                    quien deja su réplica sin ninguna escena cumplida, con o sin
+                    cuenta: «no se le va a otorgar escribir más réplicas… se le va
+                    a invitar a ser parte de las escenas». Sin sesión aparece al
+                    cerrar el login en línea con «Ahora no». */}
+                {invitacionALasEscenas ? (
+                  <motion.div
+                    key="invitacion-a-las-escenas"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: 0.6, delay: acabaDePublicar ? 0.6 : 0 }}
+                    className="mt-4 w-full border-t border-emerald-200/15 pt-5"
+                    data-invitacion-a-las-escenas
+                  >
+                    <p className="text-[15px] leading-relaxed text-slate-100">
+                      Tu réplica ya está en la obra. Para escribir más,{' '}
+                      <button type="button" className="invitacion-a-las-escenas__enlace" onClick={irALasEscenas}>
+                        sé parte de las escenas
+                      </button>
+                      .
+                    </p>
+                  </motion.div>
+                ) : null}
                 {/* Sin sesión, después de la réplica, en lugar de esto va el
-                    login en línea de la columna de la derecha (1 dic 2026). */}
-                {(acabaDePublicar || actoFinalTransformado) && user ? (
+                    login en línea de la columna de la derecha (1 dic 2026). Y
+                    solo quien ya cumplió una escena llega a «Armar mi texto». */}
+                {(acabaDePublicar || actoFinalTransformado) && user && conEscenas ? (
                   <motion.div
                     key="devolucion"
                     initial="oculto"

@@ -515,6 +515,23 @@ body {
 .provoca-stage-response[data-login-en-linea] > :not(.provoca-stage-response__spacer):not([data-login-en-linea-card]):not([data-login-ahora-no]) {
   display: none;
 }
+/* La invitación a las escenas: «sé parte de las escenas» es el enlace, sin
+   botón (Carlos, 1 dic 2026, noche). */
+.invitacion-a-las-escenas__enlace {
+  display: inline;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: rgba(216, 180, 254, 0.95);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(216, 180, 254, 0.45);
+  cursor: pointer;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+.invitacion-a-las-escenas__enlace:hover,
+.invitacion-a-las-escenas__enlace:focus-visible { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.7); }
 /* «Ahora no», discreto, debajo de la tarjeta (Carlos, 1 dic 2026, noche). */
 .login-en-linea__ahora-no {
   display: block;
