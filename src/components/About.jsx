@@ -22,7 +22,6 @@ import {
   TRAILER_FALLBACK_URL_SQUARE,
 } from '@/services/trailerService';
 import { useSilvestreVoice } from '@/hooks/useSilvestreVoice';
-import { irALaAlianza } from '@/lib/revelarAlianza';
 import { FUERA_DE_LA_LISTA, PREGUNTA_FUERA_DE_LA_LISTA, palabraEnPrimeraPersona } from '@/lib/provocaDraft';
 import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
 import { registrarReplicaVista } from '@/lib/registroSitio';
@@ -306,7 +305,6 @@ export const ProvocaSection = () => {
   // otra» pasa a las voces de los demás.
   const [miraOtrasVoces, setMiraOtrasVoces] = useState(false);
   const [ladoDelTexto, setLadoDelTexto] = useState(false);
-  const [volvioDelTexto, setVolvioDelTexto] = useState(false);
   const [fichaVuelve, setFichaVuelve] = useState(false);
   const [altoDeLaFicha, setAltoDeLaFicha] = useState(null);
   const fichaRef = useRef(null);
@@ -1278,10 +1276,9 @@ export const ProvocaSection = () => {
   const volverDeTuTexto = useCallback(() => {
     setLadoDelTexto(false);
     setFichaVuelve(true);
-    // Al volver aparece «Sostener con mi huella» (Carlos, 19 nov 2026). Sin
-    // sesión sigue «Armar mi texto», que es por donde se entra.
-    if (user) setVolvioDelTexto(true);
-  }, [user]);
+    // Al volver sigue «Armar mi texto»; «Sostener con mi huella» se quitó de
+    // aquí (Carlos, 1 dic 2026, noche): la causa se encuentra en la Salida.
+  }, []);
   // «Armar mi texto» sin sesión hace el mismo flip (Carlos, 1 dic 2026, noche:
   // «Se hace el flip y lo que se va a mostrar es esta versión repartida»): del
   // otro lado, «Tu texto» restringido y, a la derecha, la tarjeta para entrar.
@@ -1883,85 +1880,38 @@ export const ProvocaSection = () => {
                       visible: { transition: { delayChildren: acabaDePublicar ? 1 : 0, staggerChildren: 0.35 } },
                     }}
                     className="mt-4 w-full space-y-4 border-t border-emerald-200/15 pt-5"
-                    data-devolucion={volvioDelTexto ? 'sostener' : 'armar'}
+                    data-devolucion="armar"
                   >
                     {/* Después de la primera réplica (Carlos, 19 nov 2026):
-                        «Armar mi texto», que da vuelta a la ficha; y al volver
-                        del texto, «Sostener con mi huella», como antes. Sobre
-                        «Armar mi texto» ya no va frase: lo dice el otro lado
-                        (Carlos, 1 dic 2026, noche: «quita el copy que está por
-                        fuera porque ya lo tenemos dentro»). Texto de sostener,
-                        de Claude, por revisar. */}
-                    {volvioDelTexto ? (
-                      <motion.p
-                        variants={{ oculto: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
-                        className="text-[15px] leading-relaxed text-slate-100"
-                      >
-                        {(acabaDePublicar === 'recorrido' || (!acabaDePublicar && misReplicas.some((r) => r.portal)))
-                          ? 'Entraste con una intuición, volviste días después y ahora la dejas dicha. Para que ese camino llegue a quien acompaña a jóvenes, hace falta sostener a quien lo lee.'
-                          : 'Ya dejaste tu palabra. Para que llegue a quien acompaña a jóvenes, hace falta sostener a quien la lee.'}
-                      </motion.p>
-                    ) : null}
+                        «Armar mi texto», que da vuelta a la ficha. Sobre él ya
+                        no va frase: lo dice el otro lado (1 dic 2026: «quita el
+                        copy que está por fuera porque ya lo tenemos dentro»).
+                        Al volver del texto ya no aparece «Sostener con mi
+                        huella»: vuelve «Armar mi texto» (Carlos, 1 dic 2026,
+                        noche: «vamos a quitar esto de conocer la causa y regresar
+                        en su lugar el botón que ya había de abrir el texto. Voy
+                        a confiar en que el usuario simplemente haga scroll y vea
+                        abajo la salida»). */}
                     <motion.div
                       variants={{ oculto: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
                     >
-                      {!volvioDelTexto ? (
-                        <button
-                          type="button"
-                          onClick={armarMiTexto}
-                          className="ultima-pregunta__salida relative"
-                          data-armar-mi-texto
-                        >
-                          Armar mi texto
-                          {/* El hint del botón largo, sin sesión y solo hasta
-                              la primera vez que se toca (Carlos, 1 dic 2026,
-                              noche: «El hint dice requiere sesión»). */}
-                          {!user && !requiereSesionVisto ? (
-                            <span className="armar-mi-texto__requiere" data-requiere-sesion>
-                              Requiere sesión
-                            </span>
-                          ) : null}
-                        </button>
-                      ) : (
-                        <Button
-                          type="button"
-                          onClick={irAImpulsa}
-                          className="w-full rounded-full border border-emerald-300/40 bg-emerald-400/15 text-emerald-50 hover:bg-emerald-400/25"
-                        >
-                          <HeartHandshake size={16} className="mr-2" />
-                          Sostener con mi huella
-                        </Button>
-                      )}
-                    </motion.div>
-                    {/* «Ver tus réplicas ↑» se quitó (Carlos aceptó la propuesta, 19
-                        nov 2026): sus réplicas viven en «Armar mi texto». */}
-                    {!user || !volvioDelTexto ? null : (
-                      /* Al volver del texto, «Sostener» toma el lugar de «Armar
-                         mi texto»; el texto sigue a un toque (Carlos, 19 nov
-                         2026: «al cerrar el texto ya no vuelvo a abrirlo»).
-                         «Volver a mi texto»: texto de Claude, por revisar. */
-                      <motion.div
-                        variants={{ oculto: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.6 } } }}
-                        className="flex flex-wrap items-center gap-x-5 gap-y-2"
+                      <button
+                        type="button"
+                        onClick={armarMiTexto}
+                        className="ultima-pregunta__salida relative"
+                        data-armar-mi-texto
                       >
-                        <button
-                          type="button"
-                          onClick={abrirTuTexto}
-                          className="inline-flex items-center gap-1 text-[13px] text-slate-300 transition hover:text-white"
-                          data-volver-a-tu-texto
-                        >
-                          Volver a mi texto
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => irALaAlianza('apoya')}
-                          className="inline-flex items-center gap-1 text-[13px] text-slate-400 transition hover:text-white"
-                        >
-                          Ver cómo funciona todo esto
-                          <ArrowUpRight size={13} />
-                        </button>
-                      </motion.div>
-                    )}
+                        Armar mi texto
+                        {/* El hint del botón largo, sin sesión y solo hasta la
+                            primera vez que se toca (Carlos, 1 dic 2026, noche:
+                            «El hint dice requiere sesión»). */}
+                        {!user && !requiereSesionVisto ? (
+                          <span className="armar-mi-texto__requiere" data-requiere-sesion>
+                            Requiere sesión
+                          </span>
+                        ) : null}
+                      </button>
+                    </motion.div>
                   </motion.div>
                 ) : null}
               </AnimatePresence>
