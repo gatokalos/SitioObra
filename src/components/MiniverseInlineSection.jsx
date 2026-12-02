@@ -275,7 +275,7 @@ const MiniverseInlineSection = () => {
               </h3>
               <p className="text-slate-100/80 leading-relaxed mb-8 max-w-xl mx-auto font-light">
                 Antes de irte, echa un vistazo a lo que hace posible esta obra: <br></br>
-                cómo se expande, qué hay para habitar <br></br>y de qué forma tu presencia lo impulsa.
+                cómo se expande, qué hay para habitar <br></br>y de qué forma tu presencia la impulsa.
               </p>
               <Button
                 onClick={handleOpen}
