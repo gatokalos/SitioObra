@@ -2180,14 +2180,10 @@ const Header = ({
       {showLoginOverlay ? (
         <LoginOverlay
           onClose={handleCloseOverlay}
-          {...(loginDesdeElPrograma
-            ? {
-                ceja: 'Iniciar sesión',
-                titulo: <>Tu obra,<br />en tu cuenta</>,
-                frase: 'Al entrar, armas con tus réplicas un texto tuyo, con o sin la IA de #GatoEncerrado, y lo retomas desde cualquier dispositivo.',
-                boton: 'Cruzar al otro lado',
-              }
-            : {})}
+          /* Desde el programa de mano, la ventana original («Para continuar,
+             hay que cruzar»), con Google y Apple lado a lado: la invitación
+             de «Tu texto» ahí quedaba fuera de contexto (Carlos, 2 dic 2026). */
+          compacto={loginDesdeElPrograma}
         />
       ) : null}
     </>

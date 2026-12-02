@@ -467,7 +467,7 @@ const LoginOverlay = ({ onClose, arte = null, ceja = null, titulo = null, frase 
     >
       <motion.button
         type="button"
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/80 sm:backdrop-blur-sm"
         onClick={onClose}
         aria-label="Cerrar overlay de autenticación"
         variants={overlayBackdropVariants}

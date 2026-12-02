@@ -235,7 +235,10 @@ const HeroInactiveSignal = ({
       role="img"
       aria-label={frase}
       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, filter: 'blur(4px)' }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+      // Al terminar de entrar suelta el filtro: blur(0px) seguía siendo un
+      // filtro sobre toda la animación de la cinta (pesa en el teléfono, 2 dic
+      // 2026). La salida vuelve a partir de blur(0px).
+      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
       exit={
         prefersReducedMotion
           ? { opacity: 0 }
@@ -243,7 +246,7 @@ const HeroInactiveSignal = ({
               opacity: 0,
               y: '17vh',
               scale: 0.12,
-              filter: 'blur(8px)',
+              filter: ['blur(0px)', 'blur(8px)'],
             }
       }
       transition={

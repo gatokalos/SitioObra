@@ -22,7 +22,7 @@ export const getPwaInstallFlow = () => {
       return {
         id: 'ios-safari',
         steps: [
-          { symbol: 'share', text: 'Toca Compartir en Safari; si está oculto, abre ⋯.' },
+          { symbol: 'share', text: 'Toca Compartir en Safari; si está oculto, abre ≡ o ⋯.' },
           ...IOS_ENDING,
         ],
       };
