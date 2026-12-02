@@ -25,10 +25,12 @@ import {
 import { useSilvestreVoice } from '@/hooks/useSilvestreVoice';
 import { irALaAlianza } from '@/lib/revelarAlianza';
 import { FUERA_DE_LA_LISTA, PREGUNTA_FUERA_DE_LA_LISTA, palabraEnPrimeraPersona } from '@/lib/provocaDraft';
-import { CATALOG } from '@/lib/bitacoraShared';
+import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
+import { registrarReplicaVista } from '@/lib/registroSitio';
 import {
   useMisReplicas,
   anotarMiReplica,
+  leerMisReplicas,
   siguienteBorradorPendiente,
 } from '@/lib/misReplicas';
 import TuTexto from '@/components/acto-final/TuTexto';
@@ -229,7 +231,10 @@ export const ProvocaSection = () => {
   const [isObraInfoOpen, setIsObraInfoOpen] = useState(false);
   // En escritorio nace abierto, salvo con escenas cumplidas: entonces primero
   // se ven ellas y «Ahora te toca…» (Carlos, 30 nov 2026, noche).
-  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(() => !telonEnCurso() && isProvocaDesktopViewport() && !hayEscenasCumplidas());
+  // En escritorio la ficha ya no empieza abierta: primero se ve el botón «Puedes
+  // empezar por el final», como en teléfono (Carlos, 1 dic 2026, noche). Solo
+  // quien ya dejó una réplica la encuentra abierta, con su devolución.
+  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(() => !telonEnCurso() && isProvocaDesktopViewport() && !hayEscenasCumplidas() && leerMisReplicas().length > 0);
   // La transformación del contenedor de las escenas en el bloque de la
   // réplica (Carlos, 1 dic 2026: «se desvanecen las escenas, y el bloque
   // pareciera que se transforma en este otro bloque. Y se revelan los
@@ -390,8 +395,12 @@ export const ProvocaSection = () => {
     const media = window.matchMedia('(min-width: 1024px)');
     const openDesktopComposer = () => {
       // Con escenas cumplidas, primero se ven ellas y «Ahora te toca…», también
-      // en escritorio (Carlos, 30 nov 2026, noche).
-      if (media.matches && !hayEscenasCumplidas() && !telonEnCurso()) setIsVoiceInputOpen(true);
+      // en escritorio (Carlos, 30 nov 2026, noche). Y quien todavía no deja
+      // ninguna réplica ve primero el botón «Puedes empezar por el final», en
+      // escritorio igual que en teléfono (Carlos, 1 dic 2026, noche: «En ambos
+      // casos, el botón que abre la ficha sin voces»). Solo quien ya dejó la
+      // suya encuentra el campo abierto, con su devolución, como antes.
+      if (media.matches && actoFinalTransformado && !hayEscenasCumplidas() && !telonEnCurso()) setIsVoiceInputOpen(true);
     };
     openDesktopComposer();
     if (media.addEventListener) {
@@ -400,7 +409,7 @@ export const ProvocaSection = () => {
     }
     media.addListener(openDesktopComposer);
     return () => media.removeListener(openDesktopComposer);
-  }, []);
+  }, [actoFinalTransformado]);
   // La pregunta solo se detiene cuando llega un borrador con su palabra. Del
   // 19 nov al mediodía se detenía también en la palabra de la última réplica;
   // Carlos: «Me sacó de onda que la pregunta ya no se rotara». Ahora lo que
@@ -1174,6 +1183,52 @@ export const ProvocaSection = () => {
   // seleccione el signo de comillas… no diga tu réplica y tampoco diga de dónde
   // viene. Simplemente "Réplicas de la comunidad"»).
   const enComunidad = actoFinalTransformado && !vozEnElRecuadro;
+  // Las voces de los demás esperan a que la persona deje la suya (Carlos, 1 dic
+  // 2026, noche: «preséntalo sin las voces de los demás. Que se muestren
+  // después de que el usuario registra su réplica… así evito lo de la
+  // contaminación, tanto la visual como la del usuario que va a empezar apenas
+  // el recorrido por sus formas»). Al llegar del pozo ya pasaba (focoDelPozo),
+  // y ahí el recuadro sigue vacío, como se aprobó el 30 nov.
+  const vocesEsperan = !focoDelPozo && !replicaEnElRecuadro && !actoFinalTransformado && !acabaDePublicar;
+  // Quién ve La Réplica antes de escribir (Carlos, 1 dic 2026, noche). Una vez
+  // por visita, cuando la sección entra a la vista, con el estado de la
+  // persona; y otra cuando, tras su réplica, las voces de los demás se ven.
+  const estadoAlVerLaReplica = useCallback(() => ({
+    primer_acto: safeGetItem('gatoencerrado:bienvenida-completed') === '1',
+    formas_en_curso: CATALOG
+      .filter((f) => { const p = readResonanceProgress(f.key); return p.l1Done && !p.bitacoraDone; })
+      .map((f) => f.key),
+    escenas_cumplidas: leerEscenasCumplidas(),
+    con_cuenta: Boolean(user),
+    llego_del_pozo: Boolean(llegoDelPozo),
+    replicas_previas: misReplicas.length,
+  }), [user, llegoDelPozo, misReplicas.length]);
+  const replicaVistaRegistrada = useRef(false);
+  useEffect(() => {
+    if (replicaVistaRegistrada.current || typeof IntersectionObserver === 'undefined') return undefined;
+    const nodo = escenarioRef.current ?? document.getElementById('provoca');
+    if (!nodo) return undefined;
+    const observador = new IntersectionObserver((entradas) => {
+      if (replicaVistaRegistrada.current || !entradas.some((e) => e.isIntersecting)) return;
+      replicaVistaRegistrada.current = true;
+      observador.disconnect();
+      registrarReplicaVista(
+        { momento: 'al_verla', voces_visibles: !vocesEsperan && !focoDelPozo, ...estadoAlVerLaReplica() },
+        user?.id ?? null,
+      );
+    }, { threshold: 0.35 });
+    observador.observe(nodo);
+    return () => observador.disconnect();
+  }, [estadoAlVerLaReplica, vocesEsperan, focoDelPozo, user?.id]);
+  const vocesTrasSuReplicaRegistradas = useRef(false);
+  useEffect(() => {
+    if (!acabaDePublicar || vocesTrasSuReplicaRegistradas.current) return;
+    vocesTrasSuReplicaRegistradas.current = true;
+    registrarReplicaVista(
+      { momento: 'voces_tras_su_replica', voces_visibles: true, ...estadoAlVerLaReplica() },
+      user?.id ?? null,
+    );
+  }, [acabaDePublicar, estadoAlVerLaReplica, user?.id]);
   const vocesEnElRecuadro = vozEnElRecuadro ? [vozEnElRecuadro] : visibleTestimonials;
   const llevarAlRecuadro = useCallback((replica) => {
     stopSilvestreResponse();
@@ -1279,7 +1334,7 @@ export const ProvocaSection = () => {
 
   return (
     <>
-      <section id="provoca" className={`provoca-continuum${isVoiceInputOpen ? '' : ' provoca-continuum--collapsed'}${conEscenas && !isVoiceInputOpen ? ' provoca-continuum--escenas' : ''} relative pt-20 pb-24 md:pt-24 lg:pt-28`}>
+      <section id="provoca" className={`provoca-continuum${isVoiceInputOpen ? '' : ' provoca-continuum--collapsed'}${conEscenas && !isVoiceInputOpen ? ' provoca-continuum--escenas' : ''}${!conEscenas && !isVoiceInputOpen ? ' provoca-continuum--empezar' : ''} relative pt-20 pb-24 md:pt-24 lg:pt-28`}>
         <div className="container mx-auto px-6">
           <motion.div
           ref={escenarioRef}
@@ -1287,11 +1342,11 @@ export const ProvocaSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' }}
           viewport={{ once: true }}
-          className="relative py-8 md:py-12"
+          className="provoca-escenario relative py-8 md:py-12"
         >
           <CabeceraDeLaReplica />
 
-          <div className={`provoca-stage-entry${isVoiceInputOpen ? ' provoca-stage-entry--open' : ''}${conEscenas && !isVoiceInputOpen ? ' provoca-stage-entry--escenas' : ''}`}>
+          <div className={`provoca-stage-entry${isVoiceInputOpen ? ' provoca-stage-entry--open' : ''}${conEscenas && !isVoiceInputOpen ? ' provoca-stage-entry--escenas' : ''}${!conEscenas && !isVoiceInputOpen ? ' provoca-stage-entry--empezar' : ''}`}>
             {/* El adorno de las comillas se va con el botón cuando aparece la
                 réplica (Carlos, 26 nov 2026). Con escenas cumplidas, ellas
                 toman su lugar (30 nov 2026, noche). */}
@@ -1316,6 +1371,10 @@ export const ProvocaSection = () => {
                 <span className="miniverse-inline-threshold__mark"><Quote size={28} strokeWidth={1.5} /></span>
               </div>
             ) : null}
+            {/* Quien todavía no deja ninguna réplica puede empezar por el final:
+                el botón lo dice y abre la ficha sin voces (Carlos, 1 dic 2026,
+                noche). Quien ya dejó la suya, sin escenas cumplidas, sigue
+                viendo «Ahora te toca…». */}
             {!isVoiceInputOpen && !conEscenas && <Button
               type="button"
               variant="outline"
@@ -1324,8 +1383,9 @@ export const ProvocaSection = () => {
               aria-controls="provoca-replica-card"
               aria-expanded={isVoiceInputOpen}
               className="ge-chip-action ge-mobile-cta-width provoca-share-cta ge-chip-action--primary ge-chip-action--bisagra"
+              data-empezar-por-el-final={actoFinalTransformado ? undefined : ''}
             >
-              Ahora te toca…
+              {actoFinalTransformado ? 'Ahora te toca…' : 'Puedes empezar por el final'}
             </Button>}
           </div>
           {fantasma?.hasta ? (
@@ -1548,8 +1608,14 @@ export const ProvocaSection = () => {
               className="provoca-stage-response min-w-0 space-y-4"
               data-voice-state={isSilvestrePlaying ? 'speaking' : isSilvestreThinking ? 'thinking' : 'idle'}
               data-foco-del-pozo={focoDelPozo ? (replicaEnElRecuadro ? 'con-su-replica' : 'esperando') : undefined}
+              data-voces-esperan={vocesEsperan ? '' : undefined}
             >
               <div className="provoca-stage-response__spacer flex items-center justify-between gap-3" />
+              {vocesEsperan ? (
+                <p className="provoca-stage-response__esperan">
+                  Las voces de quienes ya pasaron por la obra aparecen cuando dejas la tuya.
+                </p>
+              ) : null}
               {vocesEnElRecuadro.map((item, index) => (
                 <div
                   key={`${item.id}-${index}-${item.displayVariant}`}

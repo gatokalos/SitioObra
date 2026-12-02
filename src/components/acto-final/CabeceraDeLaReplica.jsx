@@ -6,8 +6,11 @@ import React from 'react';
 export default function CabeceraDeLaReplica({ className = '' }) {
   return (
     <header className={`provoca-stage-intro${className ? ` ${className}` : ''}`}>
+      {/* Texto de Carlos (1 dic 2026, noche), igual en escritorio y teléfono.
+          «Ahora te toca» sale de la cabecera: en el botón que abre la ficha
+          dice «Puedes empezar por el final» (About.jsx). */}
       <p className="provoca-stage-eyebrow">
-        ACTO FINAL
+        Tercer acto
       </p>
       <h2
         className="provoca-act-title provoca-act-title--section"
@@ -18,9 +21,11 @@ export default function CabeceraDeLaReplica({ className = '' }) {
             con el mismo contorno que las demás letras (12 nov 2026). */}
         <span aria-hidden="true">LA RÉPLICA</span>
       </h2>
+      {/* Una oración por renglón (Carlos, 1 dic 2026, noche): así «nombrar.»
+          no se queda sola en el segundo renglón. */}
       <p className="provoca-stage-description">
-        Lo que traes también forma parte. Una emoción, una pregunta, algo que todavía no sabes nombrar.
-        <span className="hidden lg:inline"><br /><em>Ahora te toca</em>.</span>
+        Lo que traes también forma parte de esta obra.<br />
+        Una emoción, una pregunta, algo que todavía no sabes nombrar.
       </p>
     </header>
   );

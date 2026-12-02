@@ -492,6 +492,31 @@ body {
   display: none;
 }
 
+/* La Réplica abierta para todos (Carlos, 1 dic 2026, noche): las voces de los
+   demás esperan a que la persona deje la suya. En su lugar, una sola frase. Se
+   esconden, no se borran. */
+.provoca-stage-response[data-voces-esperan] > :not(.provoca-stage-response__spacer):not(.provoca-stage-response__esperan) {
+  display: none;
+}
+.provoca-stage-response__esperan {
+  margin: 0;
+  max-width: 26rem;
+  padding: 1rem 0.25rem 1.5rem;
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.75;
+  color: rgba(203, 213, 225, 0.8);
+}
+@media (min-width: 768px) {
+  .provoca-stage-response[data-voces-esperan] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 15rem;
+  }
+}
+
 /* Perlado de los títulos de sección. Lo estrenaron el Intermedio («Cambia
    de lugar en la obra») y la Salida el 10 nov 2026; el 12 nov Carlos lo
    extendió a las cuatro tarjetas de transición (Tercera llamada, Hacemos una
@@ -10104,6 +10129,23 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   .provoca-stage-entry.provoca-stage-entry--escenas { display: flex; }
   .provoca-stage-entry.provoca-stage-entry--escenas .provoca-share-cta { width: min(100%, 23rem); }
 }
+/* La entrada sin escenas, también en escritorio: las comillas y «Puedes empezar
+   por el final», que abre la ficha sin voces (Carlos, 1 dic 2026, noche: «En
+   ambos casos, el botón que abre la ficha sin voces»). Como en teléfono, la
+   entrada ocupa una pantalla. */
+@media (min-width: 1024px) {
+  .provoca-continuum--collapsed { min-height: 100vh; min-height: 100dvh; }
+  .provoca-stage-entry.provoca-stage-entry--empezar { display: flex; }
+  .provoca-stage-entry.provoca-stage-entry--empezar .provoca-share-cta { width: min(100%, 23rem); }
+}
+/* La primera vista (Carlos, 1 dic 2026, noche, opción B): la cabecera llega a
+   la misma altura que todos los títulos («los títulos, sin excepción, tienen
+   que estar a la misma altura») y las comillas con «Puedes empezar por el
+   final» se centran en lo que queda de la pantalla. Escritorio y teléfono. */
+.provoca-continuum--empezar { display: flex; flex-direction: column; }
+.provoca-continuum--empezar > .container { flex: 1; display: flex; flex-direction: column; }
+.provoca-continuum--empezar .provoca-escenario { flex: 1; display: flex; flex-direction: column; }
+.provoca-continuum--empezar .provoca-stage-entry--empezar { margin: auto; }
 @media (max-width: 420px) { .pozo-memoria__salidas--dos { grid-template-columns: 1fr; } }
 
 /* ── El bloque de la espera en el vestíbulo (Carlos, 27 nov 2026) ──

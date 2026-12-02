@@ -1047,7 +1047,7 @@ function App() {
               showCuradoriaNav={isCuradoriaVisible}
               showIntermedioNav={canShowPostHeroContent}
               showTransmediaNav={canShowPostHeroContent && segundoActoAbierto}
-              showPerspectivasNav={canShowPostHeroContent && hasEnteredUniverse && canAccessTransmedia}
+              showPerspectivasNav={canShowPostHeroContent}
               showObraDestacadaNav={isObraDestacadaVisible}
               showBeforeLeavingNav={isBeforeLeavingVisible}
               showTerceraLlamadaNav={canShowPostHeroContent}
@@ -1098,20 +1098,20 @@ function App() {
                     {/* Segundo acto / La réplica: una sección propia del recorrido,
                         entre Intermedio y Caída del Telón. No depende de que el archivo
                         de Curaduría esté desplegado. */}
-                    {/* La Réplica, bajo candado hasta que se revela el segundo
-                        acto (Carlos, 23 nov 2026): primero va la pregunta madre
-                        y las formas; si no, las preguntas rotativas se
-                        contestan sin pasar por ellas y el método se salta.
-                        Con cuenta se ve aunque no haya Primer acto: es la
-                        entrada por el final, y dejar réplica pide sesión
-                        (candado del 30 nov 2026). */}
-                    {hasEnteredUniverse && canAccessTransmedia && (
+                    {/* La Réplica, abierta para todos desde el principio
+                        (Carlos, 1 dic 2026, noche: «Ábrelo, y registra quién la
+                        ve antes de escribir»). Revierte el candado del 23 nov:
+                        esconderla no protegía ningún registro, porque quien hizo
+                        el Primer acto la veía antes de su escritura previa y en
+                        los tres días. Lo que protege el método es que las voces
+                        de los demás esperen a que la persona deje la suya y que
+                        quede registrado quién la vio (v9, «La casa y la
+                        función»; D-45, el camino corto). */}
                     <DeferredSection fallback={<SectionFallback id="provoca" minHeight={900} />}>
                       <Suspense fallback={<SectionFallback id="provoca" minHeight={900} />}>
                         <ProvocaSection />
                       </Suspense>
                     </DeferredSection>
-                    )}
 
                     {/* Archivo Escénico / Caída del Telón: siempre visible una vez activada la escena;
                         su CTA revela Obra Destacada + Créditos */}

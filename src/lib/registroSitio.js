@@ -42,6 +42,19 @@ export async function registrarEventoSitio(tipo, { userId = null, metadata = {} 
   }
 }
 
+/**
+ * Quién ve La Réplica antes de escribir (Carlos, 1 dic 2026, noche: «Ábrelo, y
+ * registra quién la ve antes de escribir»). El tercer acto está abierto para
+ * todos; para la lectura importa si alguien lo vio antes de su escritura previa
+ * o de su escritura diferida, y si ya había voces a la vista. Se registra cada
+ * vez que la sección aparece en una visita y cuando las voces de los demás se
+ * hacen visibles tras su réplica. La base solo lo acepta desde la migración
+ * 20261201220000_replica_vista.sql; antes, el intento falla en silencio.
+ */
+export function registrarReplicaVista(metadata = {}, userId = null) {
+  void registrarEventoSitio('replica_vista', { userId, metadata });
+}
+
 /** Una sola vez por navegador para cada clave; se marca hecho solo si la base lo aceptó. */
 function unaVez(clave, registrar) {
   if (safeGetItem(clave) === '1' || enCurso.has(clave)) return;
