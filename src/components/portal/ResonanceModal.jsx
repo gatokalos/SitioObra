@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import CuadernoHolografico from './CuadernoHolografico';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Bell, BookOpen, CalendarDays, Check, ChevronDown, Compass, Download, Eye, FastForward, Flame, Lock, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Bell, BookOpen, CalendarDays, Heart, Check, ChevronDown, Compass, Download, Eye, FastForward, Flame, Lock, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { bajarElTelonHaciaLaReplica } from '@/lib/telonDelPozo';
 import { supabase } from '@/lib/supabaseClient';
 import { ensureAnonId } from '@/lib/identity';
@@ -649,7 +649,8 @@ const TitulosDeLaCaida = ({ portal, gradiente }) => {
       { Icono: Sparkles, titulo: dramaturgia.phase3Title, dijo: frase },
       // La Memoria también cae (Carlos, 29 nov 2026): al fondo quedan solo
       // las dos salidas.
-      { Icono: BookOpen, titulo: 'Memoria', dijo: siCabeEnUnRenglon(r.bitacora_p3_response) },
+      // Memoria lleva corazón (Carlos, 2 dic 2026: «memoria como recordar, volver al corazón»; el librito ya es de La escritura y del camerino).
+      { Icono: Heart, titulo: 'Memoria', dijo: siCabeEnUnRenglon(r.bitacora_p3_response) },
     ];
   });
   return (

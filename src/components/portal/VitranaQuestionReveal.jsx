@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Eye, Flame, Sparkles, BookOpen } from 'lucide-react';
+import { Eye, Flame, Sparkles, Heart } from 'lucide-react';
 import { momentoDeLaForma, patchResonanceRecord, readResonanceRecord, ROTULO_DEL_MOMENTO } from '@/lib/bitacoraShared';
 import { buildL1Acknowledgment, buildL2Acknowledgment } from '@/lib/ecosDelRecorrido';
 import { RESONANCE_DRAMATURGY_BY_PORTAL, RESONANCE_SHARED_DRAMATURGY } from '@/lib/resonanceDramaturgy';
@@ -130,7 +130,8 @@ const VitranaQuestionReveal = ({
     // el que se está leyendo en la leyenda»): en curso va atenuada y no se
     // toca; hecha, como las otras.
     (bitacoraCompleted || momento) && {
-      id: 'libro', Icono: BookOpen, rotulo: bitacoraCompleted ? 'Memoria' : 'Memoria, en curso', retraso: 0.46,
+      // Memoria lleva corazón (Carlos, 2 dic 2026: «memoria como recordar, volver al corazón»; el librito ya es de La escritura y del camerino).
+      id: 'libro', Icono: Heart, rotulo: bitacoraCompleted ? 'Memoria' : 'Memoria, en curso', retraso: 0.46,
       ceja: CEJA_DEL_MOMENTO.memoria,
       frase: bitacoraCompleted ? FRASE_DE_LA_MEMORIA : null,
       enCurso: !bitacoraCompleted,

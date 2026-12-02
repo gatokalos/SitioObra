@@ -2538,6 +2538,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       irALaMemoriaDesdeLaTarjeta(formatId);
       return;
     }
+    // En el teléfono, la escena cumplida abre su cuaderno, no la ficha
+    // (Carlos, 2 dic 2026: «que el usuario sepa que después de completar una
+    // escena hacerle clic va a abrir el cuaderno y no la ficha»).
+    if (isVitrinaCarouselViewport && formaCumplida(formatId)) {
+      irALaMemoriaDesdeLaTarjeta(formatId);
+      return;
+    }
     if (!laTarjetaTieneDorso(formatId)) {
       handleFormatClick(formatId);
       return;

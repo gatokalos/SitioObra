@@ -10403,6 +10403,10 @@ header.fixed {
 .quinta-ficha__pista { justify-content: center; }
 .quinta-ficha--pozo .quinta-ficha__pista,
 .quinta-ficha--cuaderno .quinta-ficha__otra { visibility: hidden; }
+/* La pista se apaga tras el primer toque a otra esfera; su lugar queda (Carlos,
+   2 dic 2026: ese espacio puede servir después para otro enlace). */
+.quinta-ficha__pista { transition: opacity 0.5s ease; }
+.quinta-ficha__pista--aprendida { opacity: 0; }
 @media (max-width: 1023px) {
   .quinta-ficha { --esfera: 129px; }
   /* En teléfono, abajo, donde el cuaderno pone su bandeja, y con su mismo

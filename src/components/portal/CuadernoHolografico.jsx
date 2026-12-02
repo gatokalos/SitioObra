@@ -2,7 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, animate, useMotionValue } from 'framer-motion';
-import { MessageCircle, Sparkles, BookOpen, Download, Bell, Check } from 'lucide-react';
+import { MessageCircle, Sparkles, BookOpen, Download, Bell, Check, Heart } from 'lucide-react';
 import VitranaQuestionReveal from '@/components/portal/VitranaQuestionReveal';
 import LoQueQuedo from '@/components/portal/LoQueQuedo';
 import VideoNarrativeAutoplay from '@/components/VideoNarrativeAutoplay';
@@ -160,7 +160,8 @@ const LineaDeLaForma = ({ portal, enFoco, focoCompleto, enEscena, regresoAbierto
                 : 'h-8 w-8 border border-dashed border-white/15'
             }`}
           >
-            <BookOpen size={enEscena ? 20 : 13} className={enEscena ? 'text-white drop-shadow-sm' : 'text-slate-600'} />
+            {/* Memoria lleva corazón (Carlos, 2 dic 2026: «memoria como recordar, volver al corazón»; el librito ya es de La escritura y del camerino). */}
+            <Heart size={enEscena ? 20 : 13} className={enEscena ? 'text-white drop-shadow-sm' : 'text-slate-600'} />
           </span>
         </span>
         <span className={rotulo(enEscena)}>Memoria</span>
@@ -556,27 +557,32 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
             }}
             data-llega={primera ? '' : undefined}
             data-puede-brincar={alFrente || apagada ? undefined : ''}
-            className={`group overflow-hidden rounded-full bg-black ${primera ? 'vestibulo-esfera-llega ' : ''}${alFrente
+            className={`group rounded-full bg-black ${primera ? 'vestibulo-esfera-llega ' : ''}${alFrente
               ? 'ring-2 ring-white/30 shadow-[0_0_60px_rgba(240,190,110,0.28)]'
               : 'border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.5)] hover:border-white/45'}`}
             aria-label={alFrente ? (forma.form ?? forma.name) : `Abrir ${forma.form ?? forma.name}`}
             title={forma.form ?? forma.name}
           >
-            {icono ? (
-              <img
-                src={icono}
-                alt=""
-                aria-hidden="true"
-                className={`absolute inset-0 h-full w-full scale-[1.04] object-cover transition duration-300 ${alFrente ? '' : 'group-hover:scale-[1.09]'}`}
+            {/* El recorte redondo va en la imagen, no en el botón: el punto de
+                la forma terminada o activa queda sobre el borde, a la vista
+                (Carlos, 2 dic 2026: «se lo comen… queda detrás del recorte»). */}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+              {icono ? (
+                <img
+                  src={icono}
+                  alt=""
+                  aria-hidden="true"
+                  className={`absolute inset-0 h-full w-full scale-[1.04] object-cover transition duration-300 ${alFrente ? '' : 'group-hover:scale-[1.09]'}`}
+                />
+              ) : null}
+              <span
+                className="absolute inset-0 rounded-full shadow-[inset_-10px_-12px_20px_rgba(0,0,0,0.48),inset_7px_7px_13px_rgba(255,255,255,0.12)]"
+                style={{ background: 'radial-gradient(circle at 30% 22%, rgba(255,255,255,0.18), transparent 32%)' }}
               />
-            ) : null}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_-10px_-12px_20px_rgba(0,0,0,0.48),inset_7px_7px_13px_rgba(255,255,255,0.12)]"
-              style={{ background: 'radial-gradient(circle at 30% 22%, rgba(255,255,255,0.18), transparent 32%)' }}
-            />
-            {!alFrente && avance.l2Done && <span className="absolute bottom-[8%] right-[10%] h-2 w-2 rounded-full border border-black/60 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />}
-            {!alFrente && avance.l1Done && !avance.l2Done && <span className="absolute bottom-[8%] right-[10%] h-2 w-2 rounded-full border border-black/60 bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]" />}
+            </span>
+            {/* Sobre el borde, abajo a la derecha (a 45°). */}
+            {!alFrente && avance.l2Done && <span aria-hidden="true" className="pointer-events-none absolute z-[1] h-2.5 w-2.5 rounded-full border border-black/70 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]" style={{ left: 'calc(85.36% - 5px)', top: 'calc(85.36% - 5px)' }} />}
+            {!alFrente && avance.l1Done && !avance.l2Done && <span aria-hidden="true" className="pointer-events-none absolute z-[1] h-2.5 w-2.5 rounded-full border border-black/70 bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]" style={{ left: 'calc(85.36% - 5px)', top: 'calc(85.36% - 5px)' }} />}
           </button>
         );
       })}
@@ -1410,6 +1416,12 @@ const CuadernoHolografico = ({
   }, [alFondoDelPozo, soloElTitulo, portal]);
 
   const handleSelect = (key) => {
+    // El primer toque a otra esfera apaga la pista «Toca otra esfera…»: ya se
+    // aprendió (Carlos, 2 dic 2026). Se recuerda en este navegador.
+    if (key !== portal) {
+      try { window.localStorage.setItem('gatoencerrado:esferas-tocadas', '1'); } catch { /* sin almacenamiento */ }
+      window.dispatchEvent(new Event('gatoencerrado:esferas-tocadas'));
+    }
     setCenterKey(key);
     onPosterChange?.(key);
   };

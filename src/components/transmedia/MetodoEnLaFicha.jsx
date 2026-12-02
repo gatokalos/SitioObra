@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, Flame, Sparkles, BookOpen, ChevronDown } from 'lucide-react';
+import { Eye, Flame, Sparkles, Heart, ChevronDown } from 'lucide-react';
 import {
   LEVEL2_QUESTIONS,
   PORTAL_GRADIENT,
@@ -385,7 +385,8 @@ export const LoQueFalta = ({ metodo, portal }) => {
     { id: 'ojo', Icono: Eye, ceja: 'Antes de entrar', titulo: 'Primera intuición' },
     { id: 'llama', Icono: Flame, ceja: dramaturgia.phase2Eyebrow, titulo: dramaturgia.phase2Title },
     { id: 'chispas', Icono: Sparkles, ceja: RESONANCE_SHARED_DRAMATURGY.phase3Eyebrow, titulo: dramaturgia.phase3Title },
-    { id: 'libro', Icono: BookOpen, ceja: 'Entre bambalinas', titulo: 'Memoria' },
+    // Memoria lleva corazón (Carlos, 2 dic 2026: «memoria como recordar, volver al corazón»; el librito ya es de La escritura y del camerino).
+    { id: 'libro', Icono: Heart, ceja: 'Entre bambalinas', titulo: 'Memoria' },
   ];
   return (
     <div className="relative flex flex-col gap-3" data-lo-que-falta>

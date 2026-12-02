@@ -9,7 +9,7 @@
 // quedó se lee después de las preguntas del regreso (D-34), y lo dice el gato.
 // «Retirar lo que escribí» vive en La Réplica (D-38), no aquí.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -278,6 +278,16 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   // nada de volver a pedir la palabra ni de saltar otra vez. Se lee al
   // abrir: durante el telón la ficha no cambia.
   const [escenaCerrada] = useState(() => Boolean(registroLocal(portal).ultima_pregunta_abierta));
+  // La pista «Toca otra esfera…» se apaga tras el primer toque a otra esfera
+  // (CuadernoHolografico la marca); su lugar queda libre, sin brincar.
+  const [yaTocoOtraEsfera, setYaTocoOtraEsfera] = useState(() => {
+    try { return window.localStorage.getItem('gatoencerrado:esferas-tocadas') === '1'; } catch { return false; }
+  });
+  useEffect(() => {
+    const alTocar = () => setYaTocoOtraEsfera(true);
+    window.addEventListener('gatoencerrado:esferas-tocadas', alTocar);
+    return () => window.removeEventListener('gatoencerrado:esferas-tocadas', alTocar);
+  }, []);
 
   const fetchHuella = useCallback(async () => {
     if (isDevAuth) {
@@ -459,7 +469,8 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
       <span className="tarjeta-del-pozo__nodo" aria-hidden="true">
         <span className={`tarjeta-del-pozo__nodo-halo bg-gradient-to-br ${gradiente}`} />
         <span className={`tarjeta-del-pozo__nodo-disco bg-gradient-to-br ${gradiente}`}>
-          <BookOpen size={18} className="text-white drop-shadow-sm" />
+          {/* Memoria lleva corazón (Carlos, 2 dic 2026: «memoria como recordar, volver al corazón»; el librito ya es de La escritura y del camerino). */}
+          <Heart size={18} className="text-white drop-shadow-sm" />
         </span>
       </span>
     );
@@ -539,7 +550,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               Empezar otra forma
             </button>
             {/* Texto de Claude, aprobado por Carlos el 1 dic 2026 (de la pista de la espera). */}
-            <p className="bloque-espera__pista quinta-ficha__pista" data-pista-de-las-esferas={enElPozoMismo ? undefined : ''} aria-hidden={enElPozoMismo ? true : undefined}>
+            <p className={`bloque-espera__pista quinta-ficha__pista${yaTocoOtraEsfera && !enElPozoMismo ? ' quinta-ficha__pista--aprendida' : ''}`} data-pista-de-las-esferas={enElPozoMismo ? undefined : ''} aria-hidden={enElPozoMismo || yaTocoOtraEsfera ? true : undefined}>
               Toca otra esfera: cada una es otra forma de la obra.
             </p>
           </div>
