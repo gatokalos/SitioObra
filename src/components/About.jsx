@@ -6,7 +6,6 @@ import { Users, Headphones, Quote, Send, HeartHandshake, RefreshCw, Heart, Play,
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
-import { ConfettiBurst } from '@/components/Confetti';
 import { safeGetItem, safeRemoveItem, safeSetItem } from '@/lib/safeStorage';
 import { ensureAnonId } from '@/lib/identity';
 import {
@@ -87,7 +86,6 @@ const fallbackTestimonials = [
 
 const PROVOCA_DRAFT_KEY = 'gatoencerrado:provoca-draft';
 const OBRA_API_URL = (import.meta.env.VITE_OBRA_API_URL ?? 'https://api.gatoencerrado.ai').replace(/\/+$/, '');
-const PROVOCA_CONFETTI_VISIBLE_MS = 2400;
 const PROVOCA_SILVESTRE_MODE_ID = 'confusion-lucida'; // fallback para otros contextos
 
 const PROVOCA_TERM_TO_MODE = {
@@ -230,7 +228,6 @@ export const ProvocaSection = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
-  const [confettiBursts, setConfettiBursts] = useState([]);
   const [isObraInfoOpen, setIsObraInfoOpen] = useState(false);
   // En escritorio nace abierto, salvo con escenas cumplidas: entonces primero
   // se ven ellas y «Ahora te toca…» (Carlos, 30 nov 2026, noche).
@@ -313,7 +310,6 @@ export const ProvocaSection = () => {
   const [fichaVuelve, setFichaVuelve] = useState(false);
   const [altoDeLaFicha, setAltoDeLaFicha] = useState(null);
   const fichaRef = useRef(null);
-  const confettiTimeoutRef = useRef(null);
   const responseCountdownRef = useRef(null);
   const pulseDeltaTimeoutsRef = useRef({});
   const {
@@ -483,9 +479,6 @@ export const ProvocaSection = () => {
 
   useEffect(() => {
     return () => {
-      if (confettiTimeoutRef.current) {
-        clearTimeout(confettiTimeoutRef.current);
-      }
       if (responseCountdownRef.current) {
         clearInterval(responseCountdownRef.current);
       }
@@ -609,17 +602,20 @@ export const ProvocaSection = () => {
     };
   }, [isSilvestrePlaying]);
 
-  const fireProvocaConfetti = useCallback(() => {
-    const id = Date.now();
-    setConfettiBursts((prev) => [...prev, id]);
-    if (confettiTimeoutRef.current) {
-      clearTimeout(confettiTimeoutRef.current);
-    }
-    confettiTimeoutRef.current = setTimeout(() => {
-      setConfettiBursts((prev) => prev.filter((item) => item !== id));
-      confettiTimeoutRef.current = null;
-    }, PROVOCA_CONFETTI_VISIBLE_MS);
-  }, []);
+  // Después de la réplica, sin confeti: la vista va a las voces (Carlos, 1 dic
+  // 2026, noche: «no es una fiesta»; «sí, quítalo y lleva la vista a las
+  // voces»). En teléfono quedan debajo del campo; en escritorio ya están a un
+  // lado y no se mueve nada.
+  const llevarLaVistaALasVoces = useCallback(() => {
+    window.setTimeout(() => {
+      const voces = document.querySelector('#provoca .provoca-stage-response');
+      if (!voces) return;
+      const arriba = voces.getBoundingClientRect().top;
+      const orilla = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 80;
+      if (arriba >= orilla - 4 && arriba <= window.innerHeight * 0.55) return;
+      voces.scrollIntoView({ behavior: prefersReducedMotion ? 'instant' : 'smooth', block: 'start' });
+    }, 500);
+  }, [prefersReducedMotion]);
 
   const persistLikedVoiceIds = useCallback((nextIds) => {
     const normalized = Array.from(
@@ -1025,7 +1021,7 @@ export const ProvocaSection = () => {
     setVisibleVoiceCursor(0);
 
     const shouldPromptLogin = !user?.email;
-    fireProvocaConfetti();
+    llevarLaVistaALasVoces();
     setAcabaDePublicar(huellaDeOrigen ? 'recorrido' : 'directo');
     setVoiceRole('');
     setVoiceTrap('');
@@ -1070,7 +1066,7 @@ export const ProvocaSection = () => {
   }, [
     corregirHuellaGuardada,
     registrarPublicadoEnBorrador,
-    fireProvocaConfetti,
+    llevarLaVistaALasVoces,
     huellaDeOrigen,
     borradorPortal,
     terminoFijado,
@@ -1481,9 +1477,6 @@ export const ProvocaSection = () => {
             transition={{ duration: prefersReducedMotion ? 0 : bloqueEnTransformacion || fantasma ? 0.5 : 0.28 }}
             className="provoca-stage-shell"
           >
-          {confettiBursts.map((burst) => (
-            <ConfettiBurst key={burst} seed={burst} />
-          ))}
           {ladoDelTexto && !isObraInfoOpen ? (
             <motion.div
               className="provoca-stage-content provoca-stage-lado-texto"
@@ -1843,8 +1836,9 @@ export const ProvocaSection = () => {
            
               </button>
 
-              {/* La devolución. Entra en cascada un segundo después del confeti,
-                  en el punto que la persona ya está mirando: su propia cita. No
+              {/* La devolución. Entra en cascada un segundo después de la réplica
+                  (sin confeti desde el 1 dic 2026), en el punto que la persona
+                  ya está mirando: su propia cita. No
                   compite con la réplica de la voz; espera debajo. Copy provisional:
                   el definitivo lo escribe Carlos. */}
               <AnimatePresence>
