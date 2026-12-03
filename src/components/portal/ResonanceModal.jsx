@@ -19,6 +19,8 @@ import {
   readGlobalConsentCanal, writeGlobalConsentCanal,
   readPendingAvisoCanal, writePendingAvisoCanal, clearPendingAvisoCanal,
   CATALOG,
+  EL_WHATSAPP_YA_SALE, fechaDeLaVentana, moverLaVentanaEnElNavegador,
+  leerRecordatorioImpreso, guardarRecordatorioImpreso,
 } from '@/lib/bitacoraShared';
 import FarewellVideoPanel from './FarewellVideoPanel';
 import LoQueQuedo, { pedirPropuestaDelGato, guardarPalabraElegida } from './LoQueQuedo';
@@ -1416,6 +1418,19 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   const recommendedSouvenirPortal =
     FORMAT_ID_TO_PORTAL[l3Rec?.recommended_format_id] ?? portal;
 
+  // El recordatorio nuevo (Carlos, 2 dic 2026, noche): si otra forma movió la
+  // fecha del regreso después del último recordatorio, se ofrece uno nuevo.
+  // Para los recordatorios de antes de guardar su fecha, se estima: a lo más
+  // 72 h después de la descarga.
+  const fechaVigenteDelRegreso = fechaDeLaVentana() ?? bitacoraAvailableAt;
+  const fechaImpresaDelRecordatorio = leerRecordatorioImpreso()
+    ?? (souvenirDeliveredAt ? new Date(new Date(souvenirDeliveredAt).getTime() + 72 * 36e5).toISOString() : null);
+  const recordatorioViejo = Boolean(souvenirDeliveredAt && fechaImpresaDelRecordatorio && fechaVigenteDelRegreso
+    && new Date(fechaVigenteDelRegreso).getTime() > new Date(fechaImpresaDelRecordatorio).getTime() + 6e4);
+  // Mientras no salgan los WhatsApp, el recordatorio también para quien dejó
+  // su número.
+  const recordatorioParaTodos = !EL_WHATSAPP_YA_SALE || !bitacoraConsented;
+
   const handleDownloadSouvenir = useCallback(async () => {
     // Se puede volver a pedir (20 sep 2026). El candado de una sola descarga
     // dejaba sin recuerdo a quien perdiera el archivo, y este objeto va a
@@ -1428,11 +1443,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       // eso (D-35) y la tarjeta la imprime («La pregunta vuelve a partir
       // del…»), pero aquí no se le pasaba (Carlos, 2 dic 2026: «esa
       // indicación no viaja con la imagen»).
+      // La fecha vigente de la persona (D-35), no la que guardó esta forma.
+      const fechaDelRecordatorio = fechaDeLaVentana() ?? bitacoraAvailableAt ?? lsRead(portal).bitacora_available_at ?? null;
       const blob = await createMiniverseSouvenirBlob({
         portal: recommendedSouvenirPortal,
         step3: l3Rec.step3,
         backgroundUrl: PORTAL_POSTER[recommendedSouvenirPortal],
-        regresoAt: bitacoraAvailableAt ?? lsRead(portal).bitacora_available_at ?? null,
+        regresoAt: fechaDelRecordatorio,
         // Detrás del ícono, las formas cuya pregunta vuelve en esa fecha: las
         // terminadas que esperan su regreso, la más reciente primero (la de
         // esta caja, casi siempre). Así el recordatorio nuevo no es igual al
@@ -1457,6 +1474,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ files: [file] });
+          guardarRecordatorioImpreso(fechaDelRecordatorio);
           const deliveredAt = new Date().toISOString();
           lsPatch(portal, { souvenir_delivered_at: deliveredAt });
           avisarRegistroDeLaForma();
@@ -1465,6 +1483,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
         } catch {}
       }
       downloadBlob(blob, filename);
+      guardarRecordatorioImpreso(fechaDelRecordatorio);
       const deliveredAt = new Date().toISOString();
       lsPatch(portal, { souvenir_delivered_at: deliveredAt });
       avisarRegistroDeLaForma();
@@ -2173,6 +2192,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
         const enTresDias = new Date(Date.now() + 72 * 36e5).toISOString();
         lsPatch(portal, { bitacora_available_at: enTresDias });
         setBitacoraAvailableAt(enTresDias);
+        moverLaVentanaEnElNavegador(enTresDias, portal);
       }
       setL3Loading(false);
       return;
@@ -2194,11 +2214,15 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       if (!res.ok) throw new Error();
       setL3Rec(data);
       lsPatch(portal, { l3_recommendation: data });
-      // D-35: completar esta forma desplazó la ventana del regreso (si ya
-      // había consentimiento). El plazo lo manda el servidor; aquí no se calcula.
+      // D-35: completar esta forma desplazó la ventana del regreso, para todos
+      // desde el 18 sep. El plazo lo manda el servidor; aquí no se calcula. El
+      // servidor la mueve en todas las formas pendientes de la persona, y el
+      // navegador también, para que el temporizador y el recordatorio de las
+      // otras no se queden con la fecha vieja (2 dic 2026, noche).
       if (data?.bitacora_available_at) {
         lsPatch(portal, { bitacora_available_at: data.bitacora_available_at });
         setBitacoraAvailableAt(data.bitacora_available_at);
+        moverLaVentanaEnElNavegador(data.bitacora_available_at, portal);
       }
     } catch (_) {
       setL3Rec({ error: true });
@@ -2388,16 +2412,23 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       </button>
                     </form>
                   )}
-                  {mientrasTanto && !souvenirDeliveredAt ? null : (
+                  {/* Mientras no salgan los WhatsApp, también para quien dejó su
+                      número; y si otra forma movió la fecha, el nuevo (2 dic
+                      2026, noche). */}
+                  {mientrasTanto && !souvenirDeliveredAt && !recordatorioParaTodos ? null : (
                   <button
                     type="button"
                     onClick={handleDownloadSouvenir}
-                    disabled={isSouvenirGenerating || Boolean(souvenirDeliveredAt)}
+                    disabled={isSouvenirGenerating || (Boolean(souvenirDeliveredAt) && !recordatorioViejo)}
                     className="caja-de-bambalinas__recuerdo"
                     data-recuerdo-de-la-caja
                   >
-                    {souvenirDeliveredAt ? <Check size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-                    {isSouvenirGenerating ? 'Preparando el recordatorio…' : souvenirDeliveredAt ? 'Recordatorio entregado' : dramaturgy.souvenirCta}
+                    {souvenirDeliveredAt && !recordatorioViejo ? <Check size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
+                    {isSouvenirGenerating
+                      ? 'Preparando el recordatorio…'
+                      : souvenirDeliveredAt && !recordatorioViejo
+                        ? 'Recordatorio entregado'
+                        : recordatorioViejo ? dramaturgy.souvenirCtaNuevo : dramaturgy.souvenirCta}
                   </button>
                   )}
                   {/* «Hilar mi memoria» (Carlos, 24 nov 2026): primero la Memoria,
@@ -2737,8 +2768,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                            noche: «no tenemos que enseñar "Cuando vuelve la pregunta
                            te escribo…" en ese bloque […] porque el mensaje se repite
                            en el recuadro»). Sin fecha todavía, los textos de antes. */
-                        instruccion: bitacoraAvailable ? null : bitacoraAvailableAt
-                          ? <CuentaDelRegreso fecha={bitacoraAvailableAt} />
+                        instruccion: bitacoraAvailable ? null : fechaVigenteDelRegreso
+                          ? <CuentaDelRegreso fecha={fechaVigenteDelRegreso} />
                           : bitacoraConsented
                             ? (avisoCanal === 'correo'
                               ? `En tres días, una nueva pregunta volverá a buscarte. ${avisoDoneHint}`
@@ -2778,8 +2809,11 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                           placeholder: dramaturgy.bambalinasCajaPlaceholder,
                           boton: dramaturgy.bambalinasCajaAvisar,
                         },
-                        recuerdo: l3Rec?.step3 && !souvenirDeliveredAt && !bitacoraConsented ? {
-                          titulo: isSouvenirGenerating ? 'Preparando el recordatorio…' : dramaturgy.souvenirCta,
+                        /* El recordatorio: mientras no salgan los WhatsApp, también
+                           para quien dejó su número; y el nuevo cuando otra forma
+                           movió la fecha (Carlos, 2 dic 2026, noche). */
+                        recuerdo: l3Rec?.step3 && recordatorioParaTodos && (!souvenirDeliveredAt || recordatorioViejo) ? {
+                          titulo: isSouvenirGenerating ? 'Preparando el recordatorio…' : recordatorioViejo ? dramaturgy.souvenirCtaNuevo : dramaturgy.souvenirCta,
                           ocupado: isSouvenirGenerating,
                           onRecuerdo: handleDownloadSouvenir,
                         } : null,

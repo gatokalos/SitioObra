@@ -226,6 +226,7 @@ const EnsayoDeVisitante = () => {
     // El acto final: cada salto empieza sin borradores ni texto armado; los
     // dos últimos dejan una o dos réplicas en «Tus réplicas».
     quitar('gatoencerrado:provoca-draft');
+    quitar('gatoencerrado:recordatorio-impreso');
     quitar('gatoencerrado:provoca-drafts');
     quitar('gatoencerrado:tu-texto');
     if (conReplicas) {

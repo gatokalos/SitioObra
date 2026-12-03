@@ -129,3 +129,41 @@ export const patchResonanceRecord = (portal, patch) => {
     );
   } catch { /* sin almacenamiento */ }
 };
+
+// ── El recordatorio nuevo (Carlos, 2 dic 2026, noche) ──
+// Todavía no hay cuenta de WhatsApp que envíe: Carlos la compra después de los
+// ocho gestos. Mientras tanto el recordatorio se ofrece también a quien dejó
+// su número, porque hoy el número no trae a nadie de vuelta.
+export const EL_WHATSAPP_YA_SALE = false;
+
+// La fecha del regreso de la persona: D-35 abre una sola ventana para todas
+// sus formas pendientes, y el servidor la mueve para todas (shiftReturnWindow).
+// Aquí se lee la más lejana de las pendientes.
+export const fechaDeLaVentana = () => CATALOG.reduce((lejana, { key }) => {
+  const progreso = readResonanceProgress(key);
+  if (!progreso.l3Done || progreso.bitacoraDone) return lejana;
+  const fecha = progreso.record.bitacora_available_at;
+  if (!fecha || Number.isNaN(new Date(fecha).getTime())) return lejana;
+  return !lejana || new Date(fecha) > new Date(lejana) ? fecha : lejana;
+}, null);
+
+// Lo que hace el servidor al completar una forma: todas las pendientes quedan
+// con la misma fecha. El navegador solo guardaba la de la forma recién hecha.
+export const moverLaVentanaEnElNavegador = (fecha, excepto = null) => {
+  if (!fecha) return;
+  CATALOG.forEach(({ key }) => {
+    if (key === excepto) return;
+    const progreso = readResonanceProgress(key);
+    if (!progreso.l3Done || progreso.bitacoraDone) return;
+    patchResonanceRecord(key, { bitacora_available_at: fecha });
+  });
+};
+
+// La fecha impresa en el último recordatorio que la persona se llevó.
+export const RECORDATORIO_IMPRESO_KEY = 'gatoencerrado:recordatorio-impreso';
+export const leerRecordatorioImpreso = () => {
+  try { return localStorage.getItem(RECORDATORIO_IMPRESO_KEY) || null; } catch { return null; }
+};
+export const guardarRecordatorioImpreso = (fecha) => {
+  try { if (fecha) localStorage.setItem(RECORDATORIO_IMPRESO_KEY, fecha); } catch { /* sin almacenamiento */ }
+};

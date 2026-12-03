@@ -82,6 +82,8 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   returnBackNowHint: 'Puedes entrar a escena.',
   // «No es un recuerdo, es un recordatorio» (Carlos, 30 nov 2026).
   souvenirCta: 'Llevarme el recordatorio',
+  // Cuando otra forma movió la fecha del regreso (Carlos, 2 dic 2026, noche).
+  souvenirCtaNuevo: 'Llevarme el recordatorio nuevo',
   souvenirHint: 'Tu consigna y la fecha en que la pregunta vuelve',
   // La tercera fila no manda a ningún lugar: dice que la casa está abierta
   // (Carlos, 22 oct 2026). Lo que la persona haga en la espera se registra,
