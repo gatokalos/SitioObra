@@ -519,6 +519,12 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               <p className="quinta-ficha__titulo"><span className="block">Lo que aquí dijiste</span><span className="block">ya tiene nombre:</span></p>
               <p className="quinta-ficha__palabra">«{palabraElegida}»</p>
             </>
+          ) : palabraElegida === FUERA_DE_LA_LISTA ? (
+            /* Quien eligió «otro» no dejó nada a medias: ninguno de los nombres
+               le quedó, y no se le vuelve a pedir uno. Texto de Claude, la A de
+               tres que eligió Carlos el 2 dic 2026. «Todavía no tiene nombre»
+               se queda para quien cerró la cabina sin elegir. */
+            <p className="quinta-ficha__titulo quinta-ficha__titulo--solo"><span className="block">Lo que aquí dijiste</span><span className="block">no cabe en un nombre.</span></p>
           ) : (
             <p className="quinta-ficha__titulo quinta-ficha__titulo--solo"><span className="block">Lo que aquí dijiste,</span><span className="block">todavía no tiene nombre.</span></p>
           )}
