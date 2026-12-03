@@ -2538,10 +2538,19 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       irALaMemoriaDesdeLaTarjeta(formatId);
       return;
     }
-    // En el teléfono, la escena cumplida abre su cuaderno, no la ficha
-    // (Carlos, 2 dic 2026: «que el usuario sepa que después de completar una
-    // escena hacerle clic va a abrir el cuaderno y no la ficha»).
-    if (isVitrinaCarouselViewport && formaCumplida(formatId)) {
+    // La escena cumplida abre su cuaderno, no la ficha (Carlos, 2 dic 2026:
+    // «que el usuario sepa que después de completar una escena hacerle clic
+    // va a abrir el cuaderno y no la ficha»). Primero en el teléfono; esa
+    // noche, también en escritorio: la ficha se revela solo a través de la
+    // constelación, y por eso existe la animación de la esfera.
+    if (formaCumplida(formatId)) {
+      irALaMemoriaDesdeLaTarjeta(formatId);
+      return;
+    }
+    // Lo mismo «Entre bambalinas» cuando la tarjeta ya no tiene revés: antes
+    // abría la ficha. El bloque de la espera del cuaderno pide el número o
+    // da el recordatorio.
+    if (!laTarjetaTieneDorso(formatId) && momentoDeLaForma(SHOWCASE_TO_PORTAL[formatId]) === 'espera') {
       irALaMemoriaDesdeLaTarjeta(formatId);
       return;
     }
@@ -2648,7 +2657,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // si ya pasó al acto final sin escribir, se baja a La Réplica.
   const [umbralDestino, setUmbralDestino] = useState(null);
   const umbralCaminosRef = useRef(null);
-  umbralCaminosRef.current = { laTarjetaTieneDorso, saltarALaTarjeta, elRegresoYaVolvio, handleFormatClick, irALaMemoriaDesdeLaTarjeta, enElTelefono: isVitrinaCarouselViewport };
+  umbralCaminosRef.current = { laTarjetaTieneDorso, saltarALaTarjeta, elRegresoYaVolvio, formaCumplida, handleFormatClick, irALaMemoriaDesdeLaTarjeta, enElTelefono: isVitrinaCarouselViewport };
   useEffect(() => {
     const tomar = () => {
       const destino = tomarElMomento();
@@ -2688,6 +2697,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       }
       if (destino === 'acto-final') {
         document.getElementById('provoca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      // «La obra también te escucha» (la forma cumplida, sin réplica) abre su
+      // cuaderno, no la ficha, igual que su vitrina (Carlos, 2 dic 2026,
+      // noche). Ahí «Ahora te toca…» lleva a La Réplica.
+      if (caminos.formaCumplida(formatId)) {
+        caminos.irALaMemoriaDesdeLaTarjeta(formatId);
         return;
       }
       if (caminos.laTarjetaTieneDorso(formatId)) {
