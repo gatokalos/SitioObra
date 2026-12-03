@@ -512,23 +512,32 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
           y la hebra. La línea que se dibujó no se toca; así nada se vuelve a
           calcar encima (Carlos, 3 dic 2026: «hay un pequeño brinco. Pareciera
           que se vuelve a calcar la línea que tiene la textura»). */}
+      {/* La caja que se funde es la de afuera, en su propia capa: Safari
+          pinta la textura una vez y solo funde la imagen ya pintada. Fundir el
+          svg mismo lo obligaba a repintar los filtros en cada paso (tres
+          cuadros de ~200 ms; Carlos lo vio como un brinco). Entra al 2 %, que
+          no se ve: en cero Safari no la pinta y luego la pintaba dos veces. */}
       {texturaLista ? (
-        <svg
+        <div
           key={claveDelDibujo}
-          viewBox={enPixeles ? `0 0 ${W0} ${H0}` : '0 0 400 300'}
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full overflow-visible pointer-events-none"
-          style={{ zIndex: 1, opacity: texturaEncendida && !sinConstelacion ? 1 : 0, transition: 'opacity 0.6s ease', willChange: 'opacity' }}
           aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{ zIndex: 1, opacity: sinConstelacion ? 0 : texturaEncendida ? 1 : 0.02, transition: 'opacity 0.6s ease', willChange: 'opacity', transform: 'translateZ(0)' }}
           data-textura-del-lazo
         >
-          {trazos.map(({ d, tenue }, i) => (
-            <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={tenue ? 0.45 : 1}>
-              <path d={d} stroke="rgba(214,150,70,0.42)" strokeWidth="13" filter="url(#chHalo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
-              <path d={d} stroke="rgba(236,180,100,0.45)" strokeWidth="4" filter="url(#chHebra)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
-            </g>
-          ))}
-        </svg>
+          <svg
+            viewBox={enPixeles ? `0 0 ${W0} ${H0}` : '0 0 400 300'}
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full overflow-visible"
+          >
+            {trazos.map(({ d, tenue }, i) => (
+              <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={tenue ? 0.45 : 1}>
+                <path d={d} stroke="rgba(214,150,70,0.42)" strokeWidth="13" filter="url(#chHalo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
+                <path d={d} stroke="rgba(236,180,100,0.45)" strokeWidth="4" filter="url(#chHebra)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
+              </g>
+            ))}
+          </svg>
+        </div>
       ) : null}
       <svg data-figura={figura} data-estilo={garabato?.estilo} viewBox={enPixeles ? `0 0 ${W0} ${H0}` : '0 0 400 300'} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible pointer-events-none" style={{ zIndex: 1, opacity: sinConstelacion ? 0 : 1, transition: 'opacity 0.9s ease' }} aria-hidden="true">
         <defs>
