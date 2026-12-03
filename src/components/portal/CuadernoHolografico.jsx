@@ -15,6 +15,7 @@ import { acomodarEnOndas } from '@/lib/constelacionEnOndas';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { trazarGarabato } from '@/lib/constelacionGarabato';
 import { writePendingContinuation } from '@/lib/pendingContinuation';
+import usePosterYaCargado from '@/hooks/usePosterYaCargado';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import {
@@ -1401,6 +1402,8 @@ const CuadernoHolografico = ({
   const location = useLocation();
   const { isMobileViewport } = useMobileVideoPresentation();
   const [centerKey, setCenterKey] = useState(portal);
+  // El póster de la forma al centro entra cuando ya cargó (3 dic 2026).
+  const posterDelCentro = usePosterYaCargado(PORTAL_POSTER[centerKey] ?? PORTAL_POSTER.obra);
   const [videoOpen, setVideoOpen] = useState(false);
   const [videoFormatId, setVideoFormatId] = useState(null);
   const scrollContainerRef = useRef(null);
@@ -1658,8 +1661,8 @@ const CuadernoHolografico = ({
       {/* Poster como fondo — mobile: visible, desktop: oculto (el modal ya lo muestra) */}
       <AnimatePresence>
         <motion.img
-          key={centerKey}
-          src={PORTAL_POSTER[centerKey] ?? PORTAL_POSTER.obra}
+          key={posterDelCentro}
+          src={posterDelCentro}
           alt=""
           aria-hidden
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top lg:hidden"
@@ -1713,6 +1716,11 @@ const CuadernoHolografico = ({
             elegidaEncima
             elegidaEn={bordeDeLaBandeja}
             extraAbajo={enOndas && sinLineaEnElCentro ? espacioDeLaLinea : 0}
+            /* En el teléfono, la llegada de escritorio: las esferas llegan
+               por el orden del hilo y el lazo recorre la pantalla; antes
+               aparecía de golpe (Carlos, 3 dic 2026). `enColumna` es el mismo
+               corte de 1024 px. */
+            llegada={enColumna}
           />
         </div>
       </div>

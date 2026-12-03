@@ -31,6 +31,7 @@ import { readIntermedioVistoAt } from '@/lib/intermedio';
 import { getResonanceDramaturgy, PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { ECO_SIN_ESPEJO, esIntuicionLarga, buildL1Acknowledgment, buildL2Acknowledgment } from '@/lib/ecosDelRecorrido';
 import { escribirBorradorDeReplica, PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
+import usePosterYaCargado from '@/hooks/usePosterYaCargado';
 import CuentaDelRegreso from './CuentaDelRegreso';
 
 export { readGlobalConsent, writeGlobalConsent };
@@ -509,14 +510,17 @@ export const marcarEscenaAbierta = (portal) => {
 
 // El póster de fondo: al cambiar de forma, el nuevo se funde sobre el
 // anterior (24 nov 2026). La opacidad la sigue llevando la caja de afuera.
+// El nuevo entra cuando ya cargó (3 dic 2026): antes se fundía una caja
+// vacía y la imagen brincaba al llegar.
 function FondoQueSeFunde({ url, className, opacidad, ...resto }) {
+  const listo = usePosterYaCargado(url);
   return (
     <div aria-hidden="true" className={className} style={{ opacity: opacidad }} {...resto}>
       <AnimatePresence initial={false}>
         <motion.div
-          key={url}
+          key={listo}
           className="absolute inset-0"
-          style={{ backgroundImage: `url(${url})`, backgroundPosition: 'center top', backgroundSize: 'cover' }}
+          style={{ backgroundImage: `url(${listo})`, backgroundPosition: 'center top', backgroundSize: 'cover' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
