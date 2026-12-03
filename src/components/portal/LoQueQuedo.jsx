@@ -498,6 +498,11 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
       const enElPozoMismo = variante === 'pozo';
       const forma = entry?.form ?? entry?.name ?? '';
       const conNombre = Boolean(palabraElegida) && palabraElegida !== FUERA_DE_LA_LISTA;
+      // En el cuaderno, «Ya forma parte de tu obra» solo con la réplica de esta
+      // forma. Quien saltó a La Réplica y no la dejó encuentra, en el lugar de
+      // la pista, cómo volver a dejarla (Carlos, 2 dic 2026: el candado del 1
+      // dic la daba por terminada aunque no la hubiera dejado).
+      const sinReplicaTrasElSalto = variante === 'cuaderno' && escenaCerrada && !replicaPublicada;
       return (
         <section className={`quinta-ficha quinta-ficha--${variante}`} data-bloque-en-el-pozo={portal} data-quinta-ficha>
           {enElPozoMismo ? (
@@ -517,13 +522,13 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
           ) : (
             <p className="quinta-ficha__titulo quinta-ficha__titulo--solo"><span className="block">Lo que aquí dijiste,</span><span className="block">todavía no tiene nombre.</span></p>
           )}
-          {escenaCerrada || fichaVerdeTrasLaReplica ? (
+          {fichaVerdeTrasLaReplica || (escenaCerrada && variante !== 'cuaderno') ? (
             /* En lugar del botón, la frase de la vitrina cumplida (28 nov). */
             <p className="quinta-ficha__cierre" data-escena-cerrada>
               <span className="quinta-ficha__cierre-marca" aria-hidden="true"><Check strokeWidth={3} /></span>
               Ya forma parte de tu obra.
             </p>
-          ) : (
+          ) : sinReplicaTrasElSalto ? null : (
             <Button
               type="button"
               variant="outline"
@@ -549,8 +554,19 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
             >
               Empezar otra forma
             </button>
+            {sinReplicaTrasElSalto ? (
+              <button
+                type="button"
+                onClick={palabraElegida ? pasarAlActoFinal : pedirPalabra}
+                disabled={!palabra || cargando || !propuesta}
+                className="pozo-memoria__otra pozo-memoria__otra--pequena quinta-ficha__dejar"
+                data-dejar-mi-replica
+              >
+                Dejar mi réplica
+              </button>
+            ) : null}
             {/* Texto de Claude, aprobado por Carlos el 1 dic 2026 (de la pista de la espera). */}
-            <p className={`bloque-espera__pista quinta-ficha__pista${yaTocoOtraEsfera && !enElPozoMismo ? ' quinta-ficha__pista--aprendida' : ''}`} data-pista-de-las-esferas={enElPozoMismo ? undefined : ''} aria-hidden={enElPozoMismo || yaTocoOtraEsfera ? true : undefined}>
+            <p className={`bloque-espera__pista quinta-ficha__pista${(yaTocoOtraEsfera || sinReplicaTrasElSalto) && !enElPozoMismo ? ' quinta-ficha__pista--aprendida' : ''}`} data-pista-de-las-esferas={enElPozoMismo ? undefined : ''} aria-hidden={enElPozoMismo || yaTocoOtraEsfera || sinReplicaTrasElSalto ? true : undefined}>
               Toca otra esfera: cada una es otra forma de la obra.
             </p>
           </div>
