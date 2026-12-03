@@ -866,6 +866,21 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   };
   const [holograficoOpen, setHolograficoOpen]         = useState(() => startInHolografico || abreEnElLibreto());
   const [holograficoPoster, setHolograficoPoster]     = useState(portal);
+  // En el teléfono, el póster de atrás espera al brillo del lazo mientras la
+  // constelación se arma (Carlos, 3 dic 2026); lo avisa el cuaderno.
+  // Si la ventana abre directo en el cuaderno, en el teléfono empieza sin él.
+  const [posterDelCuadernoALaVista, setPosterDelCuadernoALaVista] = useState(() => !(
+    (startInHolografico || abreEnElLibreto())
+    && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(max-width: 1023px)').matches
+  ));
+  useEffect(() => { if (!holograficoOpen) setPosterDelCuadernoALaVista(true); }, [holograficoOpen]);
+  // Por si el cuaderno no llega a avisar: a los 5 s el póster vuelve.
+  useEffect(() => {
+    if (posterDelCuadernoALaVista) return undefined;
+    const reloj = window.setTimeout(() => setPosterDelCuadernoALaVista(true), 5000);
+    return () => window.clearTimeout(reloj);
+  }, [posterDelCuadernoALaVista]);
   // La huella (D-34): se abre al terminar En escena, y desde la Memoria
   // cuando la persona quiera volver a verla, corregirla o retirarla (D-38).
   const [huellaOpen, setHuellaOpen]                   = useState(false);
@@ -2850,6 +2865,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                         navigate(hash ? { pathname: '/', hash } : '/');
                       }}
                       onPosterChange={setHolograficoPoster}
+                      onBrilloDelLazo={setPosterDelCuadernoALaVista}
                       onRequireLogin={onRequireLogin}
                     />
   );
@@ -2927,7 +2943,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             <FondoQueSeFunde
               url={holograficoOpen ? (PORTAL_POSTER[holograficoPoster] ?? poster) : poster}
               className="absolute inset-0 lg:hidden transition-opacity duration-500"
-              opacidad={(l2NarrativeOpened && convQuestion !== null && !l2ConvDone) ? 0.1 : 0.5}
+              opacidad={holograficoOpen && enPantallaChica && !posterDelCuadernoALaVista ? 0 : (l2NarrativeOpened && convQuestion !== null && !l2ConvDone) ? 0.1 : 0.5}
             />
             {/* Desktop conserva dos columnas: el póster vive detrás del
                 formulario izquierdo, con el mismo oscurecimiento progresivo

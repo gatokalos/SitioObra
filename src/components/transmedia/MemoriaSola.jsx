@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import ResonanceModal from '@/components/portal/ResonanceModal';
 import { patchResonanceRecord } from '@/lib/bitacoraShared';
+import { MantoEstelar } from '@/components/transmedia/MantoEstelar';
 
 // La Memoria por sí sola (Carlos, 24 nov 2026). «Hilar mi memoria», en el
 // bloque de bambalinas de la tarjeta, abre la Memoria con la constelación en
@@ -16,39 +17,10 @@ import { patchResonanceRecord } from '@/lib/bitacoraShared';
 // bloque morado al centro y la línea de la forma abajo. La flecha de regreso
 // cierra el cuaderno y baja al proscenio, donde solo queda su tarjeta.
 
-// El manto: puntos fijos (la misma figura en cada visita) que titilan.
-const ESTRELLAS = Array.from({ length: 140 }, (_, i) => ({
-  id: i,
-  left: ((i * 61 + 17) % 997) / 9.97,
-  top: ((i * 89 + 31) % 991) / 9.91,
-  size: i % 7 === 0 ? 2 : i % 3 === 0 ? 1.5 : 1,
-  opacity: 0.25 + ((i * 13) % 7) * 0.1,
-  delay: ((i * 37) % 50) / 10,
-  duration: 3 + ((i * 17) % 40) / 10,
-}));
-
-export function MantoEstelar() {
-  const estrellas = useMemo(() => ESTRELLAS, []);
-  return (
-    <div aria-hidden="true" className="vestibulo-sideral__manto">
-      {estrellas.map((s) => (
-        <span
-          key={s.id}
-          className="vestibulo-sideral__estrella"
-          style={{
-            left: `${s.left}%`,
-            top: `${s.top}%`,
-            width: s.size,
-            height: s.size,
-            '--star-opacity': s.opacity,
-            animationDelay: `${s.delay}s`,
-            animationDuration: `${s.duration}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
+// El manto: puntos fijos (la misma figura en cada visita) que titilan. Vive en
+// MantoEstelar.jsx desde el 3 dic 2026 (también lo usa el cuaderno del
+// teléfono); se reexporta aquí para quien ya lo importaba de este archivo.
+export { MantoEstelar };
 
 // Al abrir el miniverso (escritorio): el contenido se apaga, el perímetro se
 // dibuja con el trazo del título, la esfera elegida viaja al emblema de la

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, animate, useMotionValue } from 'framer-motion';
@@ -16,6 +16,7 @@ import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { trazarGarabato } from '@/lib/constelacionGarabato';
 import { writePendingContinuation } from '@/lib/pendingContinuation';
 import usePosterYaCargado from '@/hooks/usePosterYaCargado';
+import { MantoEstelar } from '@/components/transmedia/MantoEstelar';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import {
@@ -355,7 +356,7 @@ const izquierdaReservada = (ancho) => (import.meta.env.DEV ? (ancho >= 560 ? 320
 // la vista —el hilo se traza de punta a punta y las esferas van llegando por
 // el orden del hilo—, y después el bloque (Carlos, 26 nov 2026: «no nos prives
 // de cómo se arma la primera vez la constelación… solo me toca ver la colita»).
-function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, children = null }) {
+function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, children = null }) {
   const i0 = Math.max(0, CATALOG.findIndex(p => p.key === centerKey));
   const N = CATALOG.length;
   // Cada cambio de forma cuenta. La semilla base cambia en cada visita, así
@@ -423,9 +424,13 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
   // cuadro del dibujo y trababa el teléfono más de un segundo; las esferas se
   // quedaban a medio viaje y luego brincaban. Ahora se dibuja la línea fina y
   // la textura entra al terminar, en una capa aparte que se funde sin
-  // repintarse. El lazo terminado es el mismo. La llegada no cambia: esa no
-  // traba.
-  const ligero = lazoLigero && Boolean(garabato) && !primera;
+  // repintarse. El lazo terminado es el mismo.
+  // Desde la tarde del mismo día también en la llegada: el póster de la forma
+  // espera a que el lazo se encienda y entra con su brillo (Carlos: «Se ve el
+  // fondo estelar y cuando finalmente aparece el brillo en el lazo, que
+  // simultáneamente aparezca la imagen»). Solo cuando la línea de verdad se
+  // dibuja; si no, la textura no tendría cuándo entrar.
+  const ligero = lazoLigero && ((primera && Boolean(enPixeles)) || Boolean(garabato));
   const claveDelDibujo = `${figura}-${vuelta}`;
   const [dibujado, setDibujado] = useState(null);
   const texturaLista = ligero && dibujado === claveDelDibujo;
@@ -439,6 +444,12 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
     return () => { window.cancelAnimationFrame(primero); if (segundo) window.cancelAnimationFrame(segundo); };
   }, [texturaLista, claveDelDibujo]);
   const texturaEncendida = texturaLista && texturaVisible === claveDelDibujo;
+  // Avisa cuándo el lazo ya brilla: mientras se dibuja, el cuaderno guarda el
+  // póster; con el brillo, lo enseña. Sin dibujo ligero, brilla desde ya.
+  useEffect(() => {
+    if (!onBrillo) return;
+    onBrillo(ligero ? texturaEncendida : true);
+  }, [ligero, texturaEncendida, claveDelDibujo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Al llegar, la figura ya no se dibuja provisional y luego se acomoda: hasta
   // saber el tamaño de su marco no hay constelación, y la primera colocación
@@ -1419,6 +1430,8 @@ const CuadernoHolografico = ({
   // Se abre desde el fondo del pozo («Empezar otra forma»): la ficha ya está
   // en el lugar del bloque y no vuelve a llegar.
   bloqueQuieto = false,
+  // Avisa si el póster de fondo ya se ve (teléfono: espera al brillo del lazo).
+  onBrilloDelLazo = null,
 }) => {
   const navigate = useNavigate();
   const [nodoBandeja, setNodoBandeja] = useState(null);
@@ -1457,6 +1470,22 @@ const CuadernoHolografico = ({
   const [centerKey, setCenterKey] = useState(portal);
   // El póster de la forma al centro entra cuando ya cargó (3 dic 2026).
   const posterDelCentro = usePosterYaCargado(PORTAL_POSTER[centerKey] ?? PORTAL_POSTER.obra);
+  // En el teléfono, mientras la constelación se arma, se ve el manto estelar;
+  // el póster de la forma entra cuando el lazo se enciende (Carlos, 3 dic
+  // 2026: «que desaparezca la imagen mientras están cargando las
+  // constelaciones»). Si el brillo no llegara, a los 4,5 s el póster entra de
+  // todos modos. Al fondo del pozo no hay constelación y el póster se queda.
+  const [brilloDelLazo, setBrilloDelLazo] = useState(() => !enColumna);
+  const relojDelBrillo = useRef(null);
+  const alBrillar = useCallback((brilla) => {
+    window.clearTimeout(relojDelBrillo.current);
+    setBrilloDelLazo(brilla);
+    if (!brilla) relojDelBrillo.current = window.setTimeout(() => setBrilloDelLazo(true), 4500);
+  }, []);
+  useEffect(() => () => window.clearTimeout(relojDelBrillo.current), []);
+  const posterALaVista = !enColumna || brilloDelLazo || alFondoDelPozo || soloElTitulo;
+  useEffect(() => { onBrilloDelLazo?.(posterALaVista); }, [posterALaVista]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onBrilloDelLazo?.(true), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [videoOpen, setVideoOpen] = useState(false);
   const [videoFormatId, setVideoFormatId] = useState(null);
   const scrollContainerRef = useRef(null);
@@ -1721,9 +1750,9 @@ const CuadernoHolografico = ({
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top lg:hidden"
           style={{ mixBlendMode: 'plus-lighter', zIndex: 0 }}
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.55 }}
+          animate={{ opacity: posterALaVista ? 0.55 : 0 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.45 }}
+          transition={{ duration: posterALaVista ? 0.6 : 0.45 }}
         />
       </AnimatePresence>
 
@@ -1737,9 +1766,10 @@ const CuadernoHolografico = ({
         }}
       />
 
-      {/* Estrellas */}
+      {/* Estrellas. En el teléfono, el manto del cuaderno de escritorio, el
+          que titila (3 dic 2026); en escritorio, las de siempre. */}
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ zIndex: 2 }}>
-        {STARS.map(s => (
+        {enColumna ? <MantoEstelar /> : STARS.map(s => (
           <span
             key={s.id}
             className="absolute rounded-full bg-white"
@@ -1753,7 +1783,11 @@ const CuadernoHolografico = ({
         ref={marcoRef}
         className="relative flex min-h-[8rem] flex-1 items-center justify-center p-4 lg:p-6"
         /* Sin capa propia (antes zIndex 3): así la esfera elegida puede ir por
-           encima de la bandeja (z 20) y las demás, por debajo (27 nov 2026). */
+           encima de la bandeja (z 20) y las demás, por debajo (27 nov 2026).
+           En el teléfono la constelación no tiene contenedor: arriba deja la
+           franja de la isla del iPhone y la de los botones, para que ninguna
+           esfera quede detrás (Carlos, 3 dic 2026). */
+        style={enColumna ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 3.75rem)' } : undefined}
       >
         <div
           ref={cajaRef}
@@ -1776,6 +1810,7 @@ const CuadernoHolografico = ({
                línea fina primero y la textura al terminar. */
             llegada={enColumna}
             lazoLigero={enColumna}
+            onBrillo={enColumna ? alBrillar : null}
           />
         </div>
       </div>
