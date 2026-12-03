@@ -1410,10 +1410,15 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     if (isSouvenirGenerating || !l3Rec?.step3) return;
     setIsSouvenirGenerating(true);
     try {
+      // La fecha del regreso viaja con la imagen: el servidor la manda para
+      // eso (D-35) y la tarjeta la imprime («La pregunta vuelve a partir
+      // del…»), pero aquí no se le pasaba (Carlos, 2 dic 2026: «esa
+      // indicación no viaja con la imagen»).
       const blob = await createMiniverseSouvenirBlob({
         portal: recommendedSouvenirPortal,
         step3: l3Rec.step3,
         backgroundUrl: PORTAL_POSTER[recommendedSouvenirPortal],
+        regresoAt: bitacoraAvailableAt ?? lsRead(portal).bitacora_available_at ?? null,
       });
       const filename = `boleto-miniverso-${recommendedSouvenirPortal}.png`;
       // iOS Safari: Web Share API saves directly al álbum de fotos
@@ -1438,7 +1443,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     } finally {
       setIsSouvenirGenerating(false);
     }
-  }, [isSouvenirGenerating, souvenirDeliveredAt, l3Rec, portal, recommendedSouvenirPortal]);
+  }, [isSouvenirGenerating, souvenirDeliveredAt, l3Rec, portal, recommendedSouvenirPortal, bitacoraAvailableAt]);
 
 
   /* Bitácora — genera P2 o P3 dinámicamente según lo que ya respondió el usuario */

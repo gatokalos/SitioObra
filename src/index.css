@@ -10724,6 +10724,7 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 .metodo-ficha__emblema--hecho img { filter: grayscale(1); opacity: 0.45; }
 .metodo-ficha__puerta[data-metodo-puerta="hecha"] { border: 1px dashed rgba(255, 255, 255, 0.14); background: rgba(8, 6, 16, 0.55); }
 .metodo-ficha__puerta[data-metodo-puerta="hecha"] p { color: rgba(148, 163, 184, 0.75); }
+.metodo-ficha__puerta[data-metodo-puerta="hecha"] .metodo-ficha__gesto-titulo { color: rgba(203, 213, 225, 0.85); }
 .metodo-ficha__emblema { position: relative; overflow: visible; }
 .metodo-ficha__emblema img { border-radius: 999px; }
 .metodo-ficha__pista { font-size: 0.72rem; color: rgba(148, 163, 184, 0.85); text-align: center; }

@@ -171,6 +171,10 @@ export const CampoDeLaIntuicion = ({ metodo }) => {
 export const FirmaOPuerta = ({ metodo, portal, prosa = null, onHabitar = null }) => {
   const dramaturgia = getResonanceDramaturgy(portal);
   const [abierta, setAbierta] = useState(false);
+  // El gesto hecho se ve desplegado de entrada: título, la frase y el chevron
+  // hacia arriba; al cerrarlo queda solo el título (Carlos, 2 dic 2026, noche:
+  // «que dé la misma sensación de que el chevron ya está abierto»).
+  const [gestoAbierto, setGestoAbierto] = useState(true);
   const { paso, registro } = metodo;
   const esPuerta = paso === 'puerta' || paso === 'foco' || paso === 'bambalinas';
   const hecha = paso === 'foco' || paso === 'bambalinas';
@@ -212,8 +216,8 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null, onHabitar = null })
           <div className="min-w-0 flex-1 space-y-1">
             {hecha ? (
               <>
-                <p className="text-[0.62rem] uppercase tracking-[0.3em] text-purple-200/80">Gesto hecho · la obra te dejó esto</p>
-                {fraseDeLaObra ? <p className="text-sm italic leading-relaxed text-slate-100">«{fraseDeLaObra}»</p> : null}
+                <p className="metodo-ficha__gesto-titulo font-display text-base uppercase leading-tight tracking-[0.1em]">Gesto hecho</p>
+                {fraseDeLaObra && gestoAbierto ? <p className="text-sm italic leading-relaxed text-slate-100">«{fraseDeLaObra}»</p> : null}
               </>
             ) : (
               <>
@@ -223,11 +227,16 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null, onHabitar = null })
                 {dramaturgia.entranceDesc ? <p className="text-sm leading-relaxed text-slate-300/80">{dramaturgia.entranceDesc}</p> : null}
               </>
             )}
-            {prosa && abierta ? <p className="metodo-ficha__puerta-prosa mt-2">{prosa}</p> : null}
+            {prosa && abierta && !hecha ? <p className="metodo-ficha__puerta-prosa mt-2">{prosa}</p> : null}
           </div>
           {/* El chevron de los bloques de la ficha, sin verbo repetido (Carlos,
               30 nov 2026: «mira cuántas veces se repite el verbo»). */}
-          {prosa ? (
+          {/* En el gesto hecho, el chevron abre y cierra la frase. */}
+          {hecha && fraseDeLaObra ? (
+            <button type="button" onClick={() => setGestoAbierto((v) => !v)} aria-expanded={gestoAbierto} aria-label={gestoAbierto ? 'Cerrar' : 'Abrir'} className="metodo-ficha__puerta-toggle self-start" data-metodo-puerta-toggle>
+              <ChevronDown size={18} className={`text-slate-400 transition ${gestoAbierto ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+          ) : !hecha && prosa ? (
             <button type="button" onClick={() => setAbierta((v) => !v)} aria-expanded={abierta} aria-label={abierta ? 'Cerrar' : 'Leer más'} className="metodo-ficha__puerta-toggle self-start" data-metodo-puerta-toggle>
               <ChevronDown size={18} className={`text-purple-200 transition ${abierta ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
