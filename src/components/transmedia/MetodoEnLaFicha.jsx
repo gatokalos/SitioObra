@@ -9,6 +9,7 @@ import {
 } from '@/components/portal/ResonanceModal';
 import { getResonanceDramaturgy, PORTAL_EMBLEM_URL, RESONANCE_SHARED_DRAMATURGY } from '@/lib/resonanceDramaturgy';
 import { readResonanceProgress, patchResonanceRecord } from '@/lib/bitacoraShared';
+import { cuentaDelRegreso } from '@/lib/cuentaDelRegreso';
 
 // La ficha se vuelve tablero (Carlos, 30 nov 2026). La segunda forma por la
 // vía del cuaderno abre la ficha del miniverso; en vez de cambiarla por la
@@ -36,7 +37,9 @@ const CONSENTIMIENTO_COMPLETO =
 // El paso del método en la ficha, leído del registro de la forma.
 const pasoDe = (portal) => {
   const { l1Done, l2Done, l3Done, bitacoraDone, record } = readResonanceProgress(portal);
-  if (!record.metodo_en_la_ficha) return null;
+  // «Volver al miniverso» devuelve la ficha de siempre, con las esferas en el
+  // recuadro: el tablero ya no regresa (Carlos, 2 dic 2026, noche).
+  if (!record.metodo_en_la_ficha || record.ficha_restaurada) return null;
   if (bitacoraDone) return 'hecho';
   // Cuadros 4 y 5: de vuelta del artefacto, el autor en el espacio del video
   // (foco); visto el video, la caja de los tres días donde se vació el
@@ -92,6 +95,12 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
     return () => window.clearInterval(reloj);
   }, [activo, paso]);
 
+  // «Volver al miniverso»: el tablero se va y vuelve la ficha de siempre.
+  const volverAlMiniverso = () => {
+    if (!portal) return;
+    patchResonanceRecord(portal, { ficha_restaurada: Date.now() });
+    setTick((n) => n + 1);
+  };
   // «Improvisa una respuesta»: la ficha se vuelve tablero.
   const empezar = () => {
     if (!portal || !esEscritorio) return false;
@@ -126,6 +135,7 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   const registro = portal ? readResonanceProgress(portal).record : {};
   return {
     activo,
+    volverAlMiniverso,
     entrando,
     emblemaSeVa,
     puertaRecienAbierta,
@@ -294,13 +304,7 @@ export const RecuadroDelMetodo = ({ metodo, portal, question }) => {
     n >= 4 && { id: 'chispas', Icono: Sparkles, rotulo: 'El foco cambia, visto' },
   ].filter(Boolean);
   // Cuánto falta para la pregunta diferida, leído del registro.
-  const vuelveEn = (() => {
-    const t = registro.bitacora_available_at ? new Date(registro.bitacora_available_at).getTime() - Date.now() : null;
-    if (t === null || Number.isNaN(t)) return null;
-    if (t <= 0) return 'Tu pregunta ya volvió.';
-    const dias = Math.floor(t / 864e5); const horas = Math.floor((t % 864e5) / 36e5);
-    return `Tu pregunta vuelve en ${dias} ${dias === 1 ? 'día' : 'días'} y ${horas} ${horas === 1 ? 'hora' : 'horas'}.`;
-  })();
+  const vuelveEn = cuentaDelRegreso(registro.bitacora_available_at);
   const vista = paso === 'intuicion'
     ? { ceja: 'Antes de entrar', frase: question }
     : paso === 'sentir' || paso === 'puerta'

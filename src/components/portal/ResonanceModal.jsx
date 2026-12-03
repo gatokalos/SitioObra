@@ -29,6 +29,7 @@ import { readIntermedioVistoAt } from '@/lib/intermedio';
 import { getResonanceDramaturgy, PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { ECO_SIN_ESPEJO, esIntuicionLarga, buildL1Acknowledgment, buildL2Acknowledgment } from '@/lib/ecosDelRecorrido';
 import { escribirBorradorDeReplica, PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
+import CuentaDelRegreso from './CuentaDelRegreso';
 
 export { readGlobalConsent, writeGlobalConsent };
 
@@ -677,7 +678,7 @@ const TitulosDeLaCaida = ({ portal, gradiente }) => {
   );
 };
 
-const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null, onVerLasOtrasFormas = null, pieza = null }) => {
+const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null, onVerLasOtrasFormas = null, onVolverAlMiniverso = null, pieza = null }) => {
   const modalRef = useRef(null);
   const submitBtnRef = useRef(null);
   const { user, isDevAuth } = useAuth();
@@ -2381,10 +2382,21 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                     {dramaturgy.bambalinasCta}
                     <span aria-hidden="true">→</span>
                   </button>
+                  {/* En la ficha como tablero, «Ver las otras formas» se vuelve
+                      «Volver al miniverso»: el bloque gira, queda el verso
+                      fundacional y la ficha regresa con sus esferas en el recuadro
+                      (Carlos, 2 dic 2026, noche). En la tarjeta de la galería,
+                      como estaba. */}
                   {mientrasTanto ? (
-                    <button type="button" onClick={verLasOtrasFormas} className="caja-de-bambalinas__otras" data-ver-otras-formas>
-                      {dramaturgy.bambalinasOtrasFormas}
-                    </button>
+                    onVolverAlMiniverso ? (
+                      <button type="button" onClick={onVolverAlMiniverso} className="caja-de-bambalinas__otras" data-volver-al-miniverso>
+                        Volver al miniverso
+                      </button>
+                    ) : (
+                      <button type="button" onClick={verLasOtrasFormas} className="caja-de-bambalinas__otras" data-ver-otras-formas>
+                        {dramaturgy.bambalinasOtrasFormas}
+                      </button>
+                    )
                   ) : null}
                   {!(bitacoraConsented || souvenirDeliveredAt || bitacoraCompleted) ? (
                     <p className="bambalinas-salida__pista">{dramaturgy.bambalinasCtaPista}</p>
@@ -2682,11 +2694,17 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                            «Tres días»; dice si se puede seguir en el celular.
                            Hoy la caja solo pide WhatsApp; el correo queda para
                            los avisos viejos de la fase 2. */
-                        instruccion: bitacoraAvailable ? null : bitacoraConsented
-                          ? (avisoCanal === 'correo'
-                            ? `En tres días, una nueva pregunta volverá a buscarte. ${avisoDoneHint}`
-                            : esTelefono ? dramaturgy.esperaWhatsAppTelefono : dramaturgy.esperaWhatsAppEscritorio)
-                          : souvenirDeliveredAt ? dramaturgy.esperaConRecordatorio : dramaturgy.bambalinasCajaTexto,
+                        /* Desde el principio, el temporizador (Carlos, 2 dic 2026,
+                           noche: «no tenemos que enseñar "Cuando vuelve la pregunta
+                           te escribo…" en ese bloque […] porque el mensaje se repite
+                           en el recuadro»). Sin fecha todavía, los textos de antes. */
+                        instruccion: bitacoraAvailable ? null : bitacoraAvailableAt
+                          ? <CuentaDelRegreso fecha={bitacoraAvailableAt} />
+                          : bitacoraConsented
+                            ? (avisoCanal === 'correo'
+                              ? `En tres días, una nueva pregunta volverá a buscarte. ${avisoDoneHint}`
+                              : esTelefono ? dramaturgy.esperaWhatsAppTelefono : dramaturgy.esperaWhatsAppEscritorio)
+                            : souvenirDeliveredAt ? dramaturgy.esperaConRecordatorio : dramaturgy.bambalinasCajaTexto,
                         /* «Seguir en mi compu / celular» se quitó (Carlos, 27
                            nov 2026): iniciar sesión no lleva el recorrido a
                            otro aparato (las lecturas van por anon_id), así que
@@ -2700,7 +2718,12 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                            morado del cuaderno […] como CTA de la forma que está
                            en espera de la pregunta diferida»; antes escritorio
                            decía «Conoce este miniverso»). */
-                        salida: `${dramaturgy.closingLine.replace(/\.$/, '')}…`,
+                        /* «La obra sigue en ti…» es para la primera vez, para que se
+                           sepa que esto continúa; después, «Volver al miniverso»
+                           (Carlos, 2 dic 2026, noche: «ya no hay que
+                           reconfirmárselo»). La marca la pone MemoriaSola al abrir
+                           la ficha desde este bloque. */
+                        salida: lsRead(portal).volver_al_miniverso ? 'Volver al miniverso' : `${dramaturgy.closingLine.replace(/\.$/, '')}…`,
                         pistaAlFinal: true,
                         /* Solo en este bloque (Carlos, 30 nov 2026, noche): con
                            el número dado ya no se insiste con el recordatorio,

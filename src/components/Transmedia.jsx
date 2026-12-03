@@ -2003,10 +2003,38 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     asomarLasVecinas(activeShowcase);
     navigate({ pathname: '/', hash: '#transmedia' });
   };
-  const hilarDesdeLaFicha = () => {
-    const id = activeShowcase;
-    handleCloseShowcase();
-    irALaMemoriaDesdeLaTarjeta(id);
+  // De la ficha al cuaderno, con la animación de entrada en reversa (Carlos, 2
+  // dic 2026, noche): el emblema de la ficha viaja a su esfera en la
+  // constelación (MemoriaSola) y la ficha se desarma debajo del vestíbulo; se
+  // cierra cuando el vestíbulo ya la tapa.
+  const [viajeDeVuelta, setViajeDeVuelta] = useState(null);
+  const deLaFichaAlCuaderno = (id) => {
+    const emblema = [...document.querySelectorAll('[data-ficha-del-miniverso] [data-emblema-de-la-ficha]')]
+      .find((e) => e.getBoundingClientRect().width > 0);
+    const caja = emblema?.getBoundingClientRect();
+    const src = emblema?.querySelector('img')?.getAttribute('src') ?? null;
+    // Solo si el emblema se ve: si la ficha está bajada, el cuaderno entra sin
+    // el viaje (un emblema que llega desde fuera de la pantalla no se lee).
+    const seVe = caja && caja.width > 0 && caja.top >= 0 && caja.bottom <= window.innerHeight;
+    const vuelta = seVe && src ? { src, desde: { left: caja.left, top: caja.top, width: caja.width } } : null;
+    irALaMemoriaDesdeLaTarjeta(id, { vuelta });
+    window.setTimeout(() => handleCloseShowcase(), vuelta ? 950 : 0);
+  };
+  const hilarDesdeLaFicha = () => deLaFichaAlCuaderno(activeShowcase);
+  // «Volver al miniverso» (el bloque de la ficha como tablero): el bloque gira
+  // y queda el verso fundacional; lo del método se apaga y vuelve la ficha de
+  // siempre, con sus esferas en el recuadro (Carlos, 2 dic 2026, noche).
+  const [volteandoAlMiniverso, setVolteandoAlMiniverso] = useState(false);
+  const [fichaVolviendo, setFichaVolviendo] = useState(false);
+  const volverAlMiniversoDesdeLaCaja = () => {
+    if (volteandoAlMiniverso) return;
+    setVolteandoAlMiniverso(true);
+    window.setTimeout(() => {
+      metodo.volverAlMiniverso();
+      setVolteandoAlMiniverso(false);
+      setFichaVolviendo(true);
+      window.setTimeout(() => setFichaVolviendo(false), 800);
+    }, 900);
   };
   const piezaDelFoco = (pieza) => (
     <ResonanceModal
@@ -2018,6 +2046,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       onClose={() => {}}
       onIrALaMemoria={hilarDesdeLaFicha}
       onVerLasOtrasFormas={cerrarYVerLasOtrasFormas}
+      onVolverAlMiniverso={volverAlMiniversoDesdeLaCaja}
       onRequireLogin={() => setShowMobilePortalLogin(true)}
     />
   );
@@ -2062,8 +2091,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // al abrir el vestíbulo otra vez, no al cerrarlo: el cierre llega dos veces
   // (onClose y onBeforeNavigate).
   const conTodasLasTarjetasRef = useRef(false);
-  const irALaMemoriaDesdeLaTarjeta = (formatId, { deGolpe = false } = {}) => {
+  const irALaMemoriaDesdeLaTarjeta = (formatId, { deGolpe = false, vuelta = null } = {}) => {
     conTodasLasTarjetasRef.current = false;
+    setViajeDeVuelta(vuelta);
     marcarFichaRevelada(SHOWCASE_TO_PORTAL[formatId]);
     setTarjetaGiradaId(null);
     setVestibuloDeGolpe(deGolpe);
@@ -2085,6 +2115,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       quedarSoloSuTarjeta(formaEnCursoId ?? memoriaSolaId);
     }
     setVestibuloDeGolpe(false);
+    setViajeDeVuelta(null);
     setMemoriaSolaId(null);
     setRegistroDeLaTarjetaTick((n) => n + 1);
   };
@@ -2134,9 +2165,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     if (!activeShowcase || isMobileViewport) return false;
     const portalDeLaFicha = SHOWCASE_TO_PORTAL[activeShowcase];
     if (!portalDeLaFicha || !['espera', 'regreso', 'memoria'].includes(momentoDeLaForma(portalDeLaFicha))) return false;
-    const id = activeShowcase;
-    handleCloseShowcase();
-    irALaMemoriaDesdeLaTarjeta(id);
+    deLaFichaAlCuaderno(activeShowcase);
     return true;
   };
   const deLaMemoriaALaFicha = () => {
@@ -3370,8 +3399,22 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
 
 const rendernotaAutoral = () => {
   // La ficha como tablero (30 nov 2026): donde estaba el verso, lo que falta.
-  if (metodo.activo && metodo.paso === 'bambalinas') return <div data-caja-en-el-recorrido>{piezaDelFoco('caja')}</div>;
+  // En «Entre bambalinas», el bloque tiene el verso a sus espaldas: «Volver al
+  // miniverso» lo gira (2 dic 2026, noche).
+  if (metodo.activo && metodo.paso === 'bambalinas') {
+    return (
+      <div className="ficha-volteo" data-volteando={volteandoAlMiniverso ? '' : undefined}>
+        <div className="ficha-volteo__giro">
+          <div className="ficha-volteo__cara" data-caja-en-el-recorrido>{piezaDelFoco('caja')}</div>
+          <div className="ficha-volteo__cara ficha-volteo__cara--atras" aria-hidden="true">{renderVersoFundacional()}</div>
+        </div>
+      </div>
+    );
+  }
   if (metodo.activo) return <LoQueFalta metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} />;
+  return renderVersoFundacional();
+};
+const renderVersoFundacional = () => {
   if (!activeDefinition?.notaAutoral) return null;
 
   const activeId = activeDefinition.id ?? activeShowcase;
@@ -5940,6 +5983,8 @@ const renderDramaFeaturedWork = () => (
               ref={showcaseRef}
               data-ficha-del-miniverso
               data-metodo-entrando={metodo.entrando ? '' : undefined}
+              data-metodo-saliendo={volteandoAlMiniverso ? '' : undefined}
+              data-ficha-volviendo={fichaVolviendo ? '' : undefined}
               data-metodo-emblema-se-va={metodo.emblemaSeVa ? '' : undefined}
               data-metodo-en-la-ficha={metodo.activo ? metodo.paso : undefined}
               data-metodo-con-autor={conAutor ? '' : undefined}
@@ -7767,6 +7812,7 @@ const renderDramaFeaturedWork = () => (
                   <MemoriaSola
                     key={memoriaSolaId}
                     deGolpe={vestibuloDeGolpe}
+                    vuelta={viajeDeVuelta}
                     portal={SHOWCASE_TO_PORTAL[memoriaSolaId]}
                     question={VITRANA_QUESTION_BY_SHOWCASE[memoriaSolaId]}
                     isMobileViewport={isMobileViewport}

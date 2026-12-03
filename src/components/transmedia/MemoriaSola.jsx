@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import ResonanceModal from '@/components/portal/ResonanceModal';
+import { patchResonanceRecord } from '@/lib/bitacoraShared';
 
 // La Memoria por sí sola (Carlos, 24 nov 2026). «Hilar mi memoria», en el
 // bloque de bambalinas de la tarjeta, abre la Memoria con la constelación en
@@ -64,14 +65,41 @@ export default function MemoriaSola({
   onRequireLogin,
   onEmpezarOtraForma = null,
   deGolpe = false,
+  // De la ficha al cuaderno: el emblema de la ficha viaja a su esfera en la
+  // constelación, la animación de entrada en reversa (Carlos, 2 dic 2026,
+  // noche: «que el icono se traslade al lugar canónico del cuaderno y así se
+  // desarma la ficha del miniverso»). { src, desde: { left, top, width } }.
+  vuelta = null,
 }) {
   const capaRef = useRef(null);
   const [viaje, setViaje] = useState(null);
   const [retirandose, setRetirandose] = useState(false);
   const relojes = useRef([]);
+  // La vuelta: «esperando» (el emblema donde estaba en la ficha, el cuaderno
+  // aún apagado), «viajando» (a su esfera; el cuaderno se enciende) y
+  // «llegando» (se funde sobre la esfera).
+  const [regreso, setRegreso] = useState(() => (vuelta?.src && vuelta?.desde ? { ...vuelta, hasta: null, fase: 'esperando' } : null));
+  useEffect(() => {
+    if (!regreso) return undefined;
+    let intentos = 0;
+    const buscar = () => {
+      const esfera = capaRef.current?.querySelector('[data-cuaderno-en-el-vestibulo] button[aria-current="true"]');
+      const r = esfera?.getBoundingClientRect();
+      if (r && r.width > 0) {
+        setRegreso((v) => (v ? { ...v, hasta: { left: r.left, top: r.top, width: r.width }, fase: 'viajando' } : v));
+        return;
+      }
+      intentos += 1;
+      if (intentos < 90) window.requestAnimationFrame(buscar);
+      else setRegreso(null);
+    };
+    relojes.current.push(window.setTimeout(() => window.requestAnimationFrame(buscar), 450));
+    return undefined;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => relojes.current.forEach((t) => window.clearTimeout(t)), []);
   const abrirMiniverso = (showcaseId = null) => {
     if (viaje) return;
+    if (!showcaseId && portal) patchResonanceRecord(portal, { volver_al_miniverso: true });
     const esfera = capaRef.current?.querySelector('[data-cuaderno-en-el-vestibulo] button[aria-current="true"]');
     const caja = esfera?.getBoundingClientRect();
     const src = esfera?.querySelector('img')?.getAttribute('src') ?? null;
@@ -107,7 +135,7 @@ export default function MemoriaSola({
   return createPortal(
     <motion.div
       ref={capaRef}
-      className={`vestibulo-sideral fixed inset-0 z-[150]${viaje ? ' vestibulo-sideral--abriendo' : ''}`}
+      className={`vestibulo-sideral fixed inset-0 z-[150]${viaje ? ' vestibulo-sideral--abriendo' : ''}${regreso?.fase === 'esperando' ? ' vestibulo-sideral--volviendo' : ''}`}
       initial={{ opacity: deGolpe ? 1 : 0 }}
       animate={{ opacity: retirandose ? 0 : 1 }}
       exit={{ opacity: 0 }}
@@ -155,6 +183,12 @@ export default function MemoriaSola({
             <rect x="0" y="0" width="100%" height="100%" rx="28" ry="28" pathLength="1" />
           </svg>
         ) : null}
+        {/* De vuelta, el perímetro de la ficha se borra. */}
+        {regreso ? (
+          <svg className="vestibulo-sideral__marco vestibulo-sideral__marco--se-borra" aria-hidden="true">
+            <rect x="0" y="0" width="100%" height="100%" rx="28" ry="28" pathLength="1" />
+          </svg>
+        ) : null}
       </div>
       {viaje?.desde && viaje.src ? (
         <motion.span
@@ -166,6 +200,26 @@ export default function MemoriaSola({
           style={{ height: 'auto' }}
         >
           <img src={viaje.src} alt="" />
+        </motion.span>
+      ) : null}
+      {regreso ? (
+        <motion.span
+          aria-hidden="true"
+          className="vestibulo-sideral__viajera"
+          initial={{ ...regreso.desde, opacity: 1 }}
+          animate={regreso.fase === 'llegando'
+            ? { ...(regreso.hasta ?? regreso.desde), opacity: 0 }
+            : { ...(regreso.fase === 'viajando' && regreso.hasta ? regreso.hasta : regreso.desde), opacity: 1 }}
+          transition={regreso.fase === 'llegando' ? { duration: 0.35, ease: 'easeOut' } : { duration: 0.95, ease: CURVA_DEL_VIAJE }}
+          onAnimationComplete={() => setRegreso((v) => {
+            if (!v) return v;
+            if (v.fase === 'viajando') return { ...v, fase: 'llegando' };
+            if (v.fase === 'llegando') return null;
+            return v;
+          })}
+          style={{ height: 'auto' }}
+        >
+          <img src={regreso.src} alt="" />
         </motion.span>
       ) : null}
     </motion.div>,

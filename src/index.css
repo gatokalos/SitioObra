@@ -9764,6 +9764,19 @@ header.fixed {
   pointer-events: none;
 }
 .vestibulo-sideral__viajera img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); }
+/* De la ficha al cuaderno, en reversa (Carlos, 2 dic 2026, noche): el
+   cuaderno espera apagado mientras el emblema sale de la ficha, el perímetro
+   se borra y, cuando el emblema viaja a su esfera, el cuaderno se enciende. */
+.vestibulo-sideral--volviendo .vestibulo-sideral__contenido,
+.vestibulo-sideral--volviendo .vestibulo-sideral__volver { opacity: 0 !important; pointer-events: none; }
+.vestibulo-sideral__marco--se-borra rect {
+  stroke-dashoffset: 0;
+  animation: vestibulo-marco-se-borra 1.2s cubic-bezier(0.45, 0, 0.2, 1) 0.15s forwards;
+}
+@keyframes vestibulo-marco-se-borra {
+  0% { stroke-dashoffset: 0; stroke: rgba(207, 198, 228, 0.9); }
+  100% { stroke-dashoffset: 1; stroke: rgba(207, 198, 228, 0); filter: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .vestibulo-sideral__marco rect { animation-duration: 0.01s; animation-delay: 0s; }
 }
@@ -10656,6 +10669,33 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 [data-metodo-entrando] .ficha-duda-titulo { max-height: 0; overflow: hidden; }
 [data-recuadro-de-siempre] { transition: margin-top 0.5s ease; }
 [data-metodo-entrando] [data-recuadro-de-siempre] { margin-top: -0.25rem; }
+/* «Volver al miniverso» (Carlos, 2 dic 2026, noche): el bloque de «Entre
+   bambalinas» gira y a sus espaldas está el verso fundacional; lo del método
+   se apaga mientras gira y, al volver la ficha de siempre, lo suyo entra en
+   fundido. El verso no vuelve a entrar: ya llegó girando. */
+.ficha-volteo { perspective: 1400px; }
+.ficha-volteo__giro { position: relative; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.45, 0, 0.2, 1); }
+.ficha-volteo[data-volteando] .ficha-volteo__giro { transform: rotateY(180deg); }
+.ficha-volteo__cara { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ficha-volteo__cara--atras { position: absolute; inset: 0; transform: rotateY(180deg); pointer-events: none; }
+[data-metodo-saliendo] [data-metodo-campo],
+[data-metodo-saliendo] [data-metodo-puerta],
+[data-metodo-saliendo] [data-metodo-firma],
+[data-metodo-saliendo] [data-recuadro-del-metodo] { opacity: 0; transform: translateY(-8px); transition: opacity 0.5s ease, transform 0.5s ease; pointer-events: none; }
+@keyframes ficha-vuelve { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+[data-ficha-volviendo] [data-cabecera-de-la-ficha] > div,
+[data-ficha-volviendo] [data-copy-de-la-ficha],
+[data-ficha-volviendo] [data-acordeon-de-la-ficha],
+[data-ficha-volviendo] [data-recuadro-de-siempre],
+[data-ficha-volviendo] [data-complices-de-la-ficha] { animation: ficha-vuelve 0.6s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .ficha-volteo__giro { transition: none; }
+  [data-ficha-volviendo] [data-cabecera-de-la-ficha] > div,
+  [data-ficha-volviendo] [data-copy-de-la-ficha],
+  [data-ficha-volviendo] [data-acordeon-de-la-ficha],
+  [data-ficha-volviendo] [data-recuadro-de-siempre],
+  [data-ficha-volviendo] [data-complices-de-la-ficha] { animation: none; }
+}
 /* Los cómplices se esconden mientras se hace el método (Carlos, 30 nov 2026). */
 [data-complices-de-la-ficha] { transition: opacity 0.5s ease; }
 [data-metodo-entrando] [data-complices-de-la-ficha] { opacity: 0; pointer-events: none; }

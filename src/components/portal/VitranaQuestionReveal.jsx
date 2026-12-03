@@ -98,7 +98,12 @@ const VitranaQuestionReveal = ({
 
   // El botón dice el momento de la forma, con la palabra de la línea.
   const momento = enLaFicha ? momentoDeLaForma(portal) : null;
-  const rotulo = ROTULO_DEL_MOMENTO[momento] ? `${ROTULO_DEL_MOMENTO[momento]} →` : buttonLabel;
+  // En la espera ya no dice «Entre bambalinas» (llevaba al cuaderno y era el
+  // bucle): dice a dónde lleva, «Hilar mi memoria», y la ficha se desarma
+  // hacia la constelación (Carlos, 2 dic 2026, noche).
+  const rotulo = momento === 'espera'
+    ? 'Hilar mi memoria →'
+    : ROTULO_DEL_MOMENTO[momento] ? `${ROTULO_DEL_MOMENTO[momento]} →` : buttonLabel;
 
   // ── Las insignias se tocan (Carlos, 17 nov 2026) ──
   // «Imagínate por un segundo que el usuario pudiera hacer clic en las
