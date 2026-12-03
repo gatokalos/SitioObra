@@ -507,6 +507,29 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
     >
+      {/* La textura del lazo, en su propia capa: se pinta una vez, ya
+          dibujado, y se funde (teléfono). Va debajo de la línea: solo el halo
+          y la hebra. La línea que se dibujó no se toca; así nada se vuelve a
+          calcar encima (Carlos, 3 dic 2026: «hay un pequeño brinco. Pareciera
+          que se vuelve a calcar la línea que tiene la textura»). */}
+      {texturaLista ? (
+        <svg
+          key={claveDelDibujo}
+          viewBox={enPixeles ? `0 0 ${W0} ${H0}` : '0 0 400 300'}
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full overflow-visible pointer-events-none"
+          style={{ zIndex: 1, opacity: texturaEncendida && !sinConstelacion ? 1 : 0, transition: 'opacity 0.6s ease', willChange: 'opacity' }}
+          aria-hidden="true"
+          data-textura-del-lazo
+        >
+          {trazos.map(({ d, tenue }, i) => (
+            <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={tenue ? 0.45 : 1}>
+              <path d={d} stroke="rgba(214,150,70,0.42)" strokeWidth="13" filter="url(#chHalo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
+              <path d={d} stroke="rgba(236,180,100,0.45)" strokeWidth="4" filter="url(#chHebra)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
+            </g>
+          ))}
+        </svg>
+      ) : null}
       <svg data-figura={figura} data-estilo={garabato?.estilo} viewBox={enPixeles ? `0 0 ${W0} ${H0}` : '0 0 400 300'} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible pointer-events-none" style={{ zIndex: 1, opacity: sinConstelacion ? 0 : 1, transition: 'opacity 0.9s ease' }} aria-hidden="true">
         <defs>
           <filter id="chHalo" x="-30%" y="-30%" width="160%" height="160%">
@@ -530,49 +553,21 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
             : garabato
               ? { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 1.3, ease: [0.45, 0, 0.2, 1] } }
               : { initial: false };
-          // Ligero: solo la línea fina se dibuja; al terminar avisa, y cuando
-          // la textura ya se ve, la línea se apaga debajo de ella.
+          // Ligero: se dibujan el brillo y el hilo, los mismos del lazo
+          // terminado, y se quedan; al terminar avisa, y debajo entra la
+          // textura (el halo y la hebra) en su capa.
           const alTerminar = ligero && i === 0 ? { onAnimationComplete: () => setDibujado(claveDelDibujo) } : {};
           return (
-            <g
-              key={`${figura}-${vuelta}-${i}`}
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity={tenue ? 0.45 : 1}
-              style={ligero ? { opacity: texturaEncendida ? 0 : (tenue ? 0.45 : 1), transition: 'opacity 0.6s ease' } : undefined}
-            >
+            <g key={`${figura}-${vuelta}-${i}`} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={tenue ? 0.45 : 1}>
               {/* Sin engrosarse ni adelgazarse cuando la figura se estira. */}
               {ligero ? null : <motion.path d={d} stroke="rgba(214,150,70,0.42)" strokeWidth="13" filter="url(#chHalo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} />}
               {ligero ? null : <motion.path d={d} stroke="rgba(236,180,100,0.45)" strokeWidth="4" filter="url(#chHebra)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} />}
-              <motion.path d={d} stroke="rgba(240,190,110,0.55)" strokeWidth="2" filter={ligero ? undefined : 'url(#chBrillo)'} vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} {...alTerminar} />
+              <motion.path d={d} stroke="rgba(240,190,110,0.55)" strokeWidth="2" filter="url(#chBrillo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} {...alTerminar} />
               <motion.path d={d} stroke="rgba(255,230,180,0.55)" strokeWidth="0.6" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} />
             </g>
           );
         })}
       </svg>
-      {/* La textura del lazo, en su propia capa: se pinta una vez, ya
-          dibujado, y se funde encima (teléfono, al cambiar de forma). */}
-      {texturaLista ? (
-        <svg
-          key={claveDelDibujo}
-          viewBox={enPixeles ? `0 0 ${W0} ${H0}` : '0 0 400 300'}
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full overflow-visible pointer-events-none"
-          style={{ zIndex: 1, opacity: texturaEncendida && !sinConstelacion ? 1 : 0, transition: 'opacity 0.6s ease', willChange: 'opacity' }}
-          aria-hidden="true"
-          data-textura-del-lazo
-        >
-          {trazos.map(({ d, tenue }, i) => (
-            <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={tenue ? 0.45 : 1}>
-              <path d={d} stroke="rgba(214,150,70,0.42)" strokeWidth="13" filter="url(#chHalo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
-              <path d={d} stroke="rgba(236,180,100,0.45)" strokeWidth="4" filter="url(#chHebra)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
-              <path d={d} stroke="rgba(240,190,110,0.55)" strokeWidth="2" filter="url(#chBrillo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
-              <path d={d} stroke="rgba(255,230,180,0.55)" strokeWidth="0.6" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
-            </g>
-          ))}
-        </svg>
-      ) : null}
 
       {CATALOG.map((forma, i) => {
         const turno = (i - i0 + N) % N;
