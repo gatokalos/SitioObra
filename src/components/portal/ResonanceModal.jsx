@@ -800,6 +800,19 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     window.dispatchEvent(new CustomEvent('gatoencerrado:registro-de-la-forma'));
   };
   const [bitacoraAvailableAt, setBitacoraAvailableAt] = useState(() => lsRead(portal).bitacora_available_at ?? null);
+  // En el modo de ensayo, los registros de antes no traen fecha de regreso (el
+  // consentimiento de ensayo la dejaba vacía) y el bloque de la espera caía al
+  // texto viejo: se pone la que pondría el servidor, para que se vea el
+  // temporizador sin volver a saltar con el panel (Carlos, 2 dic 2026, noche:
+  // «no estoy viendo nada en local»).
+  useEffect(() => {
+    if (!isDevAuth || !portal) return;
+    const registro = lsRead(portal);
+    if (registro.bitacora_available_at || registro.bitacora_completed || !registro.l3_recommendation?.step3) return;
+    const enTresDias = new Date(Date.now() + 72 * 36e5).toISOString();
+    lsPatch(portal, { bitacora_available_at: enTresDias });
+    setBitacoraAvailableAt(enTresDias);
+  }, [isDevAuth, portal]);
   const [bitacoraAvailabilityTick, setBitacoraAvailabilityTick] = useState(() => Date.now());
   const [bitacoraCompleted, setBitacoraCompleted]     = useState(() => !!lsRead(portal).bitacora_completed);
   // Las vecinas se abren solo cuando la persona toca «Ver las otras formas»
