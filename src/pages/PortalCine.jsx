@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import useMusicaEnPausaMientras from '@/hooks/useMusicaEnPausaMientras';
 import ReactDOM from 'react-dom';
 import { useLocation , useNavigate } from 'react-router-dom';
 import { RotateCcw, X } from 'lucide-react';
@@ -142,6 +143,8 @@ const PortalCine = () => {
   const [bitacoraDone, setBitacoraDone] = useState(() => readResonanceProgress('cine').bitacoraDone);
   const [isPrecareVisible, setIsPrecareVisible] = useState(false);
   const [isQuironOverlayVisible, setIsQuironOverlayVisible] = useState(false);
+  // Con el artefacto abierto, la música espera (Carlos, 3 dic 2026).
+  useMusicaEnPausaMientras(isQuironOverlayVisible);
   const [quironSignedUrl, setQuironSignedUrl] = useState('');
   const [isQuironUnlocking, setIsQuironUnlocking] = useState(false);
   const [isPortrait, setIsPortrait] = useState(() =>

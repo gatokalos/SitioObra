@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import useMusicaEnPausaMientras from '@/hooks/useMusicaEnPausaMientras';
 import { useLocation , useNavigate } from 'react-router-dom';
 import MiniVersoCard from '@/components/transmedia/MiniVersoCard';
 import MiniverseIconBadge from '@/components/transmedia/MiniverseIconBadge';
@@ -133,6 +134,8 @@ const PortalLiteratura = () => {
     setL1Done(p.l1Done); setExperienceDone(p.experienceDone); setL2Done(p.l2Done); setL2Answer(p.l2Answer); setL3Rec(p.l3Recommendation); setBitacoraDone(p.bitacoraDone);
   }, []);
   const [showLiteraturaApp, setShowLiteraturaApp] = useState(false);
+  // Con el artefacto abierto, la música espera (Carlos, 3 dic 2026).
+  useMusicaEnPausaMientras(showLiteraturaApp);
   const navigate = useNavigate();
   const location = useLocation();
   useEffect(() => {

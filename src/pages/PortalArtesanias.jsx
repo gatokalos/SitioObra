@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import useMusicaEnPausaMientras from '@/hooks/useMusicaEnPausaMientras';
 import { useLocation , useNavigate } from 'react-router-dom';
 import MiniVersoCard from '@/components/transmedia/MiniVersoCard';
 import MiniverseIconBadge from '@/components/transmedia/MiniverseIconBadge';
@@ -156,6 +157,8 @@ const PortalArtesanias = () => {
   const [showLoginOverlay, setShowLoginOverlay] = useState(false);
   const [showLoginHint, setShowLoginHint] = useState(false);
   const [isTazaARActive, setIsTazaARActive] = useState(false);
+  // Con el artefacto abierto, la música espera (Carlos, 3 dic 2026).
+  useMusicaEnPausaMientras(isTazaARActive);
   const [isTazaActivating, setIsTazaActivating] = useState(false);
   const [tazaActivations, setTazaActivations] = useState(() => {
     if (typeof window === 'undefined') return 0;

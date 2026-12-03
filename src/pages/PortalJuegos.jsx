@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import useMusicaEnPausaMientras from '@/hooks/useMusicaEnPausaMientras';
 import { useLocation , useNavigate } from 'react-router-dom';
 import MiniVersoCard from '@/components/transmedia/MiniVersoCard';
 import MiniverseIconBadge from '@/components/transmedia/MiniverseIconBadge';
@@ -111,6 +112,8 @@ const PortalJuegos = () => {
       return false;
     }
   });
+  // Con el artefacto abierto, la música espera (Carlos, 3 dic 2026).
+  useMusicaEnPausaMientras(gameLaunched);
   const [gameLaunchStatus, setGameLaunchStatus] = useState('idle');
   const [gameLaunchError, setGameLaunchError] = useState(null);
   const [iframeReloadKey, setIframeReloadKey] = useState(0);

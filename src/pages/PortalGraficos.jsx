@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import useMusicaEnPausaMientras from '@/hooks/useMusicaEnPausaMientras';
 import { createPortal } from 'react-dom';
 
 const PdfPreviewDocument = lazy(() => import('@/components/transmedia/PdfPreviewDocument'));
@@ -125,6 +126,8 @@ const PortalGraficos = () => {
   }, []);
   const [isImagePreviewOpen, setIsImagePreviewOpen] = useState(false);
   const [isPdfOpen, setIsPdfOpen] = useState(false);
+  // Con el artefacto abierto, la música espera (Carlos, 3 dic 2026).
+  useMusicaEnPausaMientras(isPdfOpen);
   const [pdfNumPages, setPdfNumPages] = useState(null);
   const [pdfPageWidth, setPdfPageWidth] = useState(600);
   const [pdfLoadError, setPdfLoadError] = useState('');

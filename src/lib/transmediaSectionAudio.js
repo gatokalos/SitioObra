@@ -1,4 +1,11 @@
-import { pauseHeroAmbient } from '@/lib/heroAmbientAudio';
+import {
+  HERO_AMBIENT_DEFAULT_VOLUME,
+  HERO_AMBIENT_MIN_AUDIBLE_VOLUME,
+  getHeroAmbientAudio,
+  getHeroAmbientState,
+  pauseHeroAmbient,
+  resumeHeroAmbientPlayback,
+} from '@/lib/heroAmbientAudio';
 
 const TRANSMEDIA_SECTION_AUDIO_URL =
   'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/Sonoridades/audio/RecurringDream.mp3';
@@ -140,6 +147,45 @@ export const detenerMusicaPorVideoDelAutor = () => {
   emit();
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('gatoencerrado:video-del-autor'));
+  }
+};
+
+// El artefacto pausa la música (Carlos, 3 dic 2026: «la música tiene que
+// pausar mientras está trabajando con el artefacto»). No es como el video del
+// autor, que la detiene por la visita: esta pausa dura lo que el artefacto
+// está abierto. Al cerrarlo vuelve lo que sonaba (la música de la sección o la
+// del Hero, que es la que sigue en las páginas de cada forma), salvo que el
+// video del autor la haya detenido o la persona la haya silenciado.
+let artefactosAbiertos = 0;
+let sonabaAntesDelArtefacto = { seccion: false, heroe: false };
+export const transmediaPausadaPorArtefacto = () => artefactosAbiertos > 0;
+export const pausarMusicaPorArtefacto = () => {
+  artefactosAbiertos += 1;
+  if (artefactosAbiertos > 1) return;
+  const seccion = Boolean(sharedAudio && !sharedAudio.paused);
+  const heroe = Boolean(getHeroAmbientState().isPlaying);
+  sonabaAntesDelArtefacto = { seccion, heroe };
+  if (seccion) sharedAudio.pause();
+  if (heroe) pauseHeroAmbient();
+  emit();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('gatoencerrado:artefacto-abierto'));
+  }
+};
+export const reanudarMusicaTrasArtefacto = () => {
+  if (artefactosAbiertos === 0) return;
+  artefactosAbiertos -= 1;
+  if (artefactosAbiertos > 0) return;
+  const { seccion, heroe } = sonabaAntesDelArtefacto;
+  sonabaAntesDelArtefacto = { seccion: false, heroe: false };
+  emit();
+  if (detenidaPorVideoDelAutor) return;
+  if (seccion && sharedAudio && !sharedState.isMuted) void sharedAudio.play().catch(() => {});
+  if (heroe && !getHeroAmbientState().isMuted) {
+    const volumen = getHeroAmbientAudio()?.volume ?? 0;
+    void resumeHeroAmbientPlayback({
+      targetVolume: volumen > HERO_AMBIENT_MIN_AUDIBLE_VOLUME ? volumen : HERO_AMBIENT_DEFAULT_VOLUME,
+    });
   }
 };
 

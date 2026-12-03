@@ -106,6 +106,7 @@ import useExternalPanels from '@/hooks/useExternalPanels';
 import useBodyScrollLock from '@/hooks/useBodyScrollLock';
 import useObraVoiceInteraction from '@/hooks/useObraVoiceInteraction';
 import useTransmediaSectionAudio from '@/hooks/useTransmediaSectionAudio';
+import useMusicaEnPausaMientras from '@/hooks/useMusicaEnPausaMientras';
 import useShowcaseGuard from '@/hooks/useShowcaseGuard';
 import useScrambleText from '@/hooks/useScrambleText';
 import MiniVersoCard from '@/components/transmedia/MiniVersoCard';
@@ -1874,6 +1875,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     handleOpenCauseSite,
     handleCloseCauseSite,
   } = useExternalPanels({ requireShowcaseAuth, toast });
+
+  // Con el artefacto de cualquier forma abierto, la música espera (Carlos, 3
+  // dic 2026). El de El sonido la pausa desde su propia pieza
+  // (MiniversoSonoroPreview), igual en escritorio y en el teléfono.
+  useMusicaEnPausaMientras(Boolean(
+    showLiteraturaApp || isNarrativeDramaOpen || isOraculoOpen || isQuironFullVisible || isTazaARActive || pdfPreview,
+  ));
 
   const {
     activeObraModeId,

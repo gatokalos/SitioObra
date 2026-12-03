@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { useSonoroPreview } from '@/hooks/useSonoroPreview';
+import useMusicaEnPausaMientras from '@/hooks/useMusicaEnPausaMientras';
 import '@/components/miniversos/sonoro/MiniversoSonoroPreview.css';
 import '@/styles/dreamModes.css';
 
@@ -113,6 +114,9 @@ function MiniversoSonoroPreview({
   const [currentLineIndex, setCurrentLineIndex] = useState(null);
   const [isPoemVisible, setIsPoemVisible] = useState(false);
   const [isFullExperience, setIsFullExperience] = useState(false);
+  // La experiencia completa es el artefacto de El sonido: la música del
+  // sitio espera a que se cierre (Carlos, 3 dic 2026).
+  useMusicaEnPausaMientras(isFullExperience);
   const [isEnteringExperience, setIsEnteringExperience] = useState(false);
   const isSelectionReady = Boolean(selectedAudioId) && Boolean(selectedPoemId);
 

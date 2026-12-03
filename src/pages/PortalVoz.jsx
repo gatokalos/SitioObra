@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import useMusicaEnPausaMientras from '@/hooks/useMusicaEnPausaMientras';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation , useNavigate } from 'react-router-dom';
 import {
@@ -391,6 +392,8 @@ const PortalVoz = () => {
     setL1Done(p.l1Done); setExperienceDone(p.experienceDone); setL2Done(p.l2Done); setL2Answer(p.l2Answer); setL3Rec(p.l3Recommendation); setBitacoraDone(p.bitacoraDone);
   }, []);
   const [isNarrativeExperienceOpen, setIsNarrativeExperienceOpen] = useState(false);
+  // Con el artefacto abierto, la música espera (Carlos, 3 dic 2026).
+  useMusicaEnPausaMientras(isNarrativeExperienceOpen);
   const [openCollaboratorId, setOpenCollaboratorId] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();

@@ -4,6 +4,7 @@ import {
   pauseTransmediaAmbient,
   readTransmediaAudioPreference,
   transmediaDetenidaPorVideoDelAutor,
+  transmediaPausadaPorArtefacto,
   TRANSMEDIA_AMBIENT_DEFAULT_VOLUME,
   TRANSMEDIA_AMBIENT_MIN_AUDIBLE_VOLUME,
   TRANSMEDIA_AMBIENT_DUCK_VOLUME,
@@ -45,8 +46,9 @@ const useTransmediaSectionAudio = ({ isSilvestrePlaying }) => {
     console.log('[TransmediaAudio] attemptPlay()', { hasAudio: !!audio, pref: readTransmediaAudioPreference(), paused: audio?.paused, volume: audio?.volume, src: audio?.src, readyState: audio?.readyState });
     if (!audio) return;
     if (readTransmediaAudioPreference() === false) return;
-    // Después del video del autor la música no vuelve sola (19 nov 2026).
-    if (transmediaDetenidaPorVideoDelAutor()) return;
+    // Después del video del autor la música no vuelve sola (19 nov 2026), y
+    // con un artefacto abierto espera a que se cierre (3 dic 2026).
+    if (transmediaDetenidaPorVideoDelAutor() || transmediaPausadaPorArtefacto()) return;
     // Cancelar cualquier fade-to-0 en curso para evitar que pause el audio
     // justo después de que play() lo haya arrancado (race condition con RAF).
     if (fadeRafRef.current) {
@@ -122,7 +124,13 @@ const useTransmediaSectionAudio = ({ isSilvestrePlaying }) => {
       }
     };
     window.addEventListener('gatoencerrado:video-del-autor', alVideoDelAutor);
-    return () => window.removeEventListener('gatoencerrado:video-del-autor', alVideoDelAutor);
+    // Lo mismo al abrir un artefacto: un fundido a cero que terminara después
+    // de cerrarlo volvería a pausar la música recién reanudada (3 dic 2026).
+    window.addEventListener('gatoencerrado:artefacto-abierto', alVideoDelAutor);
+    return () => {
+      window.removeEventListener('gatoencerrado:video-del-autor', alVideoDelAutor);
+      window.removeEventListener('gatoencerrado:artefacto-abierto', alVideoDelAutor);
+    };
   }, []);
 
   // Duck / unduck when Silvestre speaks
