@@ -10716,7 +10716,14 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 [data-autor-en-la-obra] > * { width: 100%; max-width: 30rem; }
 .metodo-ficha__puerta-toggle { background: none; border: 0; padding: 0.2rem; margin-top: 0.2rem; cursor: pointer; flex: none; }
 .metodo-ficha__puerta-prosa { font-size: 0.9rem; line-height: 1.55; color: rgba(226, 232, 240, 0.9); }
-.metodo-ficha__emblema--hecho::after { content: "✓"; position: absolute; right: -0.2rem; bottom: -0.2rem; width: 1.4rem; height: 1.4rem; border-radius: 999px; background: #fff; color: #0b0912; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+/* El gesto hecho, apagado (Carlos, 2 dic 2026, noche): sin palomita, el
+   emblema opaco y monocromático, «o sea, deshabilitado»; y el bloque en
+   oscuro, porque «parece que todavía está activo». Como el rastro de la
+   intuición: borde punteado y texto apagado. */
+.metodo-ficha__emblema.metodo-ficha__emblema--hecho { border-color: rgba(255, 255, 255, 0.14); box-shadow: none; }
+.metodo-ficha__emblema--hecho img { filter: grayscale(1); opacity: 0.45; }
+.metodo-ficha__puerta[data-metodo-puerta="hecha"] { border: 1px dashed rgba(255, 255, 255, 0.14); background: rgba(8, 6, 16, 0.55); }
+.metodo-ficha__puerta[data-metodo-puerta="hecha"] p { color: rgba(148, 163, 184, 0.75); }
 .metodo-ficha__emblema { position: relative; overflow: visible; }
 .metodo-ficha__emblema img { border-radius: 999px; }
 .metodo-ficha__pista { font-size: 0.72rem; color: rgba(148, 163, 184, 0.85); text-align: center; }

@@ -6020,7 +6020,9 @@ const renderDramaFeaturedWork = () => (
                     {metodo.activo ? (
                       <FirmaOPuerta metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} prosa={LEVEL2_QUESTIONS[SHOWCASE_TO_PORTAL[activeShowcase]]?.preview ?? null} onHabitar={habitarDesdeLaFicha} />
                     ) : renderDeviceInfoDesktop('AL ENTRAR EN ESCENA…')}
-                    <div className="hidden lg:block">
+                    {/* Sin «Colaboradores» en cuanto el método está en la ficha
+                        (Carlos, 2 dic 2026, noche). */}
+                    <div className={metodo.activo ? 'hidden' : 'hidden lg:block'}>
                       {activeDefinition.type === 'movement-ritual' ? (
                         <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-4 space-y-3">
                           <div className="flex items-center justify-between gap-3">
