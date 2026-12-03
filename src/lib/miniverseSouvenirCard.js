@@ -299,19 +299,47 @@ export const createMiniverseSouvenirBlob = async ({
     };
     // Las que se asoman: detrás y a la izquierda, un poco más chicas y en
     // penumbra; la más lejana se dibuja primero.
+    // La penumbra se mide con la franja que se asoma (Carlos, 3 dic 2026: con
+    // La escritura detrás, su ícono crema salía como una tarjeta blanca). Un
+    // velo fijo solo oscurecía las oscuras: ahora cada una baja hasta la misma
+    // penumbra, y las oscuras conservan el velo que se aprobó el 2 dic.
     const ASOMO = 48;
+    const claridadDeLaFranja = (img, fraccion) => {
+      try {
+        const N = 40;
+        const c = document.createElement('canvas');
+        c.width = N; c.height = N;
+        const k = c.getContext('2d');
+        k.drawImage(img, 0, 0, N, N);
+        const { data } = k.getImageData(0, 0, Math.max(1, Math.round(N * fraccion)), N);
+        let suma = 0; let n = 0;
+        for (let j = 0; j < data.length; j += 4) {
+          if (data[j + 3] < 16) continue;
+          suma += 0.2126 * data[j] + 0.7152 * data[j + 1] + 0.0722 * data[j + 2];
+          n += 1;
+        }
+        return n ? suma / n : 0;
+      } catch { return 0; }
+    };
     const atras = iconosAtras.filter(Boolean);
     for (let i = atras.length - 1; i >= 0; i -= 1) {
       const lado = Math.round(iconSize * (1 - 0.09 * (i + 1)));
       const radio = Math.round(iconR * (lado / iconSize));
       const x = iconX - ASOMO * (i + 1);
       const yAtras = iconY + Math.round((iconSize - lado) / 2);
+      const claridad = claridadDeLaFranja(atras[i], ASOMO / lado);
+      // La claridad de la franja va de 19 (El cine) a 55 (El sonido) en las
+      // seis oscuras y de 141 a 229 en las tres claras (El objeto, La imagen,
+      // La escritura): estas bajan al tono de las oscuras. La meta queda por
+      // debajo porque el resplandor del ícono de adelante también las aclara.
+      const meta = 40 - 10 * i;
+      const velo = Math.min(0.82, Math.max(0.14 + 0.14 * i, claridad > meta ? (claridad - meta) / (claridad - 4) : 0));
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.55)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetX = -4;
       rr(x, yAtras, lado, lado, radio);
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillStyle = 'rgba(10,12,24,0.9)';
       ctx.fill();
       ctx.restore();
       ctx.save();
@@ -319,7 +347,7 @@ export const createMiniverseSouvenirBlob = async ({
       rr(x, yAtras, lado, lado, radio);
       ctx.clip();
       ctx.drawImage(atras[i], x, yAtras, lado, lado);
-      ctx.fillStyle = `rgba(4, 6, 16, ${0.14 + 0.14 * i})`;
+      ctx.fillStyle = `rgba(4, 6, 16, ${velo.toFixed(3)})`;
       ctx.fillRect(x, yAtras, lado, lado);
       ctx.restore();
     }
