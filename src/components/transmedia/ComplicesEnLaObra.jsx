@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 
@@ -11,7 +12,16 @@ import { ArrowLeft } from 'lucide-react';
 // obra y en el círculo de la estrella queda la flecha para volver (Carlos, 3
 // dic 2026: «no le pongas un copy […] yo quiero que sea sin fondo, que las
 // letras se vean sobre lo que hay»).
-const NUESTROS = '[data-complices-en-la-obra],[data-perfil-en-la-obra],[data-librito-en-la-obra]';
+// En el teléfono (Carlos, 3 dic 2026): el video no se estira; los cómplices van
+// en una zona negra pegada debajo, donde termina su degradado (un remate lo
+// lleva a negro para que no se note la costura), y la pleca de las voces de La
+// Réplica los separa del verso fundacional. El perfil entra sobre el video,
+// como en escritorio.
+// En El objeto el texto de la obra no va sobre la imagen sino debajo, en la
+// misma tarjeta oscura: ahí los cómplices entran al final de la tarjeta, sobre
+// su mismo fondo (`dentroDeLaTarjeta`), sin remate ni pleca, porque el verso va
+// en otra tarjeta.
+const NUESTROS = '[data-complices-en-la-obra],[data-perfil-en-la-obra],[data-librito-en-la-obra],.remate-del-degradado';
 
 // El retrato; si la foto no carga, las iniciales en el mismo círculo.
 function Retrato({ foto, nombre, className }) {
@@ -26,8 +36,23 @@ function Retrato({ foto, nombre, className }) {
   );
 }
 
-export default function ComplicesEnLaObra({ complices = [], caja, tituloDeLaObra = null }) {
+export default function ComplicesEnLaObra({ complices = [], caja, tituloDeLaObra = null, enElTelefono = false, dentroDeLaTarjeta = false }) {
   const [elegidoId, setElegidoId] = useState(null);
+  // El título de la obra, si no viene: el que sigue a la ceja «Obra de origen».
+  const [tituloLeido, setTituloLeido] = useState(null);
+  useLayoutEffect(() => {
+    if (!caja || tituloDeLaObra) return;
+    const ceja = [...caja.querySelectorAll('p')].find((e) => e.textContent.trim() === 'Obra de origen');
+    setTituloLeido(ceja?.nextElementSibling?.textContent?.trim() || null);
+  }, [caja, tituloDeLaObra]);
+  const titulo = tituloDeLaObra ?? tituloLeido;
+  // En el teléfono el pie no está dentro de la caja: el perfil no le deja lugar,
+  // y el texto de la obra queda por encima del remate.
+  useLayoutEffect(() => {
+    if (!caja || !enElTelefono || dentroDeLaTarjeta) return undefined;
+    caja.setAttribute('data-con-remate', '');
+    return () => caja.removeAttribute('data-con-remate');
+  }, [caja, enElTelefono, dentroDeLaTarjeta]);
   const pieRef = useRef(null);
   const lista = complices.map((c, i) => ({ ...c, _id: c.id ?? `complice-${i}`, _foto: c.image || null }));
   const elegido = lista.find((c) => c._id === elegidoId) ?? null;
@@ -73,7 +98,7 @@ export default function ComplicesEnLaObra({ complices = [], caja, tituloDeLaObra
   // Si la imagen de la obra va dentro de un envoltorio (La imagen), el lugar se
   // le hace a ese envoltorio, para que la imagen llegue hasta abajo.
   useLayoutEffect(() => {
-    if (!caja || !pieRef.current) return undefined;
+    if (!caja || !pieRef.current || enElTelefono) return undefined;
     let objetivo = caja;
     for (let i = 0; i < 3; i += 1) {
       const hijos = [...objetivo.children].filter((h) => !h.matches(NUESTROS));
@@ -105,7 +130,7 @@ export default function ComplicesEnLaObra({ complices = [], caja, tituloDeLaObra
       objetivo.style.paddingBottom = antes;
       anclados.forEach((a) => { a.t.style.bottom = a.antes; });
     };
-  }, [caja]);
+  }, [caja, enElTelefono]);
 
   useEffect(() => {
     if (!elegido) return undefined;
@@ -115,20 +140,25 @@ export default function ComplicesEnLaObra({ complices = [], caja, tituloDeLaObra
   }, [elegido]);
 
   if (!lista.length) return null;
-  return (
-    <>
-      {elegido ? (
-        <div className="perfil-en-la-obra" data-perfil-en-la-obra role="region" aria-label={`Perfil de ${elegido.name}`}>
-          <div className="perfil-en-la-obra__arriba">
-            <p className="perfil-en-la-obra__ceja">Obra de origen</p>
-            {tituloDeLaObra ? <p className="perfil-en-la-obra__obra font-display">{tituloDeLaObra}</p> : null}
-          </div>
+  // La ceja y el título de la obra van donde la obra los tiene: arriba, sobre
+  // la imagen; en El objeto, debajo de ella, junto a la semblanza (sobre su
+  // foto blanca no se leían).
+  const encabezado = (
+    <div className="perfil-en-la-obra__arriba">
+      <p className="perfil-en-la-obra__ceja">Obra de origen</p>
+      {titulo ? <p className="perfil-en-la-obra__obra font-display">{titulo}</p> : null}
+    </div>
+  );
+  const perfil = elegido ? (
+        <div className={`perfil-en-la-obra${enElTelefono ? ' perfil-en-la-obra--telefono' : ''}`} data-perfil-en-la-obra role="region" aria-label={`Perfil de ${elegido.name}`}>
+          {dentroDeLaTarjeta ? null : encabezado}
           {/* El mismo círculo de la estrella, en su lugar, con la flecha. */}
           <button type="button" className="perfil-en-la-obra__volver" onClick={() => setElegidoId(null)} aria-label="Volver a la obra" title="Volver a la obra" data-volver-a-la-obra>
             <ArrowLeft size={16} aria-hidden="true" />
           </button>
           {/* Abajo, a la altura del texto de la obra, sobre su degradado. */}
           <div className="perfil-en-la-obra__abajo">
+          {dentroDeLaTarjeta ? encabezado : null}
           <div className="perfil-en-la-obra__persona">
             <Retrato foto={elegido._foto} nombre={elegido.name} className="perfil-en-la-obra__retrato" />
             <div className="min-w-0">
@@ -139,8 +169,13 @@ export default function ComplicesEnLaObra({ complices = [], caja, tituloDeLaObra
           {elegido.bio ? <p className="perfil-en-la-obra__semblanza">{elegido.bio}</p> : null}
           </div>
         </div>
-      ) : null}
-      <div ref={pieRef} className="complices-en-la-obra" data-complices-en-la-obra>
+  ) : null;
+  const pie = (
+      <div
+        ref={pieRef}
+        className={enElTelefono ? `complices-del-telefono${dentroDeLaTarjeta ? ' complices-del-telefono--en-la-tarjeta' : ''}` : 'complices-en-la-obra'}
+        data-complices-en-la-obra
+      >
         <p className="complices-en-la-obra__rotulo">Cómplices de la obra</p>
         {/* Nunca dos veces la misma cara: la elegida sale de la fila y las
             demás se acomodan, como en el bloque de antes (Carlos, 3 dic 2026). */}
@@ -168,6 +203,20 @@ export default function ComplicesEnLaObra({ complices = [], caja, tituloDeLaObra
           </AnimatePresence>
         </motion.div>
       </div>
+  );
+  if (enElTelefono) {
+    return (
+      <>
+        {caja ? createPortal(<>{perfil}{dentroDeLaTarjeta ? null : <div className="remate-del-degradado" aria-hidden="true" />}</>, caja) : null}
+        {pie}
+        {dentroDeLaTarjeta ? null : <div className="pleca-de-las-voces" aria-hidden="true" />}
+      </>
+    );
+  }
+  return (
+    <>
+      {perfil}
+      {pie}
     </>
   );
 }

@@ -11,6 +11,8 @@ import ChevronQueSigue from '@/components/ChevronQueSigue';
 import ARExperience from '@/components/ar/ARExperience';
 import IAInsightCard from '@/components/IAInsightCard';
 import CollaboratorsPanel from '@/components/portal/CollaboratorsPanel';
+import ComplicesEnLaObra from '@/components/transmedia/ComplicesEnLaObra';
+import useEsTelefono from '@/hooks/useEsTelefono';
 import RelatedReadingTooltipButton from '@/components/portal/RelatedReadingTooltipButton';
 import VitranaQuestionReveal from '@/components/portal/VitranaQuestionReveal';
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment } from '@/components/portal/ResonanceModal';
@@ -95,6 +97,12 @@ const ARTESANIAS_COLLABORATORS = [
     image: 'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/equipo/selloMarianaNL_patch.png',
   },
 ];
+// Los mismos que en escritorio (showcaseDefinitions.lataza.collaboratorsByCard):
+// Mariana es la única cómplice de «Pulsa el gato»; el resto, de «La Taza».
+const COMPLICES_POR_OBRA = [
+  ARTESANIAS_COLLABORATORS.filter((c) => c.id === 'mariana-nunez'),
+  ARTESANIAS_COLLABORATORS.filter((c) => c.id !== 'mariana-nunez'),
+];
 const ARTESANIAS_NOTA_AUTORAL = {
   title: '#ElSentidoEnLasManos',
   verse: 'Tomé un objeto.\nSu forma me sostuvo.\nSu sentido calmó mis manos.',
@@ -136,6 +144,10 @@ const CHIPS_DE_LA_FORMA = ['Objeto narrativo', 'Cerámica de autor', 'Pieza úni
 const CHIP_DE_LA_FORMA = 'rounded-full border border-amber-200/35 bg-amber-400/10 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-amber-100';
 
 const PortalArtesanias = () => {
+  // Los cómplices dentro de la obra de origen, en el teléfono (Carlos, 3 dic
+  // 2026): ComplicesEnLaObra pone el perfil sobre la obra y el pie debajo.
+  const esTelefono = useEsTelefono();
+  const [cajaDeLaObra, setCajaDeLaObra] = useState(null);
   const { user } = useAuth();
   usePortalTracking('artesanias');
   const { question: vitranaQuestion } = useVitranaQuestion('artesanias');
@@ -494,57 +506,65 @@ const PortalArtesanias = () => {
             const cards = [
               /* Card 0: GATO */
               <div key="gato" className="overflow-hidden rounded-3xl border border-white/10 bg-slate-950">
-                <div className="relative">
-                  <img
-                    src={MARIANA_GALLERY[0].url}
-                    alt={MARIANA_GALLERY[0].caption}
-                    className="h-[18rem] sm:h-[22rem] w-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-slate-950" />
-                </div>
-                <div className="px-6 pb-6 space-y-4">
-                  <p className="text-xs uppercase tracking-[0.35em] text-slate-300/75">Obra de origen</p>
-                  <h4 className="font-display text-2xl text-white">Pulsa el gato</h4>
-                  <p className="text-sm text-slate-300/85 leading-relaxed">
-                    Hay símbolos que sobreviven porque nunca terminan de significar una sola cosa. El # ha sido medida, número,tecla y código; en México también fue gato mucho antes de convertirse en una forma de conectar conversaciones por todo el mundo.
-                  </p>
+                <div ref={setCajaDeLaObra} className="relative">
+                  <div className="relative">
+                    <img
+                      src={MARIANA_GALLERY[0].url}
+                      alt={MARIANA_GALLERY[0].caption}
+                      className="h-[18rem] sm:h-[22rem] w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-slate-950" />
+                  </div>
+                  <div className="px-6 pb-6 space-y-4">
+                    <p className="text-xs uppercase tracking-[0.35em] text-slate-300/75">Obra de origen</p>
+                    <h4 className="font-display text-2xl text-white">Pulsa el gato</h4>
+                    <p className="text-sm text-slate-300/85 leading-relaxed">
+                      Hay símbolos que sobreviven porque nunca terminan de significar una sola cosa. El # ha sido medida, número,tecla y código; en México también fue gato mucho antes de convertirse en una forma de conectar conversaciones por todo el mundo.
+                    </p>
 
-                  <div className="flex flex-wrap gap-2">
-                    {CHIPS_DE_LA_FORMA.map((chip) => <span key={chip} className={CHIP_DE_LA_FORMA} data-chip-de-la-forma>{chip}</span>)}
+                    <div className="flex flex-wrap gap-2">
+                      {CHIPS_DE_LA_FORMA.map((chip) => <span key={chip} className={CHIP_DE_LA_FORMA} data-chip-de-la-forma>{chip}</span>)}
+                    </div>
                   </div>
                 </div>
+                {/* En el teléfono, los cómplices de esta obra al final de su tarjeta (Carlos, 3 dic 2026). */}
+                {esTelefono ? <ComplicesEnLaObra enElTelefono dentroDeLaTarjeta complices={COMPLICES_POR_OBRA[0]} caja={cajaDeLaObra} /> : null}
               </div>,
               /* Card 1: La Taza */
               <div key="taza" className="overflow-hidden rounded-3xl border border-white/10 bg-slate-950">
-                <div className="relative">
-                  <img
-                    src={ARTESANIAS_IMAGE}
-                    alt="La taza #GatoEncerrado"
-                    className="h-[18rem] sm:h-[22rem] w-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-slate-950" />
-                </div>
-                <div className="px-6 pb-6 space-y-4">
-                  <p className="text-xs uppercase tracking-[0.35em] text-slate-300/75">Obra de origen</p>
-                  <h4 className="font-display text-2xl text-white">La Taza</h4>
-                  <p className="text-sm text-slate-300/85 uppercase tracking-[0.3em]">{ARTESANIAS_NOTE}</p>
-                  <ul className="text-sm text-slate-300/90 space-y-1.5">
-                    {ARTESANIAS_INSTRUCTIONS.map((step, index) => (
-                      <li key={`artesanias-step-${index}`} className="flex items-start gap-2">
-                        <span className="text-purple-300 mt-0.5">●</span>
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="flex flex-wrap gap-2">
-                    {CHIPS_DE_LA_FORMA.map((chip) => <span key={chip} className={CHIP_DE_LA_FORMA} data-chip-de-la-forma>{chip}</span>)}
+                <div ref={setCajaDeLaObra} className="relative">
+                  <div className="relative">
+                    <img
+                      src={ARTESANIAS_IMAGE}
+                      alt="La taza #GatoEncerrado"
+                      className="h-[18rem] sm:h-[22rem] w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-slate-950" />
                   </div>
-                  {arError ? <p className="text-xs text-amber-200/90">{arError}</p> : null}
+                  <div className="px-6 pb-6 space-y-4">
+                    <p className="text-xs uppercase tracking-[0.35em] text-slate-300/75">Obra de origen</p>
+                    <h4 className="font-display text-2xl text-white">La Taza</h4>
+                    <p className="text-sm text-slate-300/85 uppercase tracking-[0.3em]">{ARTESANIAS_NOTE}</p>
+                    <ul className="text-sm text-slate-300/90 space-y-1.5">
+                      {ARTESANIAS_INSTRUCTIONS.map((step, index) => (
+                        <li key={`artesanias-step-${index}`} className="flex items-start gap-2">
+                          <span className="text-purple-300 mt-0.5">●</span>
+                          <span>{step}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex flex-wrap gap-2">
+                      {CHIPS_DE_LA_FORMA.map((chip) => <span key={chip} className={CHIP_DE_LA_FORMA} data-chip-de-la-forma>{chip}</span>)}
+                    </div>
+                    {arError ? <p className="text-xs text-amber-200/90">{arError}</p> : null}
+                  </div>
                 </div>
+                {/* En el teléfono, los cómplices de esta obra al final de su tarjeta (Carlos, 3 dic 2026). */}
+                {esTelefono ? <ComplicesEnLaObra enElTelefono dentroDeLaTarjeta complices={COMPLICES_POR_OBRA[1]} caja={cajaDeLaObra} /> : null}
               </div>,
             ];
             return (
@@ -613,7 +633,6 @@ const PortalArtesanias = () => {
               <p className="text-xs uppercase tracking-[0.35em] text-slate-400/70">Verso fundacional</p>
               <MiniVersoCard title={ARTESANIAS_NOTA_AUTORAL.title} verse={ARTESANIAS_NOTA_AUTORAL.verse} palette={ARTESANIAS_TILE} effect="flip" />
             </div>
-            <CollaboratorsPanel collaborators={ARTESANIAS_COLLABORATORS} accentClassName="text-amber-200/90" bare />
           </div>
           <div className="hidden lg:block lg:order-3 rounded-3xl border border-white/10 bg-black/30 p-6 space-y-6">
             <CollaboratorsPanel collaborators={ARTESANIAS_COLLABORATORS} accentClassName="text-amber-200/90" />

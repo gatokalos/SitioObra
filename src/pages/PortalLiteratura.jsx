@@ -9,6 +9,8 @@ import PortalHeaderActions from '@/components/portal/PortalHeaderActions';
 import ChevronQueSigue from '@/components/ChevronQueSigue';
 import IAInsightCard from '@/components/IAInsightCard';
 import CollaboratorsPanel from '@/components/portal/CollaboratorsPanel';
+import ComplicesEnLaObra from '@/components/transmedia/ComplicesEnLaObra';
+import useEsTelefono from '@/hooks/useEsTelefono';
 import RelatedReadingTooltipButton from '@/components/portal/RelatedReadingTooltipButton';
 import VitranaQuestionReveal from '@/components/portal/VitranaQuestionReveal';
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment } from '@/components/portal/ResonanceModal';
@@ -105,6 +107,10 @@ const ShowcaseReactionInline = ({ status, onReact }) => (
 );
 
 const PortalLiteratura = () => {
+  // Los cómplices dentro de la obra de origen, en el teléfono (Carlos, 3 dic
+  // 2026): ComplicesEnLaObra pone el perfil sobre la obra y el pie debajo.
+  const esTelefono = useEsTelefono();
+  const [cajaDeLaObra, setCajaDeLaObra] = useState(null);
   const { user } = useAuth();
   usePortalTracking('literatura');
   const { question: vitranaQuestion } = useVitranaQuestion('literatura');
@@ -387,7 +393,7 @@ const PortalLiteratura = () => {
 
           <div id="obra-destacada" className="lg:order-2 space-y-6 scroll-mt-20">
             <div className="rounded-2xl border border-white/10 bg-black/30 overflow-hidden">
-              <div className="relative min-h-[30rem] overflow-hidden">
+              <div ref={setCajaDeLaObra} className="relative min-h-[30rem] overflow-hidden">
               {/* El librito, en la esquina de la obra destacada (Carlos, 15 nov
                   2026: «va a tener un mejor lugar ahí donde está la obra
                   destacada»). Antes iba en la esquina de la ficha. Queda
@@ -430,13 +436,15 @@ const PortalLiteratura = () => {
                   <LiteraturaEntryCopy />
                 </div>
               </div>
+              {/* En el teléfono: los cómplices en una zona negra pegada a la obra,
+                  y la pleca de las voces antes del verso (Carlos, 3 dic 2026). */}
+              {esTelefono ? <ComplicesEnLaObra enElTelefono complices={LITERATURA_COLLABORATORS} caja={cajaDeLaObra} /> : null}
               <div className="px-6 pt-5 pb-6 space-y-4">
-                <div className="pt-4 border-t border-white/10 lg:hidden space-y-4">
+                <div className="lg:hidden space-y-4">
                   <div className="flex flex-col gap-3">
                     <p className="text-xs uppercase tracking-[0.35em] text-slate-400/70">Verso fundacional</p>
                     <MiniVersoCard title={LITERATURA_NOTA_AUTORAL.title} verse={LITERATURA_NOTA_AUTORAL.verse} palette={LITERATURA_TILE} effect="flip" />
                   </div>
-                  <CollaboratorsPanel collaborators={LITERATURA_COLLABORATORS} accentClassName="text-violet-200/90" bare />
                 </div>
               </div>
             </div>

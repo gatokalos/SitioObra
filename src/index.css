@@ -10871,6 +10871,21 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 .perfil-en-la-obra__oficio { margin: 0.4rem 0 0; font-size: 0.7rem; line-height: 1.5; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(233, 213, 255, 0.85); }
 .perfil-en-la-obra__semblanza { margin: 0; max-width: 36rem; font-size: 0.875rem; line-height: 1.6; color: rgba(241, 245, 249, 0.9); }
 @media (prefers-reduced-motion: reduce) { .perfil-en-la-obra { animation: none; } }
+/* En el teléfono (Carlos, 3 dic 2026): el video no se estira; los cómplices
+   van en una zona negra pegada debajo, donde termina su degradado, y la pleca
+   de las voces de La Réplica (.provoca-stage-response::after) antes del verso. */
+.remate-del-degradado { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; z-index: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000); }
+[data-con-remate] [data-texto-de-la-obra] { z-index: 1; }
+.complices-del-telefono { display: flex; flex-direction: column; gap: 0.7rem; padding: 0.25rem 1.25rem 1.4rem; background: #000; }
+.complices-del-telefono .complices-en-la-obra__retrato { width: 2.9rem; height: 2.9rem; }
+.pleca-de-las-voces { height: 1px; background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.38), transparent); }
+.perfil-en-la-obra--telefono { padding: 1.25rem; }
+/* El objeto: los cómplices al final de su tarjeta oscura, sobre el mismo fondo
+   y alineados con el texto de la obra. Su estrella va fuera de la tarjeta (el
+   carrusel cambia de obra debajo de ella): con un perfil abierto también se
+   apaga y le deja el lugar a la flecha. */
+.complices-del-telefono--en-la-tarjeta { background: none; padding: 0 1.5rem 1.5rem; }
+:has(> [data-librito-en-la-obra]):has([data-perfil-abierto]) > [data-librito-en-la-obra] { opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
 .metodo-ficha__puerta-toggle { background: none; border: 0; padding: 0.2rem; margin-top: 0.2rem; cursor: pointer; flex: none; }
 .metodo-ficha__puerta-prosa { font-size: 0.9rem; line-height: 1.55; color: rgba(226, 232, 240, 0.9); }
 /* El gesto hecho, apagado (Carlos, 2 dic 2026, noche): sin palomita, el

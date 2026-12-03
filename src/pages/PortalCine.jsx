@@ -11,6 +11,8 @@ import PortalHeaderActions from '@/components/portal/PortalHeaderActions';
 import ChevronQueSigue from '@/components/ChevronQueSigue';
 import IAInsightCard from '@/components/IAInsightCard';
 import CollaboratorsPanel from '@/components/portal/CollaboratorsPanel';
+import ComplicesEnLaObra from '@/components/transmedia/ComplicesEnLaObra';
+import useEsTelefono from '@/hooks/useEsTelefono';
 import RelatedReadingTooltipButton from '@/components/portal/RelatedReadingTooltipButton';
 import VitranaQuestionReveal from '@/components/portal/VitranaQuestionReveal';
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment } from '@/components/portal/ResonanceModal';
@@ -116,6 +118,10 @@ const CHIPS_DE_LA_FORMA = CINE_TONE;
 const CHIP_DE_LA_FORMA = 'rounded-full border border-sky-200/35 bg-sky-400/10 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-sky-100';
 
 const PortalCine = () => {
+  // Los cómplices dentro de la obra de origen, en el teléfono (Carlos, 3 dic
+  // 2026): ComplicesEnLaObra pone el perfil sobre la obra y el pie debajo.
+  const esTelefono = useEsTelefono();
+  const [cajaDeLaObra, setCajaDeLaObra] = useState(null);
   const { user } = useAuth();
   usePortalTracking('cine');
   const { question: vitranaQuestion } = useVitranaQuestion('cine');
@@ -469,7 +475,7 @@ const PortalCine = () => {
 
           {/* Reel Card: Obra destacada + Resonancia */}
           <div className="lg:order-2 overflow-hidden rounded-2xl border border-white/10">
-            <div className="relative min-h-[30rem] overflow-hidden">
+            <div ref={setCajaDeLaObra} className="relative min-h-[30rem] overflow-hidden">
               {/* El librito, en la esquina de la obra destacada (Carlos, 15 nov
                   2026: «va a tener un mejor lugar ahí donde está la obra
                   destacada»). Antes iba en la esquina de la ficha. Queda
@@ -509,12 +515,14 @@ const PortalCine = () => {
                 </div>
               </div>
             </div>
+            {/* En el teléfono: los cómplices en una zona negra pegada a la obra,
+                y la pleca de las voces antes del verso (Carlos, 3 dic 2026). */}
+            {esTelefono ? <ComplicesEnLaObra enElTelefono complices={CINE_COLLABORATORS} caja={cajaDeLaObra} /> : null}
             <div className="bg-slate-950/80 p-5 lg:hidden space-y-6">
               <div className="flex flex-col gap-3">
                 <p className="text-xs uppercase tracking-[0.35em] text-slate-400/70">Verso fundacional</p>
                 <MiniVersoCard title={CINE_NOTA_AUTORAL.title} verse={CINE_NOTA_AUTORAL.verse} palette={CINE_TILE} effect="flip" />
               </div>
-              <CollaboratorsPanel collaborators={CINE_COLLABORATORS} accentClassName="text-sky-200/90" bare />
             </div>
           </div>
 

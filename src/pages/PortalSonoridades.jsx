@@ -11,6 +11,8 @@ import PortalHeaderActions from '@/components/portal/PortalHeaderActions';
 import ChevronQueSigue from '@/components/ChevronQueSigue';
 import IAInsightCard from '@/components/IAInsightCard';
 import CollaboratorsPanel from '@/components/portal/CollaboratorsPanel';
+import ComplicesEnLaObra from '@/components/transmedia/ComplicesEnLaObra';
+import useEsTelefono from '@/hooks/useEsTelefono';
 import MiniversoSonoroPreview from '@/components/miniversos/sonoro/MiniversoSonoroPreview';
 import { useSonoroPreview } from '@/hooks/useSonoroPreview';
 import '@/styles/dreamModes.css';
@@ -126,6 +128,10 @@ const CHIPS_DE_LA_FORMA = ['Diseño sonoro', 'Sueño en capas', 'Mezcla original
 const CHIP_DE_LA_FORMA = 'rounded-full border border-cyan-200/35 bg-cyan-400/10 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-cyan-100';
 
 const PortalSonoridades = () => {
+  // Los cómplices dentro de la obra de origen, en el teléfono (Carlos, 3 dic
+  // 2026): ComplicesEnLaObra pone el perfil sobre la obra y el pie debajo.
+  const esTelefono = useEsTelefono();
+  const [cajaDeLaObra, setCajaDeLaObra] = useState(null);
   const { user } = useAuth();
   usePortalTracking('sonoridades');
   const { question: vitranaQuestion } = useVitranaQuestion('sonoridades');
@@ -465,7 +471,7 @@ const PortalSonoridades = () => {
 
           <div className="lg:order-2 space-y-6">
             <div className="rounded-2xl border border-white/10 bg-black/30 overflow-hidden">
-              <div className="relative min-h-[30rem] overflow-hidden">
+              <div ref={setCajaDeLaObra} className="relative min-h-[30rem] overflow-hidden">
               {/* El librito, en la esquina de la obra destacada (Carlos, 15 nov
                   2026: «va a tener un mejor lugar ahí donde está la obra
                   destacada»). Antes iba en la esquina de la ficha. Queda
@@ -513,14 +519,16 @@ const PortalSonoridades = () => {
                   </div>
                 </div>
               </div>
+              {/* En el teléfono: los cómplices en una zona negra pegada a la obra,
+                  y la pleca de las voces antes del verso (Carlos, 3 dic 2026). */}
+              {esTelefono ? <ComplicesEnLaObra enElTelefono complices={SONORIDADES_COLLABORATORS} caja={cajaDeLaObra} /> : null}
               <div className="px-6 pt-5 pb-6 space-y-4">
                
-                <div className="pt-4 border-t border-white/10 lg:hidden space-y-4">
+                <div className="lg:hidden space-y-4">
                   <div className="flex flex-col gap-3">
                     <p className="text-xs uppercase tracking-[0.35em] text-slate-400/70">Verso fundacional</p>
                     <MiniVersoCard title={SONORIDADES_NOTA_AUTORAL.title} verse={SONORIDADES_NOTA_AUTORAL.verse} palette={SONORIDADES_TILE} effect="flip" />
                   </div>
-                  <CollaboratorsPanel collaborators={SONORIDADES_COLLABORATORS} accentClassName="text-cyan-200/90" bare />
                 </div>
               </div>
             </div>

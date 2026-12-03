@@ -14,6 +14,8 @@ import PortalHeaderActions from '@/components/portal/PortalHeaderActions';
 import ChevronQueSigue from '@/components/ChevronQueSigue';
 import IAInsightCard from '@/components/IAInsightCard';
 import CollaboratorsPanel from '@/components/portal/CollaboratorsPanel';
+import ComplicesEnLaObra from '@/components/transmedia/ComplicesEnLaObra';
+import useEsTelefono from '@/hooks/useEsTelefono';
 import RelatedReadingTooltipButton from '@/components/portal/RelatedReadingTooltipButton';
 import VitranaQuestionReveal from '@/components/portal/VitranaQuestionReveal';
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment } from '@/components/portal/ResonanceModal';
@@ -96,6 +98,10 @@ const CHIPS_DE_LA_FORMA = ['Cómic', 'Imagen como silencio', 'Lab visual'];
 const CHIP_DE_LA_FORMA = 'rounded-full border border-fuchsia-200/35 bg-fuchsia-400/10 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-fuchsia-100';
 
 const PortalGraficos = () => {
+  // Los cómplices dentro de la obra de origen, en el teléfono (Carlos, 3 dic
+  // 2026): ComplicesEnLaObra pone el perfil sobre la obra y el pie debajo.
+  const esTelefono = useEsTelefono();
+  const [cajaDeLaObra, setCajaDeLaObra] = useState(null);
   const { user } = useAuth();
   usePortalTracking('grafico');
   const { question: vitranaQuestion } = useVitranaQuestion('grafico');
@@ -442,7 +448,7 @@ const PortalGraficos = () => {
 
           {/* Reel Card: Obra destacada + Resonancia */}
           <div className="lg:order-2 overflow-hidden rounded-2xl border border-white/10">
-            <div className="relative min-h-[30rem] overflow-hidden">
+            <div ref={setCajaDeLaObra} className="relative min-h-[30rem] overflow-hidden">
               {/* El librito, en la esquina de la obra destacada (Carlos, 15 nov
                   2026: «va a tener un mejor lugar ahí donde está la obra
                   destacada»). Antes iba en la esquina de la ficha. Queda
@@ -479,12 +485,14 @@ const PortalGraficos = () => {
                 </div>
               </div>
             </div>
+            {/* En el teléfono: los cómplices en una zona negra pegada a la obra,
+                y la pleca de las voces antes del verso (Carlos, 3 dic 2026). */}
+            {esTelefono ? <ComplicesEnLaObra enElTelefono complices={[GRAFICOS_COLLABORATOR]} caja={cajaDeLaObra} /> : null}
             <div className="bg-slate-950/80 p-5 lg:hidden space-y-6">
               <div className="flex flex-col gap-3">
                 <p className="text-xs uppercase tracking-[0.35em] text-slate-400/70">Verso fundacional</p>
                 <MiniVersoCard title={GRAFICOS_NOTA_AUTORAL.title} verse={GRAFICOS_NOTA_AUTORAL.verse} palette={GRAFICOS_TILE} effect="flip" />
               </div>
-              <CollaboratorsPanel collaborators={[GRAFICOS_COLLABORATOR]} accentClassName="text-fuchsia-200/90" bare />
             </div>
           </div>
           <div className="hidden lg:block lg:order-3 rounded-3xl border border-white/10 bg-black/30 p-6 space-y-6">
