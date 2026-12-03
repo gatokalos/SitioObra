@@ -355,7 +355,7 @@ const izquierdaReservada = (ancho) => (import.meta.env.DEV ? (ancho >= 560 ? 320
 // la vista —el hilo se traza de punta a punta y las esferas van llegando por
 // el orden del hilo—, y después el bloque (Carlos, 26 nov 2026: «no nos prives
 // de cómo se arma la primera vez la constelación… solo me toca ver la colita»).
-function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, children = null }) {
+function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, children = null }) {
   const i0 = Math.max(0, CATALOG.findIndex(p => p.key === centerKey));
   const N = CATALOG.length;
   // Cada cambio de forma cuenta. La semilla base cambia en cada visita, así
@@ -418,6 +418,27 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
       // El cierre va tenue, como la hebra exterior que cierra la figura de escritorio.
       ? [{ d: ondas.hilo }, { d: ondas.cierre, tenue: true }].filter((t) => t.d)
       : BRAZOS.map((d, i) => ({ d, tenue: i === 2 }));
+  // En el teléfono, al cambiar de forma (Carlos, 3 dic 2026: «Sí, hazlo así en
+  // el teléfono»): la textura del lazo (chHalo, chHebra) se repintaba en cada
+  // cuadro del dibujo y trababa el teléfono más de un segundo; las esferas se
+  // quedaban a medio viaje y luego brincaban. Ahora se dibuja la línea fina y
+  // la textura entra al terminar, en una capa aparte que se funde sin
+  // repintarse. El lazo terminado es el mismo. La llegada no cambia: esa no
+  // traba.
+  const ligero = lazoLigero && Boolean(garabato) && !primera;
+  const claveDelDibujo = `${figura}-${vuelta}`;
+  const [dibujado, setDibujado] = useState(null);
+  const texturaLista = ligero && dibujado === claveDelDibujo;
+  const [texturaVisible, setTexturaVisible] = useState(null);
+  useEffect(() => {
+    if (!texturaLista) return undefined;
+    let segundo = null;
+    const primero = window.requestAnimationFrame(() => {
+      segundo = window.requestAnimationFrame(() => setTexturaVisible(claveDelDibujo));
+    });
+    return () => { window.cancelAnimationFrame(primero); if (segundo) window.cancelAnimationFrame(segundo); };
+  }, [texturaLista, claveDelDibujo]);
+  const texturaEncendida = texturaLista && texturaVisible === claveDelDibujo;
 
   // Al llegar, la figura ya no se dibuja provisional y luego se acomoda: hasta
   // saber el tamaño de su marco no hay constelación, y la primera colocación
@@ -498,17 +519,49 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
             : garabato
               ? { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 1.3, ease: [0.45, 0, 0.2, 1] } }
               : { initial: false };
+          // Ligero: solo la línea fina se dibuja; al terminar avisa, y cuando
+          // la textura ya se ve, la línea se apaga debajo de ella.
+          const alTerminar = ligero && i === 0 ? { onAnimationComplete: () => setDibujado(claveDelDibujo) } : {};
           return (
-            <g key={`${figura}-${vuelta}-${i}`} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={tenue ? 0.45 : 1}>
+            <g
+              key={`${figura}-${vuelta}-${i}`}
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity={tenue ? 0.45 : 1}
+              style={ligero ? { opacity: texturaEncendida ? 0 : (tenue ? 0.45 : 1), transition: 'opacity 0.6s ease' } : undefined}
+            >
               {/* Sin engrosarse ni adelgazarse cuando la figura se estira. */}
-              <motion.path d={d} stroke="rgba(214,150,70,0.42)" strokeWidth="13" filter="url(#chHalo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} />
-              <motion.path d={d} stroke="rgba(236,180,100,0.45)" strokeWidth="4" filter="url(#chHebra)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} />
-              <motion.path d={d} stroke="rgba(240,190,110,0.55)" strokeWidth="2" filter="url(#chBrillo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} />
+              {ligero ? null : <motion.path d={d} stroke="rgba(214,150,70,0.42)" strokeWidth="13" filter="url(#chHalo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} />}
+              {ligero ? null : <motion.path d={d} stroke="rgba(236,180,100,0.45)" strokeWidth="4" filter="url(#chHebra)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} />}
+              <motion.path d={d} stroke="rgba(240,190,110,0.55)" strokeWidth="2" filter={ligero ? undefined : 'url(#chBrillo)'} vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} {...alTerminar} />
               <motion.path d={d} stroke="rgba(255,230,180,0.55)" strokeWidth="0.6" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} {...dibujo} />
             </g>
           );
         })}
       </svg>
+      {/* La textura del lazo, en su propia capa: se pinta una vez, ya
+          dibujado, y se funde encima (teléfono, al cambiar de forma). */}
+      {texturaLista ? (
+        <svg
+          key={claveDelDibujo}
+          viewBox={enPixeles ? `0 0 ${W0} ${H0}` : '0 0 400 300'}
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full overflow-visible pointer-events-none"
+          style={{ zIndex: 1, opacity: texturaEncendida && !sinConstelacion ? 1 : 0, transition: 'opacity 0.6s ease', willChange: 'opacity' }}
+          aria-hidden="true"
+          data-textura-del-lazo
+        >
+          {trazos.map(({ d, tenue }, i) => (
+            <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={tenue ? 0.45 : 1}>
+              <path d={d} stroke="rgba(214,150,70,0.42)" strokeWidth="13" filter="url(#chHalo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
+              <path d={d} stroke="rgba(236,180,100,0.45)" strokeWidth="4" filter="url(#chHebra)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
+              <path d={d} stroke="rgba(240,190,110,0.55)" strokeWidth="2" filter="url(#chBrillo)" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
+              <path d={d} stroke="rgba(255,230,180,0.55)" strokeWidth="0.6" vectorEffect={enPixeles ? 'non-scaling-stroke' : undefined} />
+            </g>
+          ))}
+        </svg>
+      ) : null}
 
       {CATALOG.map((forma, i) => {
         const turno = (i - i0 + N) % N;
@@ -1719,8 +1772,10 @@ const CuadernoHolografico = ({
             /* En el teléfono, la llegada de escritorio: las esferas llegan
                por el orden del hilo y el lazo recorre la pantalla; antes
                aparecía de golpe (Carlos, 3 dic 2026). `enColumna` es el mismo
-               corte de 1024 px. */
+               corte de 1024 px. Al cambiar de forma, el lazo ligero: la
+               línea fina primero y la textura al terminar. */
             llegada={enColumna}
+            lazoLigero={enColumna}
           />
         </div>
       </div>
