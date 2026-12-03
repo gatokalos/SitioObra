@@ -1420,6 +1420,23 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
         step3: l3Rec.step3,
         backgroundUrl: PORTAL_POSTER[recommendedSouvenirPortal],
         regresoAt: bitacoraAvailableAt ?? lsRead(portal).bitacora_available_at ?? null,
+        // Detrás del ícono, las formas cuya pregunta vuelve en esa fecha: las
+        // terminadas que esperan su regreso, la más reciente primero (la de
+        // esta caja, casi siempre). Así el recordatorio nuevo no es igual al
+        // anterior con otra fecha (Carlos, 2 dic 2026, noche).
+        iconosDetras: (() => {
+          const cuando = (v) => { const t = typeof v === 'number' ? v : new Date(v ?? 0).getTime(); return Number.isFinite(t) ? t : 0; };
+          return CATALOG
+            .map((f) => ({ key: f.key, progreso: readResonanceProgress(f.key) }))
+            .filter(({ key, progreso }) => key !== recommendedSouvenirPortal && progreso.l3Done && !progreso.bitacoraDone)
+            .map(({ key, progreso }) => ({
+              key,
+              t: Math.max(cuando(progreso.record.farewell_video_seen_at), cuando(progreso.record.experience_ts), cuando(progreso.record.l2_ts), cuando(progreso.record.l1)),
+            }))
+            .sort((a, b) => b.t - a.t)
+            .slice(0, 2)
+            .map(({ key }) => key);
+        })(),
       });
       const filename = `boleto-miniverso-${recommendedSouvenirPortal}.png`;
       // iOS Safari: Web Share API saves directly al álbum de fotos
@@ -1483,14 +1500,16 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     const anonId = ensureAnonId();
     const bienvenidaAnonId = (() => { try { return localStorage.getItem('bienvenida_anon_id') || null; } catch { return null; } })();
     if (isDevAuth) {
-      // Sin servidor no hay plazo: queda consentida y no disponible hasta que
-      // el atajo «[dev] simular regreso» la abra.
-      lsPatch(portal, { bitacora_consented: true, bitacora_available_at: null, bitacora_canal: canal });
+      // Sin servidor, la fecha que pondría él (desde el 18 sep la ventana se
+      // abre para todos a las 72 h), para que el ensayo enseñe el
+      // temporizador; «[dev] simular regreso» la sigue abriendo de golpe.
+      const enTresDias = lsRead(portal).bitacora_available_at ?? new Date(Date.now() + 72 * 36e5).toISOString();
+      lsPatch(portal, { bitacora_consented: true, bitacora_available_at: enTresDias, bitacora_canal: canal });
       avisarRegistroDeLaForma();
       writeGlobalConsent();
       writeGlobalConsentCanal(canal);
       setBitacoraConsented(true);
-      setBitacoraAvailableAt(null);
+      setBitacoraAvailableAt(enTresDias);
       return;
     }
     try {
@@ -2136,6 +2155,12 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       };
       setL3Rec(devRecommendation);
       lsPatch(portal, { l3_recommendation: devRecommendation });
+      // Como el servidor: al terminar la escena se abre la ventana del regreso.
+      if (!lsRead(portal).bitacora_available_at) {
+        const enTresDias = new Date(Date.now() + 72 * 36e5).toISOString();
+        lsPatch(portal, { bitacora_available_at: enTresDias });
+        setBitacoraAvailableAt(enTresDias);
+      }
       setL3Loading(false);
       return;
     }
@@ -2411,11 +2436,12 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                 <button
                   type="button"
                   onClick={() => {
-                    lsPatch(portal, { bitacora_consented: true, bitacora_available_at: null });
+                    const enTresDias = lsRead(portal).bitacora_available_at ?? new Date(Date.now() + 72 * 36e5).toISOString();
+                    lsPatch(portal, { bitacora_consented: true, bitacora_available_at: enTresDias });
                     avisarRegistroDeLaForma();
                     writeGlobalConsent();
                     setBitacoraConsented(true);
-                    setBitacoraAvailableAt(null);
+                    setBitacoraAvailableAt(enTresDias);
                   }}
                   className="text-[10px] text-slate-500/60 underline underline-offset-2 hover:text-slate-400/80"
                 >

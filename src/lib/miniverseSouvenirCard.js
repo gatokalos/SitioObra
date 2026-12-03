@@ -139,6 +139,11 @@ export const createMiniverseSouvenirBlob = async ({
   step3  = '',
   backgroundUrl = null,
   regresoAt = null,
+  // Las formas cuya pregunta vuelve en esa fecha (D-35: un regreso cubre todo
+  // lo recorrido desde el anterior), la más reciente primero: se asoman a la
+  // izquierda del ícono, detrás (Carlos, 2 dic 2026, noche: «dejamos el icono
+  // fijo y a su izquierda se le asoman 1 o 2»).
+  iconosDetras = [],
 } = {}) => {
   if (typeof document === 'undefined') throw new Error('Requires browser context');
 
@@ -153,10 +158,14 @@ export const createMiniverseSouvenirBlob = async ({
   const number      = PORTAL_NUMBER[portal] ?? '00';
   const message     = sanitizeMessage(stripEslabon(step3)) || 'El laboratorio registró tu recorrido.';
 
-  const [bgImg, boletoImg, iconImg] = await Promise.all([
+  const detras = (Array.isArray(iconosDetras) ? iconosDetras : [])
+    .filter((p) => p !== portal && PORTAL_ICON_URL[p])
+    .slice(0, 2);
+  const [bgImg, boletoImg, iconImg, ...iconosAtras] = await Promise.all([
     loadFirstAvailable([backgroundUrl]),
     loadFirstAvailable(['/assets/boleto_vintage.png']),
     loadFirstAvailable([PORTAL_ICON_URL[portal]]),
+    ...detras.map((p) => loadFirstAvailable([PORTAL_ICON_URL[p]])),
   ]);
 
   // ── 1. Poster a full opacity ─────────────────────────────────────────────
@@ -288,6 +297,32 @@ export const createMiniverseSouvenirBlob = async ({
       ctx.lineTo(x,y+s); ctx.quadraticCurveTo(x,y,x+s,y);
       ctx.closePath();
     };
+    // Las que se asoman: detrás y a la izquierda, un poco más chicas y en
+    // penumbra; la más lejana se dibuja primero.
+    const ASOMO = 48;
+    const atras = iconosAtras.filter(Boolean);
+    for (let i = atras.length - 1; i >= 0; i -= 1) {
+      const lado = Math.round(iconSize * (1 - 0.09 * (i + 1)));
+      const radio = Math.round(iconR * (lado / iconSize));
+      const x = iconX - ASOMO * (i + 1);
+      const yAtras = iconY + Math.round((iconSize - lado) / 2);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetX = -4;
+      rr(x, yAtras, lado, lado, radio);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.shadowColor = 'transparent';
+      rr(x, yAtras, lado, lado, radio);
+      ctx.clip();
+      ctx.drawImage(atras[i], x, yAtras, lado, lado);
+      ctx.fillStyle = `rgba(4, 6, 16, ${0.14 + 0.14 * i})`;
+      ctx.fillRect(x, yAtras, lado, lado);
+      ctx.restore();
+    }
     rr(iconX, iconY, iconSize, iconSize, iconR);
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.fill();
@@ -309,7 +344,7 @@ export const createMiniverseSouvenirBlob = async ({
       // pisaba el borde decorado (Carlos, 2 dic 2026: «se sale del PNG
       // traslúcido»). El borde termina hacia el 7.6 % del ancho del panel.
       const textoX = panelX + Math.round(panelW * 0.155);
-      const anchoDisponible = iconX - Math.round(panelW * 0.05) - textoX;
+      const anchoDisponible = iconX - ASOMO * atras.length - Math.round(panelW * 0.05) - textoX;
 
       ctx.fillStyle = palette.minor;
       ctx.font = '500 26px “Times New Roman”, Georgia, serif';

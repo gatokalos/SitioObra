@@ -123,6 +123,9 @@ const registroDelPasoEnLaTarjeta = (paso, forma) => {
       recommended_format_id: forma.key === 'obra' ? 'literatura' : 'obra',
     },
   });
+  // Desde En el foco el servidor abre la ventana del regreso para todos (18 sep
+  // 2026): el ensayo la trae a tres días, y así enseña el temporizador.
+  Object.assign(r, { bitacora_available_at: new Date(ahora + 3 * 864e5).toISOString() });
   if (paso === 'foco') return r;
   Object.assign(r, { farewell_video_seen: true, farewell_video_seen_at: new Date(ahora).toISOString() });
   if (paso === 'bambalinas') return r;
