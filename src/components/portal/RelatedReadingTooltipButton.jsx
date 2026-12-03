@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { RAW_API_URL } from '@/hooks/useSearch';
 import { leerVocesUsadas } from '@/lib/vocesUsadas';
 
@@ -363,7 +363,9 @@ const RelatedReadingTooltipButton = ({
         aria-expanded={isOpen}
         title={ariaLabel}
       >
-        <BookOpen size={16} />
+        {/* La estrella, como en la puerta de un camerino (Carlos, 2 dic 2026:
+            el librito ya es el ícono de La escritura). */}
+        <Star size={16} />
       </button>
       {tooltipPanel}
       {espejo}
