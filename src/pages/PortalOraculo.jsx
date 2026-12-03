@@ -391,7 +391,7 @@ const PortalOraculo = () => {
                   slug={latestOraculoReading?.slug}
                   authorLabel={oraculoReadingAuthorLabel}
                   thumbnailUrl={oraculoReadingThumbnailUrl}
-                  ariaLabel="Mostrar lectura relacionada de Oráculo"
+                  ariaLabel="El Camerino"
                   tone="cyan"
                   miniversoLabel="La pregunta"
                 />

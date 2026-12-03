@@ -479,7 +479,7 @@ const PortalCine = () => {
                 slug={latestCineReading?.slug}
                 authorLabel={cineReadingAuthorLabel}
                 thumbnailUrl={cineReadingThumbnailUrl}
-                ariaLabel="Mostrar lectura relacionada de Cine"
+                ariaLabel="El Camerino"
                 tone="cyan"
                 miniversoLabel="La proyección"
               />

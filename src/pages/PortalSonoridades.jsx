@@ -475,7 +475,7 @@ const PortalSonoridades = () => {
                 slug={latestSonoridadesReading?.slug}
                 authorLabel={sonoridadesReadingAuthorLabel}
                 thumbnailUrl={sonoridadesReadingThumbnailUrl}
-                ariaLabel="Mostrar lectura relacionada de Sonoridades"
+                ariaLabel="El Camerino"
                 tone="cyan"
                 miniversoLabel="La vibración"
               />

@@ -595,7 +595,7 @@ const PortalMovimiento = () => {
                       slug={latestMovimientoReading?.slug}
                       authorLabel={movimientoReadingAuthorLabel}
                       thumbnailUrl={movimientoReadingThumbnailUrl}
-                      ariaLabel="Mostrar lectura relacionada de Movimiento"
+                      ariaLabel="El Camerino"
                       tone="cyan"
                       miniversoLabel="El cuerpo"
                     />

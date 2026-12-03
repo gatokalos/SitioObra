@@ -586,7 +586,7 @@ const PortalArtesanias = () => {
                       slug={latestArtesaniasReading?.slug}
                       authorLabel={artesaniasReadingAuthorLabel}
                       thumbnailUrl={artesaniasReadingThumbnailUrl}
-                      ariaLabel="Mostrar lectura relacionada de Artesanías"
+                      ariaLabel="El Camerino"
                       tone="cyan"
                       miniversoLabel="El objeto"
                     />

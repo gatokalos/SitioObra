@@ -3437,7 +3437,7 @@ const renderLibritoDeLaObra = () => (
         sanitizeExternalHttpUrl(latestBlogPostByShowcase[activeShowcase]?.author_avatar_url) ||
         null
       }
-      ariaLabel="Mostrar lectura disponible en Textos"
+      ariaLabel="El Camerino"
       tone="cyan"
       miniversoLabel={activeDefinition.label}
       onBeforeNavigate={handleCloseShowcase}

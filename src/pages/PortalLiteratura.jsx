@@ -397,7 +397,7 @@ const PortalLiteratura = () => {
                 slug={latestLiteraturaReading?.slug}
                 authorLabel={literaturaReadingAuthorLabel}
                 thumbnailUrl={literaturaReadingThumbnailUrl}
-                ariaLabel="Mostrar lectura relacionada de Literatura"
+                ariaLabel="El Camerino"
                 tone="cyan"
                 miniversoLabel="La escritura"
               />

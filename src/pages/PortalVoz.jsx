@@ -1081,7 +1081,7 @@ const PortalVoz = () => {
                 slug={latestSceneReading?.slug}
                 authorLabel={sceneReadingAuthorLabel}
                 thumbnailUrl={sceneReadingThumbnailUrl}
-                ariaLabel="Mostrar lectura relacionada de Escena"
+                ariaLabel="El Camerino"
                 tone="cyan"
                 miniversoLabel="El drama"
               />

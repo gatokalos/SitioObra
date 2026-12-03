@@ -67,7 +67,7 @@ const GAP_PX = 8;
 const VIEWPORT_MARGIN_PX = 16;
 
 const RelatedReadingTooltipButton = ({
-  ariaLabel = 'Mostrar lectura relacionada',
+  ariaLabel = 'El Camerino',
   tone = 'cyan',
   miniversoLabel = null,
   onBeforeNavigate = null,

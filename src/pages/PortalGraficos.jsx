@@ -452,7 +452,7 @@ const PortalGraficos = () => {
                 slug={latestGraficosReading?.slug}
                 authorLabel={graficosReadingAuthorLabel}
                 thumbnailUrl={graficosReadingThumbnailUrl}
-                ariaLabel="Mostrar lectura relacionada de Gráficos"
+                ariaLabel="El Camerino"
                 tone="cyan"
                 miniversoLabel="La imagen"
               />

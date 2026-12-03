@@ -600,7 +600,7 @@ function App() {
   }, []);
   // Tercera Llamada (La Bienvenida): al volver de /primeracto con recomendación,
   // se desbloquean Perspectivas + Transmedia, que a partir de ahí conviven con
-  // Tercera Llamada (no la reemplazan) — su CTA solo cambia a "¿Reestrenamos?".
+  // Tercera Llamada (no la reemplazan) — su CTA solo cambia a «Una obra dentro de otra».
   const [hasCompletedTerceraLlamada, setHasCompletedTerceraLlamada] = useState(() => {
     return safeGetItem(BIENVENIDA_COMPLETED_STORAGE_KEY) === '1';
   });
@@ -1080,7 +1080,7 @@ function App() {
                   <>
                     <DeferredSection fallback={<SectionFallback id="bienvenida-creador" minHeight={520} />}>
                       <Suspense fallback={<SectionFallback id="bienvenida-creador" minHeight={520} />}>
-                        {/* «¿Reestrenamos?» solo para quien ya hizo el Primer
+                        {/* «Una obra dentro de otra» solo para quien ya hizo el Primer
                             acto; con cuenta y sin él, «¿Comenzamos?». */}
                         <CreatorWelcomeSection hasEnteredUniverse={hasCompletedTerceraLlamada} />
                       </Suspense>

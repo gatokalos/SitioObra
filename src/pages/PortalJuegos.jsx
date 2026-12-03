@@ -549,7 +549,7 @@ const PortalJuegos = () => {
                   slug={latestJuegosReading?.slug}
                   authorLabel={juegosReadingAuthorLabel}
                   thumbnailUrl={juegosReadingThumbnailUrl}
-                  ariaLabel="Mostrar lectura relacionada de Juegos"
+                  ariaLabel="El Camerino"
                   tone="cyan"
                   miniversoLabel="El riesgo"
                 />

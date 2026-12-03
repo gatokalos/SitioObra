@@ -117,7 +117,7 @@ export const useTransicionesAlEje = (clave) => {
     };
     // Lo que cambia la medida: el tamaño de cada pieza (no el del contenido,
     // que crece con lo que aquí se le pone) y las piezas que entran o salen
-    // (la nota de «¿Reestrenamos el primer acto?»). El hero publica
+    // (la nota bajo «Una obra dentro de otra»). El hero publica
     // --eje-de-la-orbe en el estilo de <html>.
     const piezas = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(pedir) : null;
     const hijos = typeof MutationObserver !== 'undefined' ? new MutationObserver(pedir) : null;
