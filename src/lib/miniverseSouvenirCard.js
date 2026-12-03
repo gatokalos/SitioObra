@@ -305,7 +305,10 @@ export const createMiniverseSouvenirBlob = async ({
       ctx.save();
       ctx.textAlign = 'left';
       glow(6);
-      const textoX = safeLeft;
+      // Dentro del vidrio del boleto: a partir del margen de safeLeft el texto
+      // pisaba el borde decorado (Carlos, 2 dic 2026: «se sale del PNG
+      // traslúcido»). El borde termina hacia el 7.6 % del ancho del panel.
+      const textoX = panelX + Math.round(panelW * 0.155);
       const anchoDisponible = iconX - Math.round(panelW * 0.05) - textoX;
 
       ctx.fillStyle = palette.minor;
