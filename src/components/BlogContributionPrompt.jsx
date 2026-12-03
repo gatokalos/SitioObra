@@ -116,7 +116,7 @@ const BlogContributionPrompt = ({ onAskQuestion = null }) => {
     {`Tal vez no lo sepas todavía.
 
 Si te encuentras en medio de una que aún no tiene pies ni cabeza, 
-solo nota si algo de lo que mires aquí se queda moviéndose adentro.`}
+solo nota si algo de este universo se queda moviéndose dentro de ti.`}
   </span>
 
 </p>
