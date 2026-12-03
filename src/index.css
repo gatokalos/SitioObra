@@ -10791,6 +10791,86 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 [data-obra-con-autor] > :not([data-autor-en-la-obra]) { opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
 [data-autor-en-la-obra] { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 1.25rem; overflow: auto; background: #07050d; }
 [data-autor-en-la-obra] > * { width: 100%; max-width: 30rem; }
+/* Los cómplices en la obra de origen, en escritorio (Carlos, 3 dic 2026): el
+   pie con sus retratos y, al tocar uno, el perfil sobre la imagen de la obra,
+   sin fondo propio; se apaga solo el texto de la obra, y la flecha para volver
+   ocupa el círculo de la estrella (ComplicesEnLaObra.jsx). */
+.complices-en-la-obra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.25rem 1.5rem 1.25rem;
+}
+.complices-en-la-obra__rotulo { margin: 0; font-size: 0.66rem; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(226, 232, 240, 0.75); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9); }
+.complices-en-la-obra__fila { display: flex; flex-wrap: wrap; gap: 0.8rem; min-height: 2.6rem; }
+.complices-en-la-obra__persona { display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; }
+.complices-en-la-obra__persona:hover .complices-en-la-obra__retrato { border-color: rgba(196, 181, 253, 0.75); }
+.complices-en-la-obra__retrato {
+  display: block;
+  width: 2.6rem;
+  height: 2.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.complices-en-la-obra__retrato img { width: 100%; height: 100%; object-fit: cover; }
+.retrato-con-iniciales { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; background: rgba(46, 16, 101, 0.55); color: rgba(237, 233, 254, 0.95); font-size: 0.85rem; letter-spacing: 0.04em; }
+.perfil-en-la-obra__retrato .retrato-con-iniciales { font-size: 1.5rem; }
+[data-texto-de-la-obra] { transition: opacity 0.35s ease; }
+[data-perfil-abierto] [data-texto-de-la-obra],
+[data-perfil-abierto] [data-librito-en-la-obra] { opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.perfil-en-la-obra {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  overflow-y: auto;
+  padding: 1.5rem 1.5rem calc(var(--alto-de-los-complices, 7rem) + 1rem);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+  animation: perfil-en-la-obra-entra 0.4s ease both;
+}
+@keyframes perfil-en-la-obra-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.perfil-en-la-obra__arriba { padding-right: 3rem; }
+.perfil-en-la-obra__ceja { margin: 0 0 0.25rem; font-size: 0.75rem; letter-spacing: 0.35em; text-transform: uppercase; color: rgba(203, 213, 225, 0.75); }
+.perfil-en-la-obra__obra { margin: 0; font-size: 1.5rem; line-height: 1.2; color: #f1f5f9; }
+/* El círculo de la estrella (h-9 w-9, arriba a la derecha), con la flecha. */
+.perfil-en-la-obra__volver {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(2, 6, 23, 0.45);
+  color: rgba(241, 245, 249, 0.95);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.perfil-en-la-obra__volver:hover { border-color: rgba(196, 181, 253, 0.7); background: rgba(2, 6, 23, 0.65); }
+/* La persona y su semblanza abajo, a la altura del texto de la obra, sobre el
+   degradado de la tarjeta (Carlos, 3 dic 2026: «la biografía del cómplice tiene
+   que estar a la misma altura donde estaba el texto de la obra de origen»). */
+.perfil-en-la-obra__abajo { margin-top: auto; display: flex; flex-direction: column; gap: 0.9rem; }
+.perfil-en-la-obra__persona { display: flex; align-items: center; gap: 1rem; }
+.perfil-en-la-obra__retrato { flex: none; width: 4.5rem; height: 4.5rem; overflow: hidden; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.perfil-en-la-obra__retrato img { width: 100%; height: 100%; object-fit: cover; }
+.perfil-en-la-obra__nombre { margin: 0; font-size: 1.6rem; line-height: 1.1; color: #f8fafc; }
+.perfil-en-la-obra__oficio { margin: 0.4rem 0 0; font-size: 0.7rem; line-height: 1.5; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(233, 213, 255, 0.85); }
+.perfil-en-la-obra__semblanza { margin: 0; max-width: 36rem; font-size: 0.875rem; line-height: 1.6; color: rgba(241, 245, 249, 0.9); }
+@media (prefers-reduced-motion: reduce) { .perfil-en-la-obra { animation: none; } }
 .metodo-ficha__puerta-toggle { background: none; border: 0; padding: 0.2rem; margin-top: 0.2rem; cursor: pointer; flex: none; }
 .metodo-ficha__puerta-prosa { font-size: 0.9rem; line-height: 1.55; color: rgba(226, 232, 240, 0.9); }
 /* El gesto hecho, apagado (Carlos, 2 dic 2026, noche): sin palomita, el

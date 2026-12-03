@@ -78,6 +78,7 @@ import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment, enviarPrimeraI
 import DorsoPrimeraIntuicion from '@/components/transmedia/DorsoPrimeraIntuicion';
 import DorsoLogin from '@/components/transmedia/DorsoLogin';
 import TableroEnLaTarjeta from '@/components/transmedia/TableroEnLaTarjeta';
+import ComplicesEnLaObra from '@/components/transmedia/ComplicesEnLaObra';
 import { useSilvestreVoice } from '@/hooks/useSilvestreVoice';
 import ObraConversationControls from '@/components/miniversos/obra/ObraConversationControls';
 import ObraQuestionList from '@/components/miniversos/obra/ObraQuestionList';
@@ -1972,7 +1973,32 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // La obra de origen: en neutro mientras el método va en la ficha y, de
   // vuelta del artefacto, el video del autor encima (cuadro 4).
   const [obraDeOrigenEl, setObraDeOrigenEl] = useState(null);
+  // Los cómplices en la obra de origen, en escritorio (Carlos, 3 dic 2026,
+  // maqueta «Quirón · perfiles en la ficha»): la misma caja que busca el
+  // método y donde entra el video del autor, con su título para el perfil.
+  const [obraParaComplices, setObraParaComplices] = useState(null);
   const conAutor = metodo.activo && (metodo.paso === 'foco' || metodo.paso === 'bambalinas');
+  useEffect(() => {
+    if (!activeShowcase || isVitrinaCarouselViewport) { setObraParaComplices(null); return undefined; }
+    let cuadro = 0;
+    let intentos = 0;
+    const buscar = () => {
+      const raiz = showcaseRef.current;
+      const ceja = raiz && [...raiz.querySelectorAll('p')]
+        .find((e) => e.textContent.trim() === 'Obra de origen' && e.getBoundingClientRect().width > 0);
+      let caja = ceja?.parentElement ?? null;
+      while (caja && caja !== raiz && !(/rounded/.test(typeof caja.className === 'string' ? caja.className : '') && caja.querySelector('img, video'))) caja = caja.parentElement;
+      if (ceja && caja && caja !== raiz) {
+        const titulo = ceja.nextElementSibling?.textContent?.trim() || null;
+        setObraParaComplices((previa) => (previa?.caja === caja && previa?.titulo === titulo ? previa : { caja, titulo }));
+        return;
+      }
+      intentos += 1;
+      if (intentos < 120) cuadro = window.requestAnimationFrame(buscar);
+    };
+    cuadro = window.requestAnimationFrame(buscar);
+    return () => window.cancelAnimationFrame(cuadro);
+  }, [activeShowcase, obraCardIndex, isVitrinaCarouselViewport, metodo.activo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const raiz = showcaseRef.current;
     if (!raiz) return undefined;
@@ -3142,6 +3168,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
 
   const renderCollaboratorsSection = useCallback(
     (collaborators, prefix = 'collab', bare = false, desktopEditorial = false) => {
+      // En escritorio los cómplices pasaron a la tarjeta de la obra de origen
+      // (ComplicesEnLaObra, 3 dic 2026); este bloque queda para el teléfono.
+      if (!isVitrinaCarouselViewport) return null;
       if (!Array.isArray(collaborators) || !collaborators.length) return null;
       const normalized = collaborators.map((collab, idx) => ({
         ...collab,
@@ -3230,7 +3259,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         </div>
       );
     },
-    [openCollaboratorId]
+    [openCollaboratorId, isVitrinaCarouselViewport]
   );
 
   useEffect(() => {
@@ -5997,6 +6026,17 @@ const renderDramaFeaturedWork = () => (
               {/* Cuadro 4 (30 nov 2026): el video del autor en el espacio de la
                   obra de origen, encima de lo que ya hay. */}
               {obraDeOrigenEl ? createPortal(<div data-autor-en-la-obra>{piezaDelFoco('video')}</div>, obraDeOrigenEl) : null}
+              {/* Los cómplices, dentro de la obra de origen (escritorio; fuera
+                  mientras el método va en la ficha). */}
+              {obraParaComplices && !metodo.activo && !isVitrinaCarouselViewport ? createPortal(
+                <ComplicesEnLaObra
+                  key={`${activeShowcase}-${obraCardIndex}`}
+                  complices={(activeDefinition?.collaboratorsByCard ? activeDefinition.collaboratorsByCard[obraCardIndex] : activeDefinition?.collaborators) ?? []}
+                  caja={obraParaComplices.caja}
+                  tituloDeLaObra={obraParaComplices.titulo}
+                />,
+                obraParaComplices.caja,
+              ) : null}
               <div className="flex-1 overflow-y-auto p-6 md:p-10 md:pt-6 max-h-[88vh] lg:max-h-none">
               <div className="flex items-center justify-end gap-3 mb-6">
                 <AnimatePresence>
