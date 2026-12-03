@@ -10564,6 +10564,43 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 /* ── El bloque de la espera en el vestíbulo (Carlos, 27 nov 2026) ──
    El recuerdo y la sesión, en un renglón (en pantalla angosta se acomodan en
    dos); debajo, la pista de que las esferas se tocan. */
+/* El temporizador del regreso (Carlos, 2 dic 2026, noche: «tiene que ser
+   emblemático»): la letra de los títulos con su perlado, la entrada
+   desenfocada de los subtítulos del hero y el barajado con «#» de las
+   tarjetas de transición (CuentaDelRegreso.jsx). El desenfoque va en el grupo,
+   no en la cifra, para no romper el texto recortado en Safari. */
+.cuenta-regreso { display: flex; flex-direction: column; align-items: flex-start; gap: 0.45rem; margin-top: 0.15rem; }
+.cuenta-regreso__ceja { font-size: 0.62rem; line-height: 1; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(148, 163, 184, 0.85); }
+.cuenta-regreso__marcador { display: inline-flex; align-items: flex-start; gap: 0.75rem; }
+.cuenta-regreso__grupo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(4px);
+  transition: opacity 0.9s ease, filter 1.2s ease, transform 0.9s ease;
+}
+.cuenta-regreso__grupo--lista { opacity: 1; filter: none; transform: none; }
+.cuenta-regreso__cifra {
+  display: inline-block;
+  min-width: 2.3ch;
+  font-size: 2.4rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cuenta-regreso__unidad { font-size: 0.56rem; line-height: 1; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(148, 163, 184, 0.75); }
+.cuenta-regreso__punto { font-size: 1.5rem; line-height: 2.4rem; color: rgba(196, 181, 253, 0.45); }
+@media (max-width: 639px) {
+  .cuenta-regreso__cifra { font-size: 1.95rem; }
+  .cuenta-regreso__punto { font-size: 1.25rem; line-height: 1.95rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cuenta-regreso__grupo { transition: none; filter: none; transform: none; opacity: 1; }
+}
 .bloque-espera__acciones {
   display: flex;
   flex-wrap: wrap;

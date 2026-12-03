@@ -2710,7 +2710,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                            otro aparato (las lecturas van por anon_id), así que
                            el botón prometía algo que no pasa. Vuelve el
                            refuerzo de antes: el número o el recuerdo. */
-                        pista: bitacoraAvailable ? null : dramaturgy.pistaDeLasEsferas,
+                        /* Sin «Mientras tanto, toca otra esfera…»: se repetía y el
+                           bloque ya tiene el temporizador (Carlos, 2 dic 2026,
+                           noche: «Sí, quítala»). */
+                        pista: null,
                         /* Maquetas de Carlos (27–28 nov 2026): la pista va al
                            final, debajo de la salida. La salida dice «La obra
                            sigue en ti…» en teléfono y en escritorio (Carlos, 30

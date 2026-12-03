@@ -4,7 +4,9 @@ const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const INTERVAL_MS = 26;
 const SPLIT_FLAP_HOLD_MS = 96;
 
-const useScrambleText = (target, { active = true, hashAccents = false } = {}) => {
+// alphabet: las letras con que se baraja (el temporizador del regreso baraja
+// dígitos, 2 dic 2026).
+const useScrambleText = (target, { active = true, hashAccents = false, alphabet = SCRAMBLE_CHARS } = {}) => {
   const [display, setDisplay] = useState(target);
   const timerRef = useRef(null);
   const timeoutRef = useRef(null);
@@ -33,7 +35,7 @@ const useScrambleText = (target, { active = true, hashAccents = false } = {}) =>
     let frame = 0;
 
     const getScrambleChar = () =>
-      SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)].toLowerCase();
+      alphabet[Math.floor(Math.random() * alphabet.length)].toLowerCase();
 
     const buildFrame = (revealedCount) => {
       const result = [...chars];
@@ -76,7 +78,7 @@ const useScrambleText = (target, { active = true, hashAccents = false } = {}) =>
       if (timerRef.current) window.clearInterval(timerRef.current);
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
     };
-  }, [target, active, hashAccents]);
+  }, [target, active, hashAccents, alphabet]);
 
   return display;
 };
