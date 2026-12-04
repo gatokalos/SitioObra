@@ -2340,7 +2340,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // en blanco y negro, con el verso nítido en gris. El hover (escritorio) asoma
   // su pregunta y emborrona el verso; en teléfono la pregunta ya está. Tocar
   // una apagada no la voltea ni le da color: como una bola 8, la pregunta se
-  // hunde y sube el aviso; después nace «Explorar otras formas…», de bisagra
+  // hunde y sube el aviso; después nace «Cambiar de forma…», de bisagra
   // en la costura entre la foto y el verso. Todo sigue en gris hasta tocarlo.
   // La carta del gato se queda volteada hasta entonces. Ese botón es el gran
   // revelado: el gato suelta su recomendación, su carta vuelve al frente y las
@@ -2351,7 +2351,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // (Carlos, 26 nov 2026.)
   const CURIOSIDAD_KEY = 'gatoencerrado:curiosidad-gano';
   const AVISO_DE_CURIOSIDAD = 'No siempre nos quedamos con lo primero, ¿cierto? Mirar es libre. Elegir es quedarse.';
-  const BOTON_DE_CURIOSIDAD = 'Explorar otras formas…';
+  const BOTON_DE_CURIOSIDAD = 'Cambiar de forma…';
   const [curiosidadGano, setCuriosidadGano] = useState(() => safeGetItem(CURIOSIDAD_KEY) === '1');
   const [avisoDeCuriosidadId, setAvisoDeCuriosidadId] = useState(null);
   const [olaDeCuriosidad, setOlaDeCuriosidad] = useState(null);
