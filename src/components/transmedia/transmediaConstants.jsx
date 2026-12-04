@@ -1394,7 +1394,8 @@ Buscar sentido no se apaga cuando encuentra algo. Se vuelve más fino, y empieza
       notes: [
         '🧭 No hay un camino fijo: tú decides cómo recorrerlo.',
         '💭 Puedes tomar una pregunta que dejó otra persona, o dejar la tuya y ser la primera en contestarla.',
-        '🔁 Si ésta es tu primera escena del primer acto, es porque el oráculo no adivina: pregunta.',
+        // «segundo acto» (Carlos, 3 dic 2026: «Cámbialo»): las formas están en el Segundo acto.
+        '🔁 Si ésta es tu primera escena del segundo acto, es porque el oráculo no adivina: pregunta.',
       ],
     },
   },
