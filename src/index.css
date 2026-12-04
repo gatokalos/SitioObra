@@ -9166,6 +9166,130 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   pointer-events: none;
 }
 
+/* Las tres esferas (TresEsferas.jsx; Carlos, 3 dic 2026, maqueta «Las tres
+   esferas»: rodillos, 4 s, texto B, solo la primera vez). Viven en la misma
+   franja de 120 px que la esfera de hoy: arriba la línea, al centro las tres
+   esferas de la familia de .carril-entrada__esfera y debajo sus nombres, con la
+   letra del boleto. Nada cambia de lugar fuera de la franja. */
+.tres-esferas {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+.tres-esferas__linea {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  height: 18px;
+  margin: 0;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: rgba(226, 232, 240, 0.86);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.tres-esferas__linea.is-visible {
+  opacity: 1;
+}
+.tres-esferas__ficha {
+  position: absolute;
+  left: 0;
+  top: 26px;
+  width: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 32px;
+  opacity: 0.01;
+  transition: opacity 0.5s ease;
+}
+.tres-esferas__ficha.is-visible {
+  opacity: 1;
+}
+.tres-esferas__ficha.is-apagada {
+  opacity: 0.3;
+}
+.miniverse-inline-threshold__mark.carril-entrada__esfera.tres-esferas__esfera {
+  width: 4rem;
+  height: 4rem;
+  flex-shrink: 0;
+}
+.tres-esferas__esfera:not(:disabled) {
+  cursor: pointer;
+}
+.tres-esferas__tira {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  will-change: transform;
+}
+.carril-entrada__esfera .tres-esferas__tira img {
+  position: static;
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  object-fit: cover;
+  filter: none;
+}
+.tres-esferas__aro {
+  position: absolute;
+  left: 23px;
+  top: 0;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 20px rgba(240, 190, 110, 0.45);
+  transition: opacity 0.4s ease;
+}
+.tres-esferas[data-fase="escoge"] .tres-esferas__aro {
+  animation: tres-esferas-respira 2.4s ease-in-out infinite;
+}
+.tres-esferas__ficha.is-tocada .tres-esferas__aro,
+.tres-esferas__ficha.is-encendida .tres-esferas__aro {
+  animation: none;
+  opacity: 1;
+}
+@keyframes tres-esferas-respira {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.45; }
+}
+.tres-esferas__nombre {
+  margin-top: 6px;
+  font-family: "Vox Round", "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  color: rgba(236, 235, 243, 0.94);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.tres-esferas__ficha.is-nombrada .tres-esferas__nombre {
+  opacity: 1;
+}
+/* El botón espera atenuado y sin brillo hasta que la persona escoge; luego
+   vuelve a ser el de siempre, sin brinco. */
+.carril-entrada[data-tres-esferas] .ge-chip-action.ge-chip-action--bisagra {
+  transition: opacity 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease;
+}
+.carril-entrada[data-tres-esferas] .ge-chip-action.ge-chip-action--bisagra:disabled {
+  opacity: 0.38 !important;
+  border-color: rgba(207, 198, 228, 0.45) !important;
+  box-shadow: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tres-esferas[data-fase="escoge"] .tres-esferas__aro {
+    animation: none;
+  }
+}
+
 /* El dorso de la tarjeta sin ceja (Carlos, 24 nov 2026): el contenido sube al
    renglón que dejó y solo el encabezado de la primera escena del tablero
    libra la esquina donde va el botón de retorno (BotonDeRetorno). */

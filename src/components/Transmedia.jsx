@@ -70,6 +70,7 @@ import { useMetodoEnLaFicha, CampoDeLaIntuicion, FirmaOPuerta, RecuadroDelMetodo
 import { leerCarril } from '@/lib/carril';
 import BotonDeRetorno from '@/components/transmedia/BotonDeRetorno';
 import MemoriaSola from '@/components/transmedia/MemoriaSola';
+import TresEsferas from '@/components/transmedia/TresEsferas';
 import { precargarVitrinas } from '@/lib/precargaVitrinas';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { writePendingContinuation } from '@/lib/pendingContinuation';
@@ -561,6 +562,25 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // null mientras se mide (un cuadro): ni tarjetas ni botón.
   const [modoCarril, setModoCarril] = useState(null);
   const [carrilRevelado, setCarrilRevelado] = useState(false);
+  // Las tres esferas (Carlos, 3 dic 2026: «el juego solamente tiene sentido
+  // la primera vez»). Quien llega del Primer acto por Exploración trae su boleto
+  // (el Primer acto lo avisa con `conBoleto`); la llegada se recuerda solo en
+  // esta pestaña, por si recarga antes de escoger, y al resolverse queda hecha
+  // para siempre en este navegador. Ver TresEsferas.jsx.
+  const LLEGA_CON_BOLETO_KEY = 'gatoencerrado:llega-con-boleto';
+  const TRES_ESFERAS_HECHAS_KEY = 'gatoencerrado:tres-esferas-hechas';
+  const [llegaConBoleto, setLlegaConBoleto] = useState(() => {
+    try { return window.sessionStorage.getItem(LLEGA_CON_BOLETO_KEY) || null; } catch { return null; }
+  });
+  const [tresEsferasYaHechas] = useState(() => safeGetItem(TRES_ESFERAS_HECHAS_KEY) === '1');
+  const [tresEsferasResueltas, setTresEsferasResueltas] = useState(false);
+  const tresEsferasCerradasRef = useRef(false);
+  const alCerrarLasTresEsferas = useCallback(() => { tresEsferasCerradasRef.current = true; }, []);
+  const alResolverLasTresEsferas = useCallback(() => {
+    setTresEsferasResueltas(true);
+    safeSetItem(TRES_ESFERAS_HECHAS_KEY, '1');
+    try { window.sessionStorage.removeItem(LLEGA_CON_BOLETO_KEY); } catch { /* sin almacenamiento */ }
+  }, []);
   const bajarAlCarrilRef = useRef(false);
   const carrilRef = useRef(null);
   const carrilMovilRef = useRef(null);
@@ -1431,6 +1451,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setFocusIncomingGAT(extractFocusIncomingGAT(pendingIntent));
     setFocusAppMetadata(null);
     focusShowcaseCard(showcaseId, true);
+    // Viene de Exploración con su boleto: las tres esferas (ver arriba).
+    if (pendingIntent.conBoleto === true && safeGetItem(TRES_ESFERAS_HECHAS_KEY) !== '1') {
+      try { window.sessionStorage.setItem(LLEGA_CON_BOLETO_KEY, showcaseId); } catch { /* sin almacenamiento */ }
+      setLlegaConBoleto(showcaseId);
+    }
   }, [focusShowcaseCard, resolveShowcaseFromBienvenida]);
 
   useEffect(() => {
@@ -7185,13 +7210,29 @@ const renderDramaFeaturedWork = () => (
                   bajo el texto (Carlos, 24 nov 2026). */}
               {enCarril && modoCarril === 'boton' && !carrilRevelado ? (() => {
                 const formaDelBoton = formaDelBotonDelCarril();
+                // Las tres esferas: la primera vez que llega con su boleto, sin
+                // otra forma en curso (el botón dice «Forma parte del tuyo») y
+                // con la del boleto como recomendada.
+                const conTresEsferas = Boolean(
+                  llegaConBoleto && !tresEsferasYaHechas && !tresEsferasCerradasRef.current && !formaDelBoton &&
+                  recommendedShowcaseId === llegaConBoleto &&
+                  PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[llegaConBoleto]]
+                );
                 return (
-                <div className="carril-entrada" data-forma-del-boton={formaDelBoton ?? undefined}>
-                  <div className="miniverse-inline-threshold" aria-hidden="true">
+                <div className="carril-entrada" data-forma-del-boton={formaDelBoton ?? undefined} data-tres-esferas={conTresEsferas ? '' : undefined}>
+                  <div className="miniverse-inline-threshold" aria-hidden={conTresEsferas ? undefined : 'true'}>
                     {/* Con forma recomendada, su emblema en esfera, como en la
                         constelación: un guiño de cuál es «tu carta» antes de
                         abrir (Carlos, 24 nov 2026). Sin ella, la galería. */}
-                    {(formaDelBoton ?? recommendedShowcaseId) && PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[formaDelBoton ?? recommendedShowcaseId]] ? (
+                    {conTresEsferas ? (
+                      <TresEsferas
+                        formaId={llegaConBoleto}
+                        formas={formats}
+                        emblemaDe={(id) => PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[id]]}
+                        onResuelta={alResolverLasTresEsferas}
+                        onCerrada={alCerrarLasTresEsferas}
+                      />
+                    ) : (formaDelBoton ?? recommendedShowcaseId) && PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[formaDelBoton ?? recommendedShowcaseId]] ? (
                       <span className="miniverse-inline-threshold__mark carril-entrada__esfera">
                         <img src={PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[formaDelBoton ?? recommendedShowcaseId]]} alt="" decoding="async" />
                       </span>
@@ -7217,6 +7258,7 @@ const renderDramaFeaturedWork = () => (
                       bajarAlCarrilRef.current = true;
                       setCarrilRevelado(true);
                     }}
+                    disabled={conTresEsferas && !tresEsferasResueltas}
                     className="ge-chip-action ge-chip-action--primary ge-chip-action--bisagra ge-mobile-cta-width provoca-share-cta"
                   >
                     {formaDelBoton ? rotuloDeLaVitrina(formaDelBoton) : 'Forma parte del tuyo'}

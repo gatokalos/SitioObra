@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CATALOG } from '@/lib/bitacoraShared';
 import { LEVEL2_QUESTIONS } from '@/components/portal/ResonanceModal';
 import { UMBRAL_CRUZADO_SESSION_KEY } from '@/lib/heroActivation';
+import { BIENVENIDA_APP_TO_SHOWCASE } from '@/lib/bienvenidaBridge';
 
 // Panel de ensayo, solo en Vite DEV (Carlos, 14 nov 2026). Con `?devAuth=1`
 // se entra como cuenta y se ve todo abierto, pero lo nuevo del segundo acto es
@@ -302,6 +303,32 @@ const EnsayoDeVisitante = () => {
     recargar('');
   };
 
+  // Las tres esferas (Carlos, 3 dic 2026): como quien acaba de tocar «Pasar
+  // al segundo acto» en el boleto de Exploración. Borra el progreso local como
+  // el atajo de arriba (también la marca de que ya jugó), deja el aviso que el
+  // Primer acto manda con su boleto (`conBoleto`) y baja a Las nueve formas.
+  // El juego sale donde hoy está la esfera: en el teléfono, siempre; en
+  // escritorio, solo si la pantalla es baja.
+  const llegarConBoleto = () => {
+    const conservar = new Set([DEV_AUTH_KEY, DORSO_MOVIL_KEY]);
+    try {
+      Object.keys(window.localStorage)
+        .filter((k) => (k.startsWith('gatoencerrado:') || k.startsWith('gx_')) && !conservar.has(k))
+        .forEach(quitar);
+      window.sessionStorage.clear();
+      window.sessionStorage.setItem(UMBRAL_CRUZADO_SESSION_KEY, '1');
+    } catch { /* sin almacenamiento */ }
+    poner(DEV_AUTH_KEY, modo === '1' ? '1' : 'pase');
+    poner(FORMA_KEY, forma.showcase);
+    poner('gatoencerrado:bienvenida-completed', '1');
+    poner('gatoencerrado:transmedia-unlocked:v1', '1');
+    poner('gatoencerrado:oraculo-recommended-showcase', forma.showcase);
+    const appId = Object.entries(BIENVENIDA_APP_TO_SHOWCASE)
+      .find(([app, vitrina]) => vitrina === forma.showcase && app.startsWith('miniverso-'))?.[0] ?? forma.showcase;
+    poner('bienvenida:transmedia-intent', JSON.stringify({ appId, conBoleto: true }));
+    recargar('#transmedia');
+  };
+
   const etiqueta = modo === 'pase' ? 'visitante con pase' : modo === '1' ? 'cuenta de prueba' : 'sin ensayo';
   const chip = 'rounded-full border px-3 py-1 text-[0.68rem] transition';
 
@@ -377,6 +404,15 @@ const EnsayoDeVisitante = () => {
               >
                 <span className="leading-tight">Gesto hecho en el artefacto</span>
                 <span className="text-[0.64rem] leading-snug text-slate-400">La forma elegida arriba queda con la escena terminada y el gesto hecho, como si hubieras salido del artefacto; sin espera ni regreso todavía. Si iba por la ficha (desde el cuaderno), sigue en la ficha. Baja a Las nueve formas.</span>
+              </button>
+              <button
+                type="button"
+                data-ensayo-boleto
+                onClick={llegarConBoleto}
+                className="flex flex-col rounded-lg border border-sky-300/30 bg-sky-500/[0.06] px-2.5 py-1.5 text-left text-sm text-slate-100 transition hover:border-sky-300/60 hover:bg-sky-500/15"
+              >
+                <span className="leading-tight">Llegar del Primer acto con boleto</span>
+                <span className="text-[0.64rem] leading-snug text-slate-400">Las tres esferas: como quien acaba de tocar «Pasar al segundo acto» con el boleto de la forma de arriba. Borra el progreso local (también la marca de que ya jugó) y baja a Las nueve formas.</span>
               </button>
             </div>
           </div>
