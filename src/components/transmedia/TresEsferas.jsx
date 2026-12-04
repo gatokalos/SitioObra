@@ -162,15 +162,21 @@ export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, on
     if (fase !== 'escoge') return;
     setFase('revela');
     const acerto = k === 0;
-    setTocada(k);
+    // Solo la que acierta se enciende al tocarla. Si no es la suya, el aro no
+    // la marca: «Era este.» nunca debe señalar la que no es.
+    if (acerto) setTocada(k);
     setLinea('');
     await espera(200);
     if (!vivoRef.current) return;
-    setLinea(acerto ? TEXTO.bien : TEXTO.mal);
-    await espera(acerto ? 350 : 750);
-    if (!vivoRef.current) return;
+    // La frase y la suya se encienden en el mismo instante («la buena era esta
+    // y se enciende la que es», Carlos); las otras dos se apagan. El crecer de
+    // la suya se anima (deslizarRef), sin brinco.
+    deslizarRef.current = true;
     setTocada(null);
     setProtagonista(true);
+    setLinea(acerto ? TEXTO.bien : TEXTO.mal);
+    await espera(acerto ? 450 : 750);
+    if (!vivoRef.current) return;
     // La del boleto cambia de lugar con la que estaba al centro. Con movimiento
     // reducido se queda donde está: cambiar de lugar sin deslizarse sería un brinco.
     const lugarSuyo = lugares[0];
@@ -178,8 +184,6 @@ export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, on
       const delCentro = lugares.indexOf(1);
       deslizarRef.current = true;
       setLugares((antes) => antes.map((l, i) => (i === 0 ? 1 : i === delCentro ? lugarSuyo : l)));
-    } else {
-      deslizarRef.current = true;
     }
     await espera(reducido ? 300 : 900);
     if (!vivoRef.current) return;
