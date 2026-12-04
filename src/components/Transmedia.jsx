@@ -575,6 +575,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const [tresEsferasYaHechas] = useState(() => safeGetItem(TRES_ESFERAS_HECHAS_KEY) === '1');
   const [tresEsferasResueltas, setTresEsferasResueltas] = useState(false);
   const tresEsferasCerradasRef = useRef(false);
+  // Si las tres esferas están en juego en esta llegada (se calcula más abajo,
+  // junto a formaDelBotonDelCarril); la medida del carril la lee para entrar en
+  // modo botón también en escritorio.
+  const tresEsferasEnJuegoRef = useRef(false);
   const alCerrarLasTresEsferas = useCallback(() => { tresEsferasCerradasRef.current = true; }, []);
   const alResolverLasTresEsferas = useCallback(() => {
     setTresEsferasResueltas(true);
@@ -675,7 +679,12 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // El día del regreso, también en escritorio el botón: es un retorno, y
       // «Termina la escena» abre directo la cabina (Carlos, 27 nov 2026).
       const diaDelRegreso = formats.some((f) => momentoDeLaForma(SHOWCASE_TO_PORTAL[f.id]) === 'regreso');
-      const modo = carrilRevelado || esTelefono || diaDelRegreso ? 'boton' : conTexto >= 440 ? 'junto' : 'boton';
+      // Las tres esferas, también en escritorio (Carlos, 3 dic 2026: «en
+      // escritorio no lo aplicaste»): la primera llegada con boleto entra en
+      // modo botón, como el día del regreso, y «Forma parte del tuyo» abre las
+      // nueve cuando la persona ya escogió.
+      const conTresEsferas = tresEsferasEnJuegoRef.current;
+      const modo = carrilRevelado || esTelefono || diaDelRegreso || conTresEsferas ? 'boton' : conTexto >= 440 ? 'junto' : 'boton';
       // Mientras espera el botón: el adorno queda al centro de la pantalla
       // (como el de La Réplica), sin acercarse al texto a menos de 12 px.
       const entrada = bloque.querySelector('.carril-entrada');
@@ -760,7 +769,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       window.removeEventListener('resize', medir);
       vigia?.disconnect();
     };
-  }, [enCarril, carrilRevelado, allianceOnlyMode]);
+  }, [enCarril, carrilRevelado, allianceOnlyMode, llegaConBoleto, recommendedShowcaseId]);
   const muestraElCarril = enCarril && (modoCarril === 'junto' || (modoCarril === 'boton' && carrilRevelado));
   // La rueda del mouse (que solo sube y baja) también mueve el carril, una
   // tarjeta por muesca. El trackpad, que ya desliza hacia los lados, no se toca;
@@ -2512,6 +2521,16 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     if (recommendedShowcaseId && tableroEnLaTarjeta(recommendedShowcaseId)) return recommendedShowcaseId;
     return null;
   };
+  // Las tres esferas en juego: la primera vez que llega con su boleto, sin otra
+  // forma en curso (el botón dice «Forma parte del tuyo») y con la del boleto
+  // como recomendada. Después de escoger siguen a la vista hasta que la persona
+  // toca el botón; si la franja se va y vuelve, regresa la esfera de hoy.
+  const tresEsferasEnJuego = Boolean(
+    llegaConBoleto && !tresEsferasYaHechas && !tresEsferasCerradasRef.current &&
+    !formaDelBotonDelCarril() && recommendedShowcaseId === llegaConBoleto &&
+    PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[llegaConBoleto]]
+  );
+  tresEsferasEnJuegoRef.current = tresEsferasEnJuego;
   const girarLaTarjeta = (formatId) => {
     if (tarjetaGirandoId || tarjetaGiradaId === formatId) return;
     // Con otra tarjeta girada, el toque ya no se ignora: la abierta se cierra
@@ -7210,14 +7229,7 @@ const renderDramaFeaturedWork = () => (
                   bajo el texto (Carlos, 24 nov 2026). */}
               {enCarril && modoCarril === 'boton' && !carrilRevelado ? (() => {
                 const formaDelBoton = formaDelBotonDelCarril();
-                // Las tres esferas: la primera vez que llega con su boleto, sin
-                // otra forma en curso (el botón dice «Forma parte del tuyo») y
-                // con la del boleto como recomendada.
-                const conTresEsferas = Boolean(
-                  llegaConBoleto && !tresEsferasYaHechas && !tresEsferasCerradasRef.current && !formaDelBoton &&
-                  recommendedShowcaseId === llegaConBoleto &&
-                  PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[llegaConBoleto]]
-                );
+                const conTresEsferas = tresEsferasEnJuego;
                 return (
                 <div className="carril-entrada" data-forma-del-boton={formaDelBoton ?? undefined} data-tres-esferas={conTresEsferas ? '' : undefined}>
                   <div className="miniverse-inline-threshold" aria-hidden={conTresEsferas ? undefined : 'true'}>
