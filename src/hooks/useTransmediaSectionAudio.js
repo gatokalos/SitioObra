@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import {
   getTransmediaSectionAudio,
+  musicaEsperaLasTresEsferas,
   pauseTransmediaAmbient,
   readTransmediaAudioPreference,
   transmediaDetenidaPorVideoDelAutor,
@@ -49,6 +50,8 @@ const useTransmediaSectionAudio = ({ isSilvestrePlaying }) => {
     // Después del video del autor la música no vuelve sola (19 nov 2026), y
     // con un artefacto abierto espera a que se cierre (3 dic 2026).
     if (transmediaDetenidaPorVideoDelAutor() || transmediaPausadaPorArtefacto()) return;
+    // Mientras las tres esferas están en juego, espera al botón (3 dic 2026).
+    if (musicaEsperaLasTresEsferas()) return;
     // Cancelar cualquier fade-to-0 en curso para evitar que pause el audio
     // justo después de que play() lo haya arrancado (race condition con RAF).
     if (fadeRafRef.current) {
@@ -132,6 +135,16 @@ const useTransmediaSectionAudio = ({ isSilvestrePlaying }) => {
       window.removeEventListener('gatoencerrado:artefacto-abierto', alVideoDelAutor);
     };
   }, []);
+
+  // El botón de las tres esferas suelta la música: arranca en el mismo toque
+  // si la sección está a la vista (3 dic 2026).
+  useEffect(() => {
+    const alSoltar = () => {
+      if (isActiveRef.current && !isDuckedRef.current) attemptPlay();
+    };
+    window.addEventListener('gatoencerrado:musica-del-segundo-acto', alSoltar);
+    return () => window.removeEventListener('gatoencerrado:musica-del-segundo-acto', alSoltar);
+  }, [attemptPlay]);
 
   // Duck / unduck when Silvestre speaks
   useEffect(() => {

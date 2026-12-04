@@ -189,6 +189,28 @@ export const reanudarMusicaTrasArtefacto = () => {
   }
 };
 
+// Las tres esferas (Carlos, 3 dic 2026: «la música del segundo acto tiene que
+// aparecer después de reconocer la forma. O sea, después de hacer clic en el
+// CTA»). Mientras la persona juega, la música del Segundo acto espera; el botón
+// «Forma parte del tuyo» la suelta dentro del mismo toque (en iPhone, el toque
+// es lo que deja sonar al audio).
+let esperaLasTresEsferas = false;
+export const musicaEsperaLasTresEsferas = () => esperaLasTresEsferas;
+export const esperarLasTresEsferas = () => {
+  if (esperaLasTresEsferas) return;
+  esperaLasTresEsferas = true;
+  if (sharedAudio && !sharedAudio.paused) sharedAudio.pause();
+  emit();
+};
+export const soltarMusicaTrasLasTresEsferas = () => {
+  if (!esperaLasTresEsferas) return;
+  esperaLasTresEsferas = false;
+  emit();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('gatoencerrado:musica-del-segundo-acto'));
+  }
+};
+
 export const toggleTransmediaAmbientMuted = () => {
   const nextMuted = !sharedState.isMuted;
   setTransmediaAmbientMuted(nextMuted);

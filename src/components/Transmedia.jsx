@@ -73,6 +73,7 @@ import MemoriaSola from '@/components/transmedia/MemoriaSola';
 import TresEsferas from '@/components/transmedia/TresEsferas';
 import { precargarVitrinas } from '@/lib/precargaVitrinas';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
+import { esperarLasTresEsferas, soltarMusicaTrasLasTresEsferas } from '@/lib/transmediaSectionAudio';
 import { writePendingContinuation } from '@/lib/pendingContinuation';
 import { registrarVitrinaBloqueada } from '@/lib/registroSitio';
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment, enviarPrimeraIntuicion, marcarEscenaAbierta, marcarEscenaSinGesto, marcarRecorridoEnLaTarjeta, marcarFichaRevelada } from '@/components/portal/ResonanceModal';
@@ -1463,6 +1464,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // Viene de Exploración con su boleto: las tres esferas (ver arriba).
     if (pendingIntent.conBoleto === true && safeGetItem(TRES_ESFERAS_HECHAS_KEY) !== '1') {
       try { window.sessionStorage.setItem(LLEGA_CON_BOLETO_KEY, showcaseId); } catch { /* sin almacenamiento */ }
+      // La música del Segundo acto espera desde ya, antes de que la sección la arranque.
+      esperarLasTresEsferas();
       setLlegaConBoleto(showcaseId);
     }
   }, [focusShowcaseCard, resolveShowcaseFromBienvenida]);
@@ -2531,6 +2534,23 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[llegaConBoleto]]
   );
   tresEsferasEnJuegoRef.current = tresEsferasEnJuego;
+  // La música del Segundo acto espera mientras las tres esferas están en juego
+  // (Carlos, 3 dic 2026: «después de hacer clic en el CTA») y la suelta el
+  // botón, en el mismo toque. Espera desde que se lee el aviso del boleto
+  // (sessionStorage), aunque el estado aún no llegue, para que la sección no la
+  // arranque antes; se suelta sola solo si ya se sabe que el juego no aparece.
+  // Sin limpieza al desmontar: en desarrollo React desmonta y vuelve a montar,
+  // y la soltaría antes de tiempo.
+  useEffect(() => {
+    let llegaAhora = llegaConBoleto;
+    if (!llegaAhora) {
+      try { llegaAhora = window.sessionStorage.getItem(LLEGA_CON_BOLETO_KEY); } catch { llegaAhora = null; }
+    }
+    const pendiente = Boolean(llegaAhora) && !tresEsferasYaHechas && !tresEsferasCerradasRef.current && !carrilRevelado;
+    const yaSeSabe = Boolean(llegaConBoleto) && Boolean(recommendedShowcaseId);
+    if (pendiente && (!yaSeSabe || tresEsferasEnJuego)) esperarLasTresEsferas();
+    else soltarMusicaTrasLasTresEsferas();
+  }, [llegaConBoleto, recommendedShowcaseId, tresEsferasEnJuego, carrilRevelado]); // eslint-disable-line react-hooks/exhaustive-deps
   const girarLaTarjeta = (formatId) => {
     if (tarjetaGirandoId || tarjetaGiradaId === formatId) return;
     // Con otra tarjeta girada, el toque ya no se ignora: la abierta se cierra
@@ -7268,6 +7288,8 @@ const renderDramaFeaturedWork = () => (
                         return;
                       }
                       bajarAlCarrilRef.current = true;
+                      // Después de las tres esferas, la música entra con este toque.
+                      if (conTresEsferas) soltarMusicaTrasLasTresEsferas();
                       setCarrilRevelado(true);
                     }}
                     disabled={conTresEsferas && !tresEsferasResueltas}
