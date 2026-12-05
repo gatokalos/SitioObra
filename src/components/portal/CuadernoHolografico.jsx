@@ -105,7 +105,7 @@ const LineaDeLaForma = ({ portal, enFoco, focoCompleto, enEscena, regresoAbierto
         <span className="flex h-12 w-full items-center">
           <span className="relative w-full">
             <span className={`block w-full border-t-2 border-dotted ${focoCompleto ? 'border-white/35' : 'border-white/10'}`} />
-            {esperando ? <span aria-hidden className="linea-espera__luz" /> : null}
+            {esperando ? <span aria-hidden className="linea-espera__luz"><span className="linea-espera__ventana" /></span> : null}
           </span>
         </span>
         <span className={`${rotulo(focoCompleto)} text-center leading-tight`}>

@@ -1763,7 +1763,13 @@ body {
   transform: scale(0.95);
   animation: mancha-que-late 8s ease-in-out infinite;
 }
-.mancha-que-late[data-fuera-de-vista] { animation-play-state: paused; }
+.mancha-que-late[data-fuera-de-vista],
+html[data-vestibulo] .mancha-que-late { animation-play-state: paused; }
+/* Con el cuaderno abierto la página de atrás está apagada. En el teléfono,
+   además, oculta: una mancha que late ahí no se ve, el navegador no la puede
+   animar por fuera del hilo principal y, por ella, recalculaba en cada cuadro
+   las 140 estrellas del manto (un tercio del tiempo del teléfono; auditoría
+   de eficiencia, 4 dic 2026). */
 @keyframes mancha-que-late {
   0%, 100% { opacity: 0.25; transform: scale(0.95); }
   50% { opacity: 0.45; transform: scale(1.05); }
@@ -9419,8 +9425,21 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   left: 0;
   right: 0;
   top: 0;
-  border-top: 2px dotted rgba(255, 255, 255, 0.95);
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.75));
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* La luz se ve igual que antes, pero ya no mueve la máscara (eso obligaba a
+   repintar en cada cuadro y, de paso, a recalcular las 140 estrellas del
+   manto: un tercio del tiempo del teléfono con el cuaderno abierto; auditoría
+   de eficiencia, 4 dic 2026). Ahora se mueve la ventana entera, con su
+   máscara fija, y los puntitos de adentro se mueven lo mismo en sentido
+   contrario: quedan quietos sobre los de la línea. Los porcentajes son los
+   mismos de antes: de -45 % a 145 % de posición de una máscara del 28 % es
+   ir de -32,4 % a 104,4 % del ancho de la línea. */
+.linea-espera__ventana {
+  position: absolute;
+  inset: 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent);
   -webkit-mask-size: 28% 100%;
@@ -9428,13 +9447,26 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   animation: linea-espera-luz 3.4s cubic-bezier(.45, 0, .55, 1) infinite;
-  pointer-events: none;
+}
+.linea-espera__ventana::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-top: 2px dotted rgba(255, 255, 255, 0.95);
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.75));
+  animation: linea-espera-puntos 3.4s cubic-bezier(.45, 0, .55, 1) infinite;
 }
 @keyframes linea-espera-luz {
-  0% { -webkit-mask-position: -45% 0; mask-position: -45% 0; opacity: 0; }
+  0% { transform: translateX(-32.4%); opacity: 0; }
   12% { opacity: 1; }
   80% { opacity: 1; }
-  100% { -webkit-mask-position: 145% 0; mask-position: 145% 0; opacity: 0; }
+  100% { transform: translateX(104.4%); opacity: 0; }
+}
+@keyframes linea-espera-puntos {
+  0% { transform: translateX(32.4%); }
+  100% { transform: translateX(-104.4%); }
 }
 .linea-onda {
   position: absolute;
@@ -9449,7 +9481,9 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   100% { transform: scale(1.7); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .linea-espera__luz { animation: none; opacity: 0; }
+  .linea-espera__luz { opacity: 0; }
+  .linea-espera__ventana,
+  .linea-espera__ventana::before { animation: none; }
   .linea-onda { animation: none; opacity: 0; }
 }
 
@@ -9773,6 +9807,9 @@ header.fixed {
   opacity: var(--star-opacity, 0.6);
   animation: hero-star-twinkle 4s ease-in-out infinite;
 }
+/* Donde el parpadeo lo lleva el código (MantoEstelar.jsx), el de CSS se apaga.
+   Solo el nombre: `animation-play-state` sigue mandando sobre la pausa. */
+.vestibulo-sideral__manto[data-titila-por-codigo] > .vestibulo-sideral__estrella { animation-name: none; }
 /* Un manto que nadie ve no titila (auditoría de eficiencia, 4 dic 2026). Se
    pausa, no se quita: cada estrella se queda como iba y sigue desde ahí
    cuando el manto vuelve a verse.
