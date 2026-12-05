@@ -195,6 +195,14 @@ const HeroInactiveSignal = ({
 }) => {
   const primaryDriftRef = useRef(null);
   const memoryDriftRef = useRef(null);
+  const svgRef = useRef(null);
+  // Si la cinta nace con la portada fuera de la vista, nace en pausa (ver
+  // «La portada fuera de la vista no anima», más abajo).
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !svg.closest('[data-fuera-de-vista]')) return;
+    try { svg.pauseAnimations(); } catch { /* sin SMIL: nada que pausar */ }
+  }, []);
   // El desplazamiento recorre exactamente una vuelta de la frase, así el bucle
   // no se nota; la duración crece con ella para que la velocidad no cambie.
   const vuelta = `${frase} · `;
@@ -260,6 +268,7 @@ const HeroInactiveSignal = ({
     >
       <div className="hero-inactive-signal__frame">
         <svg
+          ref={svgRef}
           className="hero-inactive-signal__svg"
           viewBox="0 0 500 620"
           preserveAspectRatio="xMidYMid meet"
@@ -1212,6 +1221,39 @@ const Hero = () => {
     );
     observer.observe(section);
     return () => observer.disconnect();
+  }, []);
+
+  // La portada fuera de la vista no anima (auditoría de eficiencia, 4 dic
+  // 2026). Sus estrellas, el pulso del [#] y la cinta seguían corriendo con la
+  // persona ya en el Segundo acto; la cinta, además, se desplaza sobre su
+  // curva y eso obligaba a recalcular la página en cada cuadro. Aquí solo se
+  // marca la sección: el CSS pausa las animaciones (`#hero[data-fuera-de-vista]`)
+  // y el desplazamiento de la cinta se pausa en su propio reloj. Se pausa, no
+  // se reinicia: al volver, todo sigue donde iba. El margen la despierta un
+  // poco antes de que asome.
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.IntersectionObserver !== 'function') return undefined;
+    const section = heroSectionRef.current;
+    if (!section) return undefined;
+    const marcar = (fuera) => {
+      if (fuera) section.setAttribute('data-fuera-de-vista', '');
+      else section.removeAttribute('data-fuera-de-vista');
+      section.querySelectorAll('svg.hero-inactive-signal__svg').forEach((svg) => {
+        try {
+          if (fuera) svg.pauseAnimations();
+          else svg.unpauseAnimations();
+        } catch { /* sin SMIL: nada que pausar */ }
+      });
+    };
+    const observer = new window.IntersectionObserver(
+      (entries) => marcar(!entries[entries.length - 1]?.isIntersecting),
+      { rootMargin: '200px 0px' },
+    );
+    observer.observe(section);
+    return () => {
+      observer.disconnect();
+      marcar(false);
+    };
   }, []);
 
   useEffect(() => {

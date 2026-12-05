@@ -1169,6 +1169,20 @@ body {
   }
 }
 
+/* La portada fuera de la vista no anima (auditoría de eficiencia, 4 dic 2026).
+   Hero.jsx marca la sección cuando sale de la pantalla. Son las animaciones
+   sin fin de la portada; se pausan, no se quitan: al volver siguen donde iban.
+   La estrella fugaz «a demanda» no entra: dura menos de un segundo y termina. */
+#hero[data-fuera-de-vista] .hero-inactive-signal__text,
+#hero[data-fuera-de-vista] .hero-hashtag-prerendered img,
+#hero[data-fuera-de-vista] .hero-threshold-index-mark,
+#hero[data-fuera-de-vista] .hero-star--twinkle,
+#hero[data-fuera-de-vista] .hero-shooting-star:not(.hero-shooting-star--instant),
+#hero[data-fuera-de-vista] .hero-scroll-cue__glyph,
+#hero[data-fuera-de-vista] .hero-logo-orb-reflection::after {
+  animation-play-state: paused;
+}
+
 @media (max-width: 640px) {
   #hero {
     --hero-signal-frame-h: min(78vh, 42rem);
