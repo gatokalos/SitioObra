@@ -71,7 +71,11 @@ export async function tarjetaDeTuTexto({ titulo = '', genero = null, texto = '',
   try { await document.fonts?.load(`italic 600 64px ${TITULAR}`); } catch { /* sin la fuente, la de respaldo */ }
   const encendidas = new Set(formas);
   const [tigre, ...emblemas] = await Promise.all([
-    cargarImagen('/assets/replica-tiger-desktop.png'),
+    // WebP: el servidor achica los PNG a 800 px en el teléfono y el tigre se
+    // dibuja a 1520; el WebP llega entero y pesa menos (auditoría de eficiencia,
+    // 4 dic 2026). El PNG queda de respaldo.
+    cargarImagen('/assets/replica-tiger-desktop.webp')
+      .then((img) => img ?? cargarImagen('/assets/replica-tiger-desktop.png')),
     ...CATALOG.map((f) => cargarImagen(PORTAL_EMBLEM_URL[f.key])),
   ]);
 

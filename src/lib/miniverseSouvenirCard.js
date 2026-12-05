@@ -163,7 +163,8 @@ export const createMiniverseSouvenirBlob = async ({
     .slice(0, 2);
   const [bgImg, boletoImg, iconImg, ...iconosAtras] = await Promise.all([
     loadFirstAvailable([backgroundUrl]),
-    loadFirstAvailable(['/assets/boleto_vintage.png']),
+    // WebP: 0,2 MB en vez de 1 MB (auditoría de eficiencia, 4 dic 2026). El PNG queda de respaldo.
+    loadFirstAvailable(['/assets/boleto_vintage.webp', '/assets/boleto_vintage.png']),
     loadFirstAvailable([PORTAL_ICON_URL[portal]]),
     ...detras.map((p) => loadFirstAvailable([PORTAL_ICON_URL[p]])),
   ]);

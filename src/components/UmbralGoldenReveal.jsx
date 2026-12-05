@@ -18,13 +18,13 @@ const UmbralGoldenReveal = ({ centeredHalo = false }) => {
       </span>
       <div className="relative h-28 w-28 shrink-0 sm:h-32 sm:w-32 lg:h-44 lg:w-44 xl:h-52 xl:w-52" aria-hidden="true">
         <img
-          src="/assets/gato_enbolsa2.png"
+          src="/assets/gato_enbolsa2.webp"
           alt=""
           className="absolute inset-0 h-full w-full object-contain"
           draggable="false"
         />
         <motion.img
-          src="/assets/gato_enbolsa.png"
+          src="/assets/gato_enbolsa.webp"
           alt=""
           className="absolute inset-0 h-full w-full object-contain"
           initial={{ opacity: reducedMotion ? 1 : 0.2 }}

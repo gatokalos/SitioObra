@@ -103,7 +103,7 @@ const Trazos = () => {
       >
         {/* Imagen del atril */}
         <img
-          src="/assets/atril.png"
+          src="/assets/atril.webp"
           alt="Atril"
           className="hidden sm:block w-[clamp(140px,20vmin,220px)] h-auto drop-shadow-[0_18px_28px_rgba(8,5,14,0.7)]"
         />

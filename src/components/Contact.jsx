@@ -593,7 +593,7 @@ const Contact = () => {
                   loading="lazy"
                 />
                 <img
-                  src="/assets/incendiologo.png"
+                  src="/assets/incendiologo.webp"
                   alt="Logo Incendio Producciones"
                   className="h-10 w-10 rounded-lg border border-white/10 bg-black/30 p-1"
                   width={40}

@@ -2022,7 +2022,7 @@ export const ProvocaSection = () => {
 
                 <div className="relative" aria-hidden="true">
                   <motion.img
-                    src="/assets/laObraDorada.png"
+                    src="/assets/laObraDorada.webp"
                     alt=""
                     className="h-28 w-28 object-contain sm:h-32 sm:w-32"
                     animate={prefersReducedMotion ? undefined : {

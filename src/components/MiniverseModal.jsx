@@ -57,7 +57,7 @@ const getTabHeadingVerb = (tabId) => {
   if (tabId === 'waitlist') return 'Impulsa';
   return 'Habita';
 };
-const INCENDIO_LOGO_SRC = '/assets/incendiologo.png';
+const INCENDIO_LOGO_SRC = '/assets/incendiologo.webp';
 const INCENDIO_VIDEO_PLACEHOLDER_TITLE = 'VIDEO EN PRODUCCIÓN';
 const INCENDIO_VIDEO_PLACEHOLDER_COPY =
   'La versión completa de esta microficción está siendo producida por Incendio Producciones. Muy pronto podrás verla aquí.';

@@ -232,7 +232,7 @@ const SCENE_PORTAL_COLLABORATORS = [
     name: 'Incendio Producciones',
     role: 'Producción ejecutiva asociada',
     bio: 'El trabajo de dirección y producción de Gilberto Corrales y su compañía ayudó a expandir la obra hacia nuevas formas escénicas, narrativas y transmediales que hoy forman parte del universo #GatoEncerrado. Su apoyo fue fundamental para que esta experiencia existiera.',
-    image: '/assets/incendiologo.png',
+    image: '/assets/incendiologo.webp',
   },
 ];
 
