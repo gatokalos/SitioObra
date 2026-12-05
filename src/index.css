@@ -9746,6 +9746,16 @@ header.fixed {
   opacity: var(--star-opacity, 0.6);
   animation: hero-star-twinkle 4s ease-in-out infinite;
 }
+/* Un manto que nadie ve no titila (auditoría de eficiencia, 4 dic 2026). Se
+   pausa, no se quita: cada estrella se queda como iba y sigue desde ahí
+   cuando el manto vuelve a verse.
+   1) En el teléfono, el cuaderno trae su propio manto y tapa el del vestíbulo.
+   2) Con la cabina del regreso encima, que es opaca. Cuando la cabina sale
+      hacia el cuaderno se vuelve transparente: ahí el manto titila otra vez. */
+html[data-cuaderno-con-manto] [data-memoria-sola] > .vestibulo-sideral__manto > .vestibulo-sideral__estrella,
+body:has(> .cabina-del-regreso:not([data-pozo-al-cuaderno])) .vestibulo-sideral__estrella {
+  animation-play-state: paused;
+}
 .vestibulo-sideral__perimetro {
   position: absolute;
   left: 50%;

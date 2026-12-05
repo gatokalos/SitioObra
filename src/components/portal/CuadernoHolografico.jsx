@@ -289,6 +289,10 @@ const PORTAL_POSTER = {
 
 const HOLISTIC_QUESTION = '¿Qué le responderías, con tus propias palabras, a lo que esta obra cree saber de tus emociones?';
 
+// Cuántos cuadernos del teléfono están pintando su propio manto (ver
+// `conMantoPropio`): mientras haya uno, el manto del vestíbulo no titila.
+let cuadernosConManto = 0;
+
 const STARS = Array.from({ length: 28 }, (_, i) => ({
   id: i,
   left: ((i * 37 + 13) % 97) + 1.5,
@@ -1469,6 +1473,22 @@ const CuadernoHolografico = ({
     return () => query.removeEventListener('change', alCambiar);
   }, [enElVestibulo]);
   const alCentro = enElVestibulo && !enColumna;
+  // En el teléfono este cuaderno pinta su propio manto y tapa por completo el
+  // del vestíbulo, que seguía titilando debajo sin que nadie lo viera (dos
+  // mantos, 280 estrellas: el teléfono pasaba ocupado dos tercios del tiempo;
+  // auditoría de eficiencia, 4 dic 2026). Se le avisa a la página y el CSS
+  // pausa el de abajo: no se quita, sigue donde iba cuando vuelve a verse.
+  const conMantoPropio = !enElVestibulo && enColumna;
+  useEffect(() => {
+    if (!conMantoPropio || typeof document === 'undefined') return undefined;
+    const raiz = document.documentElement;
+    cuadernosConManto += 1;
+    raiz.setAttribute('data-cuaderno-con-manto', '');
+    return () => {
+      cuadernosConManto = Math.max(0, cuadernosConManto - 1);
+      if (cuadernosConManto === 0) raiz.removeAttribute('data-cuaderno-con-manto');
+    };
+  }, [conMantoPropio]);
   const location = useLocation();
   const { isMobileViewport } = useMobileVideoPresentation();
   const [centerKey, setCenterKey] = useState(portal);
