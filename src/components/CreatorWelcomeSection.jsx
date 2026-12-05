@@ -1,5 +1,6 @@
 import React, { useCallback, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import ManchaQueLate from '@/components/ManchaQueLate';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { setBienvenidaReturnPath } from '@/lib/bienvenida';
@@ -46,20 +47,17 @@ const CreatorWelcomeSection = ({ hasEnteredUniverse = false }) => {
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none flex items-center justify-center z-0"
           >
-            <motion.div
-              initial={{ opacity: 0.35, scale: 0.9 }}
-              animate={{ opacity: [0.25, 0.45, 0.25], scale: [0.95, 1.05, 0.95] }}
-              transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-[85%] h-[85%] md:w-[70%] md:h-[70%] rounded-full bg-purple-600/30 blur-[100px]"
-            />
+            <ManchaQueLate />
           </div>
 
           <div className="narrative-transition-content relative z-10">
-            <img
-              src="/assets/TerceraLlamadaLogo.png"
-              alt=""
+            {/* El emblema está oculto desde el 24 nov 2026 (index.css), pero su caja
+                sigue en su lugar porque se mide para acomodar la escena. Como
+                imagen se bajaba sin verse; ahora es solo la caja (4 dic 2026).
+                Si el emblema vuelve: <img src="/assets/TerceraLlamadaLogo.png" …>, con estas
+                mismas clases. */}
+            <span
               aria-hidden="true"
-              loading="lazy"
               className="narrative-section-logo mx-auto mb-5 object-contain"
             />
             <h3 ref={titleRef} aria-label={TITLE} className="narrative-transition-title relative font-display text-3xl font-medium text-slate-100 mb-6 text-center">

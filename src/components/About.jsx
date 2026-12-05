@@ -537,18 +537,33 @@ export const ProvocaSection = () => {
     }
   }, [user?.id]);
 
+  // La pregunta rota solo con La Réplica a la vista (auditoría de eficiencia,
+  // 4 dic 2026): antes el reloj seguía toda la visita y volvía a pintar esta
+  // sección cada 3,8 s aunque nadie la viera.
+  const [replicaALaVista, setReplicaALaVista] = useState(true);
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const nodo = escenarioRef.current ?? document.getElementById('provoca');
+    if (!nodo) return undefined;
+    const observador = new IntersectionObserver((entradas) => {
+      setReplicaALaVista(Boolean(entradas[entradas.length - 1]?.isIntersecting));
+    });
+    observador.observe(nodo);
+    return () => observador.disconnect();
+  }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
 
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (prefersReducedMotion || terminoDeLaPregunta) return undefined;
+    if (prefersReducedMotion || terminoDeLaPregunta || !replicaALaVista) return undefined;
 
     const intervalId = window.setInterval(() => {
       setProvocaTitleTermIndex((previous) => (previous + 1) % PROVOCA_TITLE_TERMS.length);
     }, PROVOCA_TITLE_ROTATION_MS);
 
     return () => window.clearInterval(intervalId);
-  }, [terminoDeLaPregunta]);
+  }, [terminoDeLaPregunta, replicaALaVista]);
 
   useEffect(() => {
     audioDurationRef.current = silvestreAudioDuration;

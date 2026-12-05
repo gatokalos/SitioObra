@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Elements, LinkAuthenticationElement, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { stripePromise } from '@/lib/huellaCheckout';
+import { getStripe } from '@/lib/huellaCheckout';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 
 const STRIPE_BRAND_COLOR = '#ff8a3d';
@@ -307,6 +307,9 @@ const HuellaEmbeddedCheckout = ({
     () => (user?.email || defaultEmail || '').trim().toLowerCase(),
     [defaultEmail, user?.email]
   );
+  // Stripe se pide al abrir el pago (ver lib/huellaCheckout.js) y la promesa se
+  // queda fija mientras el formulario vive: <Elements> no admite que cambie.
+  const [stripe] = useState(() => (previewMode ? null : getStripe()));
 
   if (!previewMode && !clientSecret) {
     return null;
@@ -413,7 +416,7 @@ const HuellaEmbeddedCheckout = ({
             <PreviewPaymentForm onDone={onDone} />
           </div>
         ) : (
-          <Elements stripe={stripePromise} options={stripeElementsOptions}>
+          <Elements stripe={stripe} options={stripeElementsOptions}>
             <div className="relative">
               <PaymentForm onDone={onDone} defaultEmail={normalizedEmail} />
             </div>

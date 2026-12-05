@@ -1,12 +1,24 @@
-import { loadStripe } from '@stripe/stripe-js';
+// La entrada «pure» no baja Stripe al importarse; la normal sí (1,2 MB de
+// script al llegar al Segundo acto, antes de que nadie pagara; auditoría de
+// eficiencia, 4 dic 2026). Ahora Stripe se baja cuando alguien abre el pago.
+import { loadStripe } from '@stripe/stripe-js/pure';
 import { supabase } from '@/lib/supabaseClient';
 import { buildCheckoutRedirectUrls } from '@/lib/checkoutRedirectUrls';
 
 const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
 
-export const stripePromise = STRIPE_PUBLISHABLE_KEY
-  ? loadStripe(STRIPE_PUBLISHABLE_KEY)
-  : Promise.resolve(null);
+// Una sola promesa para toda la visita: <Elements> no admite que cambie.
+// Si la descarga falla, se olvida, para que el siguiente intento vuelva a pedirla.
+let stripePromise = null;
+export function getStripe() {
+  if (!stripePromise) {
+    stripePromise = STRIPE_PUBLISHABLE_KEY
+      ? loadStripe(STRIPE_PUBLISHABLE_KEY)
+      : Promise.resolve(null);
+    stripePromise.catch(() => { stripePromise = null; });
+  }
+  return stripePromise;
+}
 
 async function parseFunctionsError(error) {
   const response = error?.context;
@@ -47,6 +59,9 @@ function buildCheckoutError({ error, status, payload, fallbackMessage }) {
 }
 
 export async function createEmbeddedSubscription({ priceId, customerEmail, metadata = {} }) {
+  // Stripe empieza a bajar mientras el servidor prepara el pago: cuando el
+  // formulario se abre, ya suele estar listo.
+  getStripe().catch(() => {});
   const { data, error } = await supabase.functions.invoke(
     'create-subscription-payment-element',
     {

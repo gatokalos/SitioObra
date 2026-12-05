@@ -1756,6 +1756,19 @@ body {
   --hero-portal-logo-size: clamp(64.5px, 9vh, 100px);
 }
 
+/* La mancha morada de las tres escenas mínimas (ManchaQueLate.jsx): el latido
+   que antes llevaba framer-motion, ahora en CSS, y en pausa fuera de la vista. */
+.mancha-que-late {
+  opacity: 0.25;
+  transform: scale(0.95);
+  animation: mancha-que-late 8s ease-in-out infinite;
+}
+.mancha-que-late[data-fuera-de-vista] { animation-play-state: paused; }
+@keyframes mancha-que-late {
+  0%, 100% { opacity: 0.25; transform: scale(0.95); }
+  50% { opacity: 0.45; transform: scale(1.05); }
+}
+
 /* Los emblemas narrativos comparten la misma caja de escala que el isotipo
    del Hero para que ninguno adquiera más jerarquía dentro del recorrido. */
 .narrative-section-logo {
@@ -3568,7 +3581,7 @@ body {
   background:
     linear-gradient(90deg, rgba(6, 5, 10, 0.2) 42%, rgba(6, 5, 10, 0.12) 64%, rgba(6, 5, 10, 0.3)),
     linear-gradient(0deg, rgba(6, 5, 10, 0.96), transparent 55%),
-    url('/assets/replica-tiger-desktop.png') right top / cover no-repeat;
+    url('/assets/replica-tiger-desktop.webp') right top / cover no-repeat;
   opacity: 0.78;
 }
 
@@ -3870,7 +3883,7 @@ body {
     background:
       linear-gradient(90deg, rgba(6, 5, 10, 0.82), rgba(6, 5, 10, 0.45)),
       linear-gradient(0deg, #06050a, transparent 85%),
-      url('/assets/replica-tiger-desktop.png') right top / auto 24rem no-repeat;
+      url('/assets/replica-tiger-desktop.webp') right top / auto 24rem no-repeat;
   }
   .provoca-stage-response::after {
     content: '';
