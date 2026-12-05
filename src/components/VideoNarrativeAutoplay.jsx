@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { MINIVERSE_CARDS } from '@/components/MiniverseModal';
+import { MINIVERSE_CARDS } from '@/components/miniverseCards';
 import { resolvePortalRoute } from '@/lib/miniversePortalRegistry';
 import { createPortalLaunchState } from '@/lib/portalNavigation';
 import { resolveNarrativeVideoUrl } from '@/lib/narrativeVideo';

@@ -6,7 +6,7 @@ import { CONTACTO_EVENTO, leerContactoAbierto, recordarContactoAbierto } from '@
 const CREDITOS_SESION = 'gatoencerrado:creditos-revealed-session';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Toaster } from '@/components/ui/toaster';
-import ArticleDrawer from '@/components/ArticleDrawer';
+import ArticleDrawerAlPedirlo from '@/components/ArticleDrawerAlPedirlo';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import SectionErrorBoundary from '@/components/SectionErrorBoundary';
@@ -1216,7 +1216,7 @@ function App() {
         <Route path="/lab/huella" element={<Suspense fallback={<RouteFallback />}><LabHuella /></Suspense>} />
       ) : null}
       </Routes>
-      <ArticleDrawer />
+      <ArticleDrawerAlPedirlo />
       <Toaster />
       {EnsayoDeVisitante ? (
         <Suspense fallback={null}>

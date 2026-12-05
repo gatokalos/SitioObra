@@ -26,8 +26,10 @@ const MD_COMPONENTS = {
   strong: ({ children }) => <strong className="text-white font-semibold">{children}</strong>,
 };
 
-const ArticleDrawer = () => {
-  const [slug, setSlug] = useState(null);
+// `slugInicial`: el artículo que pidió abrirse antes de que este archivo
+// terminara de bajar (ver ArticleDrawerAlPedirlo.jsx).
+const ArticleDrawer = ({ slugInicial = null }) => {
+  const [slug, setSlug] = useState(slugInicial);
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef(null);
