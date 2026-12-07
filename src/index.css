@@ -9084,6 +9084,23 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   scroll-padding-inline: var(--una-orilla);
 }
 
+/* La llegada completa en el teléfono (Carlos, 7 dic 2026: «encoger las
+   tarjetas para que quepa todo de un solo golpe… siempre y cuando las
+   tarjetas no se vean chaparras»). La galería entera se encoge con una sola
+   escala (Transmedia.jsx la mide: --carril-escala): cada tarjeta conserva su
+   proporción y su letra, y por los lados asoman más vecinas. El carril se
+   ensancha en la misma medida para seguir de orilla a orilla, y el margen de
+   abajo recoge el hueco que deja la escala. */
+.carril-de-vitrinas.carril-de-vitrinas--una.carril-de-vitrinas--llegada {
+  --k: var(--carril-escala, 1);
+  --una-orilla: calc((100vw / var(--k) - var(--una-ancho)) / 2);
+  width: calc(100vw / var(--k));
+  margin-inline: calc(50% - 50vw / var(--k));
+  transform: scale(var(--k));
+  transform-origin: top center;
+  margin-bottom: calc((var(--carril-alto-una, 0px) + 36px) * (var(--k) - 1));
+}
+
 /* La tarjeta no se aplasta y las nueve miden igual por fuera (Carlos, 24 nov
    2026): el contorno es el de la tarjeta con botón, con su imagen en la
    proporción de escritorio (428 × 478). En esa el pie crece hacia arriba; en

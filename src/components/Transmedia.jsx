@@ -568,13 +568,28 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // Carlos, 6 dic 2026: la «concesión» del 27 nov «hay que bypasearla para
   // este caso también»). No trae forma recomendada ni momento que anunciar:
   // el botón no tendría nada que decirle.
-  const [carrilRevelado, setCarrilRevelado] = useState(() => {
+  const [entraSinBoton] = useState(() => {
     if (!SEGUNDO_ACTO_SIN_PRIMER_ACTO) return false;
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     if (user || safeGetItem('gatoencerrado:bienvenida-completed') === '1') return false;
     if (!window.matchMedia('(max-width: 767px)').matches) return false;
     return !CATALOG.some((f) => readResonanceProgress(f.key).l1Done);
   });
+  const [carrilRevelado, setCarrilRevelado] = useState(entraSinBoton);
+  // La llegada completa (Carlos, 7 dic 2026: «ya no vamos a hacer la concesión
+  // que sacrifica la descripción de las 9 formas… colocarlo y encoger las
+  // tarjetas para que quepa todo de un solo golpe… siempre y cuando las
+  // tarjetas no se vean chaparras»). En esa llegada sin botón, la ceja, el
+  // título, la descripción y la tarjeta caben juntos: la tarjeta se encoge
+  // entera, con su letra y su proporción, y asoman más vecinas. Cuando una
+  // tarjeta gira para contestarse, la galería vuelve a su tamaño de siempre:
+  // al dorso se escribe varios minutos y necesita la pantalla.
+  // Por debajo de esta escala la pregunta de la tarjeta ya no se lee.
+  const ESCALA_MINIMA_DE_LLEGADA = 0.58;
+  const montadaEnRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
+  const [llegadaCompleta, setLlegadaCompleta] = useState(entraSinBoton);
+  const llegadaCompletaRef = useRef(entraSinBoton);
+  llegadaCompletaRef.current = llegadaCompleta;
   // Las tres esferas (Carlos, 3 dic 2026: «el juego solamente tiene sentido
   // la primera vez»). Quien llega del Primer acto por Exploración trae su boleto
   // (el Primer acto lo avisa con `conBoleto`); la llegada se recuerda solo en
@@ -732,8 +747,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // (crece su pie); las demás conservan su proporción.
       let conTitulo = false;
       if (deUna) {
+        // Con la galería encogida se lee el alto sin escalar (offsetHeight).
         const pies = [...(carrilMovilRef.current?.querySelectorAll('.vitrina-pozo-glass__meta') ?? [])]
-          .map((pie) => pie.getBoundingClientRect().height);
+          .map((pie) => (llegadaCompletaRef.current ? pie.offsetHeight : pie.getBoundingClientRect().height));
         const pie = pies.length ? Math.max(...pies) : 230;
         const anchoPleno = window.innerWidth - 32;
         const ideal = Math.round(anchoPleno * 478 / 428 + pie);
@@ -755,6 +771,28 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
           ancho = anchoPleno;
           altoUna = Math.min(window.innerHeight - arribaDeUna - 16, ideal);
         }
+        // La llegada completa: la tarjeta en su tamaño ideal (de orilla a
+        // orilla, la imagen en su proporción) y una escala que la hace caber
+        // entera bajo la descripción. No se recorta ni se aplasta.
+        const bajoElTexto = texto && texto.getBoundingClientRect().height > 0
+          ? window.innerHeight - (piso(texto) + 16 + 14) - 22
+          : 0;
+        const escalaDeLlegada = Math.min(1, bajoElTexto / ideal);
+        // La primera medida puede salir corta (la letra del título aún no
+        // carga): la decisión de dejar la llegada completa espera a que la
+        // página se asiente.
+        const asentada = performance.now() - montadaEnRef.current > 1500;
+        if (llegadaCompletaRef.current && (escalaDeLlegada >= ESCALA_MINIMA_DE_LLEGADA || !asentada)) {
+          ancho = anchoPleno;
+          altoUna = ideal;
+          conTitulo = true;
+          seccion.style.setProperty('--carril-escala', Math.max(ESCALA_MINIMA_DE_LLEGADA, escalaDeLlegada).toFixed(4));
+        } else {
+          seccion.style.removeProperty('--carril-escala');
+          // En pantallas muy chicas la tarjeta quedaría diminuta: ahí sigue la
+          // galería de siempre, sin la descripción.
+          if (llegadaCompletaRef.current && bajoElTexto > 0) setLlegadaCompleta(false);
+        }
         seccion.style.setProperty('--carril-ancho-una', `${ancho}px`);
         seccion.style.setProperty('--carril-alto-una', `${altoUna}px`);
       }
@@ -764,6 +802,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     };
     const cuadro = window.requestAnimationFrame(medir);
     const espera = window.setTimeout(medir, 900);
+    // Una medida más, ya asentada la página, para decidir la llegada completa.
+    const asentada = llegadaCompletaRef.current ? window.setTimeout(medir, 1700) : 0;
     window.addEventListener('resize', medir);
     // La sección cambia de alto después (la tarjeta se voltea, cargan las
     // imágenes): la llegada se vuelve a medir para no quedar corrida.
@@ -779,10 +819,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       window.cancelAnimationFrame(cuadro);
       window.cancelAnimationFrame(cuadroRo);
       window.clearTimeout(espera);
+      window.clearTimeout(asentada);
       window.removeEventListener('resize', medir);
       vigia?.disconnect();
     };
-  }, [enCarril, carrilRevelado, allianceOnlyMode, llegaConBoleto, recommendedShowcaseId]);
+  }, [enCarril, carrilRevelado, allianceOnlyMode, llegaConBoleto, recommendedShowcaseId, llegadaCompleta]);
   const muestraElCarril = enCarril && (modoCarril === 'junto' || (modoCarril === 'boton' && carrilRevelado));
   // La rueda del mouse (que solo sube y baja) también mueve el carril, una
   // tarjeta por muesca. El trackpad, que ya desliza hacia los lados, no se toca;
@@ -2136,6 +2177,25 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   );
   const [tarjetaGirandoId, setTarjetaGirandoId] = useState(null);
   const [tarjetaGiradaId, setTarjetaGiradaId] = useState(null);
+  useEffect(() => {
+    if (!llegadaCompleta || !tarjetaGiradaId) return undefined;
+    setLlegadaCompleta(false);
+    // La página se acomoda cuando la galería ya tomó su tamaño (la medida corre
+    // en el cuadro siguiente): con título si cabe con él, o la tarjeta sola
+    // bajo el [#].
+    acomodarTrasCrecerRef.current = true;
+    return undefined;
+  }, [llegadaCompleta, tarjetaGiradaId]);
+  const acomodarTrasCrecerRef = useRef(false);
+  useEffect(() => {
+    if (llegadaCompleta || !acomodarTrasCrecerRef.current) return undefined;
+    acomodarTrasCrecerRef.current = false;
+    const espera = window.setTimeout(() => {
+      if (carrilConTituloRef.current) transmediaSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else carrilMovilRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 420);
+    return () => window.clearTimeout(espera);
+  }, [llegadaCompleta]);
   const [artefactoPendienteId, setArtefactoPendienteId] = useState(null);
   // La forma cuyo artefacto se abrió desde la tarjeta, en su propia ventana.
   const [artefactoDesdeLaTarjetaId, setArtefactoDesdeLaTarjetaId] = useState(null);
@@ -7258,7 +7318,7 @@ const renderDramaFeaturedWork = () => (
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: 'easeOut' }}
               viewport={{ once: true }}
-              className={`text-center mb-[clamp(2.5rem,5.5vh,4rem)] space-y-[clamp(1.25rem,2.2vh,1.75rem)] min-h-[clamp(210px,27vh,260px)] min-[700px]:max-lg:mb-8 min-[700px]:max-lg:min-h-[180px] ${enCarril ? '!mb-4 !min-h-0' : ''} ${enCarril && carrilRevelado && !carrilConTitulo ? 'max-lg:!mb-24' : ''}`}
+              className={`text-center mb-[clamp(2.5rem,5.5vh,4rem)] space-y-[clamp(1.25rem,2.2vh,1.75rem)] min-h-[clamp(210px,27vh,260px)] min-[700px]:max-lg:mb-8 min-[700px]:max-lg:min-h-[180px] ${enCarril ? '!mb-4 !min-h-0' : ''} ${enCarril && carrilRevelado && !carrilConTitulo && !llegadaCompleta ? 'max-lg:!mb-24' : ''}`}
               data-carril-cabecera={enCarril ? '' : undefined}
               data-carril-espera={enCarril && modoCarril === 'boton' && !carrilRevelado ? '' : undefined}
             >
@@ -7272,7 +7332,7 @@ const renderDramaFeaturedWork = () => (
               >
                 <span aria-hidden="true">LAS NUEVE FORMAS</span>
               </h2>
-              {enCarril && carrilRevelado ? null : (
+              {enCarril && carrilRevelado && !llegadaCompleta ? null : (
               <p data-carril-texto="" className="text-lg text-slate-300/80 max-w-3xl mx-auto leading-relaxed font-light">
     Este universo cabe en nueve versos. De cada uno, nace un <em>miniverso</em>.{enCarril && modoCarril === 'boton' ? null : <> <strong>Forma parte del tuyo.</strong></>}
            </p>
@@ -7673,7 +7733,7 @@ const renderDramaFeaturedWork = () => (
                   <div className="relative">
                     <div
                       ref={carrilMovilRef}
-                      className={`carril-de-vitrinas carril-de-vitrinas--movil ${carrilDeUna ? 'carril-de-vitrinas--una' : ''} ${carrilConTitulo ? 'carril-de-vitrinas--con-titulo' : ''} ${soloSuTarjeta ? 'carril-de-vitrinas--sola' : ''}`}
+                      className={`carril-de-vitrinas carril-de-vitrinas--movil ${carrilDeUna ? 'carril-de-vitrinas--una' : ''} ${carrilConTitulo ? 'carril-de-vitrinas--con-titulo' : ''} ${soloSuTarjeta ? 'carril-de-vitrinas--sola' : ''} ${llegadaCompleta && carrilDeUna ? 'carril-de-vitrinas--llegada' : ''}`}
                       aria-label="Las nueve formas"
                       onScroll={carrilDeUna ? (e) => setTarjetaVisible(Math.round(e.currentTarget.scrollLeft / pasoDeUna())) : undefined}
                     >
