@@ -582,7 +582,14 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // es el botón el que abre la llegada completa.
     let boletoPorEstrenar = null;
     try { boletoPorEstrenar = window.sessionStorage.getItem('gatoencerrado:llega-con-boleto'); } catch { boletoPorEstrenar = null; }
-    return safeGetItem('gatoencerrado:tres-esferas-hechas') === '1' && !boletoPorEstrenar;
+    if (safeGetItem('gatoencerrado:tres-esferas-hechas') === '1') return !boletoPorEstrenar;
+    // Sin la ruleta jugada, el botón queda solo para quien trae boleto (Carlos,
+    // 7 dic 2026: en ninguna pantalla el botón sustituye a las tarjetas, salvo
+    // la ruleta). El boleto puede venir todavía en el aviso del Primer acto,
+    // que la galería lee al montarse: se asoma sin consumirlo.
+    let avisoConBoleto = false;
+    try { avisoConBoleto = JSON.parse(safeGetItem('bienvenida:transmedia-intent') || 'null')?.conBoleto === true; } catch { avisoConBoleto = false; }
+    return !boletoPorEstrenar && !avisoConBoleto;
   });
   const [carrilRevelado, setCarrilRevelado] = useState(entraSinBoton);
   // La llegada completa (Carlos, 7 dic 2026: «ya no vamos a hacer la concesión
@@ -607,6 +614,22 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const [llegadaCompleta, setLlegadaCompleta] = useState(entraSinBoton);
   const llegadaCompletaRef = useRef(entraSinBoton);
   llegadaCompletaRef.current = llegadaCompleta;
+  // Lo mismo en computadoras y tabletas con la ventana baja (Carlos, 7 dic
+  // 2026: «ya no íbamos a hacer concesiones»; en su captura de 1024 × 770
+  // salía el botón en vez de las tarjetas). Si bajo la descripción no caben
+  // las tarjetas en su tamaño más chico (440 px de alto), las flechas pasan a
+  // los costados y, si aún falta, la galería se encoge entera con una escala.
+  // El botón queda solo para la ruleta y para el día del regreso.
+  const ALTO_MINIMO_DE_TARJETA = 440;
+  const ESCALA_MINIMA_EN_VENTANA_BAJA = 0.7;
+  // El dorso de las preguntas más largas pide 468 px de alto (medido en las
+  // nueve, a 280 px de ancho): con menos, o con la letra encogida de más, la
+  // tarjeta no gira en su lugar; la galería toma la pantalla bajo el título.
+  const ALTO_PARA_ESCRIBIR = 468;
+  const creceAlGirarRef = useRef(false);
+  const [ventanaBaja, setVentanaBaja] = useState(false);
+  const [escalaEnVentanaBaja, setEscalaEnVentanaBaja] = useState(1);
+  const escalaEnVentanaBajaRef = useRef(1);
   // Las tres esferas (Carlos, 3 dic 2026: «el juego solamente tiene sentido
   // la primera vez»). Quien llega del Primer acto por Exploración trae su boleto
   // (el Primer acto lo avisa con `conBoleto`); la llegada se recuerda solo en
@@ -729,7 +752,28 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // modo botón, como el día del regreso, y «Forma parte del tuyo» abre las
       // nueve cuando la persona ya escogió.
       const conTresEsferas = tresEsferasEnJuegoRef.current;
-      const modo = carrilRevelado || esTelefono || diaDelRegreso || conTresEsferas ? 'boton' : conTexto >= 440 ? 'junto' : 'boton';
+      // El botón, solo donde hace algo: el teléfono (que ya llega con la
+      // galería abierta), el día del regreso y la ruleta. En lo demás, texto y
+      // tarjetas juntos; si la ventana es baja, la galería se encoge entera.
+      const modo = carrilRevelado || esTelefono || diaDelRegreso || conTresEsferas || conTexto < 0 ? 'boton' : 'junto';
+      let altoJunto = conTexto;
+      let baja = false;
+      let escalaBaja = 1;
+      if (modo === 'junto' && conTexto < ALTO_MINIMO_DE_TARJETA) {
+        baja = true;
+        // Con las flechas a los costados, la galería gana su renglón.
+        const cabe = conTexto + (esEscritorio ? 64 : 0);
+        altoJunto = Math.max(ALTO_MINIMO_DE_TARJETA, cabe);
+        escalaBaja = Math.min(1, Math.max(ESCALA_MINIMA_EN_VENTANA_BAJA, cabe / ALTO_MINIMO_DE_TARJETA));
+      }
+      if (!deUna) {
+        creceAlGirarRef.current = baja && (escalaBaja < ESCALA_PARA_ESCRIBIR || altoJunto < ALTO_PARA_ESCRIBIR);
+        escalaEnVentanaBajaRef.current = escalaBaja;
+        setVentanaBaja(baja);
+        setEscalaEnVentanaBaja(Number(escalaBaja.toFixed(4)));
+        if (escalaBaja < 1) seccion.style.setProperty('--carril-escala', escalaBaja.toFixed(4));
+        else seccion.style.removeProperty('--carril-escala');
+      }
       // Mientras espera el botón: el adorno queda al centro de la pantalla
       // (como el de La Réplica), sin acercarse al texto a menos de 12 px.
       const entrada = bloque.querySelector('.carril-entrada');
@@ -742,7 +786,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         entrada.style.marginTop = `${Math.max(0, Math.round(deseado - arribaHoy))}px`;
       }
       setModoCarril((antes) => (carrilRevelado && antes ? antes : modo));
-      const alto = modo === 'junto' ? conTexto : sinTexto;
+      const alto = modo === 'junto' ? altoJunto : sinTexto;
       // En teléfono, con la galería abierta, llegar a la sección (Programa de
       // mano, enlaces) deja la tarjeta entera bajo el [#], no el título con la
       // tarjeta cortada.
@@ -2226,6 +2270,31 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     const cuadro = window.requestAnimationFrame(() => centrarEnElCarril(carrilMovilRef.current, id, 'nuevo'));
     return () => window.cancelAnimationFrame(cuadro);
   }, [escalaPuesta]); // eslint-disable-line react-hooks/exhaustive-deps
+  // En la ventana baja, lo mismo: si al dorso no le alcanza la tarjeta, al
+  // girar la galería toma la pantalla bajo el título (lo que antes hacía el
+  // botón) y la descripción se retira.
+  useEffect(() => {
+    if (!ventanaBaja || !tarjetaGiradaId) return undefined;
+    if (!creceAlGirarRef.current) return undefined;
+    bajarAlCarrilRef.current = true;
+    setModoCarril('boton');
+    setCarrilRevelado(true);
+    return undefined;
+  }, [ventanaBaja, tarjetaGiradaId]);
+  // Y si la escala cambia (la ventana cambió de tamaño), la forma del centro
+  // se vuelve a centrar.
+  const escalaBajaAnteriorRef = useRef(1);
+  useEffect(() => {
+    if (escalaBajaAnteriorRef.current === escalaEnVentanaBaja) return undefined;
+    escalaBajaAnteriorRef.current = escalaEnVentanaBaja;
+    const id = tarjetaGiradaId ?? recommendedShowcaseId ?? formats[(showcaseCarouselIndex + 1) % formats.length]?.id;
+    if (!id) return undefined;
+    const cuadro = window.requestAnimationFrame(() => {
+      centrarEnElCarril(carrilRef.current, id, 'nuevo');
+      centrarEnElCarril(carrilMovilRef.current, id, 'nuevo');
+    });
+    return () => window.cancelAnimationFrame(cuadro);
+  }, [escalaEnVentanaBaja]); // eslint-disable-line react-hooks/exhaustive-deps
   const acomodarTrasCrecerRef = useRef(false);
   useEffect(() => {
     if (llegadaCompleta || !acomodarTrasCrecerRef.current) return undefined;
@@ -3006,6 +3075,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // al girar, la galería crece y la descripción se va, y eso lo decide la
       // persona con su toque.
       if (llegadaCompletaRef.current && escalaDeLlegadaRef.current < ESCALA_PARA_ESCRIBIR) return;
+      if (creceAlGirarRef.current) return;
       window.clearInterval(vigia);
       espera = window.setTimeout(() => {
         giroSoloHechoRef.current = true;
@@ -7791,7 +7861,7 @@ const renderDramaFeaturedWork = () => (
                   <div className="relative">
                     <div
                       ref={carrilMovilRef}
-                      className={`carril-de-vitrinas carril-de-vitrinas--movil ${carrilDeUna ? 'carril-de-vitrinas--una' : ''} ${carrilConTitulo ? 'carril-de-vitrinas--con-titulo' : ''} ${soloSuTarjeta ? 'carril-de-vitrinas--sola' : ''} ${llegadaCompleta && carrilDeUna ? 'carril-de-vitrinas--llegada' : ''}`}
+                      className={`carril-de-vitrinas carril-de-vitrinas--movil ${carrilDeUna ? 'carril-de-vitrinas--una' : ''} ${carrilConTitulo ? 'carril-de-vitrinas--con-titulo' : ''} ${soloSuTarjeta ? 'carril-de-vitrinas--sola' : ''} ${llegadaCompleta && carrilDeUna ? 'carril-de-vitrinas--llegada' : ''} ${!carrilDeUna && escalaEnVentanaBaja < 1 ? 'carril-de-vitrinas--encogida' : ''}`}
                       aria-label="Las nueve formas"
                       onScroll={carrilDeUna ? (e) => setTarjetaVisible(Math.round(e.currentTarget.scrollLeft / pasoDeUna())) : undefined}
                     >
@@ -7840,7 +7910,7 @@ const renderDramaFeaturedWork = () => (
             ) : null}
             <div
               ref={enCarril ? carrilRef : undefined}
-              className={enCarril ? `carril-de-vitrinas ${soloSuTarjeta ? 'carril-de-vitrinas--sola' : ''}` : 'grid grid-cols-3 gap-8 min-h-[720px]'}
+              className={enCarril ? `carril-de-vitrinas ${soloSuTarjeta ? 'carril-de-vitrinas--sola' : ''} ${escalaEnVentanaBaja < 1 ? 'carril-de-vitrinas--encogida' : ''}` : 'grid grid-cols-3 gap-8 min-h-[720px]'}
               aria-label={enCarril ? 'Las nueve formas' : undefined}
             >
               {(enCarril ? listaDelCarril : visibleShowcases).map((format, index) => {
@@ -8062,7 +8132,7 @@ const renderDramaFeaturedWork = () => (
               })}
             </div>
             {/* Con su tarjeta sola no hay a dónde moverse. */}
-            <div className={`${enCarril && modoCarril === 'boton' ? 'carril-flechas-a-los-lados' : 'flex items-center justify-center gap-3 mt-6'}${soloSuTarjeta ? ' invisible' : ''}`}>
+            <div className={`${enCarril && modoCarril !== 'boton' && ventanaBaja ? 'carril-flechas-a-los-lados--altas ' : ''}${enCarril && (modoCarril === 'boton' || ventanaBaja) ? 'carril-flechas-a-los-lados' : 'flex items-center justify-center gap-3 mt-6'}${soloSuTarjeta ? ' invisible' : ''}`}>
               <button
                 type="button"
                 disabled={isShowcaseOpenTransitionActive}

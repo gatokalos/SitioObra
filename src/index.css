@@ -9047,6 +9047,13 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   z-index: 5;
 }
 
+/* En la ventana baja caben más tarjetas enteras y las flechas caerían sobre
+   el nombre o el botón de las de la orilla: suben a la imagen. */
+.carril-flechas-a-los-lados--altas {
+  align-items: flex-start;
+  padding-top: calc(14px + var(--carril-alto-medido, 440px) * var(--carril-escala, 1) * 0.2);
+}
+
 .carril-flechas-a-los-lados > button {
   pointer-events: auto;
   background: rgba(5, 5, 12, 0.72) !important;
@@ -9099,6 +9106,22 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   transform: scale(var(--k));
   transform-origin: top center;
   margin-bottom: calc((var(--carril-alto-una, 0px) + 36px) * (var(--k) - 1));
+}
+
+/* Lo mismo en computadoras y tabletas con la ventana baja (Carlos, 7 dic
+   2026): si bajo la descripción no caben las tarjetas en su tamaño más chico,
+   la galería entera se encoge con la misma escala, en vez de cederle el lugar
+   a un botón. El aire de las orillas crece en la misma medida para que la
+   primera tarjeta siga empezando donde empieza el texto. */
+.carril-de-vitrinas.carril-de-vitrinas--encogida {
+  --k: var(--carril-escala, 1);
+  width: calc(100vw / var(--k));
+  margin-inline: calc(50% - 50vw / var(--k));
+  padding-inline: calc((50vw - 50% + 1.5rem) / var(--k));
+  scroll-padding-inline: calc((50vw - 50% + 1.5rem) / var(--k));
+  transform: scale(var(--k));
+  transform-origin: top center;
+  margin-bottom: calc((var(--carril-alto) + 36px) * (var(--k) - 1));
 }
 
 /* La tarjeta no se aplasta y las nueve miden igual por fuera (Carlos, 24 nov
