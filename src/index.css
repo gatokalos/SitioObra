@@ -9566,8 +9566,15 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
     filter 1.8s cubic-bezier(0.2, 1, 0.2, 1),
     transform 1.8s cubic-bezier(0.2, 1, 0.2, 1);
 }
+/* El aviso va junto a su botón, no al centro de la foto (Carlos, 6 y 7 dic
+   2026, sobre dos capturas: «acerca ese copy a su CTA»; «arregla la distancia
+   entre el copy y el botón»). El botón monta 1,25rem sobre la costura; el
+   texto queda a poco más de un renglón de él. Vale para los dos avisos:
+   «No hace falta empezar por el principio…» y «No siempre nos quedamos con
+   lo primero…». */
 .vitrina-curiosidad__aviso {
-  padding-bottom: 2.25rem;
+  align-items: flex-end;
+  padding-bottom: 2.6rem;
   font-size: 0.98rem;
   line-height: 1.55;
   color: rgba(226, 217, 238, 0.98);
@@ -9575,14 +9582,6 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   opacity: 0;
   filter: blur(14px);
   transform: translateY(12px) scale(0.94);
-}
-/* Sin Primer acto (D-81), el aviso baja junto a su botón (Carlos, 6 dic 2026,
-   sobre una captura: «acerca ese copy a su CTA»). El botón monta 1,25rem
-   sobre la costura; el texto queda a poco más de un renglón de él. El aviso
-   de quien trae forma recomendada sigue al centro, donde estaba la pregunta. */
-.vitrina-curiosidad__aviso--junto-al-boton {
-  align-items: flex-end;
-  padding-bottom: 2.6rem;
 }
 /* Bola 8: la pregunta se hunde en lo oscuro y el mensaje sube desde ahí. */
 .vitrina-con-aviso .vitrina-curiosidad__pregunta { opacity: 0; filter: blur(14px); transform: translateY(-6px) scale(0.97); }

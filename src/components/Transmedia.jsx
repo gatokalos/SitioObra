@@ -2478,9 +2478,22 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // Sin cuenta, el recorrido de una forma a la vez vale con Primer acto y,
   // con D-81, también sin él.
   const recorreSinCuenta = hasBienvenidaPass || SEGUNDO_ACTO_SIN_PRIMER_ACTO;
-  const [curiosidadConPase, setCuriosidadConPase] = useState(() => safeGetItem(CURIOSIDAD_KEY) === '1');
-  const [eligioSinPrimerActo, setEligioSinPrimerActo] = useState(() => safeGetItem(ELIGIO_SIN_PRIMER_ACTO_KEY) === '1');
-  const curiosidadGano = sinPrimerActo ? eligioSinPrimerActo : curiosidadConPase;
+  // El botón enciende solo la forma escogida (Carlos, 7 dic 2026: «Cámbialo
+  // en los dos casos»). Antes encendía las nueve en ola; pero el botón dice
+  // «Elegir mi forma…» y «Cambiar de forma…», en singular, y el revelado de
+  // todos los colores tiene su momento propio, más tarde: «Ver las otras
+  // formas», con su ola y su vaivén (30 nov 2026). «Hay que valorar si
+  // queremos que ese momento llegue más tarde o quemar ese cartucho desde la
+  // primera forma que selecciona» (Carlos). Las otras siguen apagadas, con su
+  // pregunta a la vista; la persona puede escoger otra mientras no haya
+  // enviado nada, y al enviar las demás quedan en espera, como siempre.
+  // Las dos marcas de antes se siguen guardando: las lee el registro de lo
+  // que la persona traía antes de escribir (lib/antesDeEscribir.js).
+  const FORMA_ELEGIDA_KEY = 'gatoencerrado:forma-elegida';
+  const [formaElegidaId, setFormaElegidaId] = useState(() => {
+    const guardada = safeGetItem(FORMA_ELEGIDA_KEY);
+    return formats.some((f) => f.id === guardada) ? guardada : null;
+  });
   const [avisoDeCuriosidadId, setAvisoDeCuriosidadId] = useState(null);
   const [olaDeCuriosidad, setOlaDeCuriosidad] = useState(null);
   const formaContestadaId = useMemo(
@@ -2488,7 +2501,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     [registroDeLaTarjetaTick, isAuthenticated, activeShowcase] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const dosTiempos = enCarril && (Boolean(recommendedShowcaseId) || sinPrimerActo) && !formaContestadaId;
-  const vitrinaApagada = (formatId) => dosTiempos && !curiosidadGano && formatId !== recommendedShowcaseId;
+  const vitrinaApagada = (formatId) => dosTiempos && formatId !== recommendedShowcaseId && formatId !== formaElegidaId;
   // Las vitrinas «En espera» se abren cuando la persona, ya en «Mientras
   // tanto…», toca «Ver las otras formas» (Carlos, 30 nov 2026, tarde: «que se
   // revelen y que estén habilitadas cuando y solo si el usuario hace clic en
@@ -2527,20 +2540,16 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // sola tarjeta bloqueada «En espera», sin salida ni con recarga.
     if (soloSuTarjetaId !== formaEnCursoId) quedarSoloSuTarjeta(formaEnCursoId);
   }, [soloSuTarjetaId, vecinasCerradas, formaEnCursoId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const encenderLasNueve = (formatId) => {
+  const elegirLaForma = (formatId) => {
     // El gato suelta su recomendación: su carta vuelve al frente y ya no gira sola.
     giroSoloHechoRef.current = true;
-    if (tarjetaGiradaId === recommendedShowcaseId) setTarjetaGiradaId(null);
-    if (sinPrimerActo) {
-      setEligioSinPrimerActo(true);
-      safeSetItem(ELIGIO_SIN_PRIMER_ACTO_KEY, '1');
-    } else {
-      setCuriosidadConPase(true);
-      safeSetItem(CURIOSIDAD_KEY, '1');
-    }
+    safeSetItem(sinPrimerActo ? ELIGIO_SIN_PRIMER_ACTO_KEY : CURIOSIDAD_KEY, '1');
+    setFormaElegidaId(formatId);
+    safeSetItem(FORMA_ELEGIDA_KEY, formatId);
     setAvisoDeCuriosidadId(null);
-    setOlaDeCuriosidad(formatId);
-    window.setTimeout(() => setOlaDeCuriosidad(null), 2600);
+    // La escogida toma su color y gira para contestarse; si había otra
+    // girada, se cierra (lo escrito sin enviar se conserva).
+    window.setTimeout(() => girarLaTarjeta(formatId), 520);
   };
   // La ola sale de la tarjeta elegida hacia los dos lados del carril.
   const retrasoDeLaOla = (formatId) => {
@@ -2563,7 +2572,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     if (formaEnCursoId) return formatId === formaEnCursoId;
     if (formaContestadaId) return true;
     // Antes de contestar: la recomendada y, si la curiosidad ganó, las nueve.
-    return formatId === recommendedShowcaseId || (dosTiempos && curiosidadGano);
+    return formatId === recommendedShowcaseId || (dosTiempos && formatId === formaElegidaId);
   };
   const pideIntuicionEnLaTarjeta = (formatId) =>
     laTarjetaLlevaElRecorrido(formatId) &&
@@ -3082,7 +3091,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     if (!dosTiempos && !enEspera && !vecinasAbiertas) return null;
     const apagada = vitrinaApagada(format.id);
     const conAviso = apagada && avisoDeCuriosidadId === format.id;
-    const curiosa = (dosTiempos && curiosidadGano) || vecinasAbiertas;
+    // Con una forma escogida, ella y la recomendada van con el frente limpio.
+    const curiosa = (dosTiempos && Boolean(formaElegidaId) && (format.id === formaElegidaId || format.id === recommendedShowcaseId)) || vecinasAbiertas;
     const encendiendose = Boolean(olaDeCuriosidad) && olaDeCuriosidad !== format.id;
     return {
       clase: [
@@ -3115,7 +3125,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                   {VITRANA_QUESTION_BY_SHOWCASE[format.id]}
                 </span>
               </p>
-              <p className={`vitrina-curiosidad__aviso${sinPrimerActo ? ' vitrina-curiosidad__aviso--junto-al-boton' : ''}`}>{sinPrimerActo ? AVISO_SIN_PRIMER_ACTO : AVISO_DE_CURIOSIDAD}</p>
+              <p className="vitrina-curiosidad__aviso">{sinPrimerActo ? AVISO_SIN_PRIMER_ACTO : AVISO_DE_CURIOSIDAD}</p>
             </div>
           ) : null}
         </>
@@ -3135,13 +3145,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
             className="vitrina-bisagra__boton"
             onClick={(e) => {
               e.stopPropagation();
-              if (conAviso) encenderLasNueve(format.id);
+              if (conAviso) elegirLaForma(format.id);
             }}
             onKeyDown={(e) => {
               if (!conAviso || (e.key !== 'Enter' && e.key !== ' ')) return;
               e.preventDefault();
               e.stopPropagation();
-              encenderLasNueve(format.id);
+              elegirLaForma(format.id);
             }}
           >
             {sinPrimerActo ? BOTON_SIN_PRIMER_ACTO : BOTON_DE_CURIOSIDAD}
@@ -7482,7 +7492,7 @@ const renderDramaFeaturedWork = () => (
               const isRecommendedTile = recommendedShowcaseId === format.id;
               const isVitrinaRevelada =
                 (mobileVitranaRevealId === format.id ||
-                  (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !mobileVitranaRevealId && !(dosTiempos && curiosidadGano)) ||
+                  (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !mobileVitranaRevealId && !(dosTiempos && formaElegidaId)) ||
                   formaConRecorrido(format.id) ||
                   // La forma concluida lo dice al frente con o sin cuenta (Carlos,
                   // 30 nov 2026, noche: con su cuenta de prueba el chip «Escena
@@ -7846,7 +7856,7 @@ const renderDramaFeaturedWork = () => (
                   (desktopVitranaRevealId === format.id ||
                     // Las vitrinas no compiten (Carlos, 13 nov 2026): si la persona
                     // enciende otra, la recomendada se apaga hasta que la suelte.
-                    (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !desktopVitranaRevealId && !(dosTiempos && curiosidadGano)) ||
+                    (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !desktopVitranaRevealId && !(dosTiempos && formaElegidaId)) ||
                     formaConRecorrido(format.id) ||
                     // La forma concluida lo dice al frente con o sin cuenta (30 nov 2026, noche).
                     formaCumplida(format.id)) &&
