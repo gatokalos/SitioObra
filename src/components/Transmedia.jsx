@@ -569,11 +569,20 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // este caso también»). No trae forma recomendada ni momento que anunciar:
   // el botón no tendría nada que decirle.
   const [entraSinBoton] = useState(() => {
-    if (!SEGUNDO_ACTO_SIN_PRIMER_ACTO) return false;
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    if (user || safeGetItem('gatoencerrado:bienvenida-completed') === '1') return false;
     if (!window.matchMedia('(max-width: 767px)').matches) return false;
-    return !CATALOG.some((f) => readResonanceProgress(f.key).l1Done);
+    if (CATALOG.some((f) => readResonanceProgress(f.key).l1Done)) return false;
+    // Sin Primer acto (D-81, por ahora solo en desarrollo) y sin cuenta.
+    if (safeGetItem('gatoencerrado:bienvenida-completed') !== '1') return SEGUNDO_ACTO_SIN_PRIMER_ACTO && !user;
+    // Con Primer acto también (Carlos, 7 dic 2026: «que vuelva igual para
+    // quien ya hizo el Primer acto»), pero la ruleta de las tres esferas va
+    // primero («los que vienen del primer acto primero tienen la animación de
+    // tipo ruleta»): solo entra sin botón quien ya la jugó y no trae un
+    // boleto por estrenar. A los demás los recibe el botón, como siempre, y
+    // es el botón el que abre la llegada completa.
+    let boletoPorEstrenar = null;
+    try { boletoPorEstrenar = window.sessionStorage.getItem('gatoencerrado:llega-con-boleto'); } catch { boletoPorEstrenar = null; }
+    return safeGetItem('gatoencerrado:tres-esferas-hechas') === '1' && !boletoPorEstrenar;
   });
   const [carrilRevelado, setCarrilRevelado] = useState(entraSinBoton);
   // La llegada completa (Carlos, 7 dic 2026: «ya no vamos a hacer la concesión
@@ -586,6 +595,14 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // al dorso se escribe varios minutos y necesita la pantalla.
   // Por debajo de esta escala la pregunta de la tarjeta ya no se lee.
   const ESCALA_MINIMA_DE_LLEGADA = 0.58;
+  // De esta escala para arriba se puede escribir al dorso sin que la galería
+  // crezca: la tarjeta gira en su lugar y la descripción se queda. Por debajo,
+  // la letra del campo sería muy chica: la galería vuelve a su tamaño.
+  const ESCALA_PARA_ESCRIBIR = 0.85;
+  const escalaDeLlegadaRef = useRef(1);
+  // La escala ya puesta en la galería: cuando cambia, la forma del centro se
+  // vuelve a centrar (el carril cambió de ancho).
+  const [escalaPuesta, setEscalaPuesta] = useState(1);
   const montadaEnRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
   const [llegadaCompleta, setLlegadaCompleta] = useState(entraSinBoton);
   const llegadaCompletaRef = useRef(entraSinBoton);
@@ -642,7 +659,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       centrarEnElCarril(carrilMovilRef.current, formats[mobileShowcaseIndex % formats.length]?.id, 'movil');
     });
     return () => window.cancelAnimationFrame(cuadro);
-  }, [enCarril, carrilRevelado, mobileShowcaseIndex, centrarEnElCarril]);
+  }, [enCarril, carrilRevelado, mobileShowcaseIndex, centrarEnElCarril, escalaPuesta]);
   // Después del botón, la sección vuelve a su llegada: la ceja y el título
   // arriba y la galería debajo, en la misma pantalla.
   useEffect(() => {
@@ -786,8 +803,12 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
           ancho = anchoPleno;
           altoUna = ideal;
           conTitulo = true;
-          seccion.style.setProperty('--carril-escala', Math.max(ESCALA_MINIMA_DE_LLEGADA, escalaDeLlegada).toFixed(4));
+          escalaDeLlegadaRef.current = Math.max(ESCALA_MINIMA_DE_LLEGADA, escalaDeLlegada);
+          seccion.style.setProperty('--carril-escala', escalaDeLlegadaRef.current.toFixed(4));
+          setEscalaPuesta(Number(escalaDeLlegadaRef.current.toFixed(4)));
         } else {
+          escalaDeLlegadaRef.current = 1;
+          setEscalaPuesta(1);
           seccion.style.removeProperty('--carril-escala');
           // En pantallas muy chicas la tarjeta quedaría diminuta: ahí sigue la
           // galería de siempre, sin la descripción.
@@ -2179,6 +2200,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const [tarjetaGiradaId, setTarjetaGiradaId] = useState(null);
   useEffect(() => {
     if (!llegadaCompleta || !tarjetaGiradaId) return undefined;
+    // Si la tarjeta encogida todavía se deja escribir, gira en su lugar.
+    if (escalaDeLlegadaRef.current >= ESCALA_PARA_ESCRIBIR) return undefined;
     setLlegadaCompleta(false);
     // La página se acomoda cuando la galería ya tomó su tamaño (la medida corre
     // en el cuadro siguiente): con título si cabe con él, o la tarjeta sola
@@ -2953,6 +2976,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         return visible / r.height >= 0.6;
       });
       if (!aLaVista || espera) return;
+      // En la llegada completa de un teléfono chico la tarjeta no gira sola:
+      // al girar, la galería crece y la descripción se va, y eso lo decide la
+      // persona con su toque.
+      if (llegadaCompletaRef.current && escalaDeLlegadaRef.current < ESCALA_PARA_ESCRIBIR) return;
       window.clearInterval(vigia);
       espera = window.setTimeout(() => {
         giroSoloHechoRef.current = true;
@@ -7386,6 +7413,10 @@ const renderDramaFeaturedWork = () => (
                       bajarAlCarrilRef.current = true;
                       // Después de las tres esferas, la música entra con este toque.
                       if (conTresEsferas) soltarMusicaTrasLasTresEsferas();
+                      // En el teléfono el botón abre la llegada completa: la
+                      // descripción se queda y las tarjetas se encogen enteras
+                      // (Carlos, 7 dic 2026).
+                      if (carrilDeUna) setLlegadaCompleta(true);
                       setCarrilRevelado(true);
                     }}
                     disabled={conTresEsferas && !tresEsferasResueltas}
