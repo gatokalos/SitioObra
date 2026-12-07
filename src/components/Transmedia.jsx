@@ -659,7 +659,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       centrarEnElCarril(carrilMovilRef.current, formats[mobileShowcaseIndex % formats.length]?.id, 'movil');
     });
     return () => window.cancelAnimationFrame(cuadro);
-  }, [enCarril, carrilRevelado, mobileShowcaseIndex, centrarEnElCarril, escalaPuesta]);
+  }, [enCarril, carrilRevelado, mobileShowcaseIndex, centrarEnElCarril]);
   // Después del botón, la sección vuelve a su llegada: la ceja y el título
   // arriba y la galería debajo, en la misma pantalla.
   useEffect(() => {
@@ -2209,6 +2209,23 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     acomodarTrasCrecerRef.current = true;
     return undefined;
   }, [llegadaCompleta, tarjetaGiradaId]);
+  // Cuando la galería cambia de escala (se asienta al llegar, o crece al
+  // girar una tarjeta en un teléfono chico), el carril cambia de ancho: se
+  // queda en la tarjeta donde está la persona —la que giró o la que tenía al
+  // centro—, no en la primera (Carlos, 7 dic 2026, en su iPhone SE: «se me
+  // fue hasta la primera forma, que es la del drama»).
+  const escalaAnteriorRef = useRef(1);
+  useEffect(() => {
+    if (escalaAnteriorRef.current === escalaPuesta) return undefined;
+    escalaAnteriorRef.current = escalaPuesta;
+    // Si la persona no ha movido el carrusel, la forma del centro es la de
+    // la llegada (la recomendada, cuando la hay).
+    const id = tarjetaGiradaId
+      ?? formats[(tarjetaVisible > 0 ? tarjetaVisible : mobileShowcaseIndex) % formats.length]?.id;
+    if (!id) return undefined;
+    const cuadro = window.requestAnimationFrame(() => centrarEnElCarril(carrilMovilRef.current, id, 'nuevo'));
+    return () => window.cancelAnimationFrame(cuadro);
+  }, [escalaPuesta]); // eslint-disable-line react-hooks/exhaustive-deps
   const acomodarTrasCrecerRef = useRef(false);
   useEffect(() => {
     if (llegadaCompleta || !acomodarTrasCrecerRef.current) return undefined;
