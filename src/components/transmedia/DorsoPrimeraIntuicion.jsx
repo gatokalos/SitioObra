@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { Send } from 'lucide-react';
 
 // El dorso de la tarjeta recomendada en la galería (Carlos, 13 nov 2026).
 // La pregunta madre se contesta aquí, antes de abrir la ficha: leer sobre la
@@ -72,9 +73,13 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
 
       <div aria-hidden="true" className="h-px shrink-0 bg-white/10" />
 
-      <div className="space-y-1">
-        <p className="text-xs font-medium text-slate-200">Cómo firmas</p>
-        {firmando || nombre.trim() ? (
+      {/* La firma, en un renglón (Carlos, 7 dic 2026: «el de firmar son
+          demasiados renglones»): en una ventana baja el dorso no cabía y
+          «Enviar» quedaba fuera de la vista. El enlace dice solo «Firmar»; al
+          tocarlo, el campo pide «Tu nombre o seudónimo», como antes. */}
+      {firmando || nombre.trim() ? (
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-slate-200">Cómo firmas</p>
           <input
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
@@ -83,36 +88,55 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
             placeholder="Tu nombre o seudónimo"
             className="form-surface w-full px-3 py-2 text-base"
           />
-        ) : (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-            <span className="text-sm text-slate-300">Anónimo</span>
-            <button
-              type="button"
-              onClick={() => setFirmando(true)}
-              className="text-right text-[0.7rem] text-purple-200/85 underline underline-offset-4 transition hover:text-white"
-            >
-              Firmar con mi nombre o seudónimo
-            </button>
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="flex shrink-0 items-baseline justify-between gap-3" data-dorso="firma">
+          <p className="text-xs font-medium text-slate-200">
+            Cómo firmas: <span className="font-normal text-slate-300">Anónimo</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setFirmando(true)}
+            className="shrink-0 text-[0.7rem] text-purple-200/85 underline underline-offset-4 transition hover:text-white"
+          >
+            Firmar
+          </button>
+        </div>
+      )}
 
-      <div className="flex min-h-[9rem] flex-1 flex-col gap-1">
+      {/* El campo cede un poco de alto antes de que el dorso tenga que
+          deslizarse (7 dic 2026): en una ventana de 720 de alto la casilla
+          quedaba cortada por 32 px. Donde hay espacio, mide lo de siempre. */}
+      <div className="flex min-h-[6.75rem] flex-1 flex-col gap-1">
         <label htmlFor={idIntuicion} className="text-xs font-medium text-slate-200">
           Tu intuición
         </label>
-        <textarea
-          id={idIntuicion}
-          data-dorso="intuicion"
-          value={respuesta}
-          onChange={(e) => setRespuesta(e.target.value)}
-          required
-          placeholder="No tienes que llenar todo este espacio. Pero puedes."
-          className="form-surface w-full flex-1 resize-none px-3 py-2 text-base placeholder:text-slate-600/70"
-        />
+        {/* «Enviar» va dentro del campo, como «Dejar mi réplica» en La Réplica
+            (Carlos, 7 dic 2026: «pudiéramos tener el botón de enviar adentro
+            del textarea como hemos hecho ya en otros lugares del sitio»). */}
+        <div className="relative flex flex-1 flex-col">
+          <textarea
+            id={idIntuicion}
+            data-dorso="intuicion"
+            value={respuesta}
+            onChange={(e) => setRespuesta(e.target.value)}
+            required
+            placeholder="No tienes que llenar todo este espacio. Pero puedes."
+            className="form-surface w-full flex-1 resize-none px-3 pb-12 pt-2 text-base placeholder:text-slate-600/70"
+          />
+          <button
+            type="submit"
+            disabled={!puedeEnviar}
+            data-dorso="enviar"
+            className="cabina-escritura-accion absolute bottom-2.5 right-2.5 min-h-[2.25rem]"
+          >
+            <Send size={14} aria-hidden="true" />
+            {enviando ? 'Enviando…' : 'Enviar'}
+          </button>
+        </div>
       </div>
 
-      <div className="flex items-start gap-2 text-[0.7rem] leading-relaxed text-slate-300/90">
+      <div className="flex shrink-0 items-start gap-2 text-[0.7rem] leading-relaxed text-slate-300/90">
         <input
           id={idAcepto}
           data-dorso="acepto"
@@ -137,14 +161,6 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
           {leyendo ? <span className="mt-1 block text-slate-400">{CONSENTIMIENTO_COMPLETO}</span> : null}
         </span>
       </div>
-
-      <button
-        type="submit"
-        disabled={!puedeEnviar}
-        className="w-full shrink-0 rounded-full border border-purple-500/70 px-4 py-2.5 text-xs uppercase tracking-[0.25em] text-purple-100 shadow-[0_15px_45px_rgba(67,56,202,0.45)] transition hover:bg-purple-500/20 disabled:opacity-50"
-      >
-        {enviando ? 'Enviando…' : 'Enviar'}
-      </button>
     </form>
   );
 };
