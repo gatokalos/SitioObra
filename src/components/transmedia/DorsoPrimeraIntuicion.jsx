@@ -107,7 +107,10 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
       {/* El campo cede un poco de alto antes de que el dorso tenga que
           deslizarse (7 dic 2026): en una ventana de 720 de alto la casilla
           quedaba cortada por 32 px. Donde hay espacio, mide lo de siempre. */}
-      <div className="flex min-h-[6.75rem] flex-1 flex-col gap-1">
+      {/* Y tiene un tope (Carlos, 7 dic 2026, con captura del teléfono:
+          «delimitar el textarea blanco a un máximo visual»): en una tarjeta
+          alta el campo ya no se estira hasta llenarla. */}
+      <div className="flex max-h-[12.5rem] min-h-[6.75rem] flex-1 flex-col gap-1">
         <label htmlFor={idIntuicion} className="text-xs font-medium text-slate-200">
           Tu intuición
         </label>

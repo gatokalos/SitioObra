@@ -568,7 +568,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // Carlos, 6 dic 2026: la «concesión» del 27 nov «hay que bypasearla para
   // este caso también»). No trae forma recomendada ni momento que anunciar:
   // el botón no tendría nada que decirle.
-  const [entraSinBoton] = useState(() => {
+  // La misma regla vale después de montar (Carlos, 7 dic 2026, con captura:
+  // «ahí sigo viendo el botón para revelar la galería»): si la pantalla pasa a
+  // medir como teléfono con la página ya abierta (el teléfono se enderezó, o
+  // la ventana se angostó), la medida del carril la vuelve a consultar.
+  const llegaSinBotonAlTelefono = () => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     if (!window.matchMedia('(max-width: 767px)').matches) return false;
     if (CATALOG.some((f) => readResonanceProgress(f.key).l1Done)) return false;
@@ -590,7 +594,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     let avisoConBoleto = false;
     try { avisoConBoleto = JSON.parse(safeGetItem('bienvenida:transmedia-intent') || 'null')?.conBoleto === true; } catch { avisoConBoleto = false; }
     return !boletoPorEstrenar && !avisoConBoleto;
-  });
+  };
+  const llegaSinBotonAlTelefonoRef = useRef(llegaSinBotonAlTelefono);
+  llegaSinBotonAlTelefonoRef.current = llegaSinBotonAlTelefono;
+  const [entraSinBoton] = useState(llegaSinBotonAlTelefono);
   const [carrilRevelado, setCarrilRevelado] = useState(entraSinBoton);
   // La llegada completa (Carlos, 7 dic 2026: «ya no vamos a hacer la concesión
   // que sacrifica la descripción de las 9 formas… colocarlo y encoger las
@@ -755,6 +762,21 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // El botón, solo donde hace algo: el teléfono (que ya llega con la
       // galería abierta), el día del regreso y la ruleta. En lo demás, texto y
       // tarjetas juntos; si la ventana es baja, la galería se encoge entera.
+      // La pantalla pasó a medir como teléfono con la página ya abierta: entra
+      // como habría entrado al llegar, sin botón, con la llegada completa.
+      if (esTelefono && !carrilRevelado && !diaDelRegreso && !conTresEsferas && llegaSinBotonAlTelefonoRef.current()) {
+        setLlegadaCompleta(true);
+        setCarrilRevelado(true);
+        return;
+      }
+      // Y al revés: la llegada completa del teléfono no vale en una pantalla
+      // más ancha (el teléfono se acostó); ahí la galería vuelve a medirse
+      // junto a la descripción.
+      if (!deUna && llegadaCompletaRef.current) {
+        setLlegadaCompleta(false);
+        setCarrilRevelado(false);
+        return;
+      }
       const modo = carrilRevelado || esTelefono || diaDelRegreso || conTresEsferas || conTexto < 0 ? 'boton' : 'junto';
       let altoJunto = conTexto;
       let baja = false;
@@ -2616,9 +2638,15 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setFormaElegidaId(formatId);
     safeSetItem(FORMA_ELEGIDA_KEY, formatId);
     setAvisoDeCuriosidadId(null);
-    // La escogida toma su color y gira para contestarse; si había otra
-    // girada, se cierra (lo escrito sin enviar se conserva).
-    window.setTimeout(() => girarLaTarjeta(formatId), 520);
+    // La escogida toma su color y se queda de frente, con su emblema y su
+    // botón, hasta que la persona pulse «Improvisa una respuesta» (Carlos, 7
+    // dic 2026: «que se quede de frente y espere el clic… que esté muy claro
+    // el orden donde seleccionar requiere algo»). Antes giraba sola, como la
+    // recomendada, que gira porque quien viene del Primer acto ya vio su
+    // pregunta madre en el boleto; quien escoge aquí todavía no. Si había
+    // otra girada, se cierra (lo escrito sin enviar se conserva).
+    if (tarjetaGiradaId && tarjetaGiradaId !== formatId) setTarjetaGiradaId(null);
+    setTarjetaConLoginId(null);
   };
   // La ola sale de la tarjeta elegida hacia los dos lados del carril.
   const retrasoDeLaOla = (formatId) => {
@@ -3156,11 +3184,22 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // (Carlos: «junto con el color de todas se revela el efecto del reflejo, y
   // ahorita hay una desincronización»).
   const vecinasAbiertas = enCarril && !isAuthenticated && recorreSinCuenta && Boolean(formaContestadaId) && !formaEnCursoId;
+  const avisoPuestoRef = useRef({});
   const curiosidadDeLaTarjeta = (format) => {
     const enEspera = vitrinaEnEspera(format.id);
     if (!dosTiempos && !enEspera && !vecinasAbiertas) return null;
     const apagada = vitrinaApagada(format.id);
     const conAviso = apagada && avisoDeCuriosidadId === format.id;
+    // Sin Primer acto, la primera vez el aviso invita a elegir; con una forma
+    // ya escogida, tocar otra es cambiarla, y la anterior se apaga: el aviso y
+    // el botón lo dicen con los textos del cambio (Carlos, 7 dic 2026: «yo
+    // entendería que tengo que voltear las vitrinas una por una… la sorpresa
+    // me voy a llevar después cuando se ponga opaca la pasada… el copy
+    // pudiera ayudar. Y el nombre del botón también»). El texto se fija al
+    // abrirse el aviso, para que no cambie mientras se desvanece.
+    const esCambio = !sinPrimerActo || (Boolean(formaElegidaId) && formaElegidaId !== format.id);
+    if (conAviso || avisoPuestoRef.current[format.id] === undefined) avisoPuestoRef.current[format.id] = esCambio;
+    const avisoDeCambio = conAviso ? esCambio : avisoPuestoRef.current[format.id];
     // Con una forma escogida, ella y la recomendada van con el frente limpio.
     const curiosa = (dosTiempos && Boolean(formaElegidaId) && (format.id === formaElegidaId || format.id === recommendedShowcaseId)) || vecinasAbiertas;
     const encendiendose = Boolean(olaDeCuriosidad) && olaDeCuriosidad !== format.id;
@@ -3195,7 +3234,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                   {VITRANA_QUESTION_BY_SHOWCASE[format.id]}
                 </span>
               </p>
-              <p className="vitrina-curiosidad__aviso">{sinPrimerActo ? AVISO_SIN_PRIMER_ACTO : AVISO_DE_CURIOSIDAD}</p>
+              <p className="vitrina-curiosidad__aviso">{avisoDeCambio ? AVISO_DE_CURIOSIDAD : AVISO_SIN_PRIMER_ACTO}</p>
             </div>
           ) : null}
         </>
@@ -3224,7 +3263,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
               elegirLaForma(format.id);
             }}
           >
-            {sinPrimerActo ? BOTON_SIN_PRIMER_ACTO : BOTON_DE_CURIOSIDAD}
+            {avisoDeCambio ? BOTON_DE_CURIOSIDAD : BOTON_SIN_PRIMER_ACTO}
           </span>
         </div>
       ) : null,
@@ -3235,9 +3274,22 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // bisagra, con su estilo de siempre (Carlos, 26 nov 2026).
   // Desde el 30 nov 2026 también en las vecinas abiertas, que se contestan
   // como la recomendada (laTarjetaLlevaElRecorrido).
+  // La forma escogida con el botón del aviso también lleva su botón de
+  // siempre, y la única encendida (la escogida o la recomendada) lleva encima
+  // el emblema de su forma en esfera, el mismo de la constelación (Carlos, 7
+  // dic 2026, con maqueta: «ya no se alcanza a ver el CTA improvisa una
+  // respuesta… el icono va a reforzar la familiarización con las formas»). El
+  // emblema acompañaba al botón «Forma parte del tuyo», que en las ventanas
+  // bajas ya no sale.
+  const esLaEscogida = (formatId) => dosTiempos && Boolean(formaElegidaId) && formatId === formaElegidaId && !vitrinaEnEspera(formatId);
   const botonDeSiempreEnLaBisagra = (format, revelada) =>
-    enCarril && revelada && laTarjetaLlevaElRecorrido(format.id) && bisagraDeLaForma(format.id) && !formaCumplida(format.id) ? (
+    enCarril && (revelada || esLaEscogida(format.id)) && laTarjetaLlevaElRecorrido(format.id) && bisagraDeLaForma(format.id) && !formaCumplida(format.id) ? (
       <div className="vitrina-bisagra">
+        {dosTiempos && PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[format.id]] ? (
+          <span className="vitrina-bisagra__emblema" aria-hidden="true">
+            <img src={PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[format.id]]} alt="" decoding="async" />
+          </span>
+        ) : null}
         <button
           type="button"
           onClick={(e) => {
