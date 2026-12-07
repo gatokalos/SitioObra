@@ -4,6 +4,8 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { MINIVERSE_PORTAL_REGISTRY } from '@/lib/miniversePortalRegistry';
 import { ORACULO_RECOMMENDED_SHOWCASE_KEY } from '@/components/transmedia/transmediaConstants';
+import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
+import { SEGUNDO_ACTO_SIN_PRIMER_ACTO } from '@/lib/segundoActoAbierto';
 
 // Guardián de las nueve rutas de portal.
 //
@@ -43,6 +45,13 @@ const pasoPorBienvenida = () => {
   }
 };
 
+// La forma que la persona ya empezó a contestar en este navegador es suya,
+// la haya recomendado el Oráculo o la haya elegido ella (D-81).
+const yaEmpezada = (formatId) => {
+  const portal = CATALOG.find((f) => f.showcase === formatId)?.key;
+  return Boolean(portal) && readResonanceProgress(portal).l1Done;
+};
+
 const PortalGuard = ({ children }) => {
   const { user, isDevAuth } = useAuth();
   const { toast } = useToast();
@@ -56,18 +65,26 @@ const PortalGuard = ({ children }) => {
     if (!formatId) return true;
     // Con cuenta, las nueve, pero solo después del Primer acto (Carlos, 30 nov
     // 2026, noche: «El segundo acto solo se revela cuando haces el primer
-    // acto»). Hasta ese día la cuenta bastaba.
-    if (user) return pasoPorBienvenida();
+    // acto»). Con D-81 (6 dic 2026) el Segundo acto se abre sin él y la
+    // cuenta vuelve a bastar; por ahora, solo en desarrollo.
+    if (user) return SEGUNDO_ACTO_SIN_PRIMER_ACTO || pasoPorBienvenida();
+    // Sin cuenta, una sola forma: la recomendada si hizo el Primer acto o,
+    // con D-81, la que ya empezó.
+    if (SEGUNDO_ACTO_SIN_PRIMER_ACTO && yaEmpezada(formatId)) return true;
     return pasoPorBienvenida() && leerRecomendada() === formatId;
   }, [user, isDevAuth, location.pathname]);
 
   useEffect(() => {
     if (permitido) return;
     toast({
+      // Textos de Claude, por revisar. Con D-81 (6 dic 2026), sin cuenta y
+      // sin Primer acto se cae aquí por la página de una forma que no se ha
+      // empezado.
       description: user
-        // Texto de Claude, por revisar.
         ? 'Las formas se abren después del Primer acto.'
-        : 'Esa forma se abre con tu sesión iniciada. Sin cuenta, el recorrido empieza por la que el Oráculo te recomendó.',
+        : SEGUNDO_ACTO_SIN_PRIMER_ACTO && !pasoPorBienvenida()
+          ? 'Las formas se abren desde su tarjeta, en el Segundo acto.'
+          : 'Esa forma se abre con tu sesión iniciada. Sin cuenta, el recorrido empieza por la que el Oráculo te recomendó.',
     });
   }, [permitido, toast, user]);
 

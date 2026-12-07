@@ -68,6 +68,7 @@ import VitranaQuestionReveal from '@/components/portal/VitranaQuestionReveal';
 import { fichaEnPasado } from '@/lib/fichaEnPasado';
 import { useMetodoEnLaFicha, CampoDeLaIntuicion, FirmaOPuerta, RecuadroDelMetodo, LoQueFalta } from '@/components/transmedia/MetodoEnLaFicha';
 import { leerCarril } from '@/lib/carril';
+import { SEGUNDO_ACTO_SIN_PRIMER_ACTO } from '@/lib/segundoActoAbierto';
 import BotonDeRetorno from '@/components/transmedia/BotonDeRetorno';
 import MemoriaSola from '@/components/transmedia/MemoriaSola';
 import TresEsferas from '@/components/transmedia/TresEsferas';
@@ -114,7 +115,7 @@ import useScrambleText from '@/hooks/useScrambleText';
 import MiniVersoCard from '@/components/transmedia/MiniVersoCard';
 import ShowcaseReactionInline from '@/components/transmedia/ShowcaseReactionInline';
 import CauseImpactAccordion from '@/components/transmedia/CauseImpactAccordion';
-import { momentoDeLaForma, readGlobalConsent, readResonanceProgress, ROTULO_DEL_MOMENTO } from '@/lib/bitacoraShared';
+import { CATALOG, momentoDeLaForma, readGlobalConsent, readResonanceProgress, ROTULO_DEL_MOMENTO } from '@/lib/bitacoraShared';
 import { tomarElMomento, UMBRAL_EVENTO } from '@/lib/umbralDelRegreso';
 
 const MARIANA_GALLERY = [
@@ -562,7 +563,18 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   //   galería juntos en la pantalla. Nunca una vitrina cortada.
   // null mientras se mide (un cuadro): ni tarjetas ni botón.
   const [modoCarril, setModoCarril] = useState(null);
-  const [carrilRevelado, setCarrilRevelado] = useState(false);
+  // En el teléfono, quien llega sin Primer acto, sin cuenta y sin ninguna
+  // forma empezada ve las tarjetas de entrada, sin pasar por el botón (D-81,
+  // Carlos, 6 dic 2026: la «concesión» del 27 nov «hay que bypasearla para
+  // este caso también»). No trae forma recomendada ni momento que anunciar:
+  // el botón no tendría nada que decirle.
+  const [carrilRevelado, setCarrilRevelado] = useState(() => {
+    if (!SEGUNDO_ACTO_SIN_PRIMER_ACTO) return false;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    if (user || safeGetItem('gatoencerrado:bienvenida-completed') === '1') return false;
+    if (!window.matchMedia('(max-width: 767px)').matches) return false;
+    return !CATALOG.some((f) => readResonanceProgress(f.key).l1Done);
+  });
   // Las tres esferas (Carlos, 3 dic 2026: «el juego solamente tiene sentido
   // la primera vez»). Quien llega del Primer acto por Exploración trae su boleto
   // (el Primer acto lo avisa con `conBoleto`); la llegada se recuerda solo en
@@ -1295,8 +1307,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       const yaContestada = Boolean(SHOWCASE_TO_PORTAL[formatId]) && readResonanceProgress(SHOWCASE_TO_PORTAL[formatId]).l1Done;
       if (isVitrinaCarouselViewport && !isAuthenticated) {
         const hasBienvenida = safeGetItem('gatoencerrado:bienvenida-completed') === '1';
-        const hasUnlockedAccess = formatId === recommendedShowcaseId || yaContestada;
-        if (hasBienvenida && hasUnlockedAccess) {
+        // Sin Primer acto, la forma que la persona eligió y ya contestó (D-81).
+        const hasUnlockedAccess = (hasBienvenida || SEGUNDO_ACTO_SIN_PRIMER_ACTO) && (formatId === recommendedShowcaseId || yaContestada);
+        if (hasUnlockedAccess) {
           if (navigateToMobilePortalIfReady(formatId)) return;
         }
         registrarVitrinaBloqueada(formatId, { recomendada: recommendedShowcaseId, pantalla: 'movil' });
@@ -1307,8 +1320,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // with GAT. Everyone else sees the login CTA.
       if (!isVitrinaCarouselViewport && !isAuthenticated) {
         const hasBienvenida = safeGetItem('gatoencerrado:bienvenida-completed') === '1';
-        const hasUnlockedAccess = formatId === recommendedShowcaseId || yaContestada;
-        if (!(hasBienvenida && hasUnlockedAccess)) {
+        const hasUnlockedAccess = (hasBienvenida || SEGUNDO_ACTO_SIN_PRIMER_ACTO) && (formatId === recommendedShowcaseId || yaContestada);
+        if (!hasUnlockedAccess) {
           registrarVitrinaBloqueada(formatId, { recomendada: recommendedShowcaseId, pantalla: 'escritorio' });
           setDesktopVitranaRevealId((prev) => (prev === formatId ? null : formatId));
           return;
@@ -2352,14 +2365,29 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const CURIOSIDAD_KEY = 'gatoencerrado:curiosidad-gano';
   const AVISO_DE_CURIOSIDAD = 'No siempre nos quedamos con lo primero, ¿cierto? Mirar es libre. Elegir es quedarse.';
   const BOTON_DE_CURIOSIDAD = 'Cambiar de forma…';
-  const [curiosidadGano, setCuriosidadGano] = useState(() => safeGetItem(CURIOSIDAD_KEY) === '1');
+  // Sin Primer acto y sin cuenta (D-81, Carlos, 6 dic 2026: «Abrimos el segundo
+  // acto»; «que pueda escribir en la que elija»): las nueve empiezan apagadas,
+  // con el mismo hover, y el aviso y el botón cambian, porque aquí no hay «lo
+  // primero» ni forma que cambiar. Textos de Carlos (6 dic 2026, noche).
+  // Su elección se guarda aparte de la de quien trae recomendación: si después
+  // hace el Primer acto, la forma recomendada vuelve a ser la única con color.
+  const AVISO_SIN_PRIMER_ACTO = 'No hace falta empezar por el principio. Mirar es libre. Participar también.';
+  const BOTON_SIN_PRIMER_ACTO = 'Elegir mi forma…';
+  const ELIGIO_SIN_PRIMER_ACTO_KEY = 'gatoencerrado:eligio-sin-primer-acto';
+  const sinPrimerActo = SEGUNDO_ACTO_SIN_PRIMER_ACTO && !isAuthenticated && !hasBienvenidaPass;
+  // Sin cuenta, el recorrido de una forma a la vez vale con Primer acto y,
+  // con D-81, también sin él.
+  const recorreSinCuenta = hasBienvenidaPass || SEGUNDO_ACTO_SIN_PRIMER_ACTO;
+  const [curiosidadConPase, setCuriosidadConPase] = useState(() => safeGetItem(CURIOSIDAD_KEY) === '1');
+  const [eligioSinPrimerActo, setEligioSinPrimerActo] = useState(() => safeGetItem(ELIGIO_SIN_PRIMER_ACTO_KEY) === '1');
+  const curiosidadGano = sinPrimerActo ? eligioSinPrimerActo : curiosidadConPase;
   const [avisoDeCuriosidadId, setAvisoDeCuriosidadId] = useState(null);
   const [olaDeCuriosidad, setOlaDeCuriosidad] = useState(null);
   const formaContestadaId = useMemo(
     () => formats.find((f) => SHOWCASE_TO_PORTAL[f.id] && readResonanceProgress(SHOWCASE_TO_PORTAL[f.id]).l1Done)?.id ?? null,
     [registroDeLaTarjetaTick, isAuthenticated, activeShowcase] // eslint-disable-line react-hooks/exhaustive-deps
   );
-  const dosTiempos = enCarril && Boolean(recommendedShowcaseId) && !formaContestadaId;
+  const dosTiempos = enCarril && (Boolean(recommendedShowcaseId) || sinPrimerActo) && !formaContestadaId;
   const vitrinaApagada = (formatId) => dosTiempos && !curiosidadGano && formatId !== recommendedShowcaseId;
   // Las vitrinas «En espera» se abren cuando la persona, ya en «Mientras
   // tanto…», toca «Ver las otras formas» (Carlos, 30 nov 2026, tarde: «que se
@@ -2380,12 +2408,12 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // La forma concluida nunca «espera»: dice que ya forma parte de la obra
   // aunque otra esté en curso (30 nov 2026, noche, revisión en teléfono).
   const vitrinaEnEspera = (formatId) =>
-    enCarril && !isAuthenticated && hasBienvenidaPass && Boolean(formaEnCursoId) && formatId !== formaEnCursoId && !formaCumplida(formatId);
+    enCarril && !isAuthenticated && recorreSinCuenta && Boolean(formaEnCursoId) && formatId !== formaEnCursoId && !formaCumplida(formatId);
   // La carta sola al volver del cuaderno (26 nov 2026) solo mientras las
   // vecinas están cerradas; abiertas, se vuelve con las nueve (Carlos, 30 nov
   // 2026: «Sí, hazlo así»). La marca guardada en la visita se quita en cuanto
   // las vecinas se abren, también al recargar.
-  const vecinasCerradas = !isAuthenticated && hasBienvenidaPass && Boolean(formaEnCursoId);
+  const vecinasCerradas = !isAuthenticated && recorreSinCuenta && Boolean(formaEnCursoId);
   useLayoutEffect(() => {
     if (!soloSuTarjetaId) return;
     if (!vecinasCerradas) {
@@ -2403,8 +2431,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // El gato suelta su recomendación: su carta vuelve al frente y ya no gira sola.
     giroSoloHechoRef.current = true;
     if (tarjetaGiradaId === recommendedShowcaseId) setTarjetaGiradaId(null);
-    setCuriosidadGano(true);
-    safeSetItem(CURIOSIDAD_KEY, '1');
+    if (sinPrimerActo) {
+      setEligioSinPrimerActo(true);
+      safeSetItem(ELIGIO_SIN_PRIMER_ACTO_KEY, '1');
+    } else {
+      setCuriosidadConPase(true);
+      safeSetItem(CURIOSIDAD_KEY, '1');
+    }
     setAvisoDeCuriosidadId(null);
     setOlaDeCuriosidad(formatId);
     window.setTimeout(() => setOlaDeCuriosidad(null), 2600);
@@ -2421,8 +2454,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     if (isVitrinaCarouselViewport && !dorsoEnTelefono) return false;
     if (!VITRANA_QUESTION_BY_SHOWCASE[formatId] || !SHOWCASE_TO_PORTAL[formatId]) return false;
     if (isAuthenticated) return true;
-    if (!hasBienvenidaPass) return false;
-    // Sin cuenta, una forma a la vez: la que está en curso. Cuando esa llega
+    if (!recorreSinCuenta) return false;
+    // Sin cuenta, con o sin Primer acto (D-81), una forma a la vez: la que está en curso. Cuando esa llega
     // a la caja de los tres días con el número o el recordatorio, las vecinas
     // se abren y cualquiera se contesta como la recomendada, sin cuenta
     // (Carlos, 30 nov 2026: «no se pida login en la tarjeta, sino que
@@ -2478,7 +2511,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // el Segundo acto, y la bisagra dice dónde va la persona.
   const formaConRecorrido = (formatId) => {
     const portal = SHOWCASE_TO_PORTAL[formatId];
-    return Boolean(portal) && hasBienvenidaPass && readResonanceProgress(portal).l1Done;
+    // Sin cuenta, también sin Primer acto: la forma que eligió es suya (D-81).
+    return Boolean(portal) && (hasBienvenidaPass || sinPrimerActo) && readResonanceProgress(portal).l1Done;
   };
   // La bisagra con cuenta (Carlos, 1 dic 2026): la forma en camino lleva el
   // botón de su momento, como sin cuenta; la terminada, no. Sin cuenta, como
@@ -2936,7 +2970,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // la foto gris se funde con el retraso de la ola, como en el gran revelado
   // (Carlos: «junto con el color de todas se revela el efecto del reflejo, y
   // ahorita hay una desincronización»).
-  const vecinasAbiertas = enCarril && !isAuthenticated && hasBienvenidaPass && Boolean(formaContestadaId) && !formaEnCursoId;
+  const vecinasAbiertas = enCarril && !isAuthenticated && recorreSinCuenta && Boolean(formaContestadaId) && !formaEnCursoId;
   const curiosidadDeLaTarjeta = (format) => {
     const enEspera = vitrinaEnEspera(format.id);
     if (!dosTiempos && !enEspera && !vecinasAbiertas) return null;
@@ -2975,7 +3009,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                   {VITRANA_QUESTION_BY_SHOWCASE[format.id]}
                 </span>
               </p>
-              <p className="vitrina-curiosidad__aviso">{AVISO_DE_CURIOSIDAD}</p>
+              <p className="vitrina-curiosidad__aviso">{sinPrimerActo ? AVISO_SIN_PRIMER_ACTO : AVISO_DE_CURIOSIDAD}</p>
             </div>
           ) : null}
         </>
@@ -3004,7 +3038,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
               encenderLasNueve(format.id);
             }}
           >
-            {BOTON_DE_CURIOSIDAD}
+            {sinPrimerActo ? BOTON_SIN_PRIMER_ACTO : BOTON_DE_CURIOSIDAD}
           </span>
         </div>
       ) : null,

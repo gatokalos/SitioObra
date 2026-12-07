@@ -2,12 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ResonanceModal from '@/components/portal/ResonanceModal';
 import { MantoEstelar } from '@/components/transmedia/MemoriaSola';
-import { CATALOG } from '@/lib/bitacoraShared';
+import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
 import LoginOverlay from '@/components/ContributionModal/LoginOverlay';
 import { resolvePortalRoute } from '@/lib/miniversePortalRegistry';
 import { setAnonIdOverride } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { ORACULO_RECOMMENDED_SHOWCASE_KEY } from '@/components/transmedia/transmediaConstants';
+import { SEGUNDO_ACTO_SIN_PRIMER_ACTO } from '@/lib/segundoActoAbierto';
 
 // Mismo criterio de acceso que handleFormatClick usa en Transmedia.jsx: un
 // Un invitado sin cuenta solo puede entrar a la vitrina recomendada — cualquier
@@ -19,6 +20,11 @@ import { ORACULO_RECOMMENDED_SHOWCASE_KEY } from '@/components/transmedia/transm
 // la regla no dependa de por dónde se entre.
 function hasUnlockedAccess(formatId, isAuthenticated) {
   if (isAuthenticated) return true;
+  // La forma que la persona ya empezó en este navegador es suya, la haya
+  // recomendado el Oráculo o la haya elegido ella sin Primer acto (D-81,
+  // Carlos, 6 dic 2026).
+  const portal = CATALOG.find((c) => c.showcase === formatId)?.key;
+  if (SEGUNDO_ACTO_SIN_PRIMER_ACTO && portal && readResonanceProgress(portal).l1Done) return true;
   try {
     const recommended = window.localStorage.getItem(ORACULO_RECOMMENDED_SHOWCASE_KEY);
     return Boolean(recommended && recommended === formatId);

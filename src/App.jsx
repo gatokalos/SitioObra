@@ -31,6 +31,7 @@ import {
   writeObraDestacadaRevealedToSession,
 } from '@/lib/heroActivation';
 import { irALaReplica, laReplicaEstaASuAltura, VOLVER_A_LA_REPLICA_KEY } from '@/lib/llegadaALaReplica';
+import { SEGUNDO_ACTO_SIN_PRIMER_ACTO } from '@/lib/segundoActoAbierto';
 
 const pageTitle = '#GatoEncerrado — La obra que ocurre en ti';
 const pageDescription =
@@ -643,7 +644,12 @@ function App() {
   // a revelar el segundo acto»; «El segundo acto solo se revela cuando haces
   // el primer acto»). Hasta ese día la cuenta lo abría sola, con las nueve
   // formas, sin pase ni recomendación.
-  const segundoActoAbierto = hasCompletedTerceraLlamada && (hasGuestUnlockedTransmedia || isAuthenticated);
+  // D-81 (Carlos, 6 dic 2026: «Abrimos el segundo acto con esas dos
+  // condiciones»): el Segundo acto se abre también sin el Primer acto, que no
+  // debe sentirse requisito. Por ahora solo en desarrollo, hasta que las dos
+  // condiciones estén construidas (ver lib/segundoActoAbierto.js).
+  const segundoActoAbierto =
+    SEGUNDO_ACTO_SIN_PRIMER_ACTO || (hasCompletedTerceraLlamada && (hasGuestUnlockedTransmedia || isAuthenticated));
   const canShowPostHeroContent = isHeroActivated || hasEnteredUniverse;
   // Curaduría: visibilidad controlada por el botón "Preguntar" (abre/cierra), no por acceso permanente.
   const [isCuradoriaVisible, setIsCuradoriaVisible] = useState(false);
