@@ -356,7 +356,7 @@ export const RecuadroDelMetodo = ({ metodo, portal, question }) => {
           <div className="flex items-start gap-2 text-[0.7rem] leading-relaxed text-slate-300/90">
             <input id={`${uid}-acepto`} type="checkbox" checked={metodo.campo.acepta} onChange={(e) => metodo.campo.setAcepta(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-white/30 bg-transparent accent-purple-500" />
             <span>
-              <label htmlFor={`${uid}-acepto`}>Entiendo y acepto participar en una investigación doctoral.</label>{' '}
+              <label htmlFor={`${uid}-acepto`}>Entiendo y acepto participar en una investigación doctoral. Puedo detenerme cuando quiera.</label>{' '}
               <button type="button" onClick={() => { setLeyendo((v) => !v); metodo.campo.setAvisoVisto(true); }} aria-expanded={leyendo} className="underline underline-offset-4 transition hover:text-white">{leyendo ? 'Ocultar' : 'Leer completo'}</button>
               {leyendo ? <span className="mt-1 block text-slate-400">{CONSENTIMIENTO_COMPLETO}</span> : null}
             </span>

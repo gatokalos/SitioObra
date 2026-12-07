@@ -8,7 +8,12 @@ import { CATALOG } from '@/lib/bitacoraShared';
 
 // El texto de la casilla que la persona acepta. Si el texto cambia, cambia
 // esta marca, para saber qué aceptó cada quien.
-export const AVISO_VIGENTE = 'casilla-investigacion-doctoral-v1';
+//   v1  «Entiendo y acepto participar en una investigación doctoral.» (hasta
+//       el 6 dic 2026; ninguna aceptación llegó a guardarse con esta marca).
+//   v2  «…investigación doctoral. Puedo detenerme cuando quiera.» (D-81,
+//       Carlos, 6 dic 2026). En el portal el texto completo ya estaba a la
+//       vista junto a la casilla.
+export const AVISO_VIGENTE = 'casilla-investigacion-doctoral-v2';
 
 // La misma clave que ORACULO_RECOMMENDED_SHOWCASE_KEY (transmediaConstants.jsx);
 // se repite aquí para no arrastrar ese archivo a quien solo necesita leerla.

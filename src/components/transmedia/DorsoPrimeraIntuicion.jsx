@@ -122,7 +122,10 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
           className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-white/30 bg-transparent accent-purple-500"
         />
         <span>
-          <label htmlFor={idAcepto}>Entiendo y acepto participar en una investigación doctoral.</label>{' '}
+          {/* «Puedo detenerme cuando quiera» sube a la línea visible (D-81,
+              Carlos, 6 dic 2026: «Sí, va ese texto»): quien se salta el Primer
+              acto no ve su aviso, y aquí lee lo esencial antes de escribir. */}
+          <label htmlFor={idAcepto}>Entiendo y acepto participar en una investigación doctoral. Puedo detenerme cuando quiera.</label>{' '}
           <button
             type="button"
             onClick={() => { setLeyendo((v) => !v); setAvisoVisto(true); }}
