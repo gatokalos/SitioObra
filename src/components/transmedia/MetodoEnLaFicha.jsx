@@ -61,6 +61,8 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   const [firmando, setFirmando] = useState(false);
   const [respuesta, setRespuesta] = useState('');
   const [acepta, setAcepta] = useState(false);
+  // D-81: si la persona abrió «Leer completo» antes de enviar, se anota.
+  const [avisoVisto, setAvisoVisto] = useState(false);
   const [enviando, setEnviando] = useState(false);
   useEffect(() => { setNombre(''); setFirmando(false); setRespuesta(''); setAcepta(false); }, [showcase]);
 
@@ -116,7 +118,7 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
     if (!respuesta.trim() || !acepta || enviando) return;
     setEnviando(true);
     try {
-      await enviarPrimeraIntuicion({ portal, question, nombre, respuesta: respuesta.trim(), userId, isDevAuth });
+      await enviarPrimeraIntuicion({ portal, question, nombre, respuesta: respuesta.trim(), userId, isDevAuth, superficie: 'ficha', avisoCompletoALaVista: avisoVisto });
     } finally {
       setEnviando(false);
       setTick((n) => n + 1);
@@ -145,7 +147,7 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
     elegir,
     enviando,
     refrescar: () => setTick((n) => n + 1),
-    campo: { nombre, setNombre, firmando, setFirmando, respuesta, setRespuesta, acepta, setAcepta },
+    campo: { nombre, setNombre, firmando, setFirmando, respuesta, setRespuesta, acepta, setAcepta, setAvisoVisto },
     registro,
   };
 };
@@ -355,7 +357,7 @@ export const RecuadroDelMetodo = ({ metodo, portal, question }) => {
             <input id={`${uid}-acepto`} type="checkbox" checked={metodo.campo.acepta} onChange={(e) => metodo.campo.setAcepta(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-white/30 bg-transparent accent-purple-500" />
             <span>
               <label htmlFor={`${uid}-acepto`}>Entiendo y acepto participar en una investigación doctoral.</label>{' '}
-              <button type="button" onClick={() => setLeyendo((v) => !v)} aria-expanded={leyendo} className="underline underline-offset-4 transition hover:text-white">{leyendo ? 'Ocultar' : 'Leer completo'}</button>
+              <button type="button" onClick={() => { setLeyendo((v) => !v); metodo.campo.setAvisoVisto(true); }} aria-expanded={leyendo} className="underline underline-offset-4 transition hover:text-white">{leyendo ? 'Ocultar' : 'Leer completo'}</button>
               {leyendo ? <span className="mt-1 block text-slate-400">{CONSENTIMIENTO_COMPLETO}</span> : null}
             </span>
           </div>

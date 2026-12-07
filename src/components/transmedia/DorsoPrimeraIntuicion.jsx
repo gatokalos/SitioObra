@@ -27,6 +27,8 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
     borradores.set(llave, { nombre, firmando, respuesta, acepta });
   }, [llave, nombre, firmando, respuesta, acepta]);
   const [leyendo, setLeyendo] = useState(false);
+  // D-81: si la persona abrió «Leer completo» antes de enviar, se anota.
+  const [avisoVisto, setAvisoVisto] = useState(false);
   const [enviando, setEnviando] = useState(false);
   // La galería dibuja la tarjeta dos veces (carrusel y cuadrícula): los ids no
   // pueden ser fijos.
@@ -41,7 +43,7 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
     if (!puedeEnviar) return;
     setEnviando(true);
     try {
-      await onEnviar?.({ nombre, respuesta: respuesta.trim() });
+      await onEnviar?.({ nombre, respuesta: respuesta.trim(), avisoCompletoALaVista: avisoVisto });
       borradores.delete(llave);
     } finally {
       setEnviando(false);
@@ -123,7 +125,7 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
           <label htmlFor={idAcepto}>Entiendo y acepto participar en una investigación doctoral.</label>{' '}
           <button
             type="button"
-            onClick={() => setLeyendo((v) => !v)}
+            onClick={() => { setLeyendo((v) => !v); setAvisoVisto(true); }}
             aria-expanded={leyendo}
             className="underline underline-offset-4 transition hover:text-white"
           >

@@ -2908,7 +2908,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   useEffect(() => {
     if ((desktopVitranaRevealId || mobileVitranaRevealId) && tarjetaGiradaId) setTarjetaGiradaId(null);
   }, [desktopVitranaRevealId, mobileVitranaRevealId, tarjetaGiradaId]);
-  const enviarDesdeLaTarjeta = async (formatId, { nombre, respuesta }) => {
+  const enviarDesdeLaTarjeta = async (formatId, { nombre, respuesta, avisoCompletoALaVista = false }) => {
     await enviarPrimeraIntuicion({
       portal: SHOWCASE_TO_PORTAL[formatId],
       question: VITRANA_QUESTION_BY_SHOWCASE[formatId],
@@ -2916,6 +2916,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       respuesta,
       userId: user?.id ?? null,
       isDevAuth,
+      superficie: 'tarjeta',
+      avisoCompletoALaVista,
     });
     // En el teléfono la forma vive en su portal: se va allá, y el portal abre
     // el método al llegar (portalLaunchSource 'primera-intuicion').
@@ -3009,7 +3011,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                   {VITRANA_QUESTION_BY_SHOWCASE[format.id]}
                 </span>
               </p>
-              <p className="vitrina-curiosidad__aviso">{sinPrimerActo ? AVISO_SIN_PRIMER_ACTO : AVISO_DE_CURIOSIDAD}</p>
+              <p className={`vitrina-curiosidad__aviso${sinPrimerActo ? ' vitrina-curiosidad__aviso--junto-al-boton' : ''}`}>{sinPrimerActo ? AVISO_SIN_PRIMER_ACTO : AVISO_DE_CURIOSIDAD}</p>
             </div>
           ) : null}
         </>

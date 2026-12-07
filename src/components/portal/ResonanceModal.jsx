@@ -27,6 +27,7 @@ import LoQueQuedo, { pedirPropuestaDelGato, guardarPalabraElegida } from './LoQu
 import { encenderPantallita, apagarPantallita } from '@/lib/pantallita';
 import { writeHeroActivatedToSession } from '@/lib/heroActivation';
 import { RESONANCE_FAREWELL_VIDEO_ENABLED } from '@/components/transmedia/transmediaConstants';
+import { leerAntesDeEscribir } from '@/lib/antesDeEscribir';
 import { readIntermedioVistoAt } from '@/lib/intermedio';
 import { getResonanceDramaturgy, PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { ECO_SIN_ESPEJO, esIntuicionLarga, buildL1Acknowledgment, buildL2Acknowledgment } from '@/lib/ecosDelRecorrido';
@@ -363,6 +364,10 @@ export const enviarPrimeraIntuicion = async ({
   respuesta,
   userId = null,
   isDevAuth = false,
+  // D-81: dónde aceptó el aviso ('tarjeta' | 'ficha' | 'portal') y si tuvo a
+  // la vista su texto completo.
+  superficie = null,
+  avisoCompletoALaVista = null,
 }) => {
   const anonId = ensureAnonId();
   // El eco crudo solo queda si el ajustado no llega a tiempo o no pasa la
@@ -403,6 +408,10 @@ export const enviarPrimeraIntuicion = async ({
         // user_id de resonance_sessions nunca se poblaba desde el sitio.
         ...(userId ? { user_id: userId } : {}),
         ...(bienvenidaAnonId ? { bienvenida_anon_id: bienvenidaAnonId } : {}),
+        // D-81 (Carlos, 6 dic 2026): con la primera escritura viaja lo que la
+        // persona traía del Primer acto y que aceptó el aviso. El servidor lo
+        // completa con las cartas y lo guarda una sola vez.
+        antes_de_escribir: leerAntesDeEscribir({ portal, conCuenta: Boolean(userId), superficie, avisoCompletoALaVista }),
       }).then((data) => data?.acknowledgment?.trim() || null), ESPERA_ECO_MS);
     // Una intuición larga no lleva espejo aunque el servidor devuelva uno.
     if (ecoAjustado && !esIntuicionLarga(respuesta)) acknowledgment = ecoAjustado;
@@ -1230,6 +1239,9 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       respuesta: formData.respuesta,
       userId: user?.id ?? null,
       isDevAuth,
+      // En el formulario del portal el texto del aviso se lee entero junto a la casilla.
+      superficie: 'portal',
+      avisoCompletoALaVista: true,
     });
     setL1Acknowledgment(acknowledgment);
     fireConfetti();

@@ -1,0 +1,36 @@
+// D-81 (Carlos, 6 dic 2026): con la primera escritura de una forma viaja lo
+// que el navegador sabe de lo que la persona traía antes de escribir, y que
+// aceptó el aviso. El servidor lo limpia, le suma lo que consta en el registro
+// del Primer acto (las cartas, la forma mostrada) y lo guarda una sola vez
+// (backend: lib/antesDeEscribir.js; columna resonance_sessions.antes_de_escribir).
+import { safeGetItem } from '@/lib/safeStorage';
+import { CATALOG } from '@/lib/bitacoraShared';
+
+// El texto de la casilla que la persona acepta. Si el texto cambia, cambia
+// esta marca, para saber qué aceptó cada quien.
+export const AVISO_VIGENTE = 'casilla-investigacion-doctoral-v1';
+
+// La misma clave que ORACULO_RECOMMENDED_SHOWCASE_KEY (transmediaConstants.jsx);
+// se repite aquí para no arrastrar ese archivo a quien solo necesita leerla.
+const RECOMENDADA_KEY = 'gatoencerrado:oraculo-recommended-showcase';
+
+export const leerAntesDeEscribir = ({ portal, conCuenta = false, superficie = null, avisoCompletoALaVista = null }) => {
+  const recomendada = CATALOG.find((f) => f.showcase === safeGetItem(RECOMENDADA_KEY))?.key ?? null;
+  return {
+    // El Primer acto, hecho en este navegador.
+    primer_acto: safeGetItem('gatoencerrado:bienvenida-completed') === '1',
+    // La forma recomendada, con la misma clave que miniverso_id. Con cuenta
+    // no se guarda en el navegador: llega vacía y la dice el registro.
+    forma_recomendada: recomendada,
+    escribe_en_la_recomendada: recomendada ? recomendada === portal : null,
+    // «Elegir mi forma…» (sin Primer acto) y «Cambiar de forma…» (con él).
+    eligio_sin_primer_acto: safeGetItem('gatoencerrado:eligio-sin-primer-acto') === '1',
+    cambio_de_forma: safeGetItem('gatoencerrado:curiosidad-gano') === '1',
+    con_cuenta: Boolean(conCuenta),
+    // La casilla es obligatoria: sin ella no se llega aquí.
+    acepto_el_aviso: true,
+    aviso: AVISO_VIGENTE,
+    aviso_completo_a_la_vista: avisoCompletoALaVista,
+    superficie,
+  };
+};
