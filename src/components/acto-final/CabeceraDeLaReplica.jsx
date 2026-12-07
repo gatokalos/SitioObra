@@ -24,7 +24,7 @@ export default function CabeceraDeLaReplica({ className = '' }) {
       {/* Una oración por renglón (Carlos, 1 dic 2026, noche): así «nombrar.»
           no se queda sola en el segundo renglón. */}
       <p className="provoca-stage-description">
-        Lo que traes también forma parte de este universo.<br />
+        Lo que ya traes también forma parte de este universo.<br />
         Una emoción, una pregunta, algo que todavía no sabes nombrar.
       </p>
     </header>

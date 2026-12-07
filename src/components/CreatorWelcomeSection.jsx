@@ -92,7 +92,7 @@ const CreatorWelcomeSection = ({ hasEnteredUniverse = false }) => {
               {/* «Una obra dentro de otra» para quien ya hizo el Primer acto
                   (Carlos, 2 dic 2026): la Bienvenida tendrá contenido nuevo, no
                   siempre las mismas preguntas ni las mismas respuestas. */}
-              {hasEnteredUniverse ? 'Una obra dentro de otra' : '¿Comenzamos?'}
+              {hasEnteredUniverse ? '¿Una vez más?' : '¿Comenzamos?'}
             </Button>
             {hasEnteredUniverse ? (
               <p className="mx-auto mt-3 max-w-sm text-center text-[0.72rem] leading-relaxed text-slate-400/80">
