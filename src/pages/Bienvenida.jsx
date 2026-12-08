@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import {
   setBienvenidaTransmediaIntent,
@@ -15,6 +15,7 @@ import {
   isBienvenidaQaAlwaysFreshUser,
 } from '@/lib/bienvenida';
 import { extractRecommendedAppId } from '@/lib/bienvenidaBridge';
+import { guardarRecuerdoDelPrimerActo } from '@/lib/recuerdoDelPrimerActo';
 import { ensureAnonId } from '@/lib/identity';
 import { pauseHeroAmbient } from '@/lib/heroAmbientAudio';
 import {
@@ -317,6 +318,8 @@ const Bienvenida = () => {
           ? { ...payload, isUmbral: payload.isUmbral !== false }
           : { isUmbral: true };
         if (normalizedPayload && typeof normalizedPayload === 'object') {
+          // El recuerdo para la tarjeta de la Tercera llamada (8 dic 2026).
+          guardarRecuerdoDelPrimerActo(normalizedPayload);
           setBienvenidaTransmediaIntent(normalizedPayload);
           setBienvenidaGatokensRevealPending({
             ...normalizedPayload,
@@ -408,4 +411,25 @@ const Bienvenida = () => {
   );
 };
 
-export default Bienvenida;
+// El Primer acto es de un solo uso (Carlos, 8 dic 2026: «dejar el primer acto
+// para un solo uso»). Quien ya lo hizo en este navegador va al Segundo acto, como
+// la puerta de «Ir a las escenas» del programa de mano. Para ensayarlo otra vez:
+// `/primeracto?otraVez=1`, o el panel «Ensayo» en local.
+const PrimerActoDeUnSoloUso = () => {
+  const location = useLocation();
+  // Se decide al llegar, una sola vez: la marca se pone a mitad del recorrido
+  // (cuando la base confirma la recompensa) y no debe sacar a nadie del suyo.
+  const [alLlegar] = useState(() => {
+    let yaLoHizo = false;
+    try { yaLoHizo = window.localStorage.getItem('gatoencerrado:bienvenida-completed') === '1'; } catch { yaLoHizo = false; }
+    const otraVez = new URLSearchParams(location.search).get('otraVez') === '1';
+    return yaLoHizo && !otraVez;
+  });
+  if (alLlegar) {
+    if (typeof document !== 'undefined') delete document.documentElement.dataset.bienvenidaFade;
+    return <Navigate to={{ pathname: '/', hash: '#transmedia' }} replace />;
+  }
+  return <Bienvenida />;
+};
+
+export default PrimerActoDeUnSoloUso;

@@ -1,10 +1,11 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import ManchaQueLate from '@/components/ManchaQueLate';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { setBienvenidaReturnPath } from '@/lib/bienvenida';
 import useScrambleText from '@/hooks/useScrambleText';
+import { leerRecuerdoDelPrimerActo, lineasDeLaTarjeta } from '@/lib/recuerdoDelPrimerActo';
 
 const TITLE_FIRST_LINE = 'Tercera llamada,';
 const TITLE_SECOND_LINE = 'tercera...';
@@ -13,8 +14,23 @@ const TITLE = `${TITLE_FIRST_LINE} ${TITLE_SECOND_LINE}`;
 const CREATOR_AVATAR_SRC =
   'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/autores/carlos_perez_avatar.png';
 
+// Las esquinas del marco de la tarjeta del recuerdo.
+const EsquinaDelMarco = ({ className }) => (
+  <svg className={`tarjeta-recuerdo__esquina ${className}`} viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true">
+    <path d="M2 28V8q0-6 6-6h20" />
+    <path d="M6 24V11q0-5 5-5h13" />
+    <circle cx="11" cy="11" r="1.6" fill="currentColor" />
+  </svg>
+);
+
 const CreatorWelcomeSection = ({ hasEnteredUniverse = false }) => {
   const titleRef = useRef(null);
+  // Quien ya hizo el Primer acto (de un solo uso desde el 8 dic 2026) encuentra
+  // la tarjeta del recuerdo en lugar de «¿Una vez más?».
+  const tarjeta = useMemo(
+    () => (hasEnteredUniverse ? lineasDeLaTarjeta(leerRecuerdoDelPrimerActo()) : null),
+    [hasEnteredUniverse],
+  );
   const isTitleInView = useInView(titleRef, { once: true, amount: 0.8 });
   const titleDisplay = useScrambleText(TITLE, { active: isTitleInView, hashAccents: true });
   const navigate = useNavigate();
@@ -68,37 +84,69 @@ const CreatorWelcomeSection = ({ hasEnteredUniverse = false }) => {
             </h3>
            <div className="narrative-transition-copy text-slate-300/80 leading-relaxed mb-6 max-w-2xl mx-auto font-light text-center space-y-4">
    <p><strong>Este universo está hecho de preguntas</strong>.<br /> No todas buscan una respuesta,<br />algunas solo necesitan que alguien las habite.</p>
-  <p>Yo te estaba esperando.</p>
+  {/* Se leía junto al avatar; con la tarjeta el avatar sube a ella, y la frase
+      se esconde mientras tanto, sin borrarse (Carlos, 8 dic 2026). */}
+  <p hidden={Boolean(tarjeta) || undefined}>Yo te estaba esperando.</p>
 </div>
-            <div className="narrative-transition-author flex flex-col items-center gap-2 mb-8">
-              <div className="narrative-transition-author-avatar w-14 h-14 rounded-full overflow-hidden border border-white/10 shadow-lg shadow-black/40 bg-black/30">
-                <img
-                  className="w-full h-full object-cover"
-                  src={CREATOR_AVATAR_SRC}
-                  alt="Carlos A. Pérez H."
-                  loading="lazy"
-                />
+            {tarjeta ? (
+              <article className="tarjeta-recuerdo" aria-label="Tu Primer acto">
+                <EsquinaDelMarco className="tarjeta-recuerdo__esquina--a" />
+                <EsquinaDelMarco className="tarjeta-recuerdo__esquina--b" />
+                <EsquinaDelMarco className="tarjeta-recuerdo__esquina--c" />
+                <EsquinaDelMarco className="tarjeta-recuerdo__esquina--d" />
+                <div className="tarjeta-recuerdo__cuerpo">
+                  <div className="tarjeta-recuerdo__gato">
+                    <p className="tarjeta-recuerdo__ceja">Tu Primer acto</p>
+                    {tarjeta.gato ? <p className="tarjeta-recuerdo__dicho">{tarjeta.gato}</p> : null}
+                    {tarjeta.frase ? <p className="tarjeta-recuerdo__frase font-display">{tarjeta.frase}</p> : null}
+                    {tarjeta.madre ? <p className="tarjeta-recuerdo__madre">{tarjeta.madre}</p> : null}
+                    <p className="tarjeta-recuerdo__firma">El Gato</p>
+                  </div>
+                  <div className="tarjeta-recuerdo__regla" aria-hidden="true" />
+                  <div className="tarjeta-recuerdo__autor">
+                    <img src={CREATOR_AVATAR_SRC} alt="Carlos A. Pérez H." loading="lazy" />
+                    {/* Borrador: el agradecimiento lo escribe Carlos (8 dic 2026). */}
+                    <p className="tarjeta-recuerdo__gracias">Gracias por venir a la obra. Lo que escogiste ya forma parte de ella.</p>
+                    <p className="font-display text-sm text-purple-100">Carlos A. Pérez H.</p>
+                    <p className="text-[0.65rem] uppercase tracking-[0.3em] text-purple-200/70">
+                      Diseñador y productor <br />de #GatoEncerrado
+                    </p>
+                  </div>
+                </div>
+              </article>
+            ) : (
+              <>
+              <div className="narrative-transition-author flex flex-col items-center gap-2 mb-8">
+                <div className="narrative-transition-author-avatar w-14 h-14 rounded-full overflow-hidden border border-white/10 shadow-lg shadow-black/40 bg-black/30">
+                  <img
+                    className="w-full h-full object-cover"
+                    src={CREATOR_AVATAR_SRC}
+                    alt="Carlos A. Pérez H."
+                    loading="lazy"
+                  />
+                </div>
+                <p className="font-display text-sm text-purple-100">Carlos A. Pérez H.</p>
+                <p className="text-[0.65rem] uppercase tracking-[0.3em] text-purple-200/70">
+                  Diseñador y productor <br />de #GatoEncerrado
+                </p>
               </div>
-              <p className="font-display text-sm text-purple-100">Carlos A. Pérez H.</p>
-              <p className="text-[0.65rem] uppercase tracking-[0.3em] text-purple-200/70">
-                Diseñador y productor <br />de #GatoEncerrado
-              </p>
-            </div>
-            <Button
-              type="button"
-              onClick={handleEnter}
-              className="narrative-transition-cta ge-chip-action ge-mobile-cta-width ge-chip-action--primary ge-chip-action--bisagra mx-auto"
-            >
-              {/* «Una obra dentro de otra» para quien ya hizo el Primer acto
-                  (Carlos, 2 dic 2026): la Bienvenida tendrá contenido nuevo, no
-                  siempre las mismas preguntas ni las mismas respuestas. */}
-              {hasEnteredUniverse ? '¿Una vez más?' : '¿Comenzamos?'}
-            </Button>
-            {hasEnteredUniverse ? (
-              <p className="mx-auto mt-3 max-w-sm text-center text-[0.72rem] leading-relaxed text-slate-400/80">
-                Puedes empezar fresco las veces que quieras.
-              </p>
-            ) : null}
+                {/* El Primer acto es de un solo uso (8 dic 2026): quien ya lo hizo
+                    no ve el botón; sin recuerdo guardado (lo hizo antes de la
+                    tarjeta) queda el bloque de autor solo. Reemplaza lo del 2 dic,
+                    «Una obra dentro de otra»: «¿Una vez más?» y «Puedes empezar
+                    fresco las veces que quieras.» (Carlos, 8 dic: «reemplaza lo
+                    del 2 dic»). */}
+                {hasEnteredUniverse ? null : (
+                  <Button
+                    type="button"
+                    onClick={handleEnter}
+                    className="narrative-transition-cta ge-chip-action ge-mobile-cta-width ge-chip-action--primary ge-chip-action--bisagra mx-auto"
+                  >
+                    ¿Comenzamos?
+                  </Button>
+                )}
+              </>
+            )}
           </div>
         </motion.div>
       </div>
