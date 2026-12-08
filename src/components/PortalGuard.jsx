@@ -71,8 +71,17 @@ const PortalGuard = ({ children }) => {
     // Sin cuenta, una sola forma: la recomendada si hizo el Primer acto o,
     // con D-81, la que ya empezó.
     if (SEGUNDO_ACTO_SIN_PRIMER_ACTO && yaEmpezada(formatId)) return true;
+    // Y la que abre «Interpretar …» desde la Memoria (Carlos, 30 nov 2026:
+    // sin sesión, ese botón abre la forma sin cuenta; «Iniciar sesión» va
+    // aparte y no bloquea). En el teléfono ese botón trae aquí, y el guardián
+    // la regresaba a la portada: Carlos lo encontró el 8 dic 2026 con La
+    // imagen entre bambalinas y La proyección («sigue el salvaguardas
+    // antiguo… debería no existir»). «Una forma a la vez» se cuida en la
+    // Memoria: con otra forma en escena, ese botón está apagado.
+    const estado = location.state;
+    if (estado?.portalLaunchSource === 'video-narrative-cta' && estado?.portalReturnShowcaseId === formatId) return true;
     return pasoPorBienvenida() && leerRecomendada() === formatId;
-  }, [user, isDevAuth, location.pathname]);
+  }, [user, isDevAuth, location.pathname, location.state]);
 
   useEffect(() => {
     if (permitido) return;
