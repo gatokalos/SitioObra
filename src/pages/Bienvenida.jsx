@@ -22,6 +22,7 @@ import {
   createTransmediaIdempotencyKey,
   registerTransmediaCreditEvent,
 } from '@/services/transmediaCreditsService';
+import { ArrowLeft } from 'lucide-react';
 import LoginOverlay from '@/components/ContributionModal/LoginOverlay';
 
 const BRIDGE_EVENT_REQUEST_AUTH_MODAL = 'bienvenida:request-auth-modal';
@@ -66,6 +67,7 @@ const Bienvenida = () => {
   const { user } = useAuth();
   const [cabinaReached, setCabinaReached] = useState(false);
   const [journeyStarted, setJourneyStarted] = useState(false);
+  const [entradaPasada, setEntradaPasada] = useState(false);
   const [showLoginOverlay, setShowLoginOverlay] = useState(false);
   const iframeRef = useRef(null);
   const pendingBridgeAuthRef = useRef(null);
@@ -243,6 +245,10 @@ const Bienvenida = () => {
         setShowLoginOverlay(true);
         return;
       }
+      if (type === 'bienvenida:entrance-passed') {
+        setEntradaPasada(true);
+        return;
+      }
       if (type === 'bienvenida:journey-started') {
         journeyStartedRef.current = true;
         setJourneyStarted(true);
@@ -397,14 +403,18 @@ const Bienvenida = () => {
           </div>
         )}
       </div>
+      {/* La flecha de regreso en lugar de «Cerrar», con el mismo estilo, y solo
+          en la primera ficha, la de la bolsa: el Primer acto avisa al pasar la
+          entrada (Carlos, 8 dic 2026). */}
       <button
         type="button"
         onClick={handleFinish}
-        disabled={journeyStarted}
-        className="absolute right-6 pwa-safe-top z-10 rounded-full border border-white/20 bg-black/60 px-4 py-2 text-xs uppercase tracking-[0.3em] text-white hover:bg-black/80 disabled:pointer-events-none disabled:opacity-0 transition-opacity duration-300"
+        disabled={entradaPasada || journeyStarted}
+        aria-label="Volver"
+        className="absolute right-6 pwa-safe-top z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white hover:bg-black/80 disabled:pointer-events-none disabled:opacity-0 transition-opacity duration-300"
         style={{ '--pwa-safe-top-gap': '1.5rem' }}
       >
-        Cerrar
+        <ArrowLeft size={16} aria-hidden="true" />
       </button>
       {showLoginOverlay && <LoginOverlay onClose={() => setShowLoginOverlay(false)} />}
     </div>

@@ -1572,6 +1572,32 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     return () => window.clearTimeout(timeoutId);
   }, [handleSelectMiniverse]);
 
+  // Al volver del Primer acto, lo de arriba todavía se está armando: la Tercera
+  // llamada entra cuando el deslizamiento ya va en camino, y con la tarjeta del
+  // recuerdo es unos 650 px más alta, en el teléfono, que el hueco que la
+  // esperaba. Safari en el iPhone no corrige el destino y la persona quedaba
+  // entre la tarjeta y el Segundo acto, sin ver la ruleta (Carlos, 8 dic 2026).
+  // Durante cinco segundos, si la sección se corrió, se la vuelve a traer; en
+  // cuanto la persona toca o desliza, se le deja.
+  const sostenerLaLlegada = (section) => {
+    let soltada = false;
+    const soltar = () => { soltada = true; };
+    const gestos = ['touchstart', 'wheel', 'keydown'];
+    gestos.forEach((g) => window.addEventListener(g, soltar, { passive: true }));
+    let vueltas = 0;
+    const reloj = window.setInterval(() => {
+      vueltas += 1;
+      if (soltada || vueltas > 25 || !section.isConnected) {
+        window.clearInterval(reloj);
+        gestos.forEach((g) => window.removeEventListener(g, soltar));
+        return;
+      }
+      if (Math.abs(section.getBoundingClientRect().top) > 80) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 200);
+  };
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const pendingIntent = consumeBienvenidaTransmediaIntent();
@@ -1589,6 +1615,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       }
       section.focus({ preventScroll: true });
       section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      sostenerLaLlegada(section);
     }
     if (!showcaseId) {
       console.info('[sitioobra-bridge] fallback generic', {
