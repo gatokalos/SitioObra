@@ -74,6 +74,12 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   // sino a la Memoria, con la constelación; «Explorar miniverso» pasó a la
   // bandeja de la Memoria, que es la que lleva a la ficha.
   bambalinasCta: 'Hilar mi memoria',
+  // En la tarjeta de la galería, el mismo lugar invita a tomarse un tiempo
+  // (Carlos, 8 dic 2026: «en vez de que el botón sea hilar mi memoria, sea
+  // "Hacer una pausa"… para que realmente se tome un tiempo para explorar el
+  // resto del sitio»). La tarjeta se voltea al frente, donde «Hilar mi
+  // memoria» espera con la constelación, y las vecinas se encienden.
+  bambalinasPausa: 'Hacer una pausa',
   bambalinasCtaPista: 'Elige al menos una para seguir.',
   avisoCorreoConCuentaHint: 'El de tu cuenta. Un solo correo.',
   avisoWhatsAppTitle: 'Por WhatsApp',

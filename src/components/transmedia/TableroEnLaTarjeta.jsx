@@ -39,6 +39,8 @@ const TableroEnLaTarjeta = ({
   // «Ver las otras formas» (30 nov 2026): la tarjeta activa se queda abierta y
   // el carril se asoma a los lados, para que se vean las vecinas ya abiertas.
   onVerLasOtrasFormas = null,
+  // «Hacer una pausa» (8 dic 2026): voltea la tarjeta al frente y enciende las vecinas.
+  onHacerUnaPausa = null,
   onRequireLogin,
 }) => {
   const dramaturgia = getResonanceDramaturgy(portal);
@@ -193,6 +195,7 @@ const TableroEnLaTarjeta = ({
               onClose={() => onMientrasTanto?.()}
               onIrALaMemoria={onIrALaMemoria ?? null}
               onVerLasOtrasFormas={onVerLasOtrasFormas}
+              onHacerUnaPausa={onHacerUnaPausa}
               onRequireLogin={onRequireLogin}
             />
           </motion.section>

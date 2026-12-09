@@ -2590,6 +2590,14 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setDorsoCerrado(true);
     try { window.sessionStorage.setItem(DORSO_CERRADO_KEY, '1'); } catch {}
   };
+  // «Hacer una pausa» (Carlos, 8 dic 2026): la tarjeta vuelve a su frente,
+  // donde espera «Hilar mi memoria» con la constelación, y las vecinas se
+  // encienden como con «Ver las otras formas», para explorar el resto.
+  const hacerUnaPausa = (formatId) => {
+    cerrarElDorso();
+    setRegistroDeLaTarjetaTick((n) => n + 1);
+    asomarLasVecinas(formatId);
+  };
   // «Ver las otras formas» (Carlos, 30 nov 2026): la tarjeta activa no se
   // voltea, «porque es la que está activa» y «ya ni se acuerde cuál era su
   // carta». El carril se asoma un poco a un lado y al otro y vuelve al centro,
@@ -3489,6 +3497,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                 onMientrasTanto={() => revelarLaFicha(format.id)}
                 onIrALaMemoria={() => irALaMemoriaDesdeLaTarjeta(format.id)}
                 onVerLasOtrasFormas={() => asomarLasVecinas(format.id)}
+                onHacerUnaPausa={() => hacerUnaPausa(format.id)}
                 onRequireLogin={() => setShowMobilePortalLogin(true)}
               />
             </motion.div>

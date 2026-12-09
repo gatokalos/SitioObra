@@ -693,7 +693,7 @@ const TitulosDeLaCaida = ({ portal, gradiente }) => {
   );
 };
 
-const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null, onVerLasOtrasFormas = null, onVolverAlMiniverso = null, pieza = null }) => {
+const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null, onVerLasOtrasFormas = null, onVolverAlMiniverso = null, onHacerUnaPausa = null, pieza = null }) => {
   const modalRef = useRef(null);
   const submitBtnRef = useRef(null);
   const { user, isDevAuth } = useAuth();
@@ -2486,6 +2486,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       // ver las demás formas»). Retira la regla del 30 nov
                       // («cuando y solo si… Ver las otras formas»).
                       if (mientrasTanto) abrirLasVecinas();
+                      if (enLaTarjeta && onHacerUnaPausa) { onHacerUnaPausa(); return; }
                       if (enLaTarjeta) { onIrALaMemoria(); return; }
                       setHolograficoPoster(portal);
                       setHolograficoOpen(true);
@@ -2494,8 +2495,9 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                     className="tarjeta-del-pozo__salida"
                     data-salida-de-bambalinas
                   >
-                    {dramaturgy.bambalinasCta}
-                    <span aria-hidden="true">→</span>
+                    {enLaTarjeta && onHacerUnaPausa ? dramaturgy.bambalinasPausa : (
+                      <>{dramaturgy.bambalinasCta}<span aria-hidden="true">→</span></>
+                    )}
                   </button>
                   {/* En la ficha como tablero, «Ver las otras formas» se vuelve
                       «Volver al miniverso»: el bloque gira, queda el verso
