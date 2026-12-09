@@ -2686,7 +2686,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // (6 dic, noche): «No hace falta empezar por el principio. Mirar es libre.
   // Participar también.» y «Elegir mi forma…».
   const AVISO_SIN_PRIMER_ACTO = '¿Te llama esta forma? Puedes cambiarla antes de empezar.';
-  const BOTON_SIN_PRIMER_ACTO = 'Elegir esta pregunta…';
+  const BOTON_SIN_PRIMER_ACTO = 'Habitar esta pregunta…';
   const ELIGIO_SIN_PRIMER_ACTO_KEY = 'gatoencerrado:eligio-sin-primer-acto';
   const sinPrimerActo = SEGUNDO_ACTO_SIN_PRIMER_ACTO && !isAuthenticated && !hasBienvenidaPass;
   // Sin cuenta, el recorrido de una forma a la vez vale con Primer acto y,
@@ -2694,7 +2694,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const recorreSinCuenta = hasBienvenidaPass || SEGUNDO_ACTO_SIN_PRIMER_ACTO;
   // El botón enciende solo la forma escogida (Carlos, 7 dic 2026: «Cámbialo
   // en los dos casos»). Antes encendía las nueve en ola; pero el botón dice
-  // «Elegir esta pregunta…» y «Cambiar de forma…», en singular, y el revelado de
+  // «Habitar esta pregunta…» y «Cambiar de forma…», en singular, y el revelado de
   // todos los colores tiene su momento propio, más tarde: «Ver las otras
   // formas», con su ola y su vaivén (30 nov 2026). «Hay que valorar si
   // queremos que ese momento llegue más tarde o quemar ese cartucho desde la
@@ -2915,7 +2915,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   tresEsferasEnJuegoRef.current = tresEsferasEnJuego || sorteoEnJuego;
   // Lo que salió queda como la forma de la persona (encendida, con su emblema
   // y su botón, sin girar sola), y va al centro de la galería. No cuenta como
-  // escogida: «Elegir esta pregunta…» es lo que marca que escogió (eligio-sin-
+  // escogida: «Habitar esta pregunta…» es lo que marca que escogió (eligio-sin-
   // primer-acto), y lo que salió se guarda aparte para el registro de D-81.
   const alResolverElSorteo = ({ escogida }) => {
     setTresEsferasResueltas(true);
