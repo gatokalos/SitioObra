@@ -827,9 +827,14 @@ const SANGRIA = 28;
 // despliega hacia abajo, con el asa al pie; el título no se mueve al abrir ni
 // al cerrar. Abierta llega a la orilla de abajo de la pantalla (si no cabe,
 // lo de adentro se desplaza bajo el tope). Jalar el asa hacia abajo la abre;
-// hacia arriba la cierra. La bandeja de la espera sigue como el 24 nov.
+// hacia arriba la cierra.
+// La bandeja de la espera también es cortina (Carlos, 8 dic 2026, maqueta con
+// flechas: la caja sube al hueco bajo la constelación y la línea entra en
+// ella: «que todo sea homogéneo en el cuaderno»). Las dos cortinas llevan el
+// techo a media pantalla, así quedan a la misma altura y al cambiar de esfera
+// la caja no brinca; lo que no cabe se desplaza adentro. (Antes el techo era
+// 72 px desde arriba y la de otra forma subía según su contenido.)
 const ASA_AL_PIE = 22;
-const TOPE_DE_LA_CORTINA = 72;
 function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cortina = false, children }) {
   const [caja, setCaja] = useState(null);
   useLayoutEffect(() => {
@@ -864,6 +869,12 @@ function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cor
     ro.observe(el);
     return () => ro.disconnect();
   }, [cortina, caja === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Lo desplazado adentro no pasa a otra forma ni se queda al cerrar: si no,
+  // la cabecera queda fuera de vista y la cortina se ve vacía.
+  const cortinaRef = useRef(null);
+  useEffect(() => {
+    if (cortinaRef.current) cortinaRef.current.scrollTop = 0;
+  }, [k, abierto]);
   if (!nodo || !caja) return null;
   const contenido = (
     <AnimatePresence initial={false} mode="popLayout">
@@ -874,14 +885,16 @@ function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cor
   );
   let hoja;
   if (cortina) {
-    const disponible = Math.max(caja.cabecera + ASA_AL_PIE, caja.alto - TOPE_DE_LA_CORTINA);
+    const tope = Math.round(caja.alto / 2);
+    const disponible = Math.max(caja.cabecera + ASA_AL_PIE, caja.alto - tope);
     const abiertaAlto = Math.min(altoDelContenido || caja.cabecera + ASA_AL_PIE, disponible);
     const cerradaAlto = caja.cabecera + ASA_AL_PIE;
-    const top = caja.alto - Math.max(abiertaAlto, cerradaAlto);
+    const top = Math.min(tope, caja.alto - cerradaAlto);
     const desborda = abierto && altoDelContenido > disponible;
     hoja = (
       <motion.div
         key="cortina"
+        ref={cortinaRef}
         className="bandeja-de-vidrio bandeja-de-vidrio--hoja bandeja-de-vidrio--cortina pointer-events-auto absolute overflow-hidden"
         style={{ left: caja.left, width: caja.width, top, overflowY: desborda ? 'auto' : 'hidden' }}
         initial={{ opacity: 0, height: caja.cabecera }}
@@ -1214,6 +1227,9 @@ function HolograficoPanel({
         {avisoDeEspera?.pista && avisoDeEspera.pistaAlFinal ? (
           <p className="bloque-espera__pista bloque-espera__pista--al-final" data-pista-de-las-esferas>{avisoDeEspera.pista}</p>
         ) : null}
+        {/* En la bandeja, la línea va adentro y al final (Carlos, 8 dic 2026:
+            «poner el timeline abajo», con la flecha verde hacia la caja). */}
+        {siempreAbierto ? null : <div data-linea-en-la-bandeja>{linea}</div>}
       </>
     ) : null;
 
@@ -1287,7 +1303,10 @@ function HolograficoPanel({
       <div
         /* Otra forma no lleva línea (Carlos, 27 nov 2026): se queda su
            lugar, con el cielo vacío, para que la esfera grande no se mueva. */
-        className={`transition-opacity duration-300 ${abierto || esOtra ? 'pointer-events-none opacity-0' : ''}`}
+        /* La espera tampoco (8 dic 2026): su línea va dentro de la bandeja;
+           afuera queda el mismo hueco que con otra forma, y al cambiar de
+           esfera nada se mueve. */
+        className={`transition-opacity duration-300 ${abierto || esOtra || esEspera ? 'pointer-events-none opacity-0' : ''}`}
         {...(esEspera ? { 'data-linea-de-la-espera': true } : { 'data-linea-de-otra-forma': true })}
       >
         <Fundido k={centerKey}>{linea}</Fundido>
@@ -1332,7 +1351,7 @@ function HolograficoPanel({
               onAbrir={conCuerpo ? () => setAlEntrarAbierto(true) : null}
               onCerrar={cerrar}
               k={centerKey}
-              cortina={esOtra}
+              cortina={esOtra || esEspera}
             >
               <section className={`bloque-forma${abierto ? ' bloque-forma--abierto' : ''}`} {...marcas} data-en-bandeja>
                 {conCuerpo ? (
@@ -1727,7 +1746,11 @@ const CuadernoHolografico = ({
     const relojes = [0, 400, 1200].map((ms) => window.setTimeout(medir, ms));
     return () => relojes.forEach((r) => window.clearTimeout(r));
   }, [enElVestibulo, enOndas, lado, alto]);
-  const sinLineaEnElCentro = centerKey !== portal && !readResonanceProgress(centerKey).bitacoraDone;
+  // Sin línea a la vista bajo la constelación: otra forma sin terminar y,
+  // desde el 8 dic 2026, la propia en espera (su línea va en la bandeja).
+  const sinLineaEnElCentro = centerKey !== portal
+    ? !readResonanceProgress(centerKey).bitacoraDone
+    : Boolean(avisoDeEspera) && !soloElTitulo && !readResonanceProgress(portal).bitacoraDone;
 
   const panel = (
     <HolograficoPanel
