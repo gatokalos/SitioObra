@@ -741,6 +741,15 @@ function useAltoQueRespira() {
 // constelación… que el bloque morado refleje lo que se va cambiando»). La
 // caja se queda; lo de adentro se funde con lo nuevo y la caja toma su nuevo
 // alto despacio, así nada de abajo brinca.
+// El relevo de un contenido por otro (8 dic 2026, Carlos: «se está viendo
+// muy sloppy, muy glitchy el cuaderno holográfico cada vez que cambio de
+// formas»): lo viejo sale rápido y lo nuevo entra después, sin encimarse. Antes
+// los dos se fundían a la vez y por un instante se leían los dos textos.
+const RELEVO = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.25, delay: 0.14 } },
+  exit: { opacity: 0, transition: { duration: 0.12 } },
+};
 function Fundido({ k, children }) {
   const medida = useRef(null);
   const [alto, llevarA] = useAltoQueRespira();
@@ -757,7 +766,7 @@ function Fundido({ k, children }) {
     <motion.div style={{ height: alto }}>
       <div ref={medida} className="relative">
         <AnimatePresence initial={false} mode="popLayout">
-          <motion.div key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+          <motion.div key={k} {...RELEVO}>
             {children}
           </motion.div>
         </AnimatePresence>
@@ -799,10 +808,7 @@ function CajaQueRespira({ k, className, children, ...resto }) {
           <motion.div
             key={k}
             className="flex flex-col gap-3"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            {...RELEVO}
           >
             {children}
           </motion.div>
@@ -878,7 +884,7 @@ function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cor
   if (!nodo || !caja) return null;
   const contenido = (
     <AnimatePresence initial={false} mode="popLayout">
-      <motion.div key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+      <motion.div key={k} {...RELEVO}>
         {children}
       </motion.div>
     </AnimatePresence>
@@ -1827,6 +1833,11 @@ const CuadernoHolografico = ({
                 marco={lado > 0 && alto > 0 ? { ancho: lado, alto, clave: anchoDeLaCaja } : null}
                 vestibulo={VESTIBULO_EN_ESCRITORIO}
                 llegada
+                /* El lazo ligero también en escritorio (8 dic 2026): la línea
+                   fina primero y la textura al terminar, como en el teléfono
+                   desde el 3 dic; repintar la textura en cada cuadro trababa
+                   el cambio de forma. */
+                lazoLigero
                 bloqueQuieto={bloqueQuieto}
                 brinquito
               >
@@ -1849,6 +1860,7 @@ const CuadernoHolografico = ({
               marco={lado > 0 && alto > 0 ? { ancho: lado, alto, clave: anchoDeLaCaja } : null}
               enOndas={enOndas}
               llegada
+              lazoLigero
               brinquito
             />
           </div>
