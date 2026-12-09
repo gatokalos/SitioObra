@@ -539,8 +539,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // cuando sea regresando de cuaderno holográfico. Y no antes»). Dura la
   // visita.
   const SOLO_SU_TARJETA_KEY = 'gatoencerrado:solo-su-tarjeta';
+  // Desde el 8 dic 2026 (Carlos: «Sí, quítala; que se vean las nueve»), al
+  // volver del cuaderno se ven las nueve, con la suya al centro: quien tocaba
+  // «Hilar mi memoria» en vez de «Ver las otras formas» ya no las encontraba.
+  // La marca que haya quedado en la pestaña se borra al llegar.
   const [soloSuTarjetaId, setSoloSuTarjetaId] = useState(() => {
-    try { return window.sessionStorage.getItem(SOLO_SU_TARJETA_KEY) || null; } catch { return null; }
+    try { window.sessionStorage.removeItem(SOLO_SU_TARJETA_KEY); } catch { /* sin almacenamiento */ }
+    return null;
   });
   const quedarSoloSuTarjeta = (formatId) => {
     if (!formatId) return;
@@ -2438,13 +2443,15 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setCarrilRevelado(true);
   };
   const cerrarLaMemoriaSola = () => {
-    if (conTodasLasTarjetasRef.current || !vecinasCerradas) {
-      setSoloSuTarjetaId(null);
-      try { window.sessionStorage.removeItem(SOLO_SU_TARJETA_KEY); } catch { /* sin almacenamiento */ }
-    } else {
-      // La que queda sola es la forma en curso, con «Sigue donde quedaste», no
-      // la de la Memoria: así no hay callejón sin salida (Carlos, 30 nov 2026).
-      quedarSoloSuTarjeta(formaEnCursoId ?? memoriaSolaId);
+    // Se vuelve con las nueve (8 dic 2026); la suya al centro: la forma en
+    // curso o, sin ella, la de la Memoria.
+    setSoloSuTarjetaId(null);
+    try { window.sessionStorage.removeItem(SOLO_SU_TARJETA_KEY); } catch { /* sin almacenamiento */ }
+    const suya = formaEnCursoId ?? memoriaSolaId;
+    const lugar = formats.findIndex((f) => f.id === suya);
+    if (lugar >= 0) {
+      setMobileShowcaseIndex(lugar);
+      setShowcaseCarouselIndex((lugar - 1 + formats.length) % formats.length);
     }
     setVestibuloDeGolpe(false);
     setViajeDeVuelta(null);

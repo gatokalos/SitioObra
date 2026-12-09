@@ -1212,7 +1212,16 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
 
   useEffect(() => {
     if (!open) return;
-    modalRef.current?.parentElement?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    // Solo cuando la ventana vive dentro de la página. En el teléfono, desde el
+    // vestíbulo, va al final del <body> (createPortal, abajo): llevarla a la
+    // vista bajaba la página entera hasta el pie sin que se notara, y al
+    // cerrar el cuaderno la persona quedaba ahí, sin las nueve formas
+    // (Carlos, 8 dic 2026: «cuando regreso a la pantalla ya no veo las otras
+    // formas»).
+    const padre = modalRef.current?.parentElement;
+    if (padre && padre !== document.body && padre.parentElement !== document.body) {
+      padre.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
     if (user) {
       const name  = user.user_metadata?.full_name ?? user.user_metadata?.name ?? '';
       const email = user.email ?? '';
