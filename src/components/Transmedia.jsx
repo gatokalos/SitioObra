@@ -77,6 +77,7 @@ import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { esperarLasTresEsferas, soltarMusicaTrasLasTresEsferas } from '@/lib/transmediaSectionAudio';
 import { writePendingContinuation } from '@/lib/pendingContinuation';
 import { registrarVitrinaBloqueada } from '@/lib/registroSitio';
+import { ConstelacionEnLaTarjeta } from '@/components/portal/CuadernoHolografico';
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment, enviarPrimeraIntuicion, marcarEscenaAbierta, marcarEscenaSinGesto, marcarRecorridoEnLaTarjeta, marcarFichaRevelada } from '@/components/portal/ResonanceModal';
 import DorsoPrimeraIntuicion from '@/components/transmedia/DorsoPrimeraIntuicion';
 import DorsoLogin from '@/components/transmedia/DorsoLogin';
@@ -7825,6 +7826,8 @@ const renderDramaFeaturedWork = () => (
                         />
                       ) : null}
                       {curiosidad?.foto}
+                      {/* La constelación del cuaderno, quieta, en la tarjeta que dice «Hilar mi memoria» (8 dic 2026). */}
+                      {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} /> : null}
                       <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-black/25" />
                       <div className="vitrina-image-overlay" style={mirrorEffect} />
                       <AnimatePresence>
@@ -8177,6 +8180,8 @@ const renderDramaFeaturedWork = () => (
                         />
                       ) : null}
                       {curiosidad?.foto}
+                      {/* La constelación del cuaderno, quieta, en la tarjeta que dice «Hilar mi memoria» (8 dic 2026). */}
+                      {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} /> : null}
                       <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-black/20" />
                       {isFocusSideTile ? (
                         <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" />

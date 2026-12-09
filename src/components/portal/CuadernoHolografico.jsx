@@ -1997,4 +1997,44 @@ const CuadernoHolografico = ({
   );
 };
 
+// La constelación en la tarjeta (Carlos, 8 dic 2026, con maqueta sobre El
+// riesgo: «poner un template del cuaderno holográfico dentro de las fichas que
+// ya están esperando hilar memoria… No para que sea interactivo desde adentro,
+// sino para que se sepa en dónde va la cosa»; «con la constelación dentro de
+// la tarjeta van a destacar las ganas de hacer clic en hilar mi memoria»). Es
+// la misma figura del cuaderno del teléfono, con el póster de la forma de
+// fondo y su esfera grande en la esquina; quieta y sin toques: el toque sigue
+// siendo de la tarjeta.
+export function ConstelacionEnLaTarjeta({ portal }) {
+  const lienzoRef = useRef(null);
+  const [marco, setMarco] = useState(null);
+  useLayoutEffect(() => {
+    const el = lienzoRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const medir = () => {
+      const ancho = Math.round(el.clientWidth);
+      const alto = Math.round(el.clientHeight);
+      if (ancho > 0 && alto > 0) setMarco((m) => (m && m.ancho === ancho && m.alto === alto ? m : { ancho, alto, clave: ancho }));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  if (!PORTAL_POSTER[portal]) return null;
+  return (
+    /* En su propia capa: al deslizar la galería se mueve ya pintada, sin
+       repintar los filtros del lazo. */
+    <div className="constelacion-en-la-tarjeta pointer-events-none absolute inset-0 overflow-hidden" style={{ transform: 'translateZ(0)' }} aria-hidden="true" inert="" data-constelacion-en-la-tarjeta>
+      <div className="absolute inset-0" style={{ background: '#050309' }} />
+      <img src={PORTAL_POSTER[portal]} alt="" className="absolute inset-0 h-full w-full object-cover object-top" style={{ opacity: 0.55, mixBlendMode: 'plus-lighter' }} loading="lazy" decoding="async" />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 120% 60% at 50% 0%, rgba(5,3,9,0.3) 0%, rgba(5,3,9,0.7) 60%, rgba(5,3,9,0.88) 100%)' }} />
+      {/* Abajo deja el aire de «Hilar mi memoria», que monta sobre la costura. */}
+      <div ref={lienzoRef} className="absolute" style={{ top: '7%', left: '5%', right: '5%', bottom: '13%' }}>
+        {marco ? <Constellation centerKey={portal} onSelect={() => {}} marco={marco} enOndas /> : null}
+      </div>
+    </div>
+  );
+}
+
 export default CuadernoHolografico;
