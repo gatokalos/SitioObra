@@ -895,11 +895,16 @@ function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cor
         <div ref={contenidoRef} style={{ paddingBottom: `calc(${ASA_AL_PIE}px + env(safe-area-inset-bottom, 0px))` }}>
           <div className="relative">{contenido}</div>
         </div>
-        <span
-          aria-hidden="true"
-          className="bandeja-de-vidrio__asa-al-pie"
-          style={{ bottom: abierto ? 'calc(8px + env(safe-area-inset-bottom, 0px))' : '8px' }}
-        />
+        <button
+          type="button"
+          aria-label={abierto ? 'Cerrar' : 'Abrir'}
+          aria-expanded={abierto}
+          className="bandeja-de-vidrio__pie"
+          style={{ bottom: abierto ? 'env(safe-area-inset-bottom, 0px)' : '0px' }}
+          onClick={() => (abierto ? onCerrar?.() : onAbrir?.())}
+        >
+          <span aria-hidden="true" className="bandeja-de-vidrio__asa-al-pie" />
+        </button>
       </motion.div>
     );
   } else {

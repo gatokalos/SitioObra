@@ -9397,16 +9397,26 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 /* La cortina de otra forma lleva el asa al pie (Carlos, 8 dic 2026: «A,
    pero con el handle abajo»): la de arriba se va. */
 .bandeja-de-vidrio--cortina .bloque-forma__asa { display: none; }
-.bandeja-de-vidrio__asa-al-pie {
+/* El pie de la cortina se toca entero: abre y cierra, como el título (Carlos,
+   8 dic 2026: «el área donde está el handle… no es clicable»). */
+.bandeja-de-vidrio__pie {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: bottom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bandeja-de-vidrio__pie:focus-visible { outline: none; }
+.bandeja-de-vidrio__asa-al-pie {
   width: 36px;
   height: 4px;
-  margin-left: -18px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.28);
   pointer-events: none;
-  transition: bottom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .bloque-forma__asa {
   position: absolute;
@@ -9693,24 +9703,28 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
    el botón «Elegir esta forma». Reemplaza aquí la regla del 7 dic («donde no
    hay cursor la pregunta va siempre a la vista»). En escritorio, el hover de
    siempre. */
+/* En escritorio también (Carlos, 8 dic 2026, con captura: «en desktop hay que
+   mantener la pregunta en la coreografía»): con el clic la pregunta se queda,
+   y debajo llegan el aviso y el botón. Ahí la pregunta ya la asomó el hover;
+   va un poco arriba del centro desde el hover, para no moverse con el clic. */
+.vitrina-al-toque .vitrina-curiosidad__pregunta { padding-bottom: 4.5rem; }
+.vitrina-al-toque.vitrina-con-aviso .vitrina-curiosidad__pregunta { opacity: 1; filter: blur(0); transform: none; }
+.vitrina-al-toque.vitrina-con-aviso .vitrina-curiosidad__aviso {
+  transition:
+    opacity 0.9s ease 1.3s,
+    filter 0.9s ease 1.3s,
+    transform 0.9s cubic-bezier(0.2, 1, 0.2, 1) 1.3s;
+}
 @media (max-width: 1023px), (hover: none) {
   .vitrina-al-toque.vitrina-apagada .vitrina-curiosidad__capa { opacity: 0; }
   .vitrina-al-toque.vitrina-apagada.vitrina-con-aviso .vitrina-curiosidad__capa { opacity: 1; }
   .vitrina-al-toque.vitrina-apagada .vitrina-curiosidad__verso { filter: none; }
   .vitrina-al-toque.vitrina-apagada.vitrina-con-aviso .vitrina-curiosidad__verso { filter: blur(3px); }
-  /* La pregunta, un poco arriba del centro: abajo queda el aviso, junto a su botón. */
+  /* Al llegar, sin pregunta: la sube el toque, desde lo oscuro. */
   .vitrina-al-toque .vitrina-curiosidad__pregunta {
-    padding-bottom: 4.5rem;
     opacity: 0;
     filter: blur(14px);
     transform: translateY(12px) scale(0.94);
-  }
-  .vitrina-al-toque.vitrina-con-aviso .vitrina-curiosidad__pregunta { opacity: 1; filter: blur(0); transform: none; }
-  .vitrina-al-toque.vitrina-con-aviso .vitrina-curiosidad__aviso {
-    transition:
-      opacity 0.9s ease 1.3s,
-      filter 0.9s ease 1.3s,
-      transform 0.9s cubic-bezier(0.2, 1, 0.2, 1) 1.3s;
   }
 }
 
