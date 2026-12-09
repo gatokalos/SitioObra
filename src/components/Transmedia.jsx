@@ -115,7 +115,7 @@ import useScrambleText from '@/hooks/useScrambleText';
 import MiniVersoCard from '@/components/transmedia/MiniVersoCard';
 import ShowcaseReactionInline from '@/components/transmedia/ShowcaseReactionInline';
 import CauseImpactAccordion from '@/components/transmedia/CauseImpactAccordion';
-import { CATALOG, momentoDeLaForma, readGlobalConsent, readResonanceProgress, ROTULO_DEL_MOMENTO } from '@/lib/bitacoraShared';
+import { CATALOG, momentoDeLaForma, patchResonanceRecord, readGlobalConsent, readResonanceProgress, ROTULO_DEL_MOMENTO } from '@/lib/bitacoraShared';
 import { tomarElMomento, UMBRAL_EVENTO } from '@/lib/umbralDelRegreso';
 
 const MARIANA_GALLERY = [
@@ -2439,6 +2439,18 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // (onClose y onBeforeNavigate).
   const conTodasLasTarjetasRef = useRef(false);
   const irALaMemoriaDesdeLaTarjeta = (formatId, { deGolpe = false, vuelta = null } = {}) => {
+    // Desde el frente de la tarjeta, «Hilar mi memoria» también abre las
+    // vecinas cuando la forma ya está en «Mientras tanto» (Carlos, 8 dic 2026;
+    // ver ResonanceModal: antes solo las abría «Ver las otras formas»).
+    const portalDeLaForma = SHOWCASE_TO_PORTAL[formatId];
+    if (portalDeLaForma) {
+      const { l1Done, bitacoraDone, record } = readResonanceProgress(portalDeLaForma);
+      const mientrasTanto = record.bitacora_consented || readGlobalConsent() || Boolean(record.souvenir_delivered_at);
+      if (l1Done && !bitacoraDone && mientrasTanto && !record.vecinas_abiertas) {
+        patchResonanceRecord(portalDeLaForma, { vecinas_abiertas: true });
+        window.dispatchEvent(new CustomEvent('gatoencerrado:registro-de-la-forma'));
+      }
+    }
     conTodasLasTarjetasRef.current = false;
     setViajeDeVuelta(vuelta);
     marcarFichaRevelada(SHOWCASE_TO_PORTAL[formatId]);

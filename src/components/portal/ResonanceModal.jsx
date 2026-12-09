@@ -2480,6 +2480,12 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   <button
                     type="button"
                     onClick={() => {
+                      // «Hilar mi memoria» también abre las vecinas (Carlos,
+                      // 8 dic 2026: «el resto de las vitrinas quedan en espera
+                      // si el usuario hace clic en hilar mi memoria y no en
+                      // ver las demás formas»). Retira la regla del 30 nov
+                      // («cuando y solo si… Ver las otras formas»).
+                      if (mientrasTanto) abrirLasVecinas();
                       if (enLaTarjeta) { onIrALaMemoria(); return; }
                       setHolograficoPoster(portal);
                       setHolograficoOpen(true);
