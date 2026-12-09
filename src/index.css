@@ -3900,6 +3900,28 @@ html[data-vestibulo] .mancha-que-late { animation-play-state: paused; }
       linear-gradient(0deg, #06050a, transparent 85%),
       url('/assets/replica-tiger-desktop.webp') right top / auto 24rem no-repeat;
   }
+  /* El tigre, arriba en la esquina de la ficha (Carlos, 8 dic 2026: «me
+     parece mejor que el tigre esté en la esquina superior de arriba. Con
+     cierto aire para que pueda destacar sin estorbarse con la pregunta
+     dinámica»). La pregunta baja lo justo para dejarle su franja; abajo, el
+     lado de las voces queda en oscuro, sin tigre. */
+  .provoca-stage-shell::after {
+    display: block;
+    inset: 0 0 auto 0;
+    height: 11.5rem;
+    opacity: 0.92;
+    border-radius: inherit;
+    background: url('/assets/replica-tiger-desktop.webp') right top / auto 11.5rem no-repeat;
+    /* Se funde hacia abajo con la ficha, sin orilla. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+  }
+  .provoca-stage-content { padding-top: 6.25rem; }
+  .provoca-stage-response::before {
+    background:
+      linear-gradient(90deg, rgba(6, 5, 10, 0.82), rgba(6, 5, 10, 0.45)),
+      linear-gradient(0deg, #06050a, transparent 85%);
+  }
   .provoca-stage-response::after {
     content: '';
     position: absolute;
