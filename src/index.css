@@ -495,9 +495,18 @@ body {
 /* La Réplica abierta para todos (Carlos, 1 dic 2026, noche): las voces de los
    demás esperan a que la persona deje la suya. En su lugar, una sola frase. Se
    esconden, no se borran. */
-.provoca-stage-response[data-voces-esperan] > :not(.provoca-stage-response__spacer):not(.provoca-stage-response__esperan) {
+.provoca-stage-response[data-voces-esperan] > :not(.provoca-stage-response__spacer):not(.provoca-stage-response__esperan):not(.provoca-stage-response__pausa) {
   display: none;
 }
+/* La Réplica en pausa (8 dic 2026): el reloj del regreso en el lado de las
+   voces, con su pista debajo. */
+.provoca-stage-response__pausa {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0.25rem 0;
+}
+.provoca-stage-response__pausa .provoca-stage-response__esperan { padding-top: 0.25rem; }
 .provoca-stage-response__esperan {
   margin: 0;
   max-width: 26rem;

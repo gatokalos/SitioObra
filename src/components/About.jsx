@@ -23,7 +23,8 @@ import {
 } from '@/services/trailerService';
 import { useSilvestreVoice } from '@/hooks/useSilvestreVoice';
 import { FUERA_DE_LA_LISTA, PREGUNTA_FUERA_DE_LA_LISTA, palabraEnPrimeraPersona } from '@/lib/provocaDraft';
-import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
+import { CATALOG, fechaDeLaVentana, momentoDeLaForma, readResonanceProgress } from '@/lib/bitacoraShared';
+import CuentaDelRegreso from '@/components/portal/CuentaDelRegreso';
 import { registrarReplicaVista } from '@/lib/registroSitio';
 import LoginOverlay from '@/components/ContributionModal/LoginOverlay';
 import { setBienvenidaReturnPath } from '@/lib/bienvenida';
@@ -233,7 +234,11 @@ export const ProvocaSection = () => {
   // En escritorio la ficha ya no empieza abierta: primero se ve el botón «Puedes
   // empezar por el final», como en teléfono (Carlos, 1 dic 2026, noche). Solo
   // quien ya dejó una réplica la encuentra abierta, con su devolución.
-  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(() => !telonEnCurso() && isProvocaDesktopViewport() && !hayEscenasCumplidas() && leerMisReplicas().length > 0);
+  // Desde el 8 dic 2026 la ficha se ve de entrada, en escritorio y en teléfono,
+  // y el botón «Puedes empezar por el final» se va (Carlos: «Ya no tiene caso.
+  // Vamos a mostrar de primera instancia la tarjeta»). Con escenas cumplidas
+  // sigue primero «Ahora te toca…».
+  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(() => !telonEnCurso() && !hayEscenasCumplidas());
   // La transformación del contenedor de las escenas en el bloque de la
   // réplica (Carlos, 1 dic 2026: «se desvanecen las escenas, y el bloque
   // pareciera que se transforma en este otro bloque. Y se revelan los
@@ -368,6 +373,31 @@ export const ProvocaSection = () => {
   // de las comillas, y «Ahora te toca…» las cambia por el bloque. Se lee en
   // cada render: es el registro de este navegador.
   const conEscenas = leerEscenasCumplidas().length > 0;
+  // La pausa (ver leerPausaDeLaReplica): solo para quien todavía no deja
+  // réplica y no trae una escena cumplida; se relee cuando cambia el registro
+  // de una forma, al volver a la pestaña y cuando el reloj llega a cero.
+  const [pausaHasta, setPausaHasta] = useState(leerPausaDeLaReplica);
+  useEffect(() => {
+    const releer = () => setPausaHasta(leerPausaDeLaReplica());
+    window.addEventListener('gatoencerrado:registro-de-la-forma', releer);
+    window.addEventListener('focus', releer);
+    window.addEventListener('storage', releer);
+    document.addEventListener('visibilitychange', releer);
+    return () => {
+      window.removeEventListener('gatoencerrado:registro-de-la-forma', releer);
+      window.removeEventListener('focus', releer);
+      window.removeEventListener('storage', releer);
+      document.removeEventListener('visibilitychange', releer);
+    };
+  }, []);
+  useEffect(() => {
+    if (!pausaHasta) return undefined;
+    const falta = new Date(pausaHasta).getTime() - Date.now();
+    if (falta > 2147483000) return undefined;
+    const t = window.setTimeout(() => setPausaHasta(leerPausaDeLaReplica()), Math.max(0, falta) + 1000);
+    return () => window.clearTimeout(t);
+  }, [pausaHasta]);
+  const replicaEnPausa = Boolean(pausaHasta) && !actoFinalTransformado && !conEscenas;
   // «Leer otra» se apaga mientras escribe su réplica: así no se contagia de las
   // voces de los demás (Carlos, 19 nov 2026).
   const escribiendoSuReplica = !formularioApagado && hasVoiceDraftText;
@@ -379,8 +409,13 @@ export const ProvocaSection = () => {
     card.scrollIntoView({ behavior: prefersReducedMotion ? 'instant' : 'smooth', block: 'start' });
   }, [prefersReducedMotion]);
 
+  // Abierta de entrada (8 dic 2026), la ficha no jala la página hacia ella ni
+  // toma el foco al cargar: solo cuando pasa de cerrada a abierta.
+  const fichaAbiertaAntesRef = useRef(isVoiceInputOpen);
   useEffect(() => {
-    if (!isVoiceInputOpen || isProvocaDesktopViewport()) return undefined;
+    const antes = fichaAbiertaAntesRef.current;
+    fichaAbiertaAntesRef.current = isVoiceInputOpen;
+    if (!isVoiceInputOpen || antes || isProvocaDesktopViewport()) return undefined;
     // Cuando el contenedor de las escenas se transforma en el bloque, la
     // cabecera se queda a la vista, como en el cuadro 3 del guion de Carlos
     // (1 dic 2026): la página no sube hasta la ficha.
@@ -1564,17 +1599,17 @@ export const ProvocaSection = () => {
                     transition={{ duration: 0.22, ease: 'easeOut' }}
                     className="mt-4"
                   >
-                    <div className={`provoca-stage-composer${formularioApagado ? ' provoca-stage-composer--apagado' : ''}`} data-candado-de-sesion={candadoDeSesion ? '' : undefined}>
+                    <div className={`provoca-stage-composer${formularioApagado || replicaEnPausa ? ' provoca-stage-composer--apagado' : ''}`} data-candado-de-sesion={candadoDeSesion ? '' : undefined} data-replica-en-pausa={replicaEnPausa ? '' : undefined}>
                       <textarea
                         ref={voiceTextareaRef}
                         aria-label="Comparte algo que cambió tu forma de mirar, sentir o recordar"
-                        value={formularioApagado ? '' : voiceDraft}
+                        value={formularioApagado || replicaEnPausa ? '' : voiceDraft}
                         onChange={(event) => setVoiceDraft(event.target.value)}
                         rows={3}
-                        disabled={formularioApagado}
+                        disabled={formularioApagado || replicaEnPausa}
                         className="form-surface w-full px-4 py-3 resize-none"
                         /* Texto de Claude, por revisar. */
-                        placeholder={formularioApagado ? (conEscenas ? 'Ya dejaste tu réplica. La siguiente se abre cuando cumplas otra forma del Segundo acto.' : 'Para escribir más, entra a las escenas.') : candadoDeSesion ? 'Contéstale lo que te provoca. Para dejarla, inicia sesión.' : 'Contéstale lo que te provoca…'}
+                        placeholder={replicaEnPausa ? 'Tu réplica se abre cuando vuelva tu pregunta.' : formularioApagado ? (conEscenas ? 'Ya dejaste tu réplica. La siguiente se abre cuando cumplas otra forma del Segundo acto.' : 'Para escribir más, entra a las escenas.') : candadoDeSesion ? 'Contéstale lo que te provoca. Para dejarla, inicia sesión.' : 'Contéstale lo que te provoca…'}
                       />
                       {candadoDeSesion ? (
                         <button
@@ -1590,7 +1625,7 @@ export const ProvocaSection = () => {
                         <button
                           type="button"
                           onClick={handleSubmitVoice}
-                          disabled={formularioApagado || !hasVoiceDraftText || isSendVoiceDisabled}
+                          disabled={formularioApagado || replicaEnPausa || !hasVoiceDraftText || isSendVoiceDisabled}
                           className="cabina-escritura-accion provoca-stage-submit"
                         >
                           <Send size={15} aria-hidden="true" />
@@ -1703,7 +1738,18 @@ export const ProvocaSection = () => {
               data-voces-esperan={vocesEsperan ? '' : undefined}
             >
               <div className="provoca-stage-response__spacer flex items-center justify-between gap-3" />
-              {vocesEsperan ? (
+              {/* En pausa, el reloj ocupa el lado de las voces, que de todos modos
+                  esperan a la réplica (Carlos, 8 dic 2026: «es un espacio que
+                  se puede prestar para el temporizador»), con la pista de que
+                  vuelve a contar. Textos de Claude, por revisar. */}
+              {replicaEnPausa ? (
+                <div className="provoca-stage-response__pausa" data-reloj-de-la-replica>
+                  <CuentaDelRegreso fecha={pausaHasta} ceja="Tu réplica se abre en" />
+                  <p className="provoca-stage-response__esperan">
+                    Si empiezas otra forma, el reloj vuelve a contar desde ahí. Las voces de quienes ya pasaron por #GatoEncerrado aparecen cuando dejas la tuya.
+                  </p>
+                </div>
+              ) : vocesEsperan ? (
                 <p className="provoca-stage-response__esperan">
                   Las voces de quienes ya pasaron por #GatoEncerrado aparecen cuando dejas la tuya.
                 </p>
@@ -2068,6 +2114,20 @@ export const ProvocaSection = () => {
       )}
     </>
   );
+};
+
+// La Réplica en pausa (Carlos, 8 dic 2026). Quien llega a ella por su cuenta,
+// o desde el Primer acto, la usa de inmediato. Quien empezó el Segundo acto y
+// tiene una forma Entre bambalinas la encuentra en pausa hasta que vuelva su
+// pregunta: la ficha se ve, con el reloj del regreso del lado de las voces
+// («si empieza por el acto 2 y llega a tras bambalinas, entonces ahí sí se
+// bloquea temporalmente. Ya es otra experiencia»). El reloj es el mismo del
+// cuaderno (D-35: cada forma nueva vuelve a contar). Devuelve la fecha en que
+// la pausa termina, o null.
+const leerPausaDeLaReplica = () => {
+  if (!CATALOG.some(({ key }) => momentoDeLaForma(key) === 'espera')) return null;
+  const fecha = fechaDeLaVentana();
+  return fecha && new Date(fecha).getTime() > Date.now() ? fecha : null;
 };
 
 const About = () => {

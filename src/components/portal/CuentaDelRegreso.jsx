@@ -43,7 +43,8 @@ const seVe = (e) => {
   return opacidad > 0.85;
 };
 
-export default function CuentaDelRegreso({ fecha, respaldo = null }) {
+// `ceja`: lo que dice arriba de las cifras (en La Réplica, «Tu réplica se abre en»).
+export default function CuentaDelRegreso({ fecha, respaldo = null, ceja = 'Tu pregunta vuelve en' }) {
   const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
     // Al minuto, alineado con el reloj para que la cifra cambie a su tiempo.
@@ -77,7 +78,7 @@ export default function CuentaDelRegreso({ fecha, respaldo = null }) {
   const minutos = Math.floor((t % 36e5) / 6e4);
   return (
     <span ref={raiz} className="cuenta-regreso" role="timer" aria-label={frase}>
-      <span className="cuenta-regreso__ceja" aria-hidden="true">Tu pregunta vuelve en</span>
+      <span className="cuenta-regreso__ceja" aria-hidden="true">{ceja}</span>
       <span className="cuenta-regreso__marcador" aria-hidden="true">
         <Cifra valor={dos(dias)} unidad={dias === 1 ? 'día' : 'días'} retraso={150} activo={aLaVista} />
         <span className="cuenta-regreso__punto">·</span>
