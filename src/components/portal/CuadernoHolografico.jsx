@@ -1418,7 +1418,10 @@ function HolograficoPanel({
            toques) pero necesita su alto para quedarse donde empieza abierta. */
         isOpen
         onToggle={() => setAlEntrarAbierto((v) => !v)}
-        travelLabel={`${hasL1 ? 'Volver a' : 'Interpretar'} ${nombre}`}
+        /* «Interpretar desde el #Miniverso» y no el nombre otra vez (Carlos,
+           9 dic 2026, con DevTools): «el usuario sepa que hay otra manera de
+           contestar el método… desde la ficha del miniverso». */
+        travelLabel={hasL1 ? `Volver a ${nombre}` : 'Interpretar desde el #Miniverso'}
         travelFormLabel={nombre}
         onTravel={(boton) => apagarSobreElBoton(boton, () => onOpenVideo(entry.showcase))}
         /* Sin sesión, la explicación primero, siempre (Carlos, 26 nov

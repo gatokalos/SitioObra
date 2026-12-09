@@ -11418,6 +11418,16 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 /* «De las nueve formas, ¿esta es una de tus favoritas?» escondido en toda la
    ficha, no solo con el método (Carlos, 30 nov 2026: «para no atiborrar»). */
 [data-ficha-del-miniverso] [data-pulse-reaction] { display: none; }
+/* Recorrido el método, «Déjame un pulso →» lo destapa ahí mismo, debajo del
+   recuadro (Carlos, 9 dic 2026), en lugar de «Hilar mi memoria →». */
+[data-ficha-del-miniverso][data-pulso-a-la-vista] [data-pulse-reaction] {
+  display: block;
+  animation: pulso-se-destapa 0.6s ease both;
+}
+@keyframes pulso-se-destapa {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
 /* El campo es el de La Réplica (tu-texto__campo): oscuro, no el blanco del
    dorso (Carlos, 30 nov 2026). */
 .metodo-ficha__campo { min-height: 9rem; }

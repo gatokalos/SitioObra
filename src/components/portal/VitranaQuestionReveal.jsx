@@ -68,6 +68,12 @@ const VitranaQuestionReveal = ({
   enLaFicha = false,
   // La ficha como tablero (30 nov 2026): en su lugar, el recuadro del método.
   reemplazo = null,
+  // En la ficha de escritorio, recorrido el método, el botón deja de llevar al
+  // cuaderno y destapa el pulso de abajo (Carlos, 9 dic 2026: «es para
+  // solucionar el bucle de "Hilar mi memoria" que volvía al cuaderno
+  // holográfico por dos lugares»). Ya a la vista, el botón se deshabilita.
+  onPulso = null,
+  pulsoALaVista = false,
 }) => {
   const [isRevealed, setIsRevealed] = useState(autoReveal);
   const portalGradient = PORTAL_GRADIENT[portal] ?? 'from-purple-400 via-fuchsia-500 to-rose-500';
@@ -101,7 +107,10 @@ const VitranaQuestionReveal = ({
   // En la espera ya no dice «Entre bambalinas» (llevaba al cuaderno y era el
   // bucle): dice a dónde lleva, «Hilar mi memoria», y la ficha se desarma
   // hacia la constelación (Carlos, 2 dic 2026, noche).
-  const rotulo = momento === 'espera'
+  const conPulso = momento === 'espera' && typeof onPulso === 'function';
+  const rotulo = conPulso
+    ? 'Déjame un pulso →'
+    : momento === 'espera'
     ? 'Hilar mi memoria →'
     : ROTULO_DEL_MOMENTO[momento] ? `${ROTULO_DEL_MOMENTO[momento]} →` : buttonLabel;
 
@@ -312,15 +321,16 @@ const VitranaQuestionReveal = ({
         >
           <motion.button
             type="button"
-            className="w-full rounded-full border border-purple-500/70 text-purple-100 hover:bg-purple-500/20 tracking-[0.25em] text-xs uppercase px-4 py-2.5"
+            className="w-full rounded-full border border-purple-500/70 text-purple-100 hover:bg-purple-500/20 tracking-[0.25em] text-xs uppercase px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
             tabIndex={aLaVista ? undefined : -1}
+            disabled={conPulso && pulsoALaVista}
             animate={aLaVista ? { boxShadow: [
               '0 0 0px rgba(139,92,246,0)',
               '0 0 32px rgba(139,92,246,0.55)',
               '0 15px 45px rgba(67,56,202,0.45)',
             ]} : { boxShadow: '0 0 0px rgba(139,92,246,0)' }}
             transition={{ duration: 1.1, delay: autoReveal ? 0.35 : 0.75, ease: 'easeOut' }}
-            onClick={onAnswer}
+            onClick={conPulso ? onPulso : onAnswer}
           >
             {rotulo}
           </motion.button>

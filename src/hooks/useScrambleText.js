@@ -6,7 +6,10 @@ const SPLIT_FLAP_HOLD_MS = 96;
 
 // alphabet: las letras con que se baraja (el temporizador del regreso baraja
 // dígitos, 2 dic 2026).
-const useScrambleText = (target, { active = true, hashAccents = false, alphabet = SCRAMBLE_CHARS } = {}) => {
+// `demora`: espera antes de empezar, con el renglón en blanco (Carlos, 9 dic
+// 2026: en escritorio «el scramble del nombre del miniverso no se aprecia.
+// Porque sucede mientras el icono se está trasladando a su esquina»).
+const useScrambleText = (target, { active = true, hashAccents = false, alphabet = SCRAMBLE_CHARS, demora = 0 } = {}) => {
   const [display, setDisplay] = useState(target);
   const timerRef = useRef(null);
   const timeoutRef = useRef(null);
@@ -55,7 +58,7 @@ const useScrambleText = (target, { active = true, hashAccents = false, alphabet 
       return result.join('');
     };
 
-    timerRef.current = window.setInterval(() => {
+    const empezar = () => { timerRef.current = window.setInterval(() => {
       frame += 1;
       const revealed = Math.min(
         nonSpaceIndices.length,
@@ -72,13 +75,19 @@ const useScrambleText = (target, { active = true, hashAccents = false, alphabet 
           timeoutRef.current = null;
         }, SPLIT_FLAP_HOLD_MS);
       }
-    }, INTERVAL_MS);
+    }, INTERVAL_MS); };
+    if (demora > 0) {
+      setDisplay(chars.map((ch) => (ch === ' ' ? ' ' : '\u00a0')).join(''));
+      timeoutRef.current = window.setTimeout(() => { timeoutRef.current = null; empezar(); }, demora);
+    } else {
+      empezar();
+    }
 
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
     };
-  }, [target, active, hashAccents, alphabet]);
+  }, [target, active, hashAccents, alphabet, demora]);
 
   return display;
 };
