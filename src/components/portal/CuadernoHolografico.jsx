@@ -2005,9 +2005,42 @@ const CuadernoHolografico = ({
 // la misma figura del cuaderno del teléfono, con el póster de la forma de
 // fondo y su esfera grande en la esquina; quieta y sin toques: el toque sigue
 // siendo de la tarjeta.
-export function ConstelacionEnLaTarjeta({ portal }) {
+export function ConstelacionEnLaTarjeta({ portal, aviso = null }) {
   const lienzoRef = useRef(null);
+  const raizRef = useRef(null);
   const [marco, setMarco] = useState(null);
+  // El botón de la tarjeta va a la altura de la esfera grande, a su izquierda,
+  // como la cabecera de la caja en el cuaderno: se mide la esfera y se le pasa
+  // el lugar a la tarjeta (--cuaderno-esfera-y, --cuaderno-boton-x).
+  useLayoutEffect(() => {
+    const raiz = raizRef.current;
+    const tarjeta = raiz?.parentElement;
+    if (!raiz || !tarjeta || !marco) return undefined;
+    const medir = () => {
+      const esfera = raiz.querySelector('button[aria-current="true"]');
+      if (!esfera) return;
+      const rt = tarjeta.getBoundingClientRect();
+      const re = esfera.getBoundingClientRect();
+      if (!rt.width || !re.width) return;
+      const libre = re.left - rt.left;
+      const centroY = re.top - rt.top + re.height / 2;
+      const ancho = tarjeta.querySelector('.vitrina-bisagra__fija')?.getBoundingClientRect().width || 170;
+      // A la izquierda de la esfera si cabe (aunque sea justo, pegado a la
+      // orilla); si no, debajo de ella, al centro, sin salirse de la tarjeta.
+      if (libre >= ancho + 10) {
+        tarjeta.style.setProperty('--cuaderno-esfera-y', `${Math.round(centroY)}px`);
+        tarjeta.style.setProperty('--cuaderno-boton-x', `${Math.round(Math.max(libre / 2, ancho / 2 + 12))}px`);
+      } else {
+        const abajo = Math.min(re.bottom - rt.top + 30, rt.height - 30);
+        tarjeta.style.setProperty('--cuaderno-esfera-y', `${Math.round(abajo)}px`);
+        tarjeta.style.setProperty('--cuaderno-boton-x', '50%');
+      }
+    };
+    const relojes = [0, 250, 700, 1400].map((ms) => window.setTimeout(medir, ms));
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(medir) : null;
+    ro?.observe(tarjeta);
+    return () => { relojes.forEach((r) => window.clearTimeout(r)); ro?.disconnect(); };
+  }, [marco]);
   useLayoutEffect(() => {
     const el = lienzoRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
@@ -2025,14 +2058,17 @@ export function ConstelacionEnLaTarjeta({ portal }) {
   return (
     /* En su propia capa: al deslizar la galería se mueve ya pintada, sin
        repintar los filtros del lazo. */
-    <div className="constelacion-en-la-tarjeta pointer-events-none absolute inset-0 overflow-hidden" style={{ transform: 'translateZ(0)' }} aria-hidden="true" inert="" data-constelacion-en-la-tarjeta>
+    <div ref={raizRef} className="constelacion-en-la-tarjeta pointer-events-none absolute inset-0 overflow-hidden" style={{ transform: 'translateZ(0)' }} aria-hidden="true" inert="" data-constelacion-en-la-tarjeta>
       <div className="absolute inset-0" style={{ background: '#050309' }} />
       <img src={PORTAL_POSTER[portal]} alt="" className="absolute inset-0 h-full w-full object-cover object-top" style={{ opacity: 0.55, mixBlendMode: 'plus-lighter' }} loading="lazy" decoding="async" />
       <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 120% 60% at 50% 0%, rgba(5,3,9,0.3) 0%, rgba(5,3,9,0.7) 60%, rgba(5,3,9,0.88) 100%)' }} />
-      {/* Abajo deja el aire de «Hilar mi memoria», que monta sobre la costura. */}
-      <div ref={lienzoRef} className="absolute" style={{ top: '7%', left: '5%', right: '5%', bottom: '13%' }}>
+      {/* De orilla a orilla de la tarjeta, sin su pie (8 dic 2026). */}
+      <div ref={lienzoRef} className="absolute" style={{ top: '6%', left: '5%', right: '5%', bottom: '6%', zIndex: 0, isolation: 'isolate' }}>
         {marco ? <Constellation centerKey={portal} onSelect={() => {}} marco={marco} enOndas /> : null}
       </div>
+      {/* El primer toque: lo que se abre, con la bola 8 (ver Transmedia). */}
+      <div className="constelacion-en-la-tarjeta__velo" />
+      {aviso ? <p className="constelacion-en-la-tarjeta__aviso">{aviso}</p> : null}
     </div>
   );
 }

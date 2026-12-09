@@ -3916,7 +3916,9 @@ html[data-vestibulo] .mancha-que-late { animation-play-state: paused; }
     -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
   }
-  .provoca-stage-content { padding-top: 6.25rem; }
+  /* La pregunta se encima un poco con el tigre (Carlos, 8 dic 2026, con
+     maqueta: «Quedó mucho aire desperdiciado, prefiero que se encime poquito»). */
+  .provoca-stage-content { padding-top: 2.75rem; }
   .provoca-stage-response::before {
     background:
       linear-gradient(90deg, rgba(6, 5, 10, 0.82), rgba(6, 5, 10, 0.45)),
@@ -9759,6 +9761,72 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
     opacity: 0;
     filter: blur(14px);
     transform: translateY(12px) scale(0.94);
+  }
+}
+
+/* «Hilar mi memoria» con el cuaderno en la tarjeta (Carlos, 8 dic 2026): la
+   constelación de orilla a orilla, sin el pie (que guarda su alto: la tarjeta
+   no cambia de tamaño), y el doble momento: el toque trae el aviso con la bola
+   8 y luego el botón, a la altura de la esfera grande. */
+.vitrina-con-cuaderno { position: relative; }
+.vitrina-con-cuaderno > .constelacion-en-la-tarjeta { z-index: 30; border-radius: inherit; }
+.vitrina-con-cuaderno .vitrina-pozo-glass__meta { visibility: hidden; }
+.vitrina-con-cuaderno .vitrina-bisagra { position: absolute; left: 0; right: 0; top: var(--cuaderno-esfera-y, 72%); }
+.vitrina-con-cuaderno .vitrina-bisagra__fija {
+  left: var(--cuaderno-boton-x, 50%);
+  opacity: 0;
+  filter: blur(10px);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.94);
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+}
+.vitrina-cuaderno-con-aviso .vitrina-bisagra__fija {
+  opacity: 1;
+  filter: blur(0);
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 0.9s ease 1.3s,
+    filter 0.9s ease 1.3s,
+    transform 0.9s cubic-bezier(0.2, 1, 0.2, 1) 1.3s;
+}
+.constelacion-en-la-tarjeta__velo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(5, 3, 9, 0.66);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__velo { opacity: 1; }
+.constelacion-en-la-tarjeta__aviso {
+  position: absolute;
+  left: 1.75rem;
+  right: 1.75rem;
+  top: 24%;
+  z-index: 2;
+  margin: 0;
+  text-align: center;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: rgba(226, 217, 238, 0.98);
+  text-wrap: pretty;
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(12px) scale(0.94);
+  transition:
+    opacity 1.8s cubic-bezier(0.2, 1, 0.2, 1),
+    filter 1.8s cubic-bezier(0.2, 1, 0.2, 1),
+    transform 1.8s cubic-bezier(0.2, 1, 0.2, 1);
+}
+.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__aviso { opacity: 1; filter: blur(0); transform: none; }
+/* En escritorio el botón llega con el clic (como en las vitrinas). */
+@media (min-width: 1024px) and (hover: hover) {
+  .vitrina-cuaderno-con-aviso .vitrina-bisagra__fija {
+    transition:
+      opacity 0.9s ease,
+      filter 0.9s ease,
+      transform 0.9s cubic-bezier(0.2, 1, 0.2, 1);
   }
 }
 

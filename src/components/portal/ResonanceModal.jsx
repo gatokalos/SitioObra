@@ -2504,7 +2504,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       fundacional y la ficha regresa con sus esferas en el recuadro
                       (Carlos, 2 dic 2026, noche). En la tarjeta de la galería,
                       como estaba. */}
-                  {mientrasTanto ? (
+                  {/* En la tarjeta, «Hacer una pausa» ya enciende las vecinas: «Ver las
+                      otras formas» sobra (Carlos, 8 dic 2026: «quita "Ver las otras
+                      formas"»). En la ficha sigue «Volver al miniverso». */}
+                  {mientrasTanto && !(enLaTarjeta && onHacerUnaPausa) ? (
                     onVolverAlMiniverso ? (
                       <button type="button" onClick={onVolverAlMiniverso} className="caja-de-bambalinas__otras" data-volver-al-miniverso>
                         Volver al miniverso

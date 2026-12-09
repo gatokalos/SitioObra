@@ -2717,6 +2717,20 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     return formats.some((f) => f.id === guardada) ? guardada : null;
   });
   const [avisoDeCuriosidadId, setAvisoDeCuriosidadId] = useState(null);
+  // El doble momento de «Hilar mi memoria» (Carlos, 8 dic 2026: «hacer un
+  // momento de 8-ball donde se explique qué vamos a abrir antes de hilar
+  // memoria»; «el doble momento, no lo olvides»). La tarjeta enseña el
+  // cuaderno de orilla a orilla, sin su pie; el primer toque trae, con la bola
+  // 8, lo que se abre, y luego el botón, a la altura de la esfera grande, como
+  // en el cuaderno. En el teléfono el botón llega un segundo después; en
+  // escritorio, con el clic. Otro toque en la tarjeta lo vuelve a guardar.
+  const [avisoDelCuadernoId, setAvisoDelCuadernoId] = useState(null);
+  const AVISO_DEL_CUADERNO = 'Se abre tu Memoria: la constelación donde se hilan las formas que habitas. Ahí espera tu pregunta.';
+  const claseDelCuaderno = (formatId) => (memoriaListaEnLaTarjeta(formatId)
+    ? `vitrina-con-cuaderno${avisoDelCuadernoId === formatId ? ' vitrina-cuaderno-con-aviso' : ''}`
+    : '');
+  // Al deslizar la galería, el aviso se guarda.
+  useEffect(() => { setAvisoDelCuadernoId(null); }, [mobileShowcaseIndex, showcaseCarouselIndex]);
   const [olaDeCuriosidad, setOlaDeCuriosidad] = useState(null);
   // Sin Primer acto, la forma que le tocó o que escogió va al centro de la
   // galería cada vez que llega (Carlos, 8 dic 2026: el sorteo).
@@ -3038,7 +3052,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     const olvido = window.setTimeout(() => setRegresoPendienteId(null), 5000);
     return () => window.clearTimeout(olvido);
   }, [regresoPendienteId, activeShowcase, showcaseOpenTransition.phase]); // eslint-disable-line react-hooks/exhaustive-deps
-  const entrarPorLaTarjeta = (formatId) => {
+  const entrarPorLaTarjeta = (formatId, { directo = false } = {}) => {
     // En espera: no se abre.
     if (vitrinaEnEspera(formatId)) return;
     // Tiempo 1: el toque en una apagada enciende el aviso; otro toque lo apaga.
@@ -3062,8 +3076,14 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       irALaMemoriaDesdeLaTarjeta(formatId);
       return;
     }
-    // «Hilar mi memoria» al frente (30 nov 2026): a la constelación.
+    // «Hilar mi memoria» al frente (30 nov 2026): a la constelación. Desde el
+    // 8 dic, en dos tiempos: el toque en la tarjeta trae el aviso; el botón entra.
     if (memoriaListaEnLaTarjeta(formatId)) {
+      if (!directo) {
+        setAvisoDelCuadernoId((previo) => (previo === formatId ? null : formatId));
+        return;
+      }
+      setAvisoDelCuadernoId(null);
       irALaMemoriaDesdeLaTarjeta(formatId);
       return;
     }
@@ -3401,7 +3421,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       bisagra: enEspera ? (
         <div className="vitrina-bisagra">
           <span className="vitrina-espera__chip">
-            <Lock size={13} strokeWidth={2} aria-hidden="true" /> En espera
+            <Lock size={13} strokeWidth={2} aria-hidden="true" /> En espera de escena
           </span>
         </div>
       ) : dosTiempos ? (
@@ -3453,7 +3473,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            entrarPorLaTarjeta(format.id);
+            entrarPorLaTarjeta(format.id, { directo: true });
           }}
           className="vitrina-bisagra__fija group inline-flex items-center gap-2 bisagra-canonica px-4 py-2 text-sm"
         >
@@ -7717,7 +7737,7 @@ const renderDramaFeaturedWork = () => (
                         // al dorso y había que tocar otra vez); girar, solo cuando
                         // la tarjeta de verdad va a girar.
                         if (laTarjetaTieneDorso(formaDelBoton) && !memoriaListaEnLaTarjeta(formaDelBoton) && !elRegresoYaVolvio(formaDelBoton)) saltarALaTarjeta(formaDelBoton);
-                        else entrarPorLaTarjeta(formaDelBoton);
+                        else entrarPorLaTarjeta(formaDelBoton, { directo: true });
                         return;
                       }
                       bajarAlCarrilRef.current = true;
@@ -7826,7 +7846,7 @@ const renderDramaFeaturedWork = () => (
                     style={{ transformPerspective: 1400, ...(curiosidad?.estilo ?? {}) }}
                     whileTap={isShowcaseOpenTransitionActive ? undefined : { scale: 0.985, y: -2 }}
                     transition={isSafari ? { duration: 0.12, ease: 'linear' } : { duration: 0.28, ease: 'easeOut' }}
-                    className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect hover-glow rounded-2xl border border-white/10 bg-black/30 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] active:border-purple-300/40 active:shadow-[0_24px_70px_rgba(88,28,135,0.45)] min-[700px]:max-lg:mx-auto min-[700px]:max-lg:max-w-[520px] ${curiosidad?.clase ?? ''} ${
+                    className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect hover-glow rounded-2xl border border-white/10 bg-black/30 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] active:border-purple-300/40 active:shadow-[0_24px_70px_rgba(88,28,135,0.45)] min-[700px]:max-lg:mx-auto min-[700px]:max-lg:max-w-[520px] ${curiosidad?.clase ?? ''} ${claseDelCuaderno(format.id)} ${
                       isDimmedTile ? 'opacity-70' : ''
                     } ${
                       isRecommendedTile && !curiosidad?.sinDestaque
@@ -7857,8 +7877,6 @@ const renderDramaFeaturedWork = () => (
                         />
                       ) : null}
                       {curiosidad?.foto}
-                      {/* La constelación del cuaderno, quieta, en la tarjeta que dice «Hilar mi memoria» (8 dic 2026). */}
-                      {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} /> : null}
                       <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-black/25" />
                       <div className="vitrina-image-overlay" style={mirrorEffect} />
                       <AnimatePresence>
@@ -7880,6 +7898,10 @@ const renderDramaFeaturedWork = () => (
                         ) : null}
                       </AnimatePresence>
                     </div>
+                    {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
+                    {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
+                      <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} />
+                    ) : null}
                     {curiosidad?.bisagra}
                     {botonDeSiempreEnLaBisagra(format, isVitrinaRevelada)}
                     <div className="relative vitrina-pozo-glass__meta overflow-hidden">
@@ -7923,7 +7945,7 @@ const renderDramaFeaturedWork = () => (
                           className={`${iconClass} drop-shadow-[0_0_12px_rgba(168,85,247,0.35)] transition-transform duration-300 group-hover:-translate-y-1 group-active:-translate-y-1`}
                         />
                         <div>
-                          <p className="text-xs uppercase tracking-[0.35em] text-slate-400/80">Miniversos</p>
+                          
                           <h3 className="font-display text-2xl text-slate-100">{format.title}</h3>
                         </div>
                       </div>
@@ -8179,7 +8201,7 @@ const renderDramaFeaturedWork = () => (
                     }
                     style={{ transformPerspective: 1400, ...(curiosidad?.estilo ?? {}) }}
                     transition={isSafari ? { duration: 0.12, ease: 'linear' } : { duration: 0.32, delay: (index % formats.length) * 0.03, ease: 'easeOut' }}
-                    className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect rounded-2xl border border-white/10 bg-black/30 hover:border-purple-400/50 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] flex flex-col min-h-[620px] hover-glow transition ${curiosidad?.clase ?? ''} ${
+                    className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect rounded-2xl border border-white/10 bg-black/30 hover:border-purple-400/50 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] flex flex-col min-h-[620px] hover-glow transition ${curiosidad?.clase ?? ''} ${claseDelCuaderno(format.id)} ${
                       isRecommendedTile && !curiosidad?.sinDestaque
                         ? 'border-fuchsia-300/60 shadow-[0_0_0_1px_rgba(244,114,182,0.35),0_24px_80px_rgba(168,85,247,0.3)]'
                         : ''
@@ -8211,8 +8233,6 @@ const renderDramaFeaturedWork = () => (
                         />
                       ) : null}
                       {curiosidad?.foto}
-                      {/* La constelación del cuaderno, quieta, en la tarjeta que dice «Hilar mi memoria» (8 dic 2026). */}
-                      {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} /> : null}
                       <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-black/20" />
                       {isFocusSideTile ? (
                         <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" />
@@ -8238,6 +8258,10 @@ const renderDramaFeaturedWork = () => (
                         ) : null}
                       </AnimatePresence>
                     </div>
+                    {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
+                    {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
+                      <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} />
+                    ) : null}
                     {curiosidad?.bisagra}
                     {botonDeSiempreEnLaBisagra(format, isVitrinaRevelada)}
                     <div className="relative vitrina-pozo-glass__meta p-6 overflow-hidden min-h-[240px]">
@@ -8276,7 +8300,7 @@ const renderDramaFeaturedWork = () => (
                       <div className="flex items-center gap-3">
                         <Icon size={24} className={`${iconClass} drop-shadow-[0_0_12px_rgba(168,85,247,0.35)] transition-transform duration-300 group-hover:-translate-y-1`} />
                         <div>
-                          <p className="text-xs uppercase tracking-[0.35em] text-slate-400/80">Miniversos</p>
+                          
                           <h3 className="font-display text-2xl text-slate-100">{format.title}</h3>
                         </div>
                       </div>
