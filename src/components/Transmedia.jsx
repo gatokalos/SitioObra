@@ -245,6 +245,11 @@ const VITRANA_QUESTION_BY_SHOWCASE = {
   oraculo:             '¿Cuándo reconoces en otros una experiencia que creías solo tuya?',
 };
 
+// El sorteo de quien llega sin Primer acto (Carlos, 8 dic 2026): la forma que
+// la ruleta le dio. Se guarda una vez y no se vuelve a sortear. Ver más abajo,
+// junto a las tres esferas.
+const FORMA_SORTEADA_KEY = 'gatoencerrado:forma-sorteada';
+
 const Transmedia = ({ allianceOnlyMode = false }) => {
   const [isMiniverseOpen, setIsMiniverseOpen] = useState(false);
   const [hasLoadedMiniverseModal, setHasLoadedMiniverseModal] = useState(false);
@@ -576,8 +581,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     if (!window.matchMedia('(max-width: 767px)').matches) return false;
     if (CATALOG.some((f) => readResonanceProgress(f.key).l1Done)) return false;
-    // Sin Primer acto (D-81, por ahora solo en desarrollo) y sin cuenta.
-    if (safeGetItem('gatoencerrado:bienvenida-completed') !== '1') return SEGUNDO_ACTO_SIN_PRIMER_ACTO && !user;
+    // Sin Primer acto (D-81) y sin cuenta. La primera vez, la ruleta va
+    // primero, como con el boleto (Carlos, 8 dic 2026): entra por el botón y
+    // el sorteo. Sin botón, solo quien ya tiene su forma (sorteada o escogida).
+    if (safeGetItem('gatoencerrado:bienvenida-completed') !== '1') {
+      if (!SEGUNDO_ACTO_SIN_PRIMER_ACTO || user) return false;
+      return Boolean(safeGetItem(FORMA_SORTEADA_KEY) || safeGetItem('gatoencerrado:forma-elegida'));
+    }
     // Con Primer acto también (Carlos, 7 dic 2026: «que vuelva igual para
     // quien ya hizo el Primer acto»), pero la ruleta de las tres esferas va
     // primero («los que vienen del primer acto primero tienen la animación de
@@ -648,6 +658,17 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     try { return window.sessionStorage.getItem(LLEGA_CON_BOLETO_KEY) || null; } catch { return null; }
   });
   const [tresEsferasYaHechas] = useState(() => safeGetItem(TRES_ESFERAS_HECHAS_KEY) === '1');
+  // El sorteo (Carlos, 8 dic 2026: «agreguemos una ruleta al azar como hacen en
+  // los casinos y copiando el sistemita que ya existe»). Quien llega sin Primer
+  // acto y sin forma todavía juega la misma ruleta, pero la forma sale al azar
+  // entre las nueve (no hay boleto que reconocer). Como las tres esferas, se
+  // decide al montar si hay sorteo y se queda a la vista hasta el botón; la
+  // forma por sortear también se decide una sola vez.
+  const [sinSorteoPendiente] = useState(() => Boolean(safeGetItem(FORMA_SORTEADA_KEY) || safeGetItem('gatoencerrado:forma-elegida')));
+  const [formaPorSortear] = useState(() => {
+    const conEmblema = formats.filter((f) => PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[f.id]]);
+    return conEmblema.length ? conEmblema[Math.floor(Math.random() * conEmblema.length)].id : null;
+  });
   const [tresEsferasResueltas, setTresEsferasResueltas] = useState(false);
   const tresEsferasCerradasRef = useRef(false);
   // Si las tres esferas están en juego en esta llegada (se calcula más abajo,
@@ -698,8 +719,17 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     const espera = window.setTimeout(() => {
       // En escritorio, la ceja y el título con la galería; en teléfono, la
       // galería llena la pantalla (con el título encima la imagen se aplasta).
-      if (window.matchMedia('(min-width: 1024px)').matches || carrilConTituloRef.current) {
-        transmediaSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Con la llegada completa del teléfono (7 dic 2026), la descripción se
+      // queda: la sección entera, como cuando se llega sin botón (8 dic 2026:
+      // tras el sorteo la página bajaba hasta la galería y el título quedaba
+      // fuera, con un hueco bajo las tarjetas encogidas).
+      if (window.matchMedia('(min-width: 1024px)').matches || carrilConTituloRef.current || llegadaCompletaRef.current) {
+        const seccion = transmediaSectionRef.current;
+        seccion?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Safari no corrige el rumbo si algo de arriba cambia de alto mientras
+        // baja (medido el 8 dic 2026: una de cada dos veces quedaba 225 px de
+        // más y el título fuera). Lo mismo que al volver del Primer acto.
+        if (seccion && llegadaCompletaRef.current) sostenerLaLlegada(seccion);
       } else {
         carrilMovilRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -2589,8 +2619,14 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // primero» ni forma que cambiar. Textos de Carlos (6 dic 2026, noche).
   // Su elección se guarda aparte de la de quien trae recomendación: si después
   // hace el Primer acto, la forma recomendada vuelve a ser la única con color.
-  const AVISO_SIN_PRIMER_ACTO = 'No hace falta empezar por el principio. Mirar es libre. Participar también.';
-  const BOTON_SIN_PRIMER_ACTO = 'Elegir mi forma…';
+  // Con el sorteo (Carlos, 8 dic 2026), quien llega sin Primer acto ya tiene
+  // una forma encendida, la que le tocó; tocar otra es cambiarla, y el aviso y
+  // el botón son siempre estos, más cortos: «puedes cambiar las veces que
+  // quieras. Pero elegir es habitar» (Carlos), en la versión que aprobó. Antes
+  // (6 dic, noche): «No hace falta empezar por el principio. Mirar es libre.
+  // Participar también.» y «Elegir mi forma…».
+  const AVISO_SIN_PRIMER_ACTO = 'Puedes cambiar cuando quieras. Elegir es habitar.';
+  const BOTON_SIN_PRIMER_ACTO = 'Elegir esta forma';
   const ELIGIO_SIN_PRIMER_ACTO_KEY = 'gatoencerrado:eligio-sin-primer-acto';
   const sinPrimerActo = SEGUNDO_ACTO_SIN_PRIMER_ACTO && !isAuthenticated && !hasBienvenidaPass;
   // Sin cuenta, el recorrido de una forma a la vez vale con Primer acto y,
@@ -2614,6 +2650,15 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   });
   const [avisoDeCuriosidadId, setAvisoDeCuriosidadId] = useState(null);
   const [olaDeCuriosidad, setOlaDeCuriosidad] = useState(null);
+  // Sin Primer acto, la forma que le tocó o que escogió va al centro de la
+  // galería cada vez que llega (Carlos, 8 dic 2026: el sorteo).
+  useEffect(() => {
+    if (!sinPrimerActo || !formaElegidaId) return;
+    const lugar = formats.findIndex((f) => f.id === formaElegidaId);
+    if (lugar < 0) return;
+    setMobileShowcaseIndex(lugar);
+    setShowcaseCarouselIndex((lugar - 1 + formats.length) % formats.length);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const formaContestadaId = useMemo(
     () => formats.find((f) => SHOWCASE_TO_PORTAL[f.id] && readResonanceProgress(SHOWCASE_TO_PORTAL[f.id]).l1Done)?.id ?? null,
     [registroDeLaTarjetaTick, isAuthenticated, activeShowcase] // eslint-disable-line react-hooks/exhaustive-deps
@@ -2800,7 +2845,29 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     !formaDelBotonDelCarril() && recommendedShowcaseId === llegaConBoleto &&
     PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[llegaConBoleto]]
   );
-  tresEsferasEnJuegoRef.current = tresEsferasEnJuego;
+  // El sorteo en juego: sin Primer acto, sin forma sorteada ni escogida al
+  // llegar, sin forma contestada ni en curso. Como las tres esferas, sigue a la
+  // vista después de resolverse, hasta el botón.
+  const sorteoEnJuego = Boolean(
+    sinPrimerActo && enCarril && !sinSorteoPendiente && !tresEsferasCerradasRef.current &&
+    !formaContestadaId && !formaEnCursoId && !formaDelBotonDelCarril() && formaPorSortear
+  );
+  tresEsferasEnJuegoRef.current = tresEsferasEnJuego || sorteoEnJuego;
+  // Lo que salió queda como la forma de la persona (encendida, con su emblema
+  // y su botón, sin girar sola), y va al centro de la galería. No cuenta como
+  // escogida: «Elegir esta forma» es lo que marca que escogió (eligio-sin-
+  // primer-acto), y lo que salió se guarda aparte para el registro de D-81.
+  const alResolverElSorteo = ({ escogida }) => {
+    setTresEsferasResueltas(true);
+    safeSetItem(FORMA_SORTEADA_KEY, escogida);
+    safeSetItem(FORMA_ELEGIDA_KEY, escogida);
+    setFormaElegidaId(escogida);
+    const lugar = formats.findIndex((f) => f.id === escogida);
+    if (lugar >= 0) {
+      setMobileShowcaseIndex(lugar);
+      setShowcaseCarouselIndex((lugar - 1 + formats.length) % formats.length);
+    }
+  };
   // La música del Segundo acto espera mientras las tres esferas están en juego
   // (Carlos, 3 dic 2026: «después de hacer clic en el CTA») y la suelta el
   // botón, en el mismo toque. Espera desde que se lee el aviso del boleto
@@ -2815,9 +2882,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     }
     const pendiente = Boolean(llegaAhora) && !tresEsferasYaHechas && !tresEsferasCerradasRef.current && !carrilRevelado;
     const yaSeSabe = Boolean(llegaConBoleto) && Boolean(recommendedShowcaseId);
-    if (pendiente && (!yaSeSabe || tresEsferasEnJuego)) esperarLasTresEsferas();
+    if ((pendiente && (!yaSeSabe || tresEsferasEnJuego)) || (sorteoEnJuego && !carrilRevelado)) esperarLasTresEsferas();
     else soltarMusicaTrasLasTresEsferas();
-  }, [llegaConBoleto, recommendedShowcaseId, tresEsferasEnJuego, carrilRevelado]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [llegaConBoleto, recommendedShowcaseId, tresEsferasEnJuego, sorteoEnJuego, carrilRevelado]); // eslint-disable-line react-hooks/exhaustive-deps
   const girarLaTarjeta = (formatId) => {
     if (tarjetaGirandoId || tarjetaGiradaId === formatId) return;
     // Con otra tarjeta girada, el toque ya no se ignora: la abierta se cierra
@@ -3224,7 +3291,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // me voy a llevar después cuando se ponga opaca la pasada… el copy
     // pudiera ayudar. Y el nombre del botón también»). El texto se fija al
     // abrirse el aviso, para que no cambie mientras se desvanece.
-    const esCambio = !sinPrimerActo || (Boolean(formaElegidaId) && formaElegidaId !== format.id);
+    // Desde el sorteo (8 dic 2026), sin Primer acto el aviso y el botón son
+    // siempre los mismos.
+    const esCambio = !sinPrimerActo;
     if (conAviso || avisoPuestoRef.current[format.id] === undefined) avisoPuestoRef.current[format.id] = esCambio;
     const avisoDeCambio = conAviso ? esCambio : avisoPuestoRef.current[format.id];
     // Con una forma escogida, ella y la recomendada van con el frente limpio.
@@ -3233,6 +3302,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     return {
       clase: [
         'vitrina-dos-tiempos',
+        // Sin Primer acto, en el teléfono, la pregunta llega con el toque (ver index.css).
+        sinPrimerActo ? 'vitrina-al-toque' : '',
         apagada ? 'vitrina-apagada' : '',
         conAviso ? 'vitrina-con-aviso' : '',
         enEspera ? 'vitrina-en-espera' : '',
@@ -7548,7 +7619,7 @@ const renderDramaFeaturedWork = () => (
                   bajo el texto (Carlos, 24 nov 2026). */}
               {enCarril && modoCarril === 'boton' && !carrilRevelado ? (() => {
                 const formaDelBoton = formaDelBotonDelCarril();
-                const conTresEsferas = tresEsferasEnJuego;
+                const conTresEsferas = tresEsferasEnJuego || sorteoEnJuego;
                 return (
                 <div className="carril-entrada" data-forma-del-boton={formaDelBoton ?? undefined} data-tres-esferas={conTresEsferas ? '' : undefined}>
                   <div className="miniverse-inline-threshold" aria-hidden={conTresEsferas ? undefined : 'true'}>
@@ -7557,11 +7628,12 @@ const renderDramaFeaturedWork = () => (
                         abrir (Carlos, 24 nov 2026). Sin ella, la galería. */}
                     {conTresEsferas ? (
                       <TresEsferas
-                        formaId={llegaConBoleto}
+                        formaId={sorteoEnJuego ? formaPorSortear : llegaConBoleto}
                         formas={formats}
                         emblemaDe={(id) => PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[id]]}
-                        onResuelta={alResolverLasTresEsferas}
+                        onResuelta={sorteoEnJuego ? alResolverElSorteo : alResolverLasTresEsferas}
                         onCerrada={alCerrarLasTresEsferas}
+                        sorteo={sorteoEnJuego}
                       />
                     ) : (formaDelBoton ?? recommendedShowcaseId) && PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[formaDelBoton ?? recommendedShowcaseId]] ? (
                       <span className="miniverse-inline-threshold__mark carril-entrada__esfera">
@@ -7713,16 +7785,6 @@ const renderDramaFeaturedWork = () => (
                     onTouchCancel={isShowcaseOpenTransitionActive || enCarril ? undefined : handleMobileShowcaseTouchEnd}
                   >
                     <div className="relative vitrina-pozo-glass__media h-[500px] max-[375px]:h-[360px] min-[700px]:max-lg:h-[620px] bg-slate-500/20 overflow-hidden">
-                      {/* Nueve puntitos discretos al pie de la imagen: dicen que son
-                          nueve y cuál es esta (Carlos, 24 nov 2026). Las orillas de
-                          las vecinas, a los lados, dicen que se desliza. */}
-                      {enCarril && carrilDeUna && avisoDeCuriosidadId !== format.id ? (
-                        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-2.5 z-20 flex justify-center gap-1.5">
-                          {formats.map((f) => (
-                            <span key={f.id} className={`h-1 w-1 rounded-full ${f.id === format.id ? 'bg-white/85' : 'bg-white/30'}`} />
-                          ))}
-                        </div>
-                      ) : null}
                       {format.image ? (
                         <img
                           src={format.image}
@@ -7937,7 +7999,10 @@ const renderDramaFeaturedWork = () => (
                   return pista && pista.children[1] ? pista.children[1].offsetLeft - pista.children[0].offsetLeft : 1;
                 };
                 return (
-                  <div className="relative">
+                  // flow-root: el margen negativo con que la galería encogida
+                  // recoge su hueco queda adentro, y los puntitos se apoyan en
+                  // el pie de las tarjetas, no en el de la galería sin encoger.
+                  <div className={`relative ${carrilDeUna ? 'flow-root' : ''}`}>
                     <div
                       ref={carrilMovilRef}
                       className={`carril-de-vitrinas carril-de-vitrinas--movil ${carrilDeUna ? 'carril-de-vitrinas--una' : ''} ${carrilConTitulo ? 'carril-de-vitrinas--con-titulo' : ''} ${soloSuTarjeta ? 'carril-de-vitrinas--sola' : ''} ${llegadaCompleta && carrilDeUna ? 'carril-de-vitrinas--llegada' : ''} ${!carrilDeUna && escalaEnVentanaBaja < 1 ? 'carril-de-vitrinas--encogida' : ''}`}
@@ -7953,6 +8018,19 @@ const renderDramaFeaturedWork = () => (
                         </div>
                       ))}
                     </div>
+                    {/* Los nueve puntitos dicen que son nueve y cuál está a la
+                        vista (Carlos, 24 nov 2026). Desde el 8 dic 2026 van
+                        debajo de la galería y no sobre la imagen (Carlos, con
+                        captura: «siempre y cuando no sacrifique ningún píxel
+                        del carrusel»): fuera del flujo, en el aire que queda
+                        bajo las tarjetas, también con la tarjeta abierta. */}
+                    {carrilDeUna && !soloSuTarjeta ? (
+                      <div aria-hidden="true" className="carril-puntitos">
+                        {formats.map((f, i) => (
+                          <span key={f.id} className={i === tarjetaVisible % formats.length ? 'is-actual' : undefined} />
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                 );
               }

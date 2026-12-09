@@ -15,6 +15,15 @@ import { useReducedMotion } from 'framer-motion';
 // recomendación, y no hay calificación (nada de esto se guarda en la base).
 // La línea va sin cursiva: en el sitio la cursiva es de las preguntas madre.
 // Con movimiento reducido no giran ni se deslizan: solo se encienden y se apagan.
+//
+// El sorteo (Carlos, 8 dic 2026: «agreguemos una ruleta al azar como hacen en
+// los casinos y copiando el sistemita que ya existe… y así ya tenemos una
+// congruencia total entre los dos caminos»). Quien llega sin Primer acto no
+// trae boleto que reconocer: los rodillos giran igual, con «¿Cuál te tocará?»,
+// y se detienen solos en una forma al azar (la de la esfera 0, sorteada por
+// quien monta el juego); nadie escoge, y al detenerse se enciende con «Te tocó
+// esta.». Lo demás, igual: pasa al centro, las otras dos se apagan y el botón
+// se habilita.
 
 const DURACION_MS = 4000;
 // Cuántos emblemas pasa cada rodillo y en qué fracción de los 4 s se detiene:
@@ -24,6 +33,7 @@ const PARADAS = [0.62, 0.81, 1];
 const LADO_PX = 64;
 const ANCHO_FICHA_PX = 110;
 const TEXTO = { pregunta: '¿Lo reconoces?', bien: 'Lo reconociste.', mal: 'Era este.' };
+const TEXTO_DEL_SORTEO = { pregunta: '¿Cuál te tocará?', resultado: 'Te tocó esta.' };
 
 const azar = (n) => Math.floor(Math.random() * n);
 const barajar = (lista) => {
@@ -42,7 +52,7 @@ const cargarImagen = (src) => new Promise((resolve) => {
   img.src = src;
 });
 
-export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, onCerrada }) {
+export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, onCerrada, sorteo = false }) {
   const reducido = useReducedMotion();
   const cajaRef = useRef(null);
   const fichasRef = useRef([]);
@@ -137,6 +147,8 @@ export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, on
       ]);
       await espera(reducido ? 250 : 450);
       if (!vivoRef.current) return;
+      // En el sorteo la pregunta va mientras giran: no hay nada que escoger después.
+      if (sorteo) setLinea(TEXTO_DEL_SORTEO.pregunta);
       if (!reducido) {
         setFase('gira');
         const giros = tirasRef.current.map((tira, k) => {
@@ -153,15 +165,23 @@ export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, on
       setNombradas(true);
       await espera(250);
       if (!vivoRef.current) return;
+      if (sorteo) {
+        revelar({ acerto: true, k: 0, frase: TEXTO_DEL_SORTEO.resultado });
+        return;
+      }
       setLinea(TEXTO.pregunta);
       setFase('escoge');
     })();
   }, [ancho]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const escoger = async (k) => {
+  const escoger = (k) => {
     if (fase !== 'escoge') return;
-    setFase('revela');
     const acerto = k === 0;
+    revelar({ acerto, k, frase: acerto ? TEXTO.bien : TEXTO.mal });
+  };
+
+  const revelar = async ({ acerto, k, frase }) => {
+    setFase('revela');
     // Solo la que acierta se enciende al tocarla. Si no es la suya, el aro no
     // la marca: «Era este.» nunca debe señalar la que no es.
     if (acerto) setTocada(k);
@@ -174,7 +194,7 @@ export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, on
     deslizarRef.current = true;
     setTocada(null);
     setProtagonista(true);
-    setLinea(acerto ? TEXTO.bien : TEXTO.mal);
+    setLinea(frase);
     await espera(acerto ? 450 : 750);
     if (!vivoRef.current) return;
     // La del boleto cambia de lugar con la que estaba al centro. Con movimiento

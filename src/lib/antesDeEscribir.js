@@ -21,6 +21,9 @@ const RECOMENDADA_KEY = 'gatoencerrado:oraculo-recommended-showcase';
 
 export const leerAntesDeEscribir = ({ portal, conCuenta = false, superficie = null, avisoCompletoALaVista = null }) => {
   const recomendada = CATALOG.find((f) => f.showcase === safeGetItem(RECOMENDADA_KEY))?.key ?? null;
+  // Sin Primer acto, la forma que dio la ruleta (Carlos, 8 dic 2026; misma
+  // clave que FORMA_SORTEADA_KEY en Transmedia.jsx).
+  const sorteada = CATALOG.find((f) => f.showcase === safeGetItem('gatoencerrado:forma-sorteada'))?.key ?? null;
   return {
     // El Primer acto, hecho en este navegador.
     primer_acto: safeGetItem('gatoencerrado:bienvenida-completed') === '1',
@@ -28,7 +31,12 @@ export const leerAntesDeEscribir = ({ portal, conCuenta = false, superficie = nu
     // no se guarda en el navegador: llega vacía y la dice el registro.
     forma_recomendada: recomendada,
     escribe_en_la_recomendada: recomendada ? recomendada === portal : null,
-    // «Elegir mi forma…» (sin Primer acto) y «Cambiar de forma…» (con él).
+    // La forma que la ruleta sorteó a quien llegó sin Primer acto, y si la
+    // persona escribe en esa (D-81, condición a).
+    forma_sorteada: sorteada,
+    escribe_en_la_sorteada: sorteada ? sorteada === portal : null,
+    // «Elegir esta forma» (sin Primer acto; antes «Elegir mi forma…») y
+    // «Cambiar de forma…» (con él).
     eligio_sin_primer_acto: safeGetItem('gatoencerrado:eligio-sin-primer-acto') === '1',
     cambio_de_forma: safeGetItem('gatoencerrado:curiosidad-gano') === '1',
     con_cuenta: Boolean(conCuenta),
