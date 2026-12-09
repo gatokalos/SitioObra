@@ -35,8 +35,8 @@ export const leerAntesDeEscribir = ({ portal, conCuenta = false, superficie = nu
     // persona escribe en esa (D-81, condición a).
     forma_sorteada: sorteada,
     escribe_en_la_sorteada: sorteada ? sorteada === portal : null,
-    // «Elegir esta pregunta…» (sin Primer acto; antes «Elegir mi forma…») y
-    // «Cambiar de forma…» (con él).
+    // «Elegir esta pregunta…» sin Primer acto (antes «Elegir mi forma…») y
+    // con él (antes «Cambiar de forma…»; desde el 8 dic 2026, el mismo botón).
     eligio_sin_primer_acto: safeGetItem('gatoencerrado:eligio-sin-primer-acto') === '1',
     cambio_de_forma: safeGetItem('gatoencerrado:curiosidad-gano') === '1',
     con_cuenta: Boolean(conCuenta),

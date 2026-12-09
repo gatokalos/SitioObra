@@ -2628,8 +2628,12 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // sin cuenta, las demás quedan en espera (sin cuenta, una sola forma).
   // (Carlos, 26 nov 2026.)
   const CURIOSIDAD_KEY = 'gatoencerrado:curiosidad-gano';
-  const AVISO_DE_CURIOSIDAD = 'No siempre nos quedamos con lo primero, ¿cierto? Mirar es libre. Elegir es quedarse.';
-  const BOTON_DE_CURIOSIDAD = 'Cambiar de forma…';
+  // Retirados el 8 dic 2026 (Carlos: «ese copy de no siempre nos quedamos
+  // con lo primero… ya no servía. Tenemos uno nuevo»): con Primer acto, el
+  // aviso y el botón son los mismos que sin él (AVISO_SIN_PRIMER_ACTO y
+  // BOTON_SIN_PRIMER_ACTO, abajo). Eran «No siempre nos quedamos con lo
+  // primero, ¿cierto? Mirar es libre. Elegir es quedarse.» y «Cambiar de
+  // forma…». La marca curiosidad-gano se sigue guardando para el registro.
   // Sin Primer acto y sin cuenta (D-81, Carlos, 6 dic 2026: «Abrimos el segundo
   // acto»; «que pueda escribir en la que elija»): las nueve empiezan apagadas,
   // con el mismo hover, y el aviso y el botón cambian, porque aquí no hay «lo
@@ -3304,24 +3308,12 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // (Carlos: «junto con el color de todas se revela el efecto del reflejo, y
   // ahorita hay una desincronización»).
   const vecinasAbiertas = enCarril && !isAuthenticated && recorreSinCuenta && Boolean(formaContestadaId) && !formaEnCursoId;
-  const avisoPuestoRef = useRef({});
   const curiosidadDeLaTarjeta = (format) => {
     const enEspera = vitrinaEnEspera(format.id);
     if (!dosTiempos && !enEspera && !vecinasAbiertas) return null;
     const apagada = vitrinaApagada(format.id);
     const conAviso = apagada && avisoDeCuriosidadId === format.id;
-    // Sin Primer acto, la primera vez el aviso invita a elegir; con una forma
-    // ya escogida, tocar otra es cambiarla, y la anterior se apaga: el aviso y
-    // el botón lo dicen con los textos del cambio (Carlos, 7 dic 2026: «yo
-    // entendería que tengo que voltear las vitrinas una por una… la sorpresa
-    // me voy a llevar después cuando se ponga opaca la pasada… el copy
-    // pudiera ayudar. Y el nombre del botón también»). El texto se fija al
-    // abrirse el aviso, para que no cambie mientras se desvanece.
-    // Desde el sorteo (8 dic 2026), sin Primer acto el aviso y el botón son
-    // siempre los mismos.
-    const esCambio = !sinPrimerActo;
-    if (conAviso || avisoPuestoRef.current[format.id] === undefined) avisoPuestoRef.current[format.id] = esCambio;
-    const avisoDeCambio = conAviso ? esCambio : avisoPuestoRef.current[format.id];
+    // Un solo aviso y un solo botón, con o sin Primer acto (8 dic 2026).
     // Con una forma escogida, ella y la recomendada van con el frente limpio.
     const curiosa = (dosTiempos && Boolean(formaElegidaId) && (format.id === formaElegidaId || format.id === recommendedShowcaseId)) || vecinasAbiertas;
     const encendiendose = Boolean(olaDeCuriosidad) && olaDeCuriosidad !== format.id;
@@ -3358,7 +3350,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                   {VITRANA_QUESTION_BY_SHOWCASE[format.id]}
                 </span>
               </p>
-              <p className="vitrina-curiosidad__aviso">{avisoDeCambio ? AVISO_DE_CURIOSIDAD : AVISO_SIN_PRIMER_ACTO}</p>
+              <p className="vitrina-curiosidad__aviso">{AVISO_SIN_PRIMER_ACTO}</p>
             </div>
           ) : null}
         </>
@@ -3387,7 +3379,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
               elegirLaForma(format.id);
             }}
           >
-            {avisoDeCambio ? BOTON_DE_CURIOSIDAD : BOTON_SIN_PRIMER_ACTO}
+            {BOTON_SIN_PRIMER_ACTO}
           </span>
         </div>
       ) : null,
