@@ -9706,10 +9706,25 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 /* En escritorio también (Carlos, 8 dic 2026, con captura: «en desktop hay que
    mantener la pregunta en la coreografía»): con el clic la pregunta se queda,
    y debajo llegan el aviso y el botón. Ahí la pregunta ya la asomó el hover;
-   va un poco arriba del centro desde el hover, para no moverse con el clic. */
-.vitrina-al-toque .vitrina-curiosidad__pregunta { padding-bottom: 4.5rem; }
-.vitrina-al-toque.vitrina-con-aviso .vitrina-curiosidad__pregunta { opacity: 1; filter: blur(0); transform: none; }
-.vitrina-al-toque.vitrina-con-aviso .vitrina-curiosidad__aviso {
+   va un poco arriba del centro desde el hover, para no moverse con el clic.
+   Con Primer acto también, con «Cambiar de forma…» (Carlos, 8 dic 2026, con
+   captura: «desaparece la pregunta madre después de que clico la vitrina»):
+   la misma coreografía en los dos caminos, en escritorio y en teléfono. */
+.vitrina-dos-tiempos .vitrina-curiosidad__pregunta { padding-bottom: 4.5rem; }
+.vitrina-dos-tiempos.vitrina-con-aviso .vitrina-curiosidad__pregunta { opacity: 1; filter: blur(0); transform: none; }
+/* En escritorio la letra de la pregunta sigue el tamaño de la tarjeta, no
+   el de la ventana: en ventanas bajas la galería se encoge entera y la
+   pregunta, con su letra de siempre, se encimaba con el aviso largo (8 dic
+   2026, medido en 1280×800 y 1440×900). Es la misma letra con el cursor y con
+   el clic: nada brinca. */
+@media (min-width: 1024px) and (hover: hover) {
+  .vitrina-dos-tiempos .vitrina-curiosidad__capa { container-type: size; }
+  .vitrina-dos-tiempos .vitrina-curiosidad__pregunta { padding-bottom: 6.75rem; }
+  .vitrina-dos-tiempos .vitrina-curiosidad__pregunta .vitrina-seed-question {
+    font-size: clamp(0.95rem, 8.2cqh, 1.65rem) !important;
+  }
+}
+.vitrina-dos-tiempos.vitrina-con-aviso .vitrina-curiosidad__aviso {
   transition:
     opacity 0.9s ease 1.3s,
     filter 0.9s ease 1.3s,
