@@ -1052,6 +1052,20 @@ function CompletedScenePanel({
   );
 }
 
+// El SE y pantallas así de bajas: ahí la línea no cabe dentro de la caja.
+const PANTALLA_BAJA = '(max-height: 600px)';
+function usePantallaBaja() {
+  const [baja, setBaja] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(PANTALLA_BAJA).matches);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia(PANTALLA_BAJA);
+    const alCambiar = () => setBaja(mq.matches);
+    mq.addEventListener?.('change', alCambiar);
+    return () => mq.removeEventListener?.('change', alCambiar);
+  }, []);
+  return baja;
+}
+
 function HolograficoPanel({
   centerKey,
   homeKey,
@@ -1114,6 +1128,7 @@ function HolograficoPanel({
   // Retirada el 8 dic 2026 (Carlos): el bloque ya no invita a la cuenta; dice
   // lo que pasa al entrar en escena y abre la forma (ver cuerpoDeOtra).
 
+  const pantallaBaja = usePantallaBaja();
   const homeProgress = readResonanceProgress(homeKey);
   const homeL2 = homeProgress.l2Done;
   const homeL3 = homeProgress.l3Done;
@@ -1133,6 +1148,9 @@ function HolograficoPanel({
     const conCuerpo = esEspera || conNotas;
     const abierto = !siempreAbierto && conCuerpo && alEntrarAbierto;
     const cerrar = () => { setAlEntrarAbierto(false); };
+    // En una pantalla baja (el SE) la línea no cabe en la caja: va abajo de
+    // todo, bajo la constelación y la caja.
+    const lineaAlFondo = esEspera && !siempreAbierto && !enElVestibulo && pantallaBaja;
 
     const linea = esEspera ? (
       <LineaDeLaForma
@@ -1227,9 +1245,11 @@ function HolograficoPanel({
         {avisoDeEspera?.pista && avisoDeEspera.pistaAlFinal ? (
           <p className="bloque-espera__pista bloque-espera__pista--al-final" data-pista-de-las-esferas>{avisoDeEspera.pista}</p>
         ) : null}
-        {/* En la bandeja, la línea va adentro y al final (Carlos, 8 dic 2026:
-            «poner el timeline abajo», con la flecha verde hacia la caja). */}
-        {siempreAbierto ? null : <div data-linea-en-la-bandeja>{linea}</div>}
+        {/* La línea va dentro de la caja y al final, en escritorio y en el
+            teléfono (Carlos, 8 dic 2026: «regrésala dentro de la caja en
+            escritorio y en móvil también, salvo en el SE. Ahí es donde no
+            cabía»). En el SE baja a la orilla de abajo, fuera de la caja. */}
+        {lineaAlFondo ? null : <div data-linea-en-la-bandeja>{linea}</div>}
       </>
     ) : null;
 
@@ -1291,12 +1311,9 @@ function HolograficoPanel({
     // En el vestíbulo la línea vive fuera del bloque, abajo de la
     // constelación, y solo para la forma activa: las demás no llevan línea
     // (Carlos, 26 nov 2026: «No tiene caso ni siquiera que esté allí»).
-    const lineaEnSuLugar = enElVestibulo ? (
-      esEspera && nodoLinea ? createPortal(
-        <div data-linea-de-la-espera data-linea-en-el-vestibulo>{linea}</div>,
-        nodoLinea,
-      ) : null
-    ) : (
+    // Desde el 8 dic 2026 la línea de la espera va dentro del bloque también
+    // en el vestíbulo; abajo de la constelación ya no queda ninguna.
+    const lineaEnSuLugar = enElVestibulo ? null : (
       /* Con la bandeja abierta la línea se desvanece en su lugar (no se
          quita: nada se mueve) para que su texto no se lea a través del
          vidrio (24 nov 2026). */
@@ -1305,8 +1322,9 @@ function HolograficoPanel({
            lugar, con el cielo vacío, para que la esfera grande no se mueva. */
         /* La espera tampoco (8 dic 2026): su línea va dentro de la bandeja;
            afuera queda el mismo hueco que con otra forma, y al cambiar de
-           esfera nada se mueve. */
-        className={`transition-opacity duration-300 ${abierto || esOtra || esEspera ? 'pointer-events-none opacity-0' : ''}`}
+           esfera nada se mueve. En el SE la línea sí se ve aquí, abajo de
+           todo, y se desvanece con la caja abierta. */
+        className={`transition-opacity duration-300 ${abierto || esOtra || (esEspera && !lineaAlFondo) ? 'pointer-events-none opacity-0' : ''}`}
         {...(esEspera ? { 'data-linea-de-la-espera': true } : { 'data-linea-de-otra-forma': true })}
       >
         <Fundido k={centerKey}>{linea}</Fundido>
@@ -1315,7 +1333,7 @@ function HolograficoPanel({
 
     return (
       <div className="flex flex-col gap-5">
-        {lineaEnSuLugar}
+        {lineaAlFondo ? null : lineaEnSuLugar}
         {/* Antes del regreso el libreto no pregunta nada: lo que pasa lo dice
             el bloque morado. La pregunta y «Es tu turno» aparecen cuando la
             pregunta ya volvió. */}
@@ -1386,6 +1404,7 @@ function HolograficoPanel({
             </Hoja>
           </>
         )}
+        {lineaAlFondo ? lineaEnSuLugar : null}
       </div>
     );
   };
@@ -1734,6 +1753,7 @@ const CuadernoHolografico = ({
     observar();
     return () => { mo.disconnect(); ro?.disconnect(); };
   }, [nodoBandeja]);
+  const pantallaBajaDelCuaderno = usePantallaBaja();
   const [espacioDeLaLinea, setEspacioDeLaLinea] = useState(0);
   useEffect(() => {
     if (enElVestibulo || !enOndas) return undefined;
@@ -1750,7 +1770,7 @@ const CuadernoHolografico = ({
   // desde el 8 dic 2026, la propia en espera (su línea va en la bandeja).
   const sinLineaEnElCentro = centerKey !== portal
     ? !readResonanceProgress(centerKey).bitacoraDone
-    : Boolean(avisoDeEspera) && !soloElTitulo && !readResonanceProgress(portal).bitacoraDone;
+    : Boolean(avisoDeEspera) && !soloElTitulo && !pantallaBajaDelCuaderno && !readResonanceProgress(portal).bitacoraDone;
 
   const panel = (
     <HolograficoPanel

@@ -10089,6 +10089,16 @@ body:has(> .cabina-del-regreso:not([data-pozo-al-cuaderno])) .vestibulo-sideral_
     pointer-events: none;
   }
 }
+/* La línea de la espera dentro del bloque (Carlos, 8 dic 2026: «regrésala
+   dentro de la caja en escritorio»): más baja, para que el bloque no suba
+   sobre las esferas de arriba, y con aire a la derecha, donde la esfera
+   elegida muerde la esquina. */
+@media (min-width: 1024px) {
+  .cuaderno-vestibulo__bloque [data-linea-en-la-bandeja] { padding-right: 3.25rem; }
+  .cuaderno-vestibulo__bloque [data-linea-en-la-bandeja] > div { padding-top: 0; padding-bottom: 0; }
+  .cuaderno-vestibulo__bloque [data-linea-en-la-bandeja] .h-12 { height: 2.25rem; }
+  .cuaderno-vestibulo__bloque .bloque-forma__abierto { gap: 0.6rem; padding-bottom: 0.4rem; }
+}
 /* La línea de la forma, abajo y en limpio (sin fondo). */
 .cuaderno-vestibulo__linea {
   position: absolute;
