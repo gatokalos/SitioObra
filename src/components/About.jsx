@@ -1277,7 +1277,10 @@ export const ProvocaSection = () => {
     con_cuenta: Boolean(user),
     llego_del_pozo: Boolean(llegoDelPozo),
     replicas_previas: misReplicas.length,
-  }), [user, llegoDelPozo, misReplicas.length]);
+    // Si la encontró en pausa, con el reloj del regreso (D-80, nota del 8 dic
+    // 2026; Carlos, 9 dic: «Sí, agrega en_pausa al registro»).
+    en_pausa: replicaEnPausa,
+  }), [user, llegoDelPozo, misReplicas.length, replicaEnPausa]);
   const replicaVistaRegistrada = useRef(false);
   useEffect(() => {
     if (replicaVistaRegistrada.current || typeof IntersectionObserver === 'undefined') return undefined;
