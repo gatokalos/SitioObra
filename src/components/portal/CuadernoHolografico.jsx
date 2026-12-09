@@ -15,7 +15,7 @@ import { acomodarEnOndas } from '@/lib/constelacionEnOndas';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { trazarGarabato } from '@/lib/constelacionGarabato';
 import usePosterYaCargado from '@/hooks/usePosterYaCargado';
-import { encenderPantallita, apagarPantallita, encenderAlAparecer, seVeDeVerdad } from '@/lib/pantallita';
+import { encenderPantallita, apagarPantallita, encenderAlAparecer, seVeDeVerdad, apagarHacia } from '@/lib/pantallita';
 import { MantoEstelar } from '@/components/transmedia/MantoEstelar';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -855,6 +855,28 @@ function Fundido({ k, children }) {
 // escritorio el bloque espera a que se arme la constelación; en otras
 // entradas, a que el cuaderno termine de fundirse.
 const BLOQUE_EN_LA_LLEGADA = 2.5;
+// El botón de la caja la apaga cerrándose sobre él, como entrada a la ficha
+// (Carlos, 9 dic 2026). Primero se apaga y después sigue: en el teléfono la
+// ficha se abre en el acto, y en escritorio el viaje de la esfera desvanece
+// el cuaderno en 0,35 s y tapaba el apagado si corrían juntos. Si la caja
+// sigue a la vista (la ficha no se abrió), vuelve a encenderse.
+const apagarSobreElBoton = (boton, seguir) => {
+  const caja = boton?.closest?.('.bandeja-de-vidrio, .cuaderno-vestibulo__bloque .bloque-forma');
+  if (!caja) { seguir(); return; }
+  if (caja.dataset.apagandose) return;
+  caja.dataset.apagandose = '1';
+  const rc = caja.getBoundingClientRect();
+  const rb = boton.getBoundingClientRect();
+  const { listo, deshacer } = apagarHacia(caja, {
+    x: (rb.left + rb.width / 2 - rc.left) / rc.width,
+    y: (rb.top + rb.height / 2 - rc.top) / rc.height,
+  });
+  window.setTimeout(() => {
+    delete caja.dataset.apagandose;
+    if (caja.isConnected) deshacer();
+  }, 3500);
+  listo.then(seguir);
+};
 function CajaQueRespira({ k, className, children, encender = false, ...resto }) {
   const caja = useRef(null);
   const contenido = useRef(null);
@@ -1346,7 +1368,7 @@ function HolograficoPanel({
             «Interpretar …» del bloque de otra forma. «Conoce este miniverso»
             y no «Explorar»: explorar exige más energía (Carlos, 24 nov). */}
         {onExplorarMiniverso ? (
-          <button type="button" onClick={onExplorarMiniverso} className="ultima-pregunta__salida" data-explorar-miniverso>
+          <button type="button" onClick={(e) => apagarSobreElBoton(e.currentTarget, onExplorarMiniverso)} className="ultima-pregunta__salida" data-explorar-miniverso>
             {avisoDeEspera?.salida ?? 'Abrir este miniverso'}
           </button>
         ) : null}
@@ -1398,7 +1420,7 @@ function HolograficoPanel({
         onToggle={() => setAlEntrarAbierto((v) => !v)}
         travelLabel={`${hasL1 ? 'Volver a' : 'Interpretar'} ${nombre}`}
         travelFormLabel={nombre}
-        onTravel={() => onOpenVideo(entry.showcase)}
+        onTravel={(boton) => apagarSobreElBoton(boton, () => onOpenVideo(entry.showcase))}
         /* Sin sesión, la explicación primero, siempre (Carlos, 26 nov
            2026: «es menester. No se negocia»); de ahí, «Iniciar sesión» abre
            el login, que en el vestíbulo lleva la imagen de la forma. */
@@ -1411,7 +1433,7 @@ function HolograficoPanel({
            tuyo y decidir si lo compartes.» y «Para guardarlo, tu correo.») y
            «Iniciar sesión» (30 nov); la cuenta se ofrece en el programa de
            mano y en «Tu texto». */
-        onSinSesion={() => onOpenVideo(entry.showcase)}
+        onSinSesion={(boton) => apagarSobreElBoton(boton, () => onOpenVideo(entry.showcase))}
         enBloque
       />
     ) : cuerpoEnEspera;

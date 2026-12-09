@@ -137,6 +137,38 @@ export const encenderAlAparecer = (el, { demora = 120, conSonido = true, tope = 
   };
 };
 
+// Se apaga cerrándose sobre un punto de la pantalla, no en su centro (Carlos,
+// 9 dic 2026: el apagado «se acaba en el centro y ahí es donde está el botón
+// que ya es negro. Y eso dar pie a la animación de abrir la ficha»; «quizá
+// tenga que depender de dónde esté el botón»). `x` y `y` van de 0 a 1 dentro
+// del elemento. Se queda apagada; `deshacer` la vuelve a encender de golpe.
+export const apagarHacia = (el, { x = 0.5, y = 0.5, conSonido = true } = {}) => {
+  if (!el || typeof el.animate !== 'function' || reduceMovimiento()) {
+    return { listo: Promise.resolve(), deshacer: () => {} };
+  }
+  if (conSonido) sonar(false);
+  const pc = (n) => `${(n * 100).toFixed(2)}%`;
+  const [izq, der, arr, aba] = [pc(x), pc(1 - x), pc(y), pc(1 - y)];
+  const luz = ponerLuz(el);
+  luz.style.left = izq;
+  luz.style.top = arr;
+  const curva = 'cubic-bezier(.6,0,.4,1)';
+  const pantalla = el.animate([
+    { clipPath: 'inset(0 0 0 0 round 10px)', filter: 'none' },
+    { clipPath: `inset(calc(${arr} - 1px) 0 calc(${aba} - 1px) 0 round 10px)`, filter: 'brightness(2.6) saturate(.3)', offset: 0.5 },
+    { clipPath: `inset(calc(${arr} - 1px) ${der} calc(${aba} - 1px) ${izq} round 10px)`, filter: 'brightness(2.6) saturate(.3)' },
+  ], { duration: 550, easing: curva, fill: 'forwards' });
+  const brillo = luz.animate([
+    { width: '100%', height: '100%', borderRadius: '0', opacity: 0 },
+    { width: '100%', height: '2px', borderRadius: '0', opacity: 1, offset: 0.5 },
+    { width: '6px', height: '6px', borderRadius: '50%', opacity: 1, offset: 0.85 },
+    { width: '2px', height: '2px', borderRadius: '50%', opacity: 0 },
+  ], { duration: 550, easing: curva, fill: 'forwards' });
+  const listo = new Promise((fin) => { brillo.onfinish = fin; brillo.oncancel = fin; });
+  const deshacer = () => { pantalla.cancel(); brillo.cancel(); luz.remove(); };
+  return { listo, deshacer };
+};
+
 // Devuelve una promesa que se cumple al terminar de apagarse.
 export const apagarPantallita = (el, { conSonido = true } = {}) => new Promise((listo) => {
   if (!el || typeof el.animate !== 'function' || reduceMovimiento()) { listo(); return; }

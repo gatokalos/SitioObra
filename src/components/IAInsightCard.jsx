@@ -99,13 +99,15 @@ const IAInsightCard = ({
     }
   };
 
-  const handleTravelClick = () => {
+  // El botón viaja con el toque: el cuaderno apaga su caja sobre él.
+  const handleTravelClick = (evento) => {
+    const boton = evento?.currentTarget ?? null;
     if (user) {
-      onTravel?.();
+      onTravel?.(boton);
       return;
     }
     if (onSinSesion) {
-      onSinSesion();
+      onSinSesion(boton);
       return;
     }
     // Sin sesión no se cruza: el aviso dice a dónde iba y ofrece la puerta ahí
@@ -155,7 +157,7 @@ const IAInsightCard = ({
         {isTravelMode ? (
           <button
             type="button"
-            onClick={enAlterno ? () => onTravel?.() : handleTravelClick}
+            onClick={enAlterno ? (e) => onTravel?.(e.currentTarget) : handleTravelClick}
             disabled={Boolean(enEscena)}
             className="ultima-pregunta__salida ultima-pregunta__salida--cambia"
             data-cruzar=""
