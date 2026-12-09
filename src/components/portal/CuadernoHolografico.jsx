@@ -359,7 +359,7 @@ const izquierdaReservada = (ancho) => (import.meta.env.DEV ? (ancho >= 560 ? 320
 // la vista —el hilo se traza de punta a punta y las esferas van llegando por
 // el orden del hilo—, y después el bloque (Carlos, 26 nov 2026: «no nos prives
 // de cómo se arma la primera vez la constelación… solo me toca ver la colita»).
-function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, children = null }) {
+function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, garabatoDesdeElInicio = false, sinReserva = false, children = null }) {
   const i0 = Math.max(0, CATALOG.findIndex(p => p.key === centerKey));
   const N = CATALOG.length;
   // Cada cambio de forma cuenta. La semilla base cambia en cada visita, así
@@ -387,7 +387,10 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
   const disposicion = useRef({ clave: null });
   const clave = `${vestibulo ? 'vestibulo' : enOndas ? 'ondas' : 'acostada'}|${vuelta}|${marco?.clave ?? W}|${extra > 0 ? 'abajo' : ''}`;
   if (W > 0 && H > 0 && disposicion.current.clave !== clave) {
-    const ondasNuevas = enOndas && !vestibulo ? acomodarEnOndas(W, H, 0, N - 1, izquierdaReservada(W)) : null;
+    // `sinReserva`: la constelación de la tarjeta no le deja lugar al panel
+    // de ensayo (solo existe en desarrollo y vive en la página, no en la tarjeta).
+    const reserva = sinReserva ? 0 : izquierdaReservada(W);
+    const ondasNuevas = enOndas && !vestibulo ? acomodarEnOndas(W, H, 0, N - 1, reserva) : null;
     let garabatoNuevo = null;
     if (vestibulo) {
       garabatoNuevo = trazarGarabato(W, H, semillaBase.current + vuelta, {
@@ -398,13 +401,15 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
         hueco: { x0: vestibulo.hueco.x0 * W, x1: vestibulo.hueco.x1 * W, y0: vestibulo.hueco.y0 * H, y1: vestibulo.hueco.y1 * H },
         anclaEn: { x: vestibulo.ancla.x * W, y: vestibulo.ancla.y * H },
       });
-    } else if (vuelta > 0) {
+    } else if (vuelta > 0 || (garabatoDesdeElInicio && extra > 0)) {
       // Las esferas conservan el tamaño que tenían en la figura de siempre.
+      // `garabatoDesdeElInicio` (la tarjeta, 8 dic 2026): la elegida sobre la
+      // costura y las chicas también debajo, desde la primera figura.
       const D = ondasNuevas ? ondasNuevas.ancla.d : Math.round(0.21 * W);
       const d = ondasNuevas ? ondasNuevas.lugares[0].d : Math.max(44, Math.round(0.115 * W));
       garabatoNuevo = extra > 0
-        ? trazarGarabato(W, HT, semillaBase.current + vuelta, { D, d, cuantas: N - 1, izquierda: izquierdaReservada(W), anclaEn: { x: W - D / 2 - 4, y: H - D / 2 - 4 } })
-        : trazarGarabato(W, H, semillaBase.current + vuelta, { D, d, cuantas: N - 1, izquierda: izquierdaReservada(W) });
+        ? trazarGarabato(W, HT, semillaBase.current + vuelta, { D, d, cuantas: N - 1, izquierda: reserva, anclaEn: { x: W - D / 2 - 4, y: H - D / 2 - 4 } })
+        : trazarGarabato(W, H, semillaBase.current + vuelta, { D, d, cuantas: N - 1, izquierda: reserva });
     }
     const abajoNuevo = Boolean(garabatoNuevo && extra > 0 && !vestibulo);
     disposicion.current = { clave, ondas: ondasNuevas, garabato: garabatoNuevo, W0: W, H0: abajoNuevo ? HT : H, abajo: abajoNuevo };
@@ -2025,9 +2030,10 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null }) {
       const libre = re.left - rt.left;
       const centroY = re.top - rt.top + re.height / 2;
       const ancho = tarjeta.querySelector('.vitrina-bisagra__fija')?.getBoundingClientRect().width || 170;
-      // A la izquierda de la esfera si cabe (aunque sea justo, pegado a la
-      // orilla); si no, debajo de ella, al centro, sin salirse de la tarjeta.
-      if (libre >= ancho + 10) {
+      // A la izquierda de la esfera, pegado a la orilla si hace falta y
+      // encimándose un poco con ella, como en la maqueta de Carlos; si ni así
+      // cabe, debajo de ella, al centro, sin salirse de la tarjeta.
+      if (libre >= ancho - 30) {
         tarjeta.style.setProperty('--cuaderno-esfera-y', `${Math.round(centroY)}px`);
         tarjeta.style.setProperty('--cuaderno-boton-x', `${Math.round(Math.max(libre / 2, ancho / 2 + 12))}px`);
       } else {
@@ -2044,10 +2050,22 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null }) {
   useLayoutEffect(() => {
     const el = lienzoRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    // La esfera grande va justo arriba de donde empezaba el pie, como en el
+    // cuaderno del teléfono, y las chicas siguen debajo (Carlos, 8 dic 2026:
+    // «La esfera grande debe aparecer arriba del nivel donde comenzaba el
+    // pie. Similar a como se ve en móviles»). El marco llega a la costura y
+    // el resto va como espacio de abajo.
     const medir = () => {
       const ancho = Math.round(el.clientWidth);
-      const alto = Math.round(el.clientHeight);
-      if (ancho > 0 && alto > 0) setMarco((m) => (m && m.ancho === ancho && m.alto === alto ? m : { ancho, alto, clave: ancho }));
+      const total = Math.round(el.clientHeight);
+      let alto = total;
+      const media = el.closest('.vitrina-con-cuaderno')?.querySelector('.vitrina-pozo-glass__media');
+      if (media) {
+        const costura = Math.round(media.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 6);
+        if (costura > 140 && costura < total) alto = costura;
+      }
+      const extra = total - alto;
+      if (ancho > 0 && alto > 0) setMarco((m) => (m && m.ancho === ancho && m.alto === alto && m.extra === extra ? m : { ancho, alto, extra, clave: ancho }));
     };
     medir();
     const ro = new ResizeObserver(medir);
@@ -2064,7 +2082,7 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null }) {
       <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 120% 60% at 50% 0%, rgba(5,3,9,0.3) 0%, rgba(5,3,9,0.7) 60%, rgba(5,3,9,0.88) 100%)' }} />
       {/* De orilla a orilla de la tarjeta, sin su pie (8 dic 2026). */}
       <div ref={lienzoRef} className="absolute" style={{ top: '6%', left: '5%', right: '5%', bottom: '6%', zIndex: 0, isolation: 'isolate' }}>
-        {marco ? <Constellation centerKey={portal} onSelect={() => {}} marco={marco} enOndas /> : null}
+        {marco ? <Constellation centerKey={portal} onSelect={() => {}} marco={marco} enOndas extraAbajo={marco.extra} garabatoDesdeElInicio sinReserva /> : null}
       </div>
       {/* El primer toque: lo que se abre, con la bola 8 (ver Transmedia). */}
       <div className="constelacion-en-la-tarjeta__velo" />
