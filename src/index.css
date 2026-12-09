@@ -8415,6 +8415,15 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
+/* «Hacer una pausa» ya hecha, en desuso (Carlos, 9 dic 2026): el fundido
+   termina apagado; con el de siempre, la opacidad se quedaba en 1. */
+.caja-de-bambalinas[data-mientras-tanto] > .tarjeta-del-pozo__salida[data-pausa-hecha] {
+  animation-name: caja-fundido-apagado;
+}
+@keyframes caja-fundido-apagado {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 0.38; transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .caja-de-bambalinas[data-mientras-tanto] > * { animation: none; }
 }
@@ -9770,6 +9779,8 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
    8 y luego el botón, a la altura de la esfera grande. */
 .vitrina-con-cuaderno { position: relative; }
 .vitrina-con-cuaderno > .constelacion-en-la-tarjeta { z-index: 30; border-radius: inherit; }
+/* El regreso al dorso, encima del cuaderno, en la esquina de siempre (9 dic 2026). */
+.vitrina-con-cuaderno > .vitrina-cuaderno__retorno { z-index: 36; }
 .vitrina-con-cuaderno .vitrina-pozo-glass__meta { visibility: hidden; }
 /* El botón monta sobre la orilla de arriba del vidrio, centrado, como la
    bisagra de las vitrinas entre la foto y el pie (maqueta de Carlos, 8 dic

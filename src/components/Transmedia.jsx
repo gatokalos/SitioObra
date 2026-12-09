@@ -2765,8 +2765,18 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   );
   // La forma concluida nunca «espera»: dice que ya forma parte de la obra
   // aunque otra esté en curso (30 nov 2026, noche, revisión en teléfono).
+  // La forma ya empezada tampoco (Carlos, 9 dic 2026: «mira cómo se puso el
+  // bloqueo en la tarjeta que ya estaba entre bambalinas. Eso es un
+  // descuido»): con otra forma en curso, la que ya hizo su pausa conserva su
+  // cuaderno, su dorso y su regreso. Solo esperan las que no se han empezado.
+  const formaYaEmpezada = (formatId) => {
+    const portal = SHOWCASE_TO_PORTAL[formatId];
+    if (!portal) return false;
+    const { l1Done, bitacoraDone } = readResonanceProgress(portal);
+    return l1Done && !bitacoraDone;
+  };
   const vitrinaEnEspera = (formatId) =>
-    enCarril && !isAuthenticated && recorreSinCuenta && Boolean(formaEnCursoId) && formatId !== formaEnCursoId && !formaCumplida(formatId);
+    enCarril && !isAuthenticated && recorreSinCuenta && Boolean(formaEnCursoId) && formatId !== formaEnCursoId && !formaCumplida(formatId) && !formaYaEmpezada(formatId);
   // La carta sola al volver del cuaderno (26 nov 2026) solo mientras las
   // vecinas están cerradas; abiertas, se vuelve con las nueve (Carlos, 30 nov
   // 2026: «Sí, hazlo así»). La marca guardada en la visita se quita en cuanto
@@ -2820,7 +2830,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // se abren y cualquiera se contesta como la recomendada, sin cuenta
     // (Carlos, 30 nov 2026: «no se pida login en la tarjeta, sino que
     // permita contestarla»; la cuenta se pedirá después, en el cuaderno).
-    if (formaEnCursoId) return formatId === formaEnCursoId;
+    // La que ya hizo su pausa sigue con su recorrido en la tarjeta (9 dic 2026).
+    if (formaEnCursoId) return formatId === formaEnCursoId || formaYaEmpezada(formatId);
     if (formaContestadaId) return true;
     // Antes de contestar: la recomendada y, si la curiosidad ganó, las nueve.
     return formatId === recommendedShowcaseId || (dosTiempos && formatId === formaElegidaId);
@@ -3481,6 +3492,25 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
           <ArrowRight size={16} className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
         </button>
       </div>
+    ) : null;
+  // El cuaderno al frente también tiene su regreso (Carlos, 9 dic 2026: «aquí
+  // falta poner el botón de regreso en la esquina superior derecha… el usuario
+  // no hizo clic en hacer una pausa, simplemente volteó la tarjeta»). Vuelve
+  // al dorso, donde espera «Hacer una pausa». Las vecinas siguen en espera
+  // mientras tanto: así se nota lo que significa la pausa.
+  const regresoDelCuaderno = (format, alTocar) =>
+    laTarjetaTieneDorso(format.id) ? (
+      <BotonDeRetorno
+        etiqueta="Voltear la tarjeta"
+        className="vitrina-cuaderno__retorno"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          alTocar?.();
+          setAvisoDelCuadernoId(null);
+          girarLaTarjeta(format.id);
+        }}
+      />
     ) : null;
   // El frente se queda debajo, invisible, solo para dar la medida: así el
   // dorso mide exactamente lo mismo, en teléfono y en escritorio.
@@ -7900,7 +7930,10 @@ const renderDramaFeaturedWork = () => (
                     </div>
                     {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
-                      <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} />
+                      <>
+                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} />
+                        {regresoDelCuaderno(format, () => irALaOriginal(copia, carrilMovilRef.current))}
+                      </>
                     ) : null}
                     {curiosidad?.bisagra}
                     {botonDeSiempreEnLaBisagra(format, isVitrinaRevelada)}
@@ -8260,7 +8293,10 @@ const renderDramaFeaturedWork = () => (
                     </div>
                     {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
-                      <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} />
+                      <>
+                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} />
+                        {regresoDelCuaderno(format, enCarril ? () => irALaOriginal(copia, carrilRef.current) : undefined)}
+                      </>
                     ) : null}
                     {curiosidad?.bisagra}
                     {botonDeSiempreEnLaBisagra(format, isVitrinaRevelada)}

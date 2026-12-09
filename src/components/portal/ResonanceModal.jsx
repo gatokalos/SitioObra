@@ -905,6 +905,11 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   const ultimaPreguntaOpen = Boolean(ultimaPregunta);
   // En el foco dentro de la tarjeta de la galería, con quien la lleva a la Memoria.
   const enLaTarjeta = soloEnElFoco && typeof onIrALaMemoria === 'function';
+  // En la tarjeta, la pausa se hace una vez por forma (Carlos, 9 dic 2026: «el
+  // botón de hacer una pausa debería de pasar a un estado de desuso»). Quien
+  // vuelve al dorso por la flecha del cuaderno lo encuentra apagado; si no la
+  // hizo, sigue encendido para abrir las vecinas.
+  const pausaHecha = enLaTarjeta && typeof onHacerUnaPausa === 'function' && Boolean(lsRead(portal).vecinas_abiertas);
   // Quien llega al portal con el método ya abierto (viene de contestar en su
   // tarjeta, o vuelve el día del regreso) lo encuentra puesto, sin fundido: con
   // el fundido la ficha se alcanzaba a ver debajo (Carlos, 15 nov 2026).
@@ -2491,9 +2496,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       setHolograficoPoster(portal);
                       setHolograficoOpen(true);
                     }}
-                    disabled={!(bitacoraConsented || souvenirDeliveredAt || bitacoraCompleted)}
+                    disabled={!(bitacoraConsented || souvenirDeliveredAt || bitacoraCompleted) || pausaHecha}
                     className="tarjeta-del-pozo__salida"
                     data-salida-de-bambalinas
+                    data-pausa-hecha={pausaHecha ? '' : undefined}
                   >
                     {enLaTarjeta && onHacerUnaPausa ? dramaturgy.bambalinasPausa : (
                       <>{dramaturgy.bambalinasCta}<span aria-hidden="true">→</span></>
