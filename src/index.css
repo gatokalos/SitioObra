@@ -7453,7 +7453,8 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
 }
 /* Teléfono, bandeja abierta: la esfera elegida se sienta en el borde, a la
    derecha, y la cabecera le deja esa esquina (30 nov 2026, noche). */
-[data-esfera-en-el-borde] [data-bandeja-abierta="true"] .bloque-forma__cabecera {
+[data-esfera-en-el-borde] [data-bandeja-abierta="true"] .bloque-forma__cabecera,
+[data-esfera-en-el-borde] [data-bandeja-cortina] .bloque-forma__cabecera {
   padding-right: calc(var(--esfera-d, 128px) / 2 + 14px);
 }
 /* 18 nov 2026: la cabecera es el renglón que despliega (sin el renglón de
@@ -9392,6 +9393,20 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
    asa reemplaza al chevrón, abierta y cerrada. */
 .bloque-forma {
   position: relative;
+}
+/* La cortina de otra forma lleva el asa al pie (Carlos, 8 dic 2026: «A,
+   pero con el handle abajo»): la de arriba se va. */
+.bandeja-de-vidrio--cortina .bloque-forma__asa { display: none; }
+.bandeja-de-vidrio__asa-al-pie {
+  position: absolute;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+  transition: bottom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .bloque-forma__asa {
   position: absolute;

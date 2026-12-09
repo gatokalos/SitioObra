@@ -14,7 +14,6 @@ import { CATALOG, readResonanceProgress, momentoDeLaForma } from '@/lib/bitacora
 import { acomodarEnOndas } from '@/lib/constelacionEnOndas';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { trazarGarabato } from '@/lib/constelacionGarabato';
-import { writePendingContinuation } from '@/lib/pendingContinuation';
 import usePosterYaCargado from '@/hooks/usePosterYaCargado';
 import { MantoEstelar } from '@/components/transmedia/MantoEstelar';
 import { ensureAnonId } from '@/lib/identity';
@@ -822,7 +821,16 @@ function CajaQueRespira({ k, className, children, ...resto }) {
 // abierta, sube en vidrio sobre la constelación. `anclaRef` es el bloque
 // cerrado (invisible) que le guarda su lugar en la página.
 const SANGRIA = 28;
-function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, children }) {
+// La cortina (Carlos, 8 dic 2026, sobre la maqueta «Abrir la otra forma»: «A,
+// pero con el handle abajo»). La bandeja de otra forma ya no sube desde la
+// orilla de abajo: se queda donde empieza abierta y desde su título se
+// despliega hacia abajo, con el asa al pie; el título no se mueve al abrir ni
+// al cerrar. Abierta llega a la orilla de abajo de la pantalla (si no cabe,
+// lo de adentro se desplaza bajo el tope). Jalar el asa hacia abajo la abre;
+// hacia arriba la cierra. La bandeja de la espera sigue como el 24 nov.
+const ASA_AL_PIE = 22;
+const TOPE_DE_LA_CORTINA = 72;
+function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cortina = false, children }) {
   const [caja, setCaja] = useState(null);
   useLayoutEffect(() => {
     const ancla = anclaRef.current;
@@ -830,7 +838,13 @@ function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, chi
     const medir = () => {
       const a = ancla.getBoundingClientRect();
       const n = nodo.getBoundingClientRect();
-      setCaja({ left: a.left - n.left, width: a.width, cerrada: Math.round(n.bottom - a.top) + SANGRIA });
+      setCaja({
+        left: a.left - n.left,
+        width: a.width,
+        cerrada: Math.round(n.bottom - a.top) + SANGRIA,
+        cabecera: Math.round(a.height),
+        alto: Math.round(n.height),
+      });
     };
     medir();
     const ro = new ResizeObserver(medir);
@@ -838,32 +852,79 @@ function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, chi
     ro.observe(nodo);
     return () => ro.disconnect();
   }, [nodo, anclaRef]);
+  // Lo que mide el contenido de la cortina abierta (cabecera, cuerpo y asa).
+  const contenidoRef = useRef(null);
+  const [altoDelContenido, setAltoDelContenido] = useState(0);
+  useLayoutEffect(() => {
+    const el = contenidoRef.current;
+    if (!cortina || !el || typeof ResizeObserver === 'undefined') return undefined;
+    const medir = () => setAltoDelContenido(Math.round(el.offsetHeight));
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [cortina, caja === null]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!nodo || !caja) return null;
-  return createPortal(
-    <motion.div
-      className="bandeja-de-vidrio bandeja-de-vidrio--hoja pointer-events-auto absolute overflow-hidden"
-      style={{ left: caja.left, width: caja.width, bottom: -SANGRIA }}
-      initial={{ y: '100%', height: abierto ? 'auto' : caja.cerrada }}
-      animate={{ y: 0, height: abierto ? 'auto' : caja.cerrada }}
-      transition={{
-        y: { duration: 0.7, ease: CURVA, delay: 0.35 },
-        height: { duration: 0.45, ease: CURVA },
-      }}
-      data-bandeja-abierta={abierto ? 'true' : 'false'}
-      {...gestosDeDeslizar({ alSubir: abierto ? null : onAbrir, alBajar: abierto ? onCerrar : null })}
-    >
-      <div style={{ paddingBottom: `calc(${SANGRIA}px + max(1rem, env(safe-area-inset-bottom, 0px)))` }}>
-        <div className="relative">
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.div key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-              {children}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-    </motion.div>,
-    nodo,
+  const contenido = (
+    <AnimatePresence initial={false} mode="popLayout">
+      <motion.div key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+        {children}
+      </motion.div>
+    </AnimatePresence>
   );
+  let hoja;
+  if (cortina) {
+    const disponible = Math.max(caja.cabecera + ASA_AL_PIE, caja.alto - TOPE_DE_LA_CORTINA);
+    const abiertaAlto = Math.min(altoDelContenido || caja.cabecera + ASA_AL_PIE, disponible);
+    const cerradaAlto = caja.cabecera + ASA_AL_PIE;
+    const top = caja.alto - Math.max(abiertaAlto, cerradaAlto);
+    const desborda = abierto && altoDelContenido > disponible;
+    hoja = (
+      <motion.div
+        key="cortina"
+        className="bandeja-de-vidrio bandeja-de-vidrio--hoja bandeja-de-vidrio--cortina pointer-events-auto absolute overflow-hidden"
+        style={{ left: caja.left, width: caja.width, top, overflowY: desborda ? 'auto' : 'hidden' }}
+        initial={{ opacity: 0, height: caja.cabecera }}
+        animate={{ opacity: 1, height: abierto ? Math.max(abiertaAlto, cerradaAlto) : cerradaAlto }}
+        exit={{ opacity: 0, transition: { duration: 0.2 } }}
+        transition={{ height: { duration: 0.5, ease: CURVA }, opacity: { duration: 0.35 } }}
+        data-bandeja-abierta={abierto ? 'true' : 'false'}
+        data-bandeja-cortina=""
+        {...gestosDeDeslizar({ alSubir: abierto ? onCerrar : null, alBajar: abierto ? null : onAbrir })}
+      >
+        <div ref={contenidoRef} style={{ paddingBottom: `calc(${ASA_AL_PIE}px + env(safe-area-inset-bottom, 0px))` }}>
+          <div className="relative">{contenido}</div>
+        </div>
+        <span
+          aria-hidden="true"
+          className="bandeja-de-vidrio__asa-al-pie"
+          style={{ bottom: abierto ? 'calc(8px + env(safe-area-inset-bottom, 0px))' : '8px' }}
+        />
+      </motion.div>
+    );
+  } else {
+    hoja = (
+      <motion.div
+        key="hoja"
+        className="bandeja-de-vidrio bandeja-de-vidrio--hoja pointer-events-auto absolute overflow-hidden"
+        style={{ left: caja.left, width: caja.width, bottom: -SANGRIA }}
+        initial={{ y: '100%', height: abierto ? 'auto' : caja.cerrada }}
+        animate={{ y: 0, height: abierto ? 'auto' : caja.cerrada }}
+        exit={{ opacity: 0, transition: { duration: 0.2 } }}
+        transition={{
+          y: { duration: 0.7, ease: CURVA, delay: 0.35 },
+          height: { duration: 0.45, ease: CURVA },
+        }}
+        data-bandeja-abierta={abierto ? 'true' : 'false'}
+        {...gestosDeDeslizar({ alSubir: abierto ? null : onAbrir, alBajar: abierto ? onCerrar : null })}
+      >
+        <div style={{ paddingBottom: `calc(${SANGRIA}px + max(1rem, env(safe-area-inset-bottom, 0px)))` }}>
+          <div className="relative">{contenido}</div>
+        </div>
+      </motion.div>
+    );
+  }
+  return createPortal(<AnimatePresence>{hoja}</AnimatePresence>, nodo);
 }
 
 function CompletedScenePanel({
@@ -1032,17 +1093,8 @@ function HolograficoPanel({
   // el bloque morado de esa forma se vuelve la invitación. Elegir la forma y
   // entrar quedan en un mismo gesto; al entrar, la continuación lleva a ella
   // y deja anotado desde dónde llegó la persona a su cuenta.
-  const [invitacion, setInvitacion] = useState(false);
-  useEffect(() => { setInvitacion(false); }, [centerKey]);
-  const entrarConCorreo = () => {
-    writePendingContinuation({
-      source: 'constelacion-de-la-memoria',
-      showcaseId: entry?.showcase,
-      forma: entry?.form ?? entry?.name ?? null,
-      presentation: 'narrative-video',
-    });
-    onRequireLogin?.({ showcaseId: entry?.showcase ?? null, forma: entry?.form ?? entry?.name ?? null });
-  };
+  // Retirada el 8 dic 2026 (Carlos): el bloque ya no invita a la cuenta; dice
+  // lo que pasa al entrar en escena y abre la forma (ver cuerpoDeOtra).
 
   const homeProgress = readResonanceProgress(homeKey);
   const homeL2 = homeProgress.l2Done;
@@ -1062,7 +1114,7 @@ function HolograficoPanel({
     const conNotas = esOtra && Boolean(showcaseDefinitions[entry.showcase]?.iaProfile);
     const conCuerpo = esEspera || conNotas;
     const abierto = !siempreAbierto && conCuerpo && alEntrarAbierto;
-    const cerrar = () => { setAlEntrarAbierto(false); setInvitacion(false); };
+    const cerrar = () => { setAlEntrarAbierto(false); };
 
     const linea = esEspera ? (
       <LineaDeLaForma
@@ -1189,7 +1241,9 @@ function HolograficoPanel({
         compact
         onRequireLogin={onRequireLogin}
         travelEyebrow={null}
-        isOpen={siempreAbierto || alEntrarAbierto}
+        /* Siempre dibujado: cerrada, la cortina lo esconde (sin opacidad ni
+           toques) pero necesita su alto para quedarse donde empieza abierta. */
+        isOpen
         onToggle={() => setAlEntrarAbierto((v) => !v)}
         travelLabel={`${hasL1 ? 'Volver a' : 'Interpretar'} ${nombre}`}
         travelFormLabel={nombre}
@@ -1197,22 +1251,16 @@ function HolograficoPanel({
         /* Sin sesión, la explicación primero, siempre (Carlos, 26 nov
            2026: «es menester. No se negocia»); de ahí, «Iniciar sesión» abre
            el login, que en el vestíbulo lleva la imagen de la forma. */
-        onSinSesion={() => setInvitacion(true)}
-        /* Texto C, elegido por Carlos (18 nov 2026): la convención teatral
-           (interpretar, acto final) y lo que de verdad pasa (se guarda, un
-           texto tuyo). Antes de La Réplica no se dice «réplica». */
-        alterno={(
-          <div className="flex flex-col gap-2">
-            <p className="text-sm leading-relaxed text-slate-200/90">
-              Si interpretas otra forma, guardamos lo que digas en cada una. En el acto final puedes juntarlo en un texto tuyo y decidir si lo compartes.
-            </p>
-            <p className="text-xs leading-relaxed text-slate-400/80">Para guardarlo, tu correo.</p>
-          </div>
-        )}
-        alternoActivo={invitacion}
-        /* El mismo botón, que cambia (Carlos, 18 nov 2026). Al cerrar el
-           bloque, vuelven las notas. */
-        alternoBoton={{ label: 'Iniciar sesión', onClick: entrarConCorreo }}
+        /* Con o sin sesión, el bloque dice lo que pasa al entrar en escena
+           (las notas de la forma) y lleva un solo botón, que abre la forma
+           (Carlos, 8 dic 2026: «hacerlo más parecido al desktop… pensé que ya
+           no tendríamos el botón de iniciar sesión a estas alturas»). Se van
+           el Texto C (18 nov: «Si interpretas otra forma, guardamos lo que
+           digas en cada una. En el acto final puedes juntarlo en un texto
+           tuyo y decidir si lo compartes.» y «Para guardarlo, tu correo.») y
+           «Iniciar sesión» (30 nov); la cuenta se ofrece en el programa de
+           mano y en «Tu texto». */
+        onSinSesion={() => onOpenVideo(entry.showcase)}
         enBloque
       />
     ) : cuerpoEnEspera;
@@ -1279,6 +1327,7 @@ function HolograficoPanel({
               onAbrir={conCuerpo ? () => setAlEntrarAbierto(true) : null}
               onCerrar={cerrar}
               k={centerKey}
+              cortina={esOtra}
             >
               <section className={`bloque-forma${abierto ? ' bloque-forma--abierto' : ''}`} {...marcas} data-en-bandeja>
                 {conCuerpo ? (
@@ -1629,7 +1678,9 @@ const CuadernoHolografico = ({
     if (!nodoBandeja || typeof ResizeObserver === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
     let ro = null;
     const medir = () => {
-      const hoja = nodoBandeja.querySelector('[data-bandeja-abierta="true"]');
+      // La cortina (8 dic 2026) no se mueve al abrir: la esfera se sienta en su
+      // borde también cerrada, para no brincar cuando se despliega.
+      const hoja = nodoBandeja.querySelector('[data-bandeja-abierta="true"], [data-bandeja-cortina]');
       const caja = cajaRef.current;
       const esfera = caja?.querySelector('button[aria-current="true"]');
       if (!hoja || !caja || !esfera) {
@@ -1655,7 +1706,7 @@ const CuadernoHolografico = ({
       medir();
     };
     const mo = new MutationObserver(observar);
-    mo.observe(nodoBandeja, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-bandeja-abierta'] });
+    mo.observe(nodoBandeja, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-bandeja-abierta', 'data-bandeja-cortina'] });
     observar();
     return () => { mo.disconnect(); ro?.disconnect(); };
   }, [nodoBandeja]);
