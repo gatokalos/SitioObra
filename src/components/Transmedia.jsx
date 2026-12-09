@@ -585,7 +585,17 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const llegaSinBotonAlTelefono = () => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     if (!window.matchMedia('(max-width: 767px)').matches) return false;
-    if (CATALOG.some((f) => readResonanceProgress(f.key).l1Done)) return false;
+    // El día del regreso, el botón «Termina la escena» se queda.
+    if (CATALOG.some((f) => momentoDeLaForma(f.key) === 'regreso')) return false;
+    // Con una forma empezada (en espera o en su memoria) llegan las nueve
+    // tarjetas, con la suya al centro y su «Hilar mi memoria» (Carlos, 8 dic
+    // 2026: «Sí, quita el botón; que lleguen las nueve»). Retira el botón del
+    // 27 nov para este caso; solo lo conserva quien trae un boleto por estrenar.
+    if (CATALOG.some((f) => readResonanceProgress(f.key).l1Done)) {
+      let boleto = null;
+      try { boleto = window.sessionStorage.getItem('gatoencerrado:llega-con-boleto'); } catch { boleto = null; }
+      return !boleto;
+    }
     // Sin Primer acto (D-81) y sin cuenta. La primera vez, la ruleta va
     // primero, como con el boleto (Carlos, 8 dic 2026): entra por el botón y
     // el sorteo. Sin botón, solo quien ya tiene su forma (sorteada o escogida).
@@ -3186,7 +3196,12 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   }, [umbralDestino]);
   // El giro que la tarjeta hace sola al llegar: espera a que la recomendada
   // esté a la vista, deja verla limpia un instante y la voltea una vez.
-  const pideLaRecomendada = Boolean(recommendedShowcaseId) && laTarjetaTieneDorso(recommendedShowcaseId);
+  // Entre bambalinas no gira sola: ya no hay nada que pedirle, y la tarjeta
+  // llega de frente con su «Hilar mi memoria» (Carlos, 8 dic 2026: «que
+  // lleguen las nueve»). El dorso sigue a un toque en la imagen.
+  const pideLaRecomendada = Boolean(recommendedShowcaseId)
+    && laTarjetaTieneDorso(recommendedShowcaseId)
+    && momentoDeLaForma(SHOWCASE_TO_PORTAL[recommendedShowcaseId]) !== 'espera';
   useEffect(() => {
     if (!pideLaRecomendada || dorsoCerrado || giroSoloHechoRef.current) return undefined;
     if (tarjetaGiradaId || tarjetaGirandoId || activeShowcase) return undefined;
