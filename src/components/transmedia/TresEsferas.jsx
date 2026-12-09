@@ -114,6 +114,22 @@ export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, on
     vigia?.observe(caja);
     return () => vigia?.disconnect();
   }, []);
+  // Giran cuando la persona las ve, no cuando la sección se monta (Carlos, 8
+  // dic 2026: «no vi la animación de la ruleta»; medido: la sección se monta
+  // al cargar la página, con las esferas 1 175 px abajo, y quien baja leyendo
+  // llegaba con el giro ya terminado). Con la mayor parte de la franja a la
+  // vista, una sola vez.
+  const [aLaVista, setALaVista] = useState(false);
+  useEffect(() => {
+    const caja = cajaRef.current;
+    if (!caja || aLaVista) return undefined;
+    if (typeof IntersectionObserver === 'undefined') { setALaVista(true); return undefined; }
+    const vigia = new IntersectionObserver(([entrada]) => {
+      if (entrada?.isIntersecting) { setALaVista(true); vigia.disconnect(); }
+    }, { threshold: 0.6 });
+    vigia.observe(caja);
+    return () => vigia.disconnect();
+  }, [aLaVista]);
   const separacion = Math.max(76, Math.min(100, (ancho - 96) / 2));
   const centro = ancho / 2;
   const posicion = (lugar, escala = 1) => `translate(${Math.round(centro + (lugar - 1) * separacion - ANCHO_FICHA_PX / 2)}px, 0px) scale(${escala})`;
@@ -133,11 +149,11 @@ export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, on
   });
 
   // Entran, giran (o no, con movimiento reducido) y aparecen los nombres. Corre
-  // una sola vez, en cuanto la franja tiene ancho; si la sección se desmonta a
+  // una sola vez, en cuanto la franja tiene ancho y está a la vista; si la sección se desmonta a
   // medias, vivoRef lo detiene.
   const arrancoRef = useRef(false);
   useEffect(() => {
-    if (!ancho || arrancoRef.current) return;
+    if (!ancho || !aLaVista || arrancoRef.current) return;
     arrancoRef.current = true;
     (async () => {
       window.requestAnimationFrame(() => { if (vivoRef.current) setVisibles(true); });
@@ -172,7 +188,7 @@ export default function TresEsferas({ formaId, formas, emblemaDe, onResuelta, on
       setLinea(TEXTO.pregunta);
       setFase('escoge');
     })();
-  }, [ancho]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ancho, aLaVista]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escoger = (k) => {
     if (fase !== 'escoge') return;
