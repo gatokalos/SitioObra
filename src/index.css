@@ -9805,6 +9805,27 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
     box-shadow 0.3s ease,
     border-color 0.3s ease;
 }
+/* En escritorio el clic no espera (Carlos, 8 dic 2026: «No necesita pasar un
+   segundo. En escritorio no. Esa coreografía de un segundo sucede solamente
+   en móviles»): ahí la pregunta ya la asomó el hover, así que con el clic el
+   aviso y el botón llegan de inmediato, con su efecto de bola 8. El segundo
+   de espera queda para el teléfono, donde la pregunta llega con el toque. */
+@media (min-width: 1024px) and (hover: hover) {
+  .vitrina-dos-tiempos.vitrina-con-aviso .vitrina-curiosidad__aviso {
+    transition:
+      opacity 0.9s ease,
+      filter 0.9s ease,
+      transform 0.9s cubic-bezier(0.2, 1, 0.2, 1);
+  }
+  .vitrina-con-aviso .vitrina-bisagra__boton {
+    transition:
+      opacity 0.9s ease,
+      filter 0.9s ease,
+      transform 0.9s cubic-bezier(0.2, 1, 0.2, 1),
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
+  }
+}
 .vitrina-con-aviso .vitrina-bisagra__boton:hover,
 .vitrina-con-aviso .vitrina-bisagra__boton:focus-visible {
   outline: none;
