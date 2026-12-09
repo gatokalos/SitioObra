@@ -2028,12 +2028,15 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null }) {
       let alto = total;
       const media = el.closest('.vitrina-con-cuaderno')?.querySelector('.vitrina-pozo-glass__media');
       if (media) {
-        const rm = media.getBoundingClientRect();
-        const costura = Math.round(rm.bottom - el.getBoundingClientRect().top - 6);
+        // En las medidas propias de la tarjeta, no en las de la pantalla: en la
+        // llegada completa del teléfono la galería va encogida (transform) y
+        // getBoundingClientRect daba la costura más arriba de lo que está;
+        // el vidrio empezaba encima del botón (Carlos, 8 dic 2026, con capturas).
+        const finDeLaFoto = media.offsetTop + media.offsetHeight;
+        const costura = Math.round(finDeLaFoto - el.offsetTop - 6);
         if (costura > 140 && costura < total) alto = costura;
         // La bandeja de vidrio empieza donde empezaba el pie.
-        const raiz = raizRef.current;
-        if (raiz) raiz.style.setProperty('--costura', `${Math.round(rm.bottom - raiz.getBoundingClientRect().top)}px`);
+        raizRef.current?.style.setProperty('--costura', `${Math.round(finDeLaFoto)}px`);
       }
       const extra = total - alto;
       if (ancho > 0 && alto > 0) setMarco((m) => (m && m.ancho === ancho && m.alto === alto && m.extra === extra ? m : { ancho, alto, extra, clave: ancho }));
