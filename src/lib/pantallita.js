@@ -91,6 +91,52 @@ export const encenderPantallita = (el, { demora = 0, conSonido = true } = {}) =>
   animacion.oncancel = () => luz.remove();
 };
 
+// ¿Se ve de verdad? En la pantalla y sin un padre transparente o escondido
+// (las entradas del cuaderno funden a sus padres desde opacidad 0).
+export const seVeDeVerdad = (el) => {
+  if (!el?.isConnected) return false;
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height) return false;
+  if (r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth) return false;
+  let opacidad = 1;
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const cs = window.getComputedStyle(n);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    opacidad *= parseFloat(cs.opacity);
+    if (!(opacidad >= 0.9)) return false;
+  }
+  return true;
+};
+
+// Se enciende cuando aparece, no a reloj (Carlos, 9 dic 2026: «en algunos
+// casos estoy abriendo el cuaderno y ya está desplegada la pantalla sin haber
+// visto la animación»). Mientras tanto espera apagada: un punto que no se ve.
+// Devuelve la limpieza.
+export const encenderAlAparecer = (el, { demora = 120, conSonido = true, tope = 8000 } = {}) => {
+  if (!el || typeof el.animate !== 'function') return () => {};
+  if (reduceMovimiento()) { encenderPantallita(el, { conSonido }); return () => {}; }
+  el.style.clipPath = 'inset(50% 50% 50% 50%)';
+  let vivo = true;
+  const desde = performance.now();
+  const mirar = () => {
+    if (!vivo) return;
+    if (!el.isConnected) { vivo = false; return; }
+    if (seVeDeVerdad(el) || performance.now() - desde > tope) {
+      vivo = false;
+      el.style.clipPath = '';
+      encenderPantallita(el, { demora, conSonido });
+      return;
+    }
+    window.requestAnimationFrame(mirar);
+  };
+  window.requestAnimationFrame(mirar);
+  return () => {
+    if (!vivo) return;
+    vivo = false;
+    el.style.clipPath = '';
+  };
+};
+
 // Devuelve una promesa que se cumple al terminar de apagarse.
 export const apagarPantallita = (el, { conSonido = true } = {}) => new Promise((listo) => {
   if (!el || typeof el.animate !== 'function' || reduceMovimiento()) { listo(); return; }

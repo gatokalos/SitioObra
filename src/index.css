@@ -9860,15 +9860,16 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   bottom: 0.75rem;
   z-index: 2;
   border-radius: 18px;
-  border: 1px solid rgba(94, 234, 212, 0.24);
-  background: linear-gradient(165deg, rgba(9, 24, 32, 0.6), rgba(4, 8, 16, 0.82));
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  /* La pantallita de la cabina, como las cajas del cuaderno (9 dic 2026): sin
+     vidrio, se enciende y se apaga como tele de bulbos (ConstelacionEnLaTarjeta). */
+  border: 1px solid rgba(125, 196, 214, 0.38);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
+    rgb(20, 58, 74);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(6, 20, 28, 0.55);
   opacity: 0;
-  transition: opacity 0.5s ease;
 }
-.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__bandeja { opacity: 1; }
+.constelacion-en-la-tarjeta__bandeja:is([data-pantalla="encendida"], [data-pantalla="apagando"]) { opacity: 1; }
 .constelacion-en-la-tarjeta__aviso {
   position: absolute;
   inset: 0;
@@ -9886,21 +9887,21 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   opacity: 0;
   filter: blur(14px);
   transform: translateY(12px) scale(0.94);
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+}
+/* El aviso se enfoca cuando la pantallita ya se abrió (bola 8, 8 dic 2026). */
+.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__aviso {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
   transition:
-    opacity 1.8s cubic-bezier(0.2, 1, 0.2, 1),
-    filter 1.8s cubic-bezier(0.2, 1, 0.2, 1),
-    transform 1.8s cubic-bezier(0.2, 1, 0.2, 1);
+    opacity 1.8s cubic-bezier(0.2, 1, 0.2, 1) 0.6s,
+    filter 1.8s cubic-bezier(0.2, 1, 0.2, 1) 0.6s,
+    transform 1.8s cubic-bezier(0.2, 1, 0.2, 1) 0.6s;
 }
-.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__aviso { opacity: 1; filter: blur(0); transform: none; }
-/* En escritorio el botón llega con el clic (como en las vitrinas). */
-@media (min-width: 1024px) and (hover: hover) {
-  .vitrina-cuaderno-con-aviso .vitrina-bisagra__fija {
-    transition:
-      opacity 0.9s ease,
-      filter 0.9s ease,
-      transform 0.9s cubic-bezier(0.2, 1, 0.2, 1);
-  }
-}
+/* El botón, sobre la orilla de la pantallita ya encendida, también en
+   escritorio: antes ahí llegaba con el clic, pero sin pantalla encendida
+   quedaba flotando (9 dic 2026). */
 
 /* Los nueve puntitos, debajo de la galería del teléfono (Carlos, 8 dic 2026:
    «siempre y cuando no sacrifique ningún píxel del carrusel»). Van fuera del

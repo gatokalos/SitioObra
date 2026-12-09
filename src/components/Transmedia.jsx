@@ -7934,7 +7934,7 @@ const renderDramaFeaturedWork = () => (
                     {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
                       <>
-                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} />
+                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} conAviso={avisoDelCuadernoId === format.id} />
                         {regresoDelCuaderno(format, () => irALaOriginal(copia, carrilMovilRef.current))}
                       </>
                     ) : null}
@@ -8297,7 +8297,7 @@ const renderDramaFeaturedWork = () => (
                     {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
                       <>
-                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} />
+                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} conAviso={avisoDelCuadernoId === format.id} />
                         {regresoDelCuaderno(format, enCarril ? () => irALaOriginal(copia, carrilRef.current) : undefined)}
                       </>
                     ) : null}

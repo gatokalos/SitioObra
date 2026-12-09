@@ -15,7 +15,7 @@ import { acomodarEnOndas } from '@/lib/constelacionEnOndas';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { trazarGarabato } from '@/lib/constelacionGarabato';
 import usePosterYaCargado from '@/hooks/usePosterYaCargado';
-import { encenderPantallita, apagarPantallita } from '@/lib/pantallita';
+import { encenderPantallita, apagarPantallita, encenderAlAparecer, seVeDeVerdad } from '@/lib/pantallita';
 import { MantoEstelar } from '@/components/transmedia/MantoEstelar';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -360,7 +360,7 @@ const izquierdaReservada = (ancho) => (import.meta.env.DEV ? (ancho >= 560 ? 320
 // la vista —el hilo se traza de punta a punta y las esferas van llegando por
 // el orden del hilo—, y después el bloque (Carlos, 26 nov 2026: «no nos prives
 // de cómo se arma la primera vez la constelación… solo me toca ver la colita»).
-function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, garabatoDesdeElInicio = false, sinReserva = false, onTocarLaElegida = null, invitarALaElegida = false, children = null }) {
+function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, garabatoDesdeElInicio = false, sinReserva = false, onTocarLaElegida = null, invitarALaElegida = false, lazoComoImagen = false, children = null }) {
   const i0 = Math.max(0, CATALOG.findIndex(p => p.key === centerKey));
   const N = CATALOG.length;
   // Cada cambio de forma cuenta. La semilla base cambia en cada visita, así
@@ -428,6 +428,37 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
       // El cierre va tenue, como la hebra exterior que cierra la figura de escritorio.
       ? [{ d: ondas.hilo }, { d: ondas.cierre, tenue: true }].filter((t) => t.d)
       : BRAZOS.map((d, i) => ({ d, tenue: i === 2 }));
+  // En la tarjeta, el lazo es una imagen (Carlos, 9 dic 2026: «en la galería
+  // estoy notando brincos… lo que necesitamos es de que solo sea un PNG»).
+  // Medido al deslizar la galería del teléfono: con el brillo del lazo (ruido,
+  // desplazamiento y desenfoque) había nueve tirones de ~200 ms; sin él,
+  // ninguno. Se arma una vez con el lazo de la persona, con los mismos
+  // filtros, y el navegador lo pinta como una foto: moverla ya no los
+  // recalcula. Con margen, para que el brillo no se corte en las orillas.
+  const firmaDelLazo = trazos.map((t) => `${t.tenue ? '~' : ''}${t.d}`).join('|');
+  const lazoEnImagen = React.useMemo(() => {
+    if (!lazoComoImagen || !enPixeles || !(W0 > 0 && H0 > 0)) return null;
+    const mx = Math.round(W0 * 0.12);
+    const my = Math.round(H0 * 0.12);
+    const ancho = W0 + 2 * mx;
+    const alto = H0 + 2 * my;
+    const fijo = ' vector-effect="non-scaling-stroke"';
+    const grupos = firmaDelLazo.split('|').map((t) => {
+      const tenue = t.startsWith('~');
+      const d = tenue ? t.slice(1) : t;
+      return `<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${tenue ? 0.45 : 1}">`
+        + `<path d="${d}" stroke="rgba(214,150,70,0.42)" stroke-width="13" filter="url(#halo)"${fijo}/>`
+        + `<path d="${d}" stroke="rgba(236,180,100,0.45)" stroke-width="4" filter="url(#hebra)"${fijo}/>`
+        + `<path d="${d}" stroke="rgba(240,190,110,0.55)" stroke-width="2" filter="url(#brillo)"${fijo}/>`
+        + `<path d="${d}" stroke="rgba(255,230,180,0.55)" stroke-width="0.6"${fijo}/></g>`;
+    }).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="${-mx} ${-my} ${ancho} ${alto}"><defs>`
+      + '<filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="ruido"/><feDisplacementMap in="SourceGraphic" in2="ruido" scale="16" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="5"/></filter>'
+      + '<filter id="hebra" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="ruido"/><feDisplacementMap in="SourceGraphic" in2="ruido" scale="9" xChannelSelector="G" yChannelSelector="R"/><feGaussianBlur stdDeviation="1.6"/></filter>'
+      + '<filter id="brillo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>'
+      + `</defs>${grupos}</svg>`;
+    return { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, mx, my, ancho, alto };
+  }, [lazoComoImagen, Boolean(enPixeles), W0, H0, firmaDelLazo]); // eslint-disable-line react-hooks/exhaustive-deps
   // En el teléfono, al cambiar de forma (Carlos, 3 dic 2026: «Sí, hazlo así en
   // el teléfono»): la textura del lazo (chHalo, chHebra) se repintaba en cada
   // cuadro del dibujo y trababa el teléfono más de un segundo; las esferas se
@@ -526,7 +557,27 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
           svg mismo lo obligaba a repintar los filtros en cada paso (tres
           cuadros de ~200 ms; Carlos lo vio como un brinco). Entra al 2 %, que
           no se ve: en cero Safari no la pinta y luego la pintaba dos veces. */}
-      {texturaLista ? (
+      {lazoEnImagen ? (
+        <img
+          src={lazoEnImagen.src}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          decoding="async"
+          className="pointer-events-none absolute select-none"
+          style={{
+            zIndex: 1,
+            left: `${(-lazoEnImagen.mx / W0) * 100}%`,
+            top: `${(-lazoEnImagen.my / H0) * 100}%`,
+            width: `${(lazoEnImagen.ancho / W0) * 100}%`,
+            height: `${(lazoEnImagen.alto / H0) * 100}%`,
+            maxWidth: 'none',
+            opacity: sinConstelacion ? 0 : 1,
+          }}
+          data-lazo-en-imagen
+        />
+      ) : null}
+      {!lazoEnImagen && texturaLista ? (
         <div
           key={claveDelDibujo}
           aria-hidden="true"
@@ -548,6 +599,7 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
           </svg>
         </div>
       ) : null}
+      {lazoEnImagen ? null : (
       <svg data-figura={figura} data-estilo={garabato?.estilo} viewBox={enPixeles ? `0 0 ${W0} ${H0}` : '0 0 400 300'} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible pointer-events-none" style={{ zIndex: 1, opacity: sinConstelacion ? 0 : 1, transition: 'opacity 0.9s ease' }} aria-hidden="true">
         <defs>
           <filter id="chHalo" x="-30%" y="-30%" width="160%" height="160%">
@@ -586,6 +638,7 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
           );
         })}
       </svg>
+      )}
 
       {CATALOG.map((forma, i) => {
         const turno = (i - i0 + N) % N;
@@ -683,9 +736,7 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
           animate={{ opacity: 1 }}
           transition={{ duration: 0.05, delay: llegada && !bloqueQuieto ? BLOQUE_EN_LA_LLEGADA : 0 }}
         >
-          <DemoraDelEncendido.Provider value={llegada && !bloqueQuieto ? BLOQUE_EN_LA_LLEGADA * 1000 : DEMORA_DEL_ENCENDIDO}>
-            {children}
-          </DemoraDelEncendido.Provider>
+          {children}
         </motion.div>
       ) : null}
     </motion.div>
@@ -800,22 +851,21 @@ function Fundido({ k, children }) {
 // el programa de mano… puede empezar como televisión de bulbos»; «Todas,
 // homogéneo en el cuaderno»). Al cambiar de esfera no se vuelve a encender:
 // lo de adentro se funde, como antes.
-const DEMORA_DEL_ENCENDIDO = 350;
-// En la llegada de escritorio el bloque espera a que se arme la constelación
-// (ver Constellation): la tele se enciende cuando el bloque aparece.
+// Se enciende cuando de verdad se ve (encenderAlAparecer): en la llegada de
+// escritorio el bloque espera a que se arme la constelación; en otras
+// entradas, a que el cuaderno termine de fundirse.
 const BLOQUE_EN_LA_LLEGADA = 2.5;
-const DemoraDelEncendido = React.createContext(DEMORA_DEL_ENCENDIDO);
 function CajaQueRespira({ k, className, children, encender = false, ...resto }) {
   const caja = useRef(null);
   const contenido = useRef(null);
   const [alto, llevarA] = useAltoQueRespira();
-  const demora = React.useContext(DemoraDelEncendido);
+  // Una vez por montaje; sin marca en el elemento: en desarrollo React monta,
+  // desmonta y vuelve a montar, y la marca bloqueaba el segundo encendido.
   useEffect(() => {
     const el = caja.current;
-    if (!encender || !el || el.dataset.encendida) return;
-    el.dataset.encendida = '1';
-    encenderPantallita(el, { demora });
-  }, [encender]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!encender || !el) return undefined;
+    return encenderAlAparecer(el);
+  }, [encender]);
   useLayoutEffect(() => {
     const s = caja.current;
     const c = contenido.current;
@@ -927,7 +977,7 @@ function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cor
   const encender = (el) => {
     if (!el || el.dataset.encendida) return;
     el.dataset.encendida = '1';
-    encenderPantallita(el, { demora: DEMORA_DEL_ENCENDIDO });
+    encenderAlAparecer(el);
   };
   const alApagar = (ref) => (definicion) => {
     if (definicion === 'apagada' && ref.current) apagarPantallita(ref.current);
@@ -2070,10 +2120,37 @@ const CuadernoHolografico = ({
 // la misma figura del cuaderno del teléfono, con el póster de la forma de
 // fondo y su esfera grande en la esquina; quieta y sin toques: el toque sigue
 // siendo de la tarjeta.
-export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null }) {
+export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null, conAviso = false }) {
   const lienzoRef = useRef(null);
   const raizRef = useRef(null);
   const [marco, setMarco] = useState(null);
+  // El vidrio del aviso es la pantallita (Carlos, 9 dic 2026: «hay que darle
+  // el tratamiento de pantalla a este bloque verde esmerilado para que
+  // aparezca con el efecto de bulbo y respete la coreografía del botón que
+  // aparece encima. Esto también va a servir para introducir la animación»):
+  // con el toque se enciende y, encendida, llegan el aviso y el botón; al
+  // irse el aviso (otro toque, deslizar, o el botón hacia la Memoria) se
+  // apaga. Las copias del carril que no se ven cambian sin animación ni sonido.
+  const pantallaRef = useRef(null);
+  const [pantalla, setPantalla] = useState('apagada');
+  const fuePrendidaRef = useRef(false);
+  useEffect(() => {
+    const el = pantallaRef.current;
+    if (!el) return undefined;
+    if (conAviso) {
+      fuePrendidaRef.current = true;
+      setPantalla('encendida');
+      if (seVeDeVerdad(raizRef.current)) encenderPantallita(el, { demora: 80 });
+      return undefined;
+    }
+    if (!fuePrendidaRef.current) return undefined;
+    fuePrendidaRef.current = false;
+    if (!seVeDeVerdad(raizRef.current)) { setPantalla('apagada'); return undefined; }
+    let vivo = true;
+    setPantalla('apagando');
+    apagarPantallita(el).then(() => { if (vivo) setPantalla('apagada'); });
+    return () => { vivo = false; };
+  }, [conAviso]);
   useLayoutEffect(() => {
     const el = lienzoRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
@@ -2116,7 +2193,7 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null }) {
       <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 120% 60% at 50% 0%, rgba(5,3,9,0.3) 0%, rgba(5,3,9,0.7) 60%, rgba(5,3,9,0.88) 100%)' }} />
       {/* De orilla a orilla de la tarjeta, sin su pie (8 dic 2026). */}
       <div ref={lienzoRef} className="absolute" style={{ top: '6%', left: '5%', right: '5%', bottom: '6%', zIndex: 0, isolation: 'isolate' }}>
-        {marco ? <Constellation centerKey={portal} onSelect={() => {}} marco={marco} enOndas extraAbajo={marco.extra} garabatoDesdeElInicio sinReserva /> : null}
+        {marco ? <Constellation centerKey={portal} onSelect={() => {}} marco={marco} enOndas extraAbajo={marco.extra} garabatoDesdeElInicio sinReserva lazoComoImagen /> : null}
       </div>
       {/* El primer toque oscurece la figura (ver Transmedia). */}
       <div className="constelacion-en-la-tarjeta__velo" />
@@ -2133,7 +2210,7 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null }) {
           aviso (Carlos, 8 dic 2026: «el efecto glass para hacer más legible el
           contenido. Y pasar el hint al área del pie»). La línea de la forma no
           va aquí: «que se revele por primera vez en el cuaderno real». */}
-      <div className="constelacion-en-la-tarjeta__bandeja">
+      <div ref={pantallaRef} className="constelacion-en-la-tarjeta__bandeja" data-pantalla={pantalla}>
         {aviso ? <p className="constelacion-en-la-tarjeta__aviso">{aviso}</p> : null}
       </div>
     </div>
