@@ -77,6 +77,7 @@ import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { esperarLasTresEsferas, soltarMusicaTrasLasTresEsferas } from '@/lib/transmediaSectionAudio';
 import { writePendingContinuation } from '@/lib/pendingContinuation';
 import { registrarVitrinaBloqueada } from '@/lib/registroSitio';
+import { leerRecuerdoDelPrimerActo } from '@/lib/recuerdoDelPrimerActo';
 import { ConstelacionEnLaTarjeta } from '@/components/portal/CuadernoHolografico';
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment, enviarPrimeraIntuicion, marcarEscenaAbierta, marcarEscenaSinGesto, marcarRecorridoEnLaTarjeta, marcarFichaRevelada } from '@/components/portal/ResonanceModal';
 import DorsoPrimeraIntuicion from '@/components/transmedia/DorsoPrimeraIntuicion';
@@ -1625,7 +1626,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // entre la tarjeta y el Segundo acto, sin ver la ruleta (Carlos, 8 dic 2026).
   // Durante cinco segundos, si la sección se corrió, se la vuelve a traer; en
   // cuanto la persona toca o desliza, se le deja.
-  const sostenerLaLlegada = (section) => {
+  // `destino` (opcional) da el lugar al que se sostiene, buscado en cada vuelta
+  // porque puede entrar tarde (la tarjeta del recuerdo, en la Tercera llamada).
+  const sostenerLaLlegada = (section, destino = null) => {
     let soltada = false;
     const soltar = () => { soltada = true; };
     const gestos = ['touchstart', 'wheel', 'keydown'];
@@ -1638,11 +1641,28 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         gestos.forEach((g) => window.removeEventListener(g, soltar));
         return;
       }
+      const lugar = destino?.() ?? null;
+      if (lugar) {
+        const r = lugar.getBoundingClientRect();
+        const cabe = r.height <= window.innerHeight - 32;
+        const desfase = cabe ? (r.top + r.height / 2) - window.innerHeight / 2 : r.top - 16;
+        if (Math.abs(desfase) > 80) lugar.scrollIntoView({ behavior: 'smooth', block: cabe ? 'center' : 'start' });
+        return;
+      }
       if (Math.abs(section.getBoundingClientRect().top) > 80) {
         section.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }, 200);
   };
+  // Al volver del Primer acto, primero la tarjeta del recuerdo: lo que el Gato
+  // le contó a Carlos y su agradecimiento; de ahí la persona baja sola al
+  // Segundo acto, y la ruleta gira cuando llega a la vista (Carlos, 8 dic
+  // 2026: «lo cordial es que el usuario vea lo que se produjo en esa sección…
+  // primero se vea la ficha del agradecimiento y después, orgánicamente, el
+  // segundo acto»). Sin recuerdo, como antes: a «Las nueve formas».
+  const tarjetaDelRecuerdo = () => (leerRecuerdoDelPrimerActo()
+    ? document.querySelector('#bienvenida-creador .tarjeta-recuerdo')
+    : null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1660,8 +1680,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         section.setAttribute('tabindex', '-1');
       }
       section.focus({ preventScroll: true });
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      sostenerLaLlegada(section);
+      const recuerdo = tarjetaDelRecuerdo();
+      if (recuerdo) recuerdo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      else section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      sostenerLaLlegada(section, leerRecuerdoDelPrimerActo() ? tarjetaDelRecuerdo : null);
     }
     if (!showcaseId) {
       console.info('[sitioobra-bridge] fallback generic', {

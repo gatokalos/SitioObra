@@ -1,4 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { leerRecuerdoDelPrimerActo } from '@/lib/recuerdoDelPrimerActo';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 const TicketPurchaseModal = React.lazy(() => import('@/components/TicketPurchaseModal'));
@@ -1022,7 +1023,11 @@ const Hero = () => {
         }
         if (showcaseId) {
           window.setTimeout(() => {
-            document.querySelector('#transmedia')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Con la tarjeta del recuerdo, la llegada es a ella (8 dic 2026;
+            // ver Transmedia, sostenerLaLlegada).
+            const recuerdo = leerRecuerdoDelPrimerActo() ? document.querySelector('#bienvenida-creador .tarjeta-recuerdo') : null;
+            if (recuerdo) recuerdo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            else document.querySelector('#transmedia')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 600);
         }
       } else {
