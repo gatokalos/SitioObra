@@ -2099,21 +2099,11 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null }) {
           {chip}
         </span>
       ) : null}
-      {/* La bandeja de vidrio en el lugar del pie, como en el cuaderno (Carlos,
-          8 dic 2026: «hay que poner el time line aquí, se siente muy sin
-          propósito»; «el efecto glass para hacer más legible el contenido. Y
-          pasar el hint al área del pie»): en reposo lleva la línea de la forma;
-          con el primer toque la línea cede su lugar al aviso, con la bola 8. */}
+      {/* El vidrio en el lugar del pie, solo con el primer toque, para leer el
+          aviso (Carlos, 8 dic 2026: «el efecto glass para hacer más legible el
+          contenido. Y pasar el hint al área del pie»). La línea de la forma no
+          va aquí: «que se revele por primera vez en el cuaderno real». */}
       <div className="constelacion-en-la-tarjeta__bandeja">
-        <div className="constelacion-en-la-tarjeta__linea">
-          <LineaDeLaForma
-            portal={portal}
-            enFoco
-            focoCompleto={readResonanceProgress(portal).l3Done}
-            enEscena={false}
-            regresoAbierto={momentoDeLaForma(portal) === 'regreso'}
-          />
-        </div>
         {aviso ? <p className="constelacion-en-la-tarjeta__aviso">{aviso}</p> : null}
       </div>
     </div>

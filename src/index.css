@@ -9799,11 +9799,15 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   transition: opacity 0.6s ease;
 }
 .vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__velo { opacity: 1; }
+/* En una esquina de abajo (Carlos, 8 dic 2026: «el chip se verá mejor en una
+   esquina inferior»), del lado contrario a la esfera grande; con el aviso se
+   desvanece y le deja el vidrio. */
 .constelacion-en-la-tarjeta__chip {
   position: absolute;
-  top: 0.9rem;
-  right: 0.9rem;
+  bottom: 0.9rem;
+  left: 0.9rem;
   z-index: 3;
+  transition: opacity 0.4s ease;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -9818,6 +9822,7 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   text-transform: uppercase;
   color: rgba(167, 243, 208, 0.8);
 }
+.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__chip { opacity: 0; }
 .constelacion-en-la-tarjeta__chip-punto {
   width: 6px;
   height: 6px;
@@ -9825,7 +9830,7 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   background: rgb(110, 231, 183);
   box-shadow: 0 0 10px rgba(110, 231, 183, 0.9);
 }
-/* La bandeja: el vidrio del bloque del cuaderno, en el lugar del pie. */
+/* El vidrio del bloque del cuaderno, en el lugar del pie: solo con el aviso. */
 .constelacion-en-la-tarjeta__bandeja {
   position: absolute;
   top: calc(var(--costura, 70%) + 0.35rem);
@@ -9839,27 +9844,10 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  opacity: 0;
+  transition: opacity 0.5s ease;
 }
-.constelacion-en-la-tarjeta__linea {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 0.85rem;
-  transition: opacity 0.4s ease, filter 0.4s ease;
-}
-.constelacion-en-la-tarjeta__linea > * { width: 100%; }
-/* En escritorio la tarjeta es angosta: la línea se compacta para que sus
-   rótulos no se encimen. */
-@media (min-width: 1024px) {
-  .constelacion-en-la-tarjeta__linea { padding: 0 0.6rem; }
-  .constelacion-en-la-tarjeta__linea [data-linea-de-la-forma] { gap: 2px; }
-  .constelacion-en-la-tarjeta__linea [data-linea-de-la-forma] > .w-16 { width: 3.2rem; }
-  .constelacion-en-la-tarjeta__linea [data-linea-de-la-forma] > .w-14 { width: 2.9rem; }
-  .constelacion-en-la-tarjeta__linea [data-linea-de-la-forma] > .w-5 { width: 0.5rem; }
-  .constelacion-en-la-tarjeta__linea [data-linea-de-la-forma] .text-\[0\.6rem\] { font-size: 0.5rem; letter-spacing: 0.02em; }
-}
-.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__linea { opacity: 0; filter: blur(8px); }
+.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__bandeja { opacity: 1; }
 .constelacion-en-la-tarjeta__aviso {
   position: absolute;
   inset: 0;
