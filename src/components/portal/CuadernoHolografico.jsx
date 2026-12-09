@@ -2014,39 +2014,6 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null }) {
   const lienzoRef = useRef(null);
   const raizRef = useRef(null);
   const [marco, setMarco] = useState(null);
-  // El botón de la tarjeta va a la altura de la esfera grande, a su izquierda,
-  // como la cabecera de la caja en el cuaderno: se mide la esfera y se le pasa
-  // el lugar a la tarjeta (--cuaderno-esfera-y, --cuaderno-boton-x).
-  useLayoutEffect(() => {
-    const raiz = raizRef.current;
-    const tarjeta = raiz?.parentElement;
-    if (!raiz || !tarjeta || !marco) return undefined;
-    const medir = () => {
-      const esfera = raiz.querySelector('button[aria-current="true"]');
-      if (!esfera) return;
-      const rt = tarjeta.getBoundingClientRect();
-      const re = esfera.getBoundingClientRect();
-      if (!rt.width || !re.width) return;
-      const libre = re.left - rt.left;
-      const centroY = re.top - rt.top + re.height / 2;
-      const ancho = tarjeta.querySelector('.vitrina-bisagra__fija')?.getBoundingClientRect().width || 170;
-      // A la izquierda de la esfera, pegado a la orilla si hace falta y
-      // encimándose un poco con ella, como en la maqueta de Carlos; si ni así
-      // cabe, debajo de ella, al centro, sin salirse de la tarjeta.
-      if (libre >= ancho - 30) {
-        tarjeta.style.setProperty('--cuaderno-esfera-y', `${Math.round(centroY)}px`);
-        tarjeta.style.setProperty('--cuaderno-boton-x', `${Math.round(Math.max(libre / 2, ancho / 2 + 12))}px`);
-      } else {
-        const abajo = Math.min(re.bottom - rt.top + 30, rt.height - 30);
-        tarjeta.style.setProperty('--cuaderno-esfera-y', `${Math.round(abajo)}px`);
-        tarjeta.style.setProperty('--cuaderno-boton-x', '50%');
-      }
-    };
-    const relojes = [0, 250, 700, 1400].map((ms) => window.setTimeout(medir, ms));
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(medir) : null;
-    ro?.observe(tarjeta);
-    return () => { relojes.forEach((r) => window.clearTimeout(r)); ro?.disconnect(); };
-  }, [marco]);
   useLayoutEffect(() => {
     const el = lienzoRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;

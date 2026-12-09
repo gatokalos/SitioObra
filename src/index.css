@@ -9771,9 +9771,10 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 .vitrina-con-cuaderno { position: relative; }
 .vitrina-con-cuaderno > .constelacion-en-la-tarjeta { z-index: 30; border-radius: inherit; }
 .vitrina-con-cuaderno .vitrina-pozo-glass__meta { visibility: hidden; }
-.vitrina-con-cuaderno .vitrina-bisagra { position: absolute; left: 0; right: 0; top: var(--cuaderno-esfera-y, 72%); }
+/* El botón monta sobre la orilla de arriba del vidrio, centrado, como la
+   bisagra de las vitrinas entre la foto y el pie (maqueta de Carlos, 8 dic
+   2026). La bisagra ya vive en esa costura: el vidrio empieza ahí. */
 .vitrina-con-cuaderno .vitrina-bisagra__fija {
-  left: var(--cuaderno-boton-x, 50%);
   opacity: 0;
   filter: blur(10px);
   pointer-events: none;
@@ -9794,11 +9795,20 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: rgba(5, 3, 9, 0.5);
-  opacity: 0;
-  transition: opacity 0.6s ease;
+  /* Esmerilado y leve (Carlos, 8 dic 2026: «que el efecto oscurecido también
+     sea glassmorph»): la figura se sigue reconociendo detrás del vidrio. */
+  /* Siempre puesto y sin esmerilar en reposo: el esmerilado sube con el
+     aviso. Safari no pinta un backdrop-filter que entra desde opacidad 0. */
+  background: rgba(5, 3, 9, 0);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition: background-color 0.6s ease, -webkit-backdrop-filter 0.6s ease, backdrop-filter 0.6s ease;
 }
-.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__velo { opacity: 1; }
+.vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__velo {
+  background: rgba(5, 3, 9, 0.32);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.15);
+  backdrop-filter: blur(1.5px) saturate(1.15);
+}
 /* En una esquina de abajo (Carlos, 8 dic 2026: «el chip se verá mejor en una
    esquina inferior»), del lado contrario a la esfera grande; con el aviso se
    desvanece y le deja el vidrio. */
@@ -9833,7 +9843,7 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 /* El vidrio del bloque del cuaderno, en el lugar del pie: solo con el aviso. */
 .constelacion-en-la-tarjeta__bandeja {
   position: absolute;
-  top: calc(var(--costura, 70%) + 0.35rem);
+  top: var(--costura, 70%);
   left: 0.75rem;
   right: 0.75rem;
   bottom: 0.75rem;
