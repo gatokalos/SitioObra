@@ -7900,7 +7900,7 @@ const renderDramaFeaturedWork = () => (
                     </div>
                     {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
-                      <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} />
+                      <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} />
                     ) : null}
                     {curiosidad?.bisagra}
                     {botonDeSiempreEnLaBisagra(format, isVitrinaRevelada)}
@@ -8260,7 +8260,7 @@ const renderDramaFeaturedWork = () => (
                     </div>
                     {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
-                      <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} />
+                      <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} />
                     ) : null}
                     {curiosidad?.bisagra}
                     {botonDeSiempreEnLaBisagra(format, isVitrinaRevelada)}

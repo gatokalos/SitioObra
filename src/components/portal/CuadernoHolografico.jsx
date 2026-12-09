@@ -2010,7 +2010,7 @@ const CuadernoHolografico = ({
 // la misma figura del cuaderno del teléfono, con el póster de la forma de
 // fondo y su esfera grande en la esquina; quieta y sin toques: el toque sigue
 // siendo de la tarjeta.
-export function ConstelacionEnLaTarjeta({ portal, aviso = null }) {
+export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null }) {
   const lienzoRef = useRef(null);
   const raizRef = useRef(null);
   const [marco, setMarco] = useState(null);
@@ -2061,8 +2061,12 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null }) {
       let alto = total;
       const media = el.closest('.vitrina-con-cuaderno')?.querySelector('.vitrina-pozo-glass__media');
       if (media) {
-        const costura = Math.round(media.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 6);
+        const rm = media.getBoundingClientRect();
+        const costura = Math.round(rm.bottom - el.getBoundingClientRect().top - 6);
         if (costura > 140 && costura < total) alto = costura;
+        // La bandeja de vidrio empieza donde empezaba el pie.
+        const raiz = raizRef.current;
+        if (raiz) raiz.style.setProperty('--costura', `${Math.round(rm.bottom - raiz.getBoundingClientRect().top)}px`);
       }
       const extra = total - alto;
       if (ancho > 0 && alto > 0) setMarco((m) => (m && m.ancho === ancho && m.alto === alto && m.extra === extra ? m : { ancho, alto, extra, clave: ancho }));
@@ -2084,9 +2088,34 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null }) {
       <div ref={lienzoRef} className="absolute" style={{ top: '6%', left: '5%', right: '5%', bottom: '6%', zIndex: 0, isolation: 'isolate' }}>
         {marco ? <Constellation centerKey={portal} onSelect={() => {}} marco={marco} enOndas extraAbajo={marco.extra} garabatoDesdeElInicio sinReserva /> : null}
       </div>
-      {/* El primer toque: lo que se abre, con la bola 8 (ver Transmedia). */}
+      {/* El primer toque oscurece la figura (ver Transmedia). */}
       <div className="constelacion-en-la-tarjeta__velo" />
-      {aviso ? <p className="constelacion-en-la-tarjeta__aviso">{aviso}</p> : null}
+      {/* El chip del momento, como el de «Archivo vivo» del Camerino (Carlos,
+          8 dic 2026: «un chip en la esquina superior derecha… como ESCENA
+          ACTIVA o algo»): dice el momento con la palabra de la línea. */}
+      {chip ? (
+        <span className="constelacion-en-la-tarjeta__chip">
+          <span className="constelacion-en-la-tarjeta__chip-punto" />
+          {chip}
+        </span>
+      ) : null}
+      {/* La bandeja de vidrio en el lugar del pie, como en el cuaderno (Carlos,
+          8 dic 2026: «hay que poner el time line aquí, se siente muy sin
+          propósito»; «el efecto glass para hacer más legible el contenido. Y
+          pasar el hint al área del pie»): en reposo lleva la línea de la forma;
+          con el primer toque la línea cede su lugar al aviso, con la bola 8. */}
+      <div className="constelacion-en-la-tarjeta__bandeja">
+        <div className="constelacion-en-la-tarjeta__linea">
+          <LineaDeLaForma
+            portal={portal}
+            enFoco
+            focoCompleto={readResonanceProgress(portal).l3Done}
+            enEscena={false}
+            regresoAbierto={momentoDeLaForma(portal) === 'regreso'}
+          />
+        </div>
+        {aviso ? <p className="constelacion-en-la-tarjeta__aviso">{aviso}</p> : null}
+      </div>
     </div>
   );
 }
