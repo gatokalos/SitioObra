@@ -15,6 +15,7 @@ import { acomodarEnOndas } from '@/lib/constelacionEnOndas';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { trazarGarabato } from '@/lib/constelacionGarabato';
 import usePosterYaCargado from '@/hooks/usePosterYaCargado';
+import { encenderPantallita, apagarPantallita } from '@/lib/pantallita';
 import { MantoEstelar } from '@/components/transmedia/MantoEstelar';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -359,7 +360,7 @@ const izquierdaReservada = (ancho) => (import.meta.env.DEV ? (ancho >= 560 ? 320
 // la vista —el hilo se traza de punta a punta y las esferas van llegando por
 // el orden del hilo—, y después el bloque (Carlos, 26 nov 2026: «no nos prives
 // de cómo se arma la primera vez la constelación… solo me toca ver la colita»).
-function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, garabatoDesdeElInicio = false, sinReserva = false, children = null }) {
+function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, garabatoDesdeElInicio = false, sinReserva = false, onTocarLaElegida = null, invitarALaElegida = false, children = null }) {
   const i0 = Math.max(0, CATALOG.findIndex(p => p.key === centerKey));
   const N = CATALOG.length;
   // Cada cambio de forma cuenta. La semilla base cambia en cada visita, así
@@ -601,8 +602,9 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
           <button
             key={forma.key}
             type="button"
-            onClick={alFrente || apagada ? undefined : () => onSelect(forma.key)}
+            onClick={apagada ? undefined : alFrente ? (onTocarLaElegida ?? undefined) : () => onSelect(forma.key)}
             aria-current={alFrente ? 'true' : undefined}
+            aria-expanded={alFrente && onTocarLaElegida ? !invitarALaElegida : undefined}
             aria-hidden={apagada ? 'true' : undefined}
             tabIndex={apagada ? -1 : undefined}
             style={{
@@ -623,7 +625,7 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
               // En teléfono la elegida va por encima de la bandeja de vidrio;
               // las demás, detrás (propuesta de Carlos, 27 nov 2026).
               zIndex: alFrente ? (elegidaEncima ? 25 : vestibulo ? 5 : 4) : (elegidaEncima ? 4 : 3),
-              cursor: alFrente || apagada ? 'default' : 'pointer',
+              cursor: apagada || (alFrente && !onTocarLaElegida) ? 'default' : 'pointer',
               opacity: apagada ? 0 : 1,
               pointerEvents: apagada ? 'none' : undefined,
               transition: colocada
@@ -640,6 +642,12 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
             aria-label={alFrente ? (forma.form ?? forma.name) : `Abrir ${forma.form ?? forma.name}`}
             title={forma.form ?? forma.name}
           >
+            {/* En el teléfono, la elegida abre y cierra su caja (Carlos, 9 dic
+                2026: «que la esfera agrandada mostrara un aliciente para
+                hacerle otro tap, y eso desplegara y colapsara la caja»).
+                Cerrada la caja, la esfera respira con el aro de las tres
+                esferas del Primer acto, el que ya dice «tócame». */}
+            {alFrente && invitarALaElegida ? <span aria-hidden="true" className="esfera-que-invita" /> : null}
             {/* El recorte redondo va en la imagen, no en el botón: el punto de
                 la forma terminada o activa queda sobre el borde, a la vista
                 (Carlos, 2 dic 2026: «se lo comen… queda detrás del recorte»). */}
@@ -669,11 +677,15 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
           style={{ zIndex: 4 }}
           /* Desde el fondo del pozo el bloque ya está ahí: es la ficha que se
              queda, y la constelación se arma a su alrededor (1 dic 2026). */
-          initial={llegada && !bloqueQuieto ? { opacity: 0, y: 8 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: llegada && !bloqueQuieto ? 2.5 : 0, ease: 'easeOut' }}
+          /* Desde el 9 dic 2026 el bloque no se funde: aparece y se enciende
+             como pantallita (CajaQueRespira). */
+          initial={llegada && !bloqueQuieto ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.05, delay: llegada && !bloqueQuieto ? BLOQUE_EN_LA_LLEGADA : 0 }}
         >
-          {children}
+          <DemoraDelEncendido.Provider value={llegada && !bloqueQuieto ? BLOQUE_EN_LA_LLEGADA * 1000 : DEMORA_DEL_ENCENDIDO}>
+            {children}
+          </DemoraDelEncendido.Provider>
         </motion.div>
       ) : null}
     </motion.div>
@@ -782,10 +794,28 @@ function Fundido({ k, children }) {
 
 // El bloque morado en escritorio: siempre abierto, una sola caja que se queda
 // mientras cambia la forma del centro.
-function CajaQueRespira({ k, className, children, ...resto }) {
+// Las cajas del cuaderno son la pantallita de la cabina y se encienden como
+// tele de bulbos al aparecer (Carlos, 9 dic 2026: «esa pantalla verde iba a
+// ser mejor si se parecía a la de iniciar sesión que tenemos en el menú y en
+// el programa de mano… puede empezar como televisión de bulbos»; «Todas,
+// homogéneo en el cuaderno»). Al cambiar de esfera no se vuelve a encender:
+// lo de adentro se funde, como antes.
+const DEMORA_DEL_ENCENDIDO = 350;
+// En la llegada de escritorio el bloque espera a que se arme la constelación
+// (ver Constellation): la tele se enciende cuando el bloque aparece.
+const BLOQUE_EN_LA_LLEGADA = 2.5;
+const DemoraDelEncendido = React.createContext(DEMORA_DEL_ENCENDIDO);
+function CajaQueRespira({ k, className, children, encender = false, ...resto }) {
   const caja = useRef(null);
   const contenido = useRef(null);
   const [alto, llevarA] = useAltoQueRespira();
+  const demora = React.useContext(DemoraDelEncendido);
+  useEffect(() => {
+    const el = caja.current;
+    if (!encender || !el || el.dataset.encendida) return;
+    el.dataset.encendida = '1';
+    encenderPantallita(el, { demora });
+  }, [encender]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const s = caja.current;
     const c = contenido.current;
@@ -845,7 +875,11 @@ const SANGRIA = 28;
 // techo a media pantalla, así quedan a la misma altura y al cambiar de esfera
 // la caja no brinca; lo que no cabe se desplaza adentro. (Antes el techo era
 // 72 px desde arriba y la de otra forma subía según su contenido.)
-const ASA_AL_PIE = 22;
+// Sin asa al pie desde el 9 dic 2026 (Carlos: «La asa sale sobrando»): la
+// cortina se abre y se cierra con su título o deslizando.
+// Al irse, la hoja espera lo que dura el apagado (apagarPantallita); la
+// opacidad casi no cambia: solo le da a la salida su duración.
+const PANTALLITA_QUE_SE_APAGA = { apagada: { opacity: 0.99, transition: { duration: 0.55 } } };
 function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cortina = false, children }) {
   const [caja, setCaja] = useState(null);
   useLayoutEffect(() => {
@@ -883,9 +917,21 @@ function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cor
   // Lo desplazado adentro no pasa a otra forma ni se queda al cerrar: si no,
   // la cabecera queda fuera de vista y la cortina se ve vacía.
   const cortinaRef = useRef(null);
+  const hojaRef = useRef(null);
   useEffect(() => {
     if (cortinaRef.current) cortinaRef.current.scrollTop = 0;
   }, [k, abierto]);
+  // La pantallita (9 dic 2026, ver CajaQueRespira): se enciende al aparecer y
+  // se apaga al irse. Antes la cortina aparecía en fundido y la otra hoja
+  // subía desde la orilla de abajo (24 nov 2026).
+  const encender = (el) => {
+    if (!el || el.dataset.encendida) return;
+    el.dataset.encendida = '1';
+    encenderPantallita(el, { demora: DEMORA_DEL_ENCENDIDO });
+  };
+  const alApagar = (ref) => (definicion) => {
+    if (definicion === 'apagada' && ref.current) apagarPantallita(ref.current);
+  };
   if (!nodo || !caja) return null;
   const contenido = (
     <AnimatePresence initial={false} mode="popLayout">
@@ -897,53 +943,48 @@ function Hoja({ nodo, anclaRef, abierto, onAbrir = null, onCerrar = null, k, cor
   let hoja;
   if (cortina) {
     const tope = Math.round(caja.alto / 2);
-    const disponible = Math.max(caja.cabecera + ASA_AL_PIE, caja.alto - tope);
-    const abiertaAlto = Math.min(altoDelContenido || caja.cabecera + ASA_AL_PIE, disponible);
-    const cerradaAlto = caja.cabecera + ASA_AL_PIE;
+    const disponible = Math.max(caja.cabecera, caja.alto - tope);
+    const abiertaAlto = Math.min(altoDelContenido || caja.cabecera, disponible);
+    const cerradaAlto = caja.cabecera;
     const top = Math.min(tope, caja.alto - cerradaAlto);
     const desborda = abierto && altoDelContenido > disponible;
     hoja = (
       <motion.div
         key="cortina"
-        ref={cortinaRef}
+        ref={(el) => { cortinaRef.current = el; encender(el); }}
         className="bandeja-de-vidrio bandeja-de-vidrio--hoja bandeja-de-vidrio--cortina pointer-events-auto absolute overflow-hidden"
         style={{ left: caja.left, width: caja.width, top, overflowY: desborda ? 'auto' : 'hidden' }}
-        initial={{ opacity: 0, height: caja.cabecera }}
-        animate={{ opacity: 1, height: abierto ? Math.max(abiertaAlto, cerradaAlto) : cerradaAlto }}
-        exit={{ opacity: 0, transition: { duration: 0.2 } }}
-        transition={{ height: { duration: 0.5, ease: CURVA }, opacity: { duration: 0.35 } }}
+        initial={{ height: caja.cabecera }}
+        animate={{ height: abierto ? Math.max(abiertaAlto, cerradaAlto) : cerradaAlto }}
+        variants={PANTALLITA_QUE_SE_APAGA}
+        exit="apagada"
+        onAnimationStart={alApagar(cortinaRef)}
+        transition={{ height: { duration: 0.5, ease: CURVA } }}
         data-bandeja-abierta={abierto ? 'true' : 'false'}
         data-bandeja-cortina=""
+        data-plegable={onAbrir ? '' : undefined}
         {...gestosDeDeslizar({ alSubir: abierto ? onCerrar : null, alBajar: abierto ? null : onAbrir })}
       >
-        <div ref={contenidoRef} style={{ paddingBottom: `calc(${ASA_AL_PIE}px + env(safe-area-inset-bottom, 0px))` }}>
+        {/* El área segura de abajo solo cuando la cortina llega a la orilla
+            de la pantalla: si no, sin el asa, dejaba un hueco al pie. */}
+        <div ref={contenidoRef} style={{ paddingBottom: desborda ? 'env(safe-area-inset-bottom, 0px)' : 0 }}>
           <div className="relative">{contenido}</div>
         </div>
-        <button
-          type="button"
-          aria-label={abierto ? 'Cerrar' : 'Abrir'}
-          aria-expanded={abierto}
-          className="bandeja-de-vidrio__pie"
-          style={{ bottom: abierto ? 'env(safe-area-inset-bottom, 0px)' : '0px' }}
-          onClick={() => (abierto ? onCerrar?.() : onAbrir?.())}
-        >
-          <span aria-hidden="true" className="bandeja-de-vidrio__asa-al-pie" />
-        </button>
       </motion.div>
     );
   } else {
     hoja = (
       <motion.div
         key="hoja"
+        ref={(el) => { hojaRef.current = el; encender(el); }}
         className="bandeja-de-vidrio bandeja-de-vidrio--hoja pointer-events-auto absolute overflow-hidden"
         style={{ left: caja.left, width: caja.width, bottom: -SANGRIA }}
-        initial={{ y: '100%', height: abierto ? 'auto' : caja.cerrada }}
-        animate={{ y: 0, height: abierto ? 'auto' : caja.cerrada }}
-        exit={{ opacity: 0, transition: { duration: 0.2 } }}
-        transition={{
-          y: { duration: 0.7, ease: CURVA, delay: 0.35 },
-          height: { duration: 0.45, ease: CURVA },
-        }}
+        initial={{ height: abierto ? 'auto' : caja.cerrada }}
+        animate={{ height: abierto ? 'auto' : caja.cerrada }}
+        variants={PANTALLITA_QUE_SE_APAGA}
+        exit="apagada"
+        onAnimationStart={alApagar(hojaRef)}
+        transition={{ height: { duration: 0.45, ease: CURVA } }}
         data-bandeja-abierta={abierto ? 'true' : 'false'}
         {...gestosDeDeslizar({ alSubir: abierto ? null : onAbrir, alBajar: abierto ? onCerrar : null })}
       >
@@ -1101,8 +1142,15 @@ function HolograficoPanel({
   onExplorarMiniverso = null,
   enElVestibulo = false,
   nodoLinea = null,
+  toquesALaElegida = 0,
 }) {
   const isHome = centerKey === homeKey;
+  // El toque a la esfera elegida abre y cierra la caja (ver Constellation).
+  const alternarRef = useRef(null);
+  alternarRef.current = null;
+  useEffect(() => {
+    if (toquesALaElegida) alternarRef.current?.();
+  }, [toquesALaElegida]);
   const entry = CATALOG.find(p => p.key === centerKey);
   const progress = readResonanceProgress(centerKey);
   const hasL1 = progress.l1Done;
@@ -1159,6 +1207,7 @@ function HolograficoPanel({
     const conCuerpo = esEspera || conNotas;
     const abierto = !siempreAbierto && conCuerpo && alEntrarAbierto;
     const cerrar = () => { setAlEntrarAbierto(false); };
+    if (!siempreAbierto && conCuerpo) alternarRef.current = () => setAlEntrarAbierto((v) => !v);
     // En una pantalla baja (el SE) la línea no cabe en la caja: va abajo de
     // todo, bajo la constelación y la caja.
     const lineaAlFondo = esEspera && !siempreAbierto && !enElVestibulo && pantallaBaja;
@@ -1248,7 +1297,7 @@ function HolograficoPanel({
             y no «Explorar»: explorar exige más energía (Carlos, 24 nov). */}
         {onExplorarMiniverso ? (
           <button type="button" onClick={onExplorarMiniverso} className="ultima-pregunta__salida" data-explorar-miniverso>
-            {avisoDeEspera?.salida ?? 'Conoce este miniverso'}
+            {avisoDeEspera?.salida ?? 'Abrir este miniverso'}
           </button>
         ) : null}
         {/* En teléfono la pista va al final, debajo de la salida (maqueta de
@@ -1363,7 +1412,7 @@ function HolograficoPanel({
           />
         ) : null}
         {siempreAbierto ? (
-          <CajaQueRespira k={centerKey} className="bloque-forma bloque-forma--abierto" {...marcas}>
+          <CajaQueRespira k={centerKey} className="bloque-forma bloque-forma--abierto" encender={enElVestibulo} {...marcas}>
             <div className="bloque-forma__cabecera">{titulo}</div>
             {cuerpo}
           </CajaQueRespira>
@@ -1728,6 +1777,11 @@ const CuadernoHolografico = ({
   // lugar de la figura. La cabecera del bloque le deja la esquina
   // (`--esfera-d` y `data-esfera-en-el-borde`, en index.css).
   const [bordeDeLaBandeja, setBordeDeLaBandeja] = useState(null);
+  // La cortina que se abre y se cierra, y si está abierta: la esfera elegida
+  // la alterna con un toque e invita mientras está cerrada (9 dic 2026).
+  const [cortinaPlegable, setCortinaPlegable] = useState(false);
+  const [cortinaAbierta, setCortinaAbierta] = useState(false);
+  const [toquesALaElegida, setToquesALaElegida] = useState(0);
   useEffect(() => {
     if (!nodoBandeja || typeof ResizeObserver === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
     let ro = null;
@@ -1737,6 +1791,9 @@ const CuadernoHolografico = ({
       const hoja = nodoBandeja.querySelector('[data-bandeja-abierta="true"], [data-bandeja-cortina]');
       const caja = cajaRef.current;
       const esfera = caja?.querySelector('button[aria-current="true"]');
+      const cortina = nodoBandeja.querySelector('[data-bandeja-cortina]');
+      setCortinaPlegable(Boolean(cortina?.hasAttribute('data-plegable')));
+      setCortinaAbierta(cortina?.dataset.bandejaAbierta === 'true');
       if (!hoja || !caja || !esfera) {
         nodoBandeja.removeAttribute('data-esfera-en-el-borde');
         setBordeDeLaBandeja(null);
@@ -1760,7 +1817,7 @@ const CuadernoHolografico = ({
       medir();
     };
     const mo = new MutationObserver(observar);
-    mo.observe(nodoBandeja, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-bandeja-abierta', 'data-bandeja-cortina'] });
+    mo.observe(nodoBandeja, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-bandeja-abierta', 'data-bandeja-cortina', 'data-plegable'] });
     observar();
     return () => { mo.disconnect(); ro?.disconnect(); };
   }, [nodoBandeja]);
@@ -1942,6 +1999,8 @@ const CuadernoHolografico = ({
             sinConstelacion={alFondoDelPozo || soloElTitulo}
             elegidaEncima
             elegidaEn={bordeDeLaBandeja}
+            onTocarLaElegida={cortinaPlegable ? () => setToquesALaElegida((n) => n + 1) : null}
+            invitarALaElegida={cortinaPlegable && !cortinaAbierta}
             extraAbajo={enOndas && sinLineaEnElCentro ? espacioDeLaLinea : 0}
             /* En el teléfono, la llegada de escritorio: las esferas llegan
                por el orden del hilo y el lazo recorre la pantalla; antes
@@ -1984,6 +2043,7 @@ const CuadernoHolografico = ({
           soloElTitulo={soloElTitulo}
           nodoBandeja={nodoBandeja}
           onExplorarMiniverso={onExplorarMiniverso}
+          toquesALaElegida={toquesALaElegida}
         />
       </div>
 

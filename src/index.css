@@ -11115,6 +11115,83 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   z-index: 1;
 }
 
+/* La pantallita de la cabina en todas las cajas del cuaderno (Carlos, 9 dic
+   2026: «esa pantalla verde iba a ser mejor si se parecía a la de iniciar
+   sesión que tenemos en el menú y en el programa de mano»; «Todas, homogéneo
+   en el cuaderno»): el color y las líneas de barrido de .pantallita-de-la-
+   cabina--panel, opaca (con menos, las esferas y la línea dorada de atrás se
+   asomaban),
+   sin vidrio. Sin desenfocar lo de atrás, la constelación que
+   se mueve ya no se vuelve a desenfocar en cada cuadro. La raya de luz de
+   arriba se va: la pantallita del programa de mano no la lleva. En el
+   teléfono, la bandeja; en escritorio, el bloque del vestíbulo. */
+.bandeja-de-vidrio,
+.cuaderno-vestibulo__bloque .bloque-forma:not(.bloque-forma--pozo) {
+  border: 1px solid rgba(125, 196, 214, 0.38);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
+    rgb(20, 58, 74);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.5),
+    inset 0 0 12px rgba(6, 20, 28, 0.55);
+}
+.bandeja-de-vidrio::before,
+.cuaderno-vestibulo__bloque .bloque-forma:not(.bloque-forma--pozo)::before {
+  display: none;
+}
+/* La esfera elegida invita a abrir su caja mientras está cerrada (Carlos, 9
+   dic 2026: «que la esfera agrandada mostrara un aliciente para hacerle otro
+   tap, y eso desplegara y colapsara la caja»): el aro de las tres esferas
+   del Primer acto, que ya dice «tócame», respira alrededor. */
+.esfera-que-invita {
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 20px rgba(240, 190, 110, 0.45);
+  opacity: 0;
+  animation: tres-esferas-respira 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .esfera-que-invita { animation: none; opacity: 0.35; }
+}
+/* Sin asa (Carlos, 9 dic 2026: «La asa sale sobrando»). */
+.bandeja-de-vidrio .bloque-forma__asa { display: none; }
+/* El texto de la espera mide lo que mide también en escritorio, como en la
+   bandeja del teléfono desde el 27 nov (sin el mínimo de tres renglones). */
+.cuaderno-vestibulo__bloque [data-espera-desplegada] .memoria-descripcion { min-height: 0; }
+
+/* El botón al centro del recuadro (Carlos, 9 dic 2026: «me gusta mucho que
+   en el teléfono se vea que el botón de abrir este miniverso esté en medio del
+   recuadro. Es algo que no sucede en el escritorio… CTA centrado»). Cinco
+   renglones: arriba el título y el texto, en medio el botón, abajo la línea
+   (en dos). Los cuatro que no son el botón miden lo mismo, así que lo de
+   arriba y lo de abajo del botón miden igual, traiga la caja lo que traiga;
+   la línea va al centro de lo suyo (en escritorio mide menos que el texto).
+   Solo con la línea dentro de la caja (en el SE baja a la orilla). En el
+   teléfono el título va aparte del cuerpo: el cuerpo se deshace en la
+   rejilla (cerrada, la cortina ya lo esconde por su alto). */
+.cuaderno-vestibulo__bloque .bloque-forma > div > div:has(> [data-espera-desplegada]):has(> [data-linea-en-la-bandeja]),
+.bandeja-de-vidrio .bloque-forma:has(> div > [data-espera-desplegada]):has(> div > [data-linea-en-la-bandeja]) {
+  display: grid;
+  grid-template-rows: 1fr 1fr auto 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bandeja-de-vidrio .bloque-forma:has(> div > [data-espera-desplegada]):has(> div > [data-linea-en-la-bandeja]) > div:not(.bloque-forma__cabecera) {
+  display: contents;
+}
+/* El margen de abajo, igual al de arriba: si no, el botón queda 6 px bajo el centro. */
+.cuaderno-vestibulo__bloque .bloque-forma:has(> div > div > [data-espera-desplegada]):has(> div > div > [data-linea-en-la-bandeja]),
+.bandeja-de-vidrio .bloque-forma:has(> div > [data-espera-desplegada]):has(> div > [data-linea-en-la-bandeja]) {
+  padding-bottom: 1rem;
+}
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) .bloque-forma :is(.bloque-forma__cabecera, [data-renglon-de-espera]):has(+ [data-espera-desplegada], + div > [data-espera-desplegada]) { grid-row: 1; }
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) .bloque-forma [data-espera-desplegada] { grid-row: 2; }
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) .bloque-forma [data-espera-desplegada] ~ [data-explorar-miniverso] { grid-row: 3; }
+:is(.cuaderno-vestibulo__bloque, .bandeja-de-vidrio) .bloque-forma [data-espera-desplegada] ~ [data-linea-en-la-bandeja] { grid-row: 4 / span 2; align-self: center; }
+
 /* «Empezar otra forma», pequeño (30 nov 2026, noche). */
 .pozo-memoria__otra.pozo-memoria__otra--pequena {
   min-height: 0;

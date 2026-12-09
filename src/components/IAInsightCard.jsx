@@ -149,22 +149,9 @@ const IAInsightCard = ({
     });
     return (
       <div className="bloque-forma__abierto">
-        <div className="grid">
-          <div style={capa(!enAlterno)} aria-hidden={enAlterno || undefined}>
-            {hasNotes ? (
-              <ul className="space-y-1.5 text-sm leading-relaxed text-slate-300/80">
-                {notes.map((note, index) => (
-                  <li key={index}>{note}</li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-          {conAlterno ? (
-            <div style={capa(enAlterno)} aria-hidden={!enAlterno || undefined} data-invitacion-a-la-cuenta={enAlterno ? '' : undefined}>
-              {alterno}
-            </div>
-          ) : null}
-        </div>
+        {/* El botón arriba, bajo el título, y las notas debajo (maqueta de
+            Carlos, 9 dic 2026: «se vería mucho mejor que el botón esté en esa
+            posición»). Su pista, si la forma espera, va pegada a él. */}
         {isTravelMode ? (
           <button
             type="button"
@@ -181,6 +168,22 @@ const IAInsightCard = ({
             {enEscena}
           </p>
         ) : null}
+        <div className="grid">
+          <div style={capa(!enAlterno)} aria-hidden={enAlterno || undefined}>
+            {hasNotes ? (
+              <ul className="space-y-1.5 text-sm leading-relaxed text-slate-300/80">
+                {notes.map((note, index) => (
+                  <li key={index}>{note}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          {conAlterno ? (
+            <div style={capa(enAlterno)} aria-hidden={!enAlterno || undefined} data-invitacion-a-la-cuenta={enAlterno ? '' : undefined}>
+              {alterno}
+            </div>
+          ) : null}
+        </div>
         {/* «Iniciar sesión» sigue activo aunque la forma espere (Carlos, 30
             nov 2026, noche: «estás privando de una oportunidad de suscribirse»). */}
         {isTravelMode && enAlterno && alternoBoton ? (

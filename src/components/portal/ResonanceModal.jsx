@@ -33,7 +33,6 @@ import { getResonanceDramaturgy, PORTAL_EMBLEM_URL } from '@/lib/resonanceDramat
 import { ECO_SIN_ESPEJO, esIntuicionLarga, buildL1Acknowledgment, buildL2Acknowledgment } from '@/lib/ecosDelRecorrido';
 import { escribirBorradorDeReplica, PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
 import usePosterYaCargado from '@/hooks/usePosterYaCargado';
-import CuentaDelRegreso from './CuentaDelRegreso';
 
 export { readGlobalConsent, writeGlobalConsent };
 
@@ -2824,9 +2823,12 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                         /* Desde el principio, el temporizador (Carlos, 2 dic 2026,
                            noche: «no tenemos que enseñar "Cuando vuelve la pregunta
                            te escribo…" en ese bloque […] porque el mensaje se repite
-                           en el recuadro»). Sin fecha todavía, los textos de antes. */
-                        instruccion: bitacoraAvailable ? null : fechaVigenteDelRegreso
-                          ? <CuentaDelRegreso fecha={fechaVigenteDelRegreso} />
+                           en el recuadro»). Sin fecha todavía, los textos de antes.
+                           El 9 dic 2026 el temporizador sale (Carlos: «va a ser más
+                           contundente cuando el usuario lo descubra por sí mismo en
+                           el área de la réplica»): con fecha, el bloque no dice nada
+                           aquí; los tres días ya están en la línea. */
+                        instruccion: bitacoraAvailable || fechaVigenteDelRegreso ? null
                           : bitacoraConsented
                             ? (avisoCanal === 'correo'
                               ? `En tres días, una nueva pregunta volverá a buscarte. ${avisoDoneHint}`
@@ -2853,7 +2855,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                            (Carlos, 2 dic 2026, noche: «ya no hay que
                            reconfirmárselo»). La marca la pone MemoriaSola al abrir
                            la ficha desde este bloque. */
-                        salida: lsRead(portal).volver_al_miniverso ? 'Volver al miniverso' : `${dramaturgy.closingLine.replace(/\.$/, '')}…`,
+                        /* Desde el 9 dic 2026, «Abrir este miniverso» (Carlos, con
+                           DevTools): «La obra sigue en ti» se fue a la tarjeta. La
+                           segunda vez sigue «Volver al miniverso». */
+                        salida: lsRead(portal).volver_al_miniverso ? 'Volver al miniverso' : 'Abrir este miniverso',
                         pistaAlFinal: true,
                         /* Solo en este bloque (Carlos, 30 nov 2026, noche): con
                            el número dado ya no se insiste con el recordatorio,
@@ -2866,14 +2871,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                           placeholder: dramaturgy.bambalinasCajaPlaceholder,
                           boton: dramaturgy.bambalinasCajaAvisar,
                         },
-                        /* El recordatorio: mientras no salgan los WhatsApp, también
-                           para quien dejó su número; y el nuevo cuando otra forma
-                           movió la fecha (Carlos, 2 dic 2026, noche). */
-                        recuerdo: l3Rec?.step3 && recordatorioParaTodos && (!souvenirDeliveredAt || recordatorioViejo) ? {
-                          titulo: isSouvenirGenerating ? 'Preparando el recordatorio…' : recordatorioViejo ? dramaturgy.souvenirCtaNuevo : dramaturgy.souvenirCta,
-                          ocupado: isSouvenirGenerating,
-                          onRecuerdo: handleDownloadSouvenir,
-                        } : null,
+                        /* El recordatorio ya no va en el cuaderno (Carlos, 9 dic
+                           2026: «ya no hay que insistir con el llevarme el
+                           recordatorio porque ese ya lo tenemos en la tarjeta de
+                           tras bambalinas, que ahora ya es accesible con el botón
+                           de retorno»). La caja de la tarjeta lo sigue dando, y
+                           también el nuevo cuando otra forma movió la fecha. */
+                        recuerdo: null,
                       } : null}
                       onStartBitacora={() => { setHolograficoOpen(false); setBitacoraOpen(true); }}
                       /* «Explorar miniverso», en la bandeja del bloque morado:

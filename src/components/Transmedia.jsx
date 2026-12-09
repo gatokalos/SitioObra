@@ -2904,7 +2904,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   };
   const rotuloDeLaVitrina = (formatId) => {
     if (pideIntuicionEnLaTarjeta(formatId)) return VITRINA_IMPROVISA_LABEL;
-    if (memoriaListaEnLaTarjeta(formatId)) return 'Hilar mi memoria';
+    // «La obra sigue en ti» pasa del recuadro del cuaderno a la tarjeta, en
+    // vez de «Hilar mi memoria» (Carlos, 9 dic 2026, con DevTools): responde a
+    // «Hacer una pausa»; el aviso de arriba ya dice que se abre la Memoria.
+    if (memoriaListaEnLaTarjeta(formatId)) return 'La obra sigue en ti';
     if (tableroEnLaTarjeta(formatId)) return VITRINA_SIGUE_LABEL;
     return ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[formatId])] ?? VITRINA_TU_FORMA_LABEL;
   };
