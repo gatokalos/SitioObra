@@ -90,11 +90,13 @@ const MiniVersoCard = ({
           {/* Safari dejaba ver en espejo, detrás del verso, el rótulo y la
               mano de esta cara: no oculta el revés de los hijos que tienen
               capa propia. Por eso la cara se apaga cuando el giro pasa la
-              mitad (0.35 s de 0.7 s). */}
+              mitad (0.35 s de 0.7 s). Desde el 9 dic 2026 también al volver,
+              y el verso hace lo mismo: en reposo se leía al revés encima de
+              esta cara (visto en el motor de Safari, escritorio y tableta). */}
           <motion.div
             initial={false}
             animate={{ opacity: isActive ? 0 : 1 }}
-            transition={{ duration: 0, delay: isActive ? 0.35 : 0 }}
+            transition={{ duration: 0, delay: 0.35 }}
             className={`absolute inset-0 rounded-2xl border flex flex-col items-center justify-center gap-4 ${textClass} [backface-visibility:hidden]`}
             style={{
               backgroundImage: palette.gradient,
@@ -117,7 +119,10 @@ const MiniVersoCard = ({
               <Hand size={16} className="animate-pulse" />
             </span>
           </motion.div>
-          <div
+          <motion.div
+            initial={false}
+            animate={{ opacity: isActive ? 1 : 0 }}
+            transition={{ duration: 0, delay: 0.35 }}
             className={`absolute inset-0 rounded-2xl border px-6 py-5 [backface-visibility:hidden] flex flex-col items-center justify-center gap-3 ${textClass}`}
             style={{
               backgroundImage: palette.gradient,
@@ -127,7 +132,7 @@ const MiniVersoCard = ({
             }}
           >
             <p className="leading-relaxed whitespace-pre-line text-center font-light">{verse}</p>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     );
