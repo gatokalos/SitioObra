@@ -2809,7 +2809,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // en el cuaderno. En el teléfono el botón llega un segundo después; en
   // escritorio, con el clic. Otro toque en la tarjeta lo vuelve a guardar.
   const [avisoDelCuadernoId, setAvisoDelCuadernoId] = useState(null);
-  const AVISO_DEL_CUADERNO = 'Se abre #Miniversoss: la constelación donde se hilan las formas que habitas. Ahí espera tu pregunta.';
+  const AVISO_DEL_CUADERNO = 'Se abre #Miniversos: la constelación donde se hilan las formas que habitas. Ahí espera tu pregunta.';
   const claseDelCuaderno = (formatId) => (memoriaListaEnLaTarjeta(formatId)
     ? `vitrina-con-cuaderno${avisoDelCuadernoId === formatId ? ' vitrina-cuaderno-con-aviso' : ''}`
     : '');

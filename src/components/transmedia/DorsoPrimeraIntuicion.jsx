@@ -66,7 +66,7 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
       }}
     >
       <div className="space-y-2">
-        {/* Sin la ceja «#Miniversoss · forma»: el retorno es la X de la esquina
+        {/* Sin la ceja «#Miniversos · forma»: el retorno es la X de la esquina
             (BotonDeRetorno, Carlos, 24 nov 2026); la pregunta le deja su lugar. */}
         <p className="pr-10 font-display text-[1.45rem] italic leading-tight question-voice">{question}</p>
       </div>

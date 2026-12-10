@@ -1,7 +1,7 @@
 import { Undo2 } from 'lucide-react';
 
 // El retorno del dorso de la tarjeta (Carlos, 24 nov 2026): en vez de la ceja
-// «#Miniversoss · forma» y el enlace «Volver», un botón redondo con una flecha
+// «#Miniversos · forma» y el enlace «Volver», un botón redondo con una flecha
 // de retorno (Carlos no quiso la X), en la esquina superior derecha. Va encima del dorso,
 // fuera de lo que se desliza, para que siempre esté a la vista.
 const BotonDeRetorno = ({ onClick, etiqueta = 'Volver a la tarjeta', className = '' }) => (
