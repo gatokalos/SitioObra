@@ -113,6 +113,13 @@ const CLAVES_GLOBALES = [
   'gatoencerrado:bienvenida-completed',
   'gatoencerrado:transmedia-unlocked:v1',
   'gatoencerrado:oraculo-recommended-showcase',
+  // El consentimiento de investigación y su canal (9 dic 2026, noche): con él la
+  // tarjeta de una forma Entre bambalinas lleva el cuaderno. Sin viajar, Chrome
+  // enseñaba el cuaderno y Safari el botón «Entre bambalinas →» (capturas de
+  // Carlos con la misma cuenta).
+  'gatoencerrado:bitacora:consented',
+  'gatoencerrado:bitacora:canal',
+  'gatoencerrado:recordatorio-impreso',
 ];
 
 // Qué tan adelante va una forma, con los momentos de la línea.
