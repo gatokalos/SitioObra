@@ -9854,6 +9854,59 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   color: rgba(167, 243, 208, 0.8);
 }
 .vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__chip { opacity: 0; }
+/* El chip del momento, uno solo para la galería (Carlos, 9 dic 2026: «podemos
+   acordar en un estilo y en un lugar»): la píldora de «Entre bambalinas»
+   (arriba). «En escena» lleva el punto que late, como algo en vivo. En la
+   tarjeta del cuaderno va con el nombre de la forma, encima de la esfera
+   grande; en las demás, abajo a la derecha de la foto, sobre la costura. */
+.chip-del-momento {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  background: rgba(6, 20, 16, 0.62);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(167, 243, 208, 0.85);
+  white-space: nowrap;
+}
+.chip-del-momento__punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(110, 231, 183);
+  box-shadow: 0 0 10px rgba(110, 231, 183, 0.9);
+}
+.chip-del-momento--en-escena { border-color: rgba(253, 164, 175, 0.28); background: rgba(24, 6, 12, 0.62); color: rgba(254, 205, 211, 0.9); }
+.chip-del-momento--en-escena .chip-del-momento__punto {
+  background: rgb(251, 113, 133);
+  box-shadow: 0 0 10px rgba(251, 113, 133, 0.9);
+  animation: chip-en-vivo 1.6s ease-in-out infinite;
+}
+@keyframes chip-en-vivo { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .chip-del-momento--en-escena .chip-del-momento__punto { animation: none; } }
+.chip-del-momento--en-la-foto { position: absolute; right: 0.9rem; bottom: 0.9rem; z-index: 3; pointer-events: none; }
+.constelacion-en-la-tarjeta__etiqueta {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  transform: translateY(calc(-100% - 0.4rem));
+  pointer-events: none;
+}
+.constelacion-en-la-tarjeta__nombre {
+  font-size: 1.05rem;
+  line-height: 1.1;
+  color: #f8f1ff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 0, 0, 0.85);
+}
 .constelacion-en-la-tarjeta__chip-punto {
   width: 6px;
   height: 6px;

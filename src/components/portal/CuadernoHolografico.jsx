@@ -2214,10 +2214,11 @@ const CuadernoHolografico = ({
 // la misma figura del cuaderno del teléfono, con el póster de la forma de
 // fondo y su esfera grande en la esquina; quieta y sin toques: el toque sigue
 // siendo de la tarjeta.
-export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null, conAviso = false }) {
+export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null, conAviso = false, nombre = null }) {
   const lienzoRef = useRef(null);
   const raizRef = useRef(null);
   const [marco, setMarco] = useState(null);
+  const [etiqueta, setEtiqueta] = useState(null);
   // El vidrio del aviso es la pantallita (Carlos, 9 dic 2026: «hay que darle
   // el tratamiento de pantalla a este bloque verde esmerilado para que
   // aparezca con el efecto de bulbo y respete la coreografía del botón que
@@ -2271,12 +2272,38 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null, con
       }
       const extra = total - alto;
       if (ancho > 0 && alto > 0) setMarco((m) => (m && m.ancho === ancho && m.alto === alto && m.extra === extra ? m : { ancho, alto, extra, clave: ancho }));
+
     };
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // La etiqueta (el momento y el nombre de la forma) va justo encima de la
+  // esfera grande, alineada a su derecha. Se mide la esfera ya puesta, en las
+  // medidas propias de la tarjeta (la galería puede ir encogida).
+  useLayoutEffect(() => {
+    if (!marco) return undefined;
+    let cuadro = 0;
+    let intentos = 0;
+    const buscar = () => {
+      const raiz = raizRef.current;
+      const esfera = raiz?.querySelector('button[aria-current="true"]');
+      const re = esfera?.getBoundingClientRect();
+      const rr = raiz?.getBoundingClientRect();
+      if (re && rr && re.width > 0 && rr.height > 0) {
+        const f = raiz.clientHeight / rr.height;
+        const derecha = Math.round((rr.right - re.right) * f);
+        const arriba = Math.round((re.top - rr.top) * f);
+        setEtiqueta((e) => (e && e.derecha === derecha && e.arriba === arriba ? e : { derecha, arriba }));
+        return;
+      }
+      intentos += 1;
+      if (intentos < 90) cuadro = window.requestAnimationFrame(buscar);
+    };
+    cuadro = window.requestAnimationFrame(buscar);
+    return () => window.cancelAnimationFrame(cuadro);
+  }, [marco]);
   if (!PORTAL_POSTER[portal]) return null;
   return (
     /* En su propia capa: al deslizar la galería se mueve ya pintada, sin
@@ -2294,10 +2321,20 @@ export function ConstelacionEnLaTarjeta({ portal, aviso = null, chip = null, con
       {/* El chip del momento, como el de «Archivo vivo» del Camerino (Carlos,
           8 dic 2026: «un chip en la esquina superior derecha… como ESCENA
           ACTIVA o algo»): dice el momento con la palabra de la línea. */}
-      {chip ? (
-        <span className="constelacion-en-la-tarjeta__chip">
-          <span className="constelacion-en-la-tarjeta__chip-punto" />
-          {chip}
+      {/* El momento y el nombre de la forma, encima de la esfera grande
+          (Carlos, 9 dic 2026, con maqueta: «para que el usuario no piense
+          que le estoy exigiendo que ya se memorice el nombre de la forma y la
+          imagen del icono»). Antes el chip iba solo, abajo a la izquierda, y
+          se escondía con el aviso. */}
+      {(chip || nombre) && etiqueta ? (
+        <span className="constelacion-en-la-tarjeta__etiqueta" style={{ right: etiqueta.derecha, top: etiqueta.arriba }}>
+          {chip ? (
+            <span className="chip-del-momento">
+              <span className="chip-del-momento__punto" />
+              {chip}
+            </span>
+          ) : null}
+          {nombre ? <span className="constelacion-en-la-tarjeta__nombre font-display">{nombre}</span> : null}
         </span>
       ) : null}
       {/* El vidrio en el lugar del pie, solo con el primer toque, para leer el

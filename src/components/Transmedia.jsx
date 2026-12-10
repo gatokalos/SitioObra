@@ -2809,12 +2809,39 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // en el cuaderno. En el teléfono el botón llega un segundo después; en
   // escritorio, con el clic. Otro toque en la tarjeta lo vuelve a guardar.
   const [avisoDelCuadernoId, setAvisoDelCuadernoId] = useState(null);
-  const AVISO_DEL_CUADERNO = 'Se abre tu Memoria: la constelación donde se hilan las formas que habitas. Ahí espera tu pregunta.';
+  const AVISO_DEL_CUADERNO = 'Se abre #Miniversos: la constelación donde se hilan las formas que habitas. Ahí espera tu pregunta.';
   const claseDelCuaderno = (formatId) => (memoriaListaEnLaTarjeta(formatId)
     ? `vitrina-con-cuaderno${avisoDelCuadernoId === formatId ? ' vitrina-cuaderno-con-aviso' : ''}`
     : '');
   // Al deslizar la galería, el aviso se guarda.
   useEffect(() => { setAvisoDelCuadernoId(null); }, [mobileShowcaseIndex, showcaseCarouselIndex]);
+  // En un teléfono chico (el SE), el primer toque en la tarjeta del cuaderno
+  // la agranda como el giro agranda las demás (Carlos, 9 dic 2026: «El
+  // mecanismo funcionaba con el giro, pero en estas no hay giro. Entonces
+  // pensaba que el primer clic las haga grandes como el resto»).
+  useEffect(() => {
+    if (!llegadaCompleta || !avisoDelCuadernoId) return undefined;
+    if (escalaDeLlegadaRef.current >= ESCALA_PARA_ESCRIBIR) return undefined;
+    setLlegadaCompleta(false);
+    acomodarTrasCrecerRef.current = true;
+    return undefined;
+  }, [llegadaCompleta, avisoDelCuadernoId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // «En escena» (Carlos, 9 dic 2026: «que el usuario pueda entender que
+  // empezar a contestar de una forma es entrar en escena»): la forma empezada
+  // que todavía no llega a Entre bambalinas. El mismo chip que el del
+  // cuaderno, abajo a la derecha de la foto, con el punto que late.
+  const formaEnEscena = (formatId) => {
+    const portal = SHOWCASE_TO_PORTAL[formatId];
+    if (!portal) return false;
+    const p = readResonanceProgress(portal);
+    return p.l1Done && !p.l3Done && !p.bitacoraDone;
+  };
+  const chipEnEscena = (formatId) => (formaEnEscena(formatId) && !memoriaListaEnLaTarjeta(formatId) ? (
+    <span className="chip-del-momento chip-del-momento--en-escena chip-del-momento--en-la-foto" aria-hidden="true">
+      <span className="chip-del-momento__punto" />
+      En escena
+    </span>
+  ) : null);
   const [olaDeCuriosidad, setOlaDeCuriosidad] = useState(null);
   // Sin Primer acto, la forma que le tocó o que escogió va al centro de la
   // galería cada vez que llega (Carlos, 8 dic 2026: el sorteo).
@@ -8034,6 +8061,7 @@ const renderDramaFeaturedWork = () => (
                       {curiosidad?.foto}
                       <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-black/25" />
                       <div className="vitrina-image-overlay" style={mirrorEffect} />
+                      {chipEnEscena(format.id)}
                       <AnimatePresence>
                         {isVitrinaRevelada && VITRANA_QUESTION_BY_SHOWCASE[format.id] && !laTarjetaTieneDorso(format.id) ? (
                           <motion.div
@@ -8056,7 +8084,7 @@ const renderDramaFeaturedWork = () => (
                     {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
                       <>
-                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} conAviso={avisoDelCuadernoId === format.id} />
+                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} conAviso={avisoDelCuadernoId === format.id} nombre={format.title} />
                         {regresoDelCuaderno(format, () => irALaOriginal(copia, carrilMovilRef.current))}
                       </>
                     ) : null}
@@ -8396,6 +8424,7 @@ const renderDramaFeaturedWork = () => (
                         <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" />
                       ) : null}
                       <div className="vitrina-image-overlay" style={mirrorEffect} />
+                      {chipEnEscena(format.id)}
                       <div className="absolute inset-x-0 bottom-0 h-px bg-white/10" />
                       <AnimatePresence>
                         {isVitrinaRevelada && VITRANA_QUESTION_BY_SHOWCASE[format.id] && !laTarjetaTieneDorso(format.id) ? (
@@ -8419,7 +8448,7 @@ const renderDramaFeaturedWork = () => (
                     {/* El cuaderno en la tarjeta de «Hilar mi memoria», de orilla a orilla (8 dic 2026). */}
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
                       <>
-                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} conAviso={avisoDelCuadernoId === format.id} />
+                        <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} conAviso={avisoDelCuadernoId === format.id} nombre={format.title} />
                         {regresoDelCuaderno(format, enCarril ? () => irALaOriginal(copia, carrilRef.current) : undefined)}
                       </>
                     ) : null}
