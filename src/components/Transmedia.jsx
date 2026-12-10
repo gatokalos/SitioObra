@@ -8032,7 +8032,7 @@ const renderDramaFeaturedWork = () => (
                     style={{ transformPerspective: 1400, ...(curiosidad?.estilo ?? {}) }}
                     whileTap={isShowcaseOpenTransitionActive ? undefined : { scale: 0.985, y: -2 }}
                     transition={isSafari ? { duration: 0.12, ease: 'linear' } : { duration: 0.28, ease: 'easeOut' }}
-                    className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect hover-glow rounded-2xl border border-white/10 bg-black/30 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] active:border-purple-300/40 active:shadow-[0_24px_70px_rgba(88,28,135,0.45)] min-[700px]:max-lg:mx-auto min-[700px]:max-lg:max-w-[520px] ${curiosidad?.clase ?? ''} ${claseDelCuaderno(format.id)} ${
+                    className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect hover-glow rounded-2xl border border-white/10 bg-black/30 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] active:border-purple-300/40 active:shadow-[0_24px_70px_rgba(88,28,135,0.45)] min-[700px]:max-lg:mx-auto min-[700px]:max-lg:max-w-[520px] ${curiosidad?.clase ?? ''} ${claseDelCuaderno(format.id)} ${formaCumplida(format.id) ? 'vitrina-sin-pie' : ''} ${
                       isDimmedTile ? 'opacity-70' : ''
                     } ${
                       isRecommendedTile && !curiosidad?.sinDestaque
@@ -8391,7 +8391,7 @@ const renderDramaFeaturedWork = () => (
                     }
                     style={{ transformPerspective: 1400, ...(curiosidad?.estilo ?? {}) }}
                     transition={isSafari ? { duration: 0.12, ease: 'linear' } : { duration: 0.32, delay: (index % formats.length) * 0.03, ease: 'easeOut' }}
-                    className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect rounded-2xl border border-white/10 bg-black/30 hover:border-purple-400/50 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] flex flex-col min-h-[620px] hover-glow transition ${curiosidad?.clase ?? ''} ${claseDelCuaderno(format.id)} ${
+                    className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect rounded-2xl border border-white/10 bg-black/30 hover:border-purple-400/50 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] flex flex-col min-h-[620px] hover-glow transition ${curiosidad?.clase ?? ''} ${claseDelCuaderno(format.id)} ${formaCumplida(format.id) ? 'vitrina-sin-pie' : ''} ${
                       isRecommendedTile && !curiosidad?.sinDestaque
                         ? 'border-fuchsia-300/60 shadow-[0_0_0_1px_rgba(244,114,182,0.35),0_24px_80px_rgba(168,85,247,0.3)]'
                         : ''

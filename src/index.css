@@ -9854,6 +9854,13 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   color: rgba(167, 243, 208, 0.8);
 }
 .vitrina-cuaderno-con-aviso .constelacion-en-la-tarjeta__chip { opacity: 0; }
+/* Las formas que llegaron a La Réplica, sin el pie de la vitrina (Carlos, 10
+   dic 2026, con DevTools: «para darle un descanso final al cierre de la
+   escena»). El pie se queda invisible guardando su alto: la tarjeta mide lo
+   mismo que sus vecinas y la foto la llena entera, con «Escena cumplida». */
+.vitrina-sin-pie { position: relative; }
+.vitrina-sin-pie .vitrina-pozo-glass__meta { visibility: hidden; }
+.vitrina-sin-pie .vitrina-pozo-glass__media { position: absolute; inset: 0; height: auto; min-height: 0; z-index: 1; }
 /* El chip del momento, uno solo para la galería (Carlos, 9 dic 2026: «podemos
    acordar en un estilo y en un lugar»): la píldora de «Entre bambalinas»
    (arriba). «En escena» lleva el punto que late, como algo en vivo. En la
