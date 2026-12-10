@@ -11193,7 +11193,8 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
    arriba se va: la pantallita del programa de mano no la lleva. En el
    teléfono, la bandeja; en escritorio, el bloque del vestíbulo. */
 .bandeja-de-vidrio,
-.cuaderno-vestibulo__bloque .bloque-forma:not(.bloque-forma--pozo) {
+.cuaderno-vestibulo__bloque .bloque-forma:not(.bloque-forma--pozo),
+.cuaderno-vestibulo__bloque .quinta-ficha--cuaderno {
   border: 1px solid rgba(125, 196, 214, 0.38);
   background:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
@@ -11205,9 +11206,13 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
     inset 0 0 12px rgba(6, 20, 28, 0.55);
 }
 .bandeja-de-vidrio::before,
-.cuaderno-vestibulo__bloque .bloque-forma:not(.bloque-forma--pozo)::before {
+.cuaderno-vestibulo__bloque .bloque-forma:not(.bloque-forma--pozo)::before,
+.cuaderno-vestibulo__bloque .quinta-ficha--cuaderno::before {
   display: none;
 }
+/* La ficha de escena cumplida, también pantallita (9 dic 2026, noche): llega
+   con el encendido de bulbos, no con el fundido del pozo. */
+.cuaderno-vestibulo__bloque .quinta-ficha--cuaderno { animation: none; }
 /* La esfera elegida invita a abrir su caja mientras está cerrada (Carlos, 9
    dic 2026: «que la esfera agrandada mostrara un aliciente para hacerle otro
    tap, y eso desplegara y colapsara la caja»): el aro de las tres esferas

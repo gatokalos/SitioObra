@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronDown, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ensureAnonId } from '@/lib/identity';
+import { encenderAlAparecer } from '@/lib/pantallita';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useMisReplicas } from '@/lib/misReplicas';
 import { PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
@@ -97,6 +98,21 @@ export const guardarPalabraElegida = (portal, termino) => {
     localStorage.setItem(llave, JSON.stringify(r));
   } catch { /* sin almacenamiento */ }
 };
+// La ficha de escena cumplida se enciende como pantallita al aparecer en el
+// cuaderno del vestíbulo, como las demás cajas del cuaderno (Carlos, 9 dic
+// 2026, noche: «hemos estado usando ya un estilo de pantallita. Y aquí tenemos
+// restos de lo que era el vidrio esmerilado»). En el teléfono ya va dentro de
+// la bandeja, que es la pantallita: ahí no se enciende dos veces.
+function FichaQueEnciende({ children, ...props }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !el.closest('.cuaderno-vestibulo__bloque')) return undefined;
+    return encenderAlAparecer(el);
+  }, []);
+  return <section ref={ref} {...props}>{children}</section>;
+}
+
 const palabraElegidaLocal = (portal) => {
   const t = registroLocal(portal).palabra_elegida;
   return t && (PALABRAS_DE_LA_OBRA.includes(t) || t === FUERA_DE_LA_LISTA) ? t : null;
@@ -494,7 +510,13 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
     // réplica · Ya está en el acto final» (Carlos, 2 dic 2026: las
     // discrepancias del cuaderno con lo que se había hecho, «son evidentes»).
     const fichaVerdeTrasLaReplica = variante === 'cuaderno' && replicaPublicada;
-    if ((fichaVerdeTrasLaReplica || !replicaPublicada) && (sesion || cargandoSesion) && (palabraElegida || onPedirPalabra || fichaVerdeTrasLaReplica)) {
+    // Tras la réplica, la ficha verde aunque este navegador no encuentre el
+    // regreso de la forma (lo busca por su anon_id, y el regreso pudo hacerse
+    // en otro navegador de la misma cuenta). Antes caía a la tarjeta vieja
+    // «Tu réplica · Ya está en el acto final» (Carlos, 9 dic 2026, noche: «se
+    // ve incompleto. Debería de reflejar lo mismo que la escritura, que
+    // también ya llegó a su fin»). La palabra viaja con el marcador.
+    if (fichaVerdeTrasLaReplica || (!replicaPublicada && (sesion || cargandoSesion) && (palabraElegida || onPedirPalabra))) {
       const enElPozoMismo = variante === 'pozo';
       const forma = entry?.form ?? entry?.name ?? '';
       const conNombre = Boolean(palabraElegida) && palabraElegida !== FUERA_DE_LA_LISTA;
@@ -504,7 +526,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
       // dic la daba por terminada aunque no la hubiera dejado).
       const sinReplicaTrasElSalto = variante === 'cuaderno' && escenaCerrada && !replicaPublicada;
       return (
-        <section className={`quinta-ficha quinta-ficha--${variante}`} data-bloque-en-el-pozo={portal} data-quinta-ficha>
+        <FichaQueEnciende className={`quinta-ficha quinta-ficha--${variante}`} data-bloque-en-el-pozo={portal} data-quinta-ficha>
           {enElPozoMismo ? (
             <span className="quinta-ficha__esfera" aria-hidden="true">
               {PORTAL_EMBLEM_URL[portal] ? <img src={PORTAL_EMBLEM_URL[portal]} alt="" decoding="async" /> : null}
@@ -576,7 +598,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               Toca otra esfera: cada una es otra forma de la obra.
             </p>
           </div>
-        </section>
+        </FichaQueEnciende>
       );
     }
     return (
