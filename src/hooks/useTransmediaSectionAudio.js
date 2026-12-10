@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import {
   getTransmediaSectionAudio,
   musicaEsperaLasTresEsferas,
+  musicaDelSegundoActoCallada,
   pauseTransmediaAmbient,
   readTransmediaAudioPreference,
   transmediaDetenidaPorVideoDelAutor,
@@ -50,6 +51,8 @@ const useTransmediaSectionAudio = ({ isSilvestrePlaying }) => {
     // Después del video del autor la música no vuelve sola (19 nov 2026), y
     // con un artefacto abierto espera a que se cierre (3 dic 2026).
     if (transmediaDetenidaPorVideoDelAutor() || transmediaPausadaPorArtefacto()) return;
+    // Después de abrir el cuaderno ya no vuelve (10 dic 2026).
+    if (musicaDelSegundoActoCallada()) return;
     // Mientras las tres esferas están en juego, espera al botón (3 dic 2026).
     if (musicaEsperaLasTresEsferas()) return;
     // Cancelar cualquier fade-to-0 en curso para evitar que pause el audio

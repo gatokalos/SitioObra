@@ -211,6 +211,23 @@ export const soltarMusicaTrasLasTresEsferas = () => {
   }
 };
 
+// Al abrir el cuaderno la música del Segundo acto se calla para siempre en este
+// navegador y en la cuenta (Carlos, 10 dic 2026: «cuando se abra el cuaderno
+// ya no se volverá a escuchar»). No toca la preferencia de la bocina: si la
+// persona la enciende a propósito, suena.
+const CALLADA_KEY = 'gatoencerrado:musica-del-segundo-acto-callada';
+export const musicaDelSegundoActoCallada = () => {
+  if (typeof window === 'undefined') return false;
+  try { return Boolean(window.localStorage?.getItem(CALLADA_KEY)); } catch { return false; }
+};
+export const callarMusicaDelSegundoActo = () => {
+  if (typeof window === 'undefined' || musicaDelSegundoActoCallada()) return;
+  try { window.localStorage?.setItem(CALLADA_KEY, String(Date.now())); } catch { /* sin almacenamiento */ }
+  if (sharedAudio && !sharedAudio.paused) sharedAudio.pause();
+  emit();
+  window.dispatchEvent(new CustomEvent('gatoencerrado:video-del-autor'));
+};
+
 export const toggleTransmediaAmbientMuted = () => {
   const nextMuted = !sharedState.isMuted;
   setTransmediaAmbientMuted(nextMuted);

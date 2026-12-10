@@ -122,6 +122,10 @@ const CLAVES_GLOBALES = [
   'gatoencerrado:recordatorio-impreso',
   // El recuerdo del Primer acto (la tarjeta de la Tercera llamada, 10 dic 2026).
   'gatoencerrado:recuerdo-primer-acto',
+  // La música del Segundo acto, callada al abrir el cuaderno (10 dic 2026).
+  'gatoencerrado:musica-del-segundo-acto-callada',
+  // El aviso de la investigación, ya aceptado al escribir (10 dic 2026).
+  'gatoencerrado:acepto-el-aviso',
 ];
 
 // Qué tan adelante va una forma, con los momentos de la línea.

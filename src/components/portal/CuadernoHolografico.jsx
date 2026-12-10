@@ -17,6 +17,7 @@ import { trazarGarabato } from '@/lib/constelacionGarabato';
 import usePosterYaCargado from '@/hooks/usePosterYaCargado';
 import { encenderPantallita, apagarPantallita, encenderAlAparecer, seVeDeVerdad, apagarHacia } from '@/lib/pantallita';
 import { MantoEstelar } from '@/components/transmedia/MantoEstelar';
+import { callarMusicaDelSegundoActo } from '@/lib/transmediaSectionAudio';
 import { ensureAnonId } from '@/lib/identity';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import {
@@ -1704,6 +1705,9 @@ const CuadernoHolografico = ({
   onBrilloDelLazo = null,
 }) => {
   const navigate = useNavigate();
+  // Con el cuaderno abierto, la música del Segundo acto ya no vuelve a sonar
+  // (Carlos, 10 dic 2026).
+  useEffect(() => { callarMusicaDelSegundoActo(); }, []);
   const [nodoBandeja, setNodoBandeja] = useState(null);
   const [nodoLinea, setNodoLinea] = useState(null);
   // En columna, otra forma no lleva línea y la constelación ocupa su lugar

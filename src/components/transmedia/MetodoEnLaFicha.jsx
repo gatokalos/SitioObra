@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, Flame, Sparkles, Heart, ChevronDown } from 'lucide-react';
 import {
@@ -10,6 +10,7 @@ import {
 import { getResonanceDramaturgy, PORTAL_EMBLEM_URL, RESONANCE_SHARED_DRAMATURGY } from '@/lib/resonanceDramaturgy';
 import { readResonanceProgress, patchResonanceRecord } from '@/lib/bitacoraShared';
 import { cuentaDelRegreso } from '@/lib/cuentaDelRegreso';
+import { avisoYaAceptado, recordarAvisoAceptado } from '@/lib/antesDeEscribir';
 
 // La ficha se vuelve tablero (Carlos, 30 nov 2026). La segunda forma por la
 // vía del cuaderno abre la ficha del miniverso; en vez de cambiarla por la
@@ -60,11 +61,11 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   const [nombre, setNombre] = useState('');
   const [firmando, setFirmando] = useState(false);
   const [respuesta, setRespuesta] = useState('');
-  const [acepta, setAcepta] = useState(false);
+  const [acepta, setAcepta] = useState(() => avisoYaAceptado());
   // D-81: si la persona abrió «Leer completo» antes de enviar, se anota.
   const [avisoVisto, setAvisoVisto] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  useEffect(() => { setNombre(''); setFirmando(false); setRespuesta(''); setAcepta(false); }, [showcase]);
+  useEffect(() => { setNombre(''); setFirmando(false); setRespuesta(''); setAcepta(avisoYaAceptado()); }, [showcase]);
 
   const activo = esEscritorio && Boolean(portal) && paso !== null && paso !== 'hecho';
   // La transformación (Carlos, 30 nov 2026: «que se vea algo cinematográfico»):
@@ -106,9 +107,41 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
     patchResonanceRecord(portal, { ficha_restaurada: Date.now() });
     setTick((n) => n + 1);
   };
+  // En el teléfono, el campo de la intuición toma el foco y se abre el teclado
+  // (Carlos, 10 dic 2026: «que se active el textarea y se abra el teclado
+  // porque si la posición del viewport no lo permite, el usuario no sabe qué
+  // pasa»). iOS solo abre el teclado si el foco llega dentro del toque, y el
+  // campo aparece medio segundo después: en el toque se enfoca un campo
+  // prestado, invisible, y el foco pasa al de verdad en cuanto existe.
+  const enfocarElCampoRef = useRef(false);
+  const campoPrestadoRef = useRef(null);
+  const soltarElPrestado = () => { campoPrestadoRef.current?.remove(); campoPrestadoRef.current = null; };
+  const recibirElCampo = useCallback((el) => {
+    if (!el || !enfocarElCampoRef.current || el.getBoundingClientRect().width === 0) return;
+    enfocarElCampoRef.current = false;
+    el.focus({ preventScroll: true });
+    soltarElPrestado();
+    window.setTimeout(() => el.closest('[data-metodo-campo]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+  }, []);
+  useEffect(() => () => soltarElPrestado(), []);
   // «Improvisa una respuesta»: la ficha se vuelve tablero.
   const empezar = () => {
     if (!portal || !esEscritorio) return false;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) {
+      soltarElPrestado();
+      const prestado = document.createElement('input');
+      prestado.type = 'text';
+      prestado.tabIndex = -1;
+      prestado.setAttribute('aria-hidden', 'true');
+      // 16 px: con menos, iOS acerca la página al enfocar.
+      prestado.style.cssText = 'position:fixed;top:30%;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;';
+      document.body.appendChild(prestado);
+      prestado.focus({ preventScroll: true });
+      campoPrestadoRef.current = prestado;
+      enfocarElCampoRef.current = true;
+      // Si el campo no llega, el prestado no se queda.
+      window.setTimeout(() => { if (campoPrestadoRef.current === prestado) { enfocarElCampoRef.current = false; soltarElPrestado(); } }, 4000);
+    }
     setEntrando(true);
     window.setTimeout(() => {
       patchResonanceRecord(portal, { metodo_en_la_ficha: true });
@@ -122,6 +155,7 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
     setEnviando(true);
     try {
       await enviarPrimeraIntuicion({ portal, question, nombre, respuesta: respuesta.trim(), userId, isDevAuth, superficie: 'ficha', avisoCompletoALaVista: avisoVisto });
+      recordarAvisoAceptado();
     } finally {
       setEnviando(false);
       setTick((n) => n + 1);
@@ -150,7 +184,7 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
     elegir,
     enviando,
     refrescar: () => setTick((n) => n + 1),
-    campo: { nombre, setNombre, firmando, setFirmando, respuesta, setRespuesta, acepta, setAcepta, setAvisoVisto },
+    campo: { nombre, setNombre, firmando, setFirmando, respuesta, setRespuesta, acepta, setAcepta, setAvisoVisto, recibirElCampo },
     registro,
   };
 };
@@ -171,6 +205,7 @@ export const CampoDeLaIntuicion = ({ metodo }) => {
       <label htmlFor={`${uid}-intuicion`} className="text-xs font-medium uppercase tracking-[0.2em] text-purple-200/80">Tu intuición</label>
       <textarea
         id={`${uid}-intuicion`}
+        ref={rastro ? undefined : metodo.campo.recibirElCampo}
         value={texto}
         onChange={(e) => metodo.campo.setRespuesta(e.target.value)}
         disabled={rastro}

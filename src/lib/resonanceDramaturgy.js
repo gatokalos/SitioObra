@@ -50,6 +50,9 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   bambalinasCajaTexto: 'En tres días vuelve una pregunta. Deja tu número y yo te aviso, o llévate el recordatorio.',
   bambalinasMientrasTantoTitulo: 'Mientras tanto…',
   bambalinasMientrasTanto: 'Tu próxima pregunta te espera en tres días. Por ahora, puedes elegir qué hacer con esta parte de la obra.',
+  // En la caja de la ficha queda un solo botón, «Volver al miniverso»: sin
+  // «puedes elegir qué hacer» (10 dic 2026; recorte de Claude, por revisar).
+  bambalinasMientrasTantoEnLaFicha: 'Tu próxima pregunta te espera en tres días.',
   bambalinasOtrasFormas: 'Ver las otras formas',
   // El bloque de la espera en el vestíbulo (Carlos, 27 nov 2026): a las 10:40
   // Ana no sabía si iba a poder seguir en su celular, y el texto repetía el de

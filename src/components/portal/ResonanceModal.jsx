@@ -904,6 +904,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   const ultimaPreguntaOpen = Boolean(ultimaPregunta);
   // En el foco dentro de la tarjeta de la galería, con quien la lleva a la Memoria.
   const enLaTarjeta = soloEnElFoco && typeof onIrALaMemoria === 'function';
+  // La caja de «Entre bambalinas» dentro de la ficha (la única que trae
+  // «Volver al miniverso»): un solo botón, que voltea el bloque y devuelve la
+  // ficha (Carlos, 10 dic 2026: «simplemente en volver al miniverso… Para que
+  // solo se voltee la tarjeta y listo»). Sin «Hilar mi memoria»: el mismo
+  // aviso se repetiría en las nueve formas, y en el iPhone ese botón tumbó la
+  // app instalada.
+  const cajaDeLaFicha = soloEnElFoco && typeof onVolverAlMiniverso === 'function';
   // En la tarjeta, la pausa se hace una vez por forma (Carlos, 9 dic 2026: «el
   // botón de hacer una pausa debería de pasar a un estado de desuso»). Quien
   // vuelve al dorso por la flecha del cuaderno lo encuentra apagado; si no la
@@ -2420,16 +2427,22 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   WhatsApp solo si dejó número. */}
               {(() => {
                 return (
+                <>
+                {/* En la ficha, la caja tiene la forma del verso fundacional que
+                    lleva a sus espaldas: el rótulo afuera, el mismo alto, el
+                    mismo color (Carlos, 10 dic 2026: «para que sea un efecto
+                    coreografiado»; los colores llegan de la ficha). */}
+                {cajaDeLaFicha ? <p className="caja-de-bambalinas__rotulo">Entre bambalinas</p> : null}
                 <motion.div variants={PIEZA_DE_CASCADA} custom={1} layout transition={{ layout: { duration: 0.45, ease: 'easeInOut' } }} className="caja-de-bambalinas" data-caja-de-bambalinas data-mientras-tanto={mientrasTanto ? '' : undefined}>
                   <div className="caja-de-bambalinas__cabecera">
                     <span className="caja-de-bambalinas__icono" aria-hidden="true"><CalendarDays size={22} /></span>
                     <div className="min-w-0">
-                      <p className="caja-de-bambalinas__ceja">{mientrasTanto ? 'Entre bambalinas' : 'Tres días'}</p>
-                      <p className="caja-de-bambalinas__titulo">{mientrasTanto ? dramaturgy.bambalinasMientrasTantoTitulo : 'Entre bambalinas'}</p>
+                      {cajaDeLaFicha ? null : <p className="caja-de-bambalinas__ceja">{mientrasTanto ? 'Entre bambalinas' : 'Tres días'}</p>}
+                      <p className="caja-de-bambalinas__titulo">{mientrasTanto ? dramaturgy.bambalinasMientrasTantoTitulo : cajaDeLaFicha ? 'Tres días' : 'Entre bambalinas'}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="caja-de-bambalinas__texto">{mientrasTanto ? dramaturgy.bambalinasMientrasTanto : dramaturgy.bambalinasCajaTexto}</p>
+                    <p className="caja-de-bambalinas__texto">{mientrasTanto ? (cajaDeLaFicha ? dramaturgy.bambalinasMientrasTantoEnLaFicha : dramaturgy.bambalinasMientrasTanto) : dramaturgy.bambalinasCajaTexto}</p>
                   </div>
                   {bitacoraCompleted ? null : bitacoraConsented ? (
                     <p className="caja-de-bambalinas__hecho" data-aviso-hecho>
@@ -2459,7 +2472,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   {/* Mientras no salgan los WhatsApp, también para quien dejó su
                       número; y si otra forma movió la fecha, el nuevo (2 dic
                       2026, noche). */}
-                  {mientrasTanto && !souvenirDeliveredAt && !recordatorioParaTodos ? null : (
+                  {/* En la caja de la ficha, ya en «Mientras tanto», solo si la
+                      fecha cambió desde el que se llevó (10 dic 2026). */}
+                  {(mientrasTanto && !souvenirDeliveredAt && !recordatorioParaTodos)
+                    || (cajaDeLaFicha && mientrasTanto && !recordatorioViejo) ? null : (
                   <button
                     type="button"
                     onClick={handleDownloadSouvenir}
@@ -2481,6 +2497,21 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       (irALaMemoriaDesdeLaTarjeta); dentro de la ficha, la
                       Memoria se abre aquí mismo. Antes la salida cerraba y
                       dejaba la ficha. */}
+                  {/* En la ficha, «Volver al miniverso» toma este lugar: apagado
+                      hasta elegir una de las dos, como estaba la salida
+                      (10 dic 2026). */}
+                  {cajaDeLaFicha ? (
+                    <button
+                      type="button"
+                      onClick={onVolverAlMiniverso}
+                      disabled={!(bitacoraConsented || souvenirDeliveredAt || bitacoraCompleted)}
+                      className="tarjeta-del-pozo__salida"
+                      data-salida-de-bambalinas
+                      data-volver-al-miniverso
+                    >
+                      Volver al miniverso
+                    </button>
+                  ) : (
                   <button
                     type="button"
                     onClick={() => {
@@ -2504,6 +2535,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       <>{dramaturgy.bambalinasCta}<span aria-hidden="true">→</span></>
                     )}
                   </button>
+                  )}
                   {/* En la ficha como tablero, «Ver las otras formas» se vuelve
                       «Volver al miniverso»: el bloque gira, queda el verso
                       fundacional y la ficha regresa con sus esferas en el recuadro
@@ -2512,21 +2544,16 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   {/* En la tarjeta, «Hacer una pausa» ya enciende las vecinas: «Ver las
                       otras formas» sobra (Carlos, 8 dic 2026: «quita "Ver las otras
                       formas"»). En la ficha sigue «Volver al miniverso». */}
-                  {mientrasTanto && !(enLaTarjeta && onHacerUnaPausa) ? (
-                    onVolverAlMiniverso ? (
-                      <button type="button" onClick={onVolverAlMiniverso} className="caja-de-bambalinas__otras" data-volver-al-miniverso>
-                        Volver al miniverso
-                      </button>
-                    ) : (
-                      <button type="button" onClick={verLasOtrasFormas} className="caja-de-bambalinas__otras" data-ver-otras-formas>
-                        {dramaturgy.bambalinasOtrasFormas}
-                      </button>
-                    )
+                  {mientrasTanto && !cajaDeLaFicha && !(enLaTarjeta && onHacerUnaPausa) ? (
+                    <button type="button" onClick={verLasOtrasFormas} className="caja-de-bambalinas__otras" data-ver-otras-formas>
+                      {dramaturgy.bambalinasOtrasFormas}
+                    </button>
                   ) : null}
                   {!(bitacoraConsented || souvenirDeliveredAt || bitacoraCompleted) ? (
                     <p className="bambalinas-salida__pista">{dramaturgy.bambalinasCtaPista}</p>
                   ) : null}
                 </motion.div>
+                </>
                 );
               })()}
 

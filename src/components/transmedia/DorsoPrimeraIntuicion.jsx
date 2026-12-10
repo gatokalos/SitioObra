@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Send } from 'lucide-react';
+import { avisoYaAceptado, recordarAvisoAceptado } from '@/lib/antesDeEscribir';
 
 // El dorso de la tarjeta recomendada en la galería (Carlos, 13 nov 2026).
 // La pregunta madre se contesta aquí, antes de abrir la ficha: leer sobre la
@@ -23,7 +24,7 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
   const [nombre, setNombre] = useState(previo?.nombre ?? '');
   const [firmando, setFirmando] = useState(previo?.firmando ?? false);
   const [respuesta, setRespuesta] = useState(previo?.respuesta ?? '');
-  const [acepta, setAcepta] = useState(previo?.acepta ?? false);
+  const [acepta, setAcepta] = useState(previo?.acepta ?? avisoYaAceptado());
   useEffect(() => {
     borradores.set(llave, { nombre, firmando, respuesta, acepta });
   }, [llave, nombre, firmando, respuesta, acepta]);
@@ -45,6 +46,7 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
     setEnviando(true);
     try {
       await onEnviar?.({ nombre, respuesta: respuesta.trim(), avisoCompletoALaVista: avisoVisto });
+      recordarAvisoAceptado();
       borradores.delete(llave);
     } finally {
       setEnviando(false);

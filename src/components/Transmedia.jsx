@@ -264,6 +264,9 @@ function TituloQueSeRevuelve({ texto, activo, demora }) {
 // El video de la obra se reproduce al montarse, una sola vez: con una
 // función en línea, React lo volvía a llamar en cada dibujo.
 const reproducirAlMontar = (el) => { if (el) el.play().catch(() => {}); };
+// De la ficha al cuaderno en pantallas angostas: lo que tarda la página en
+// apagarse debajo del vestíbulo (index.css, html[data-vestibulo], 0.5 s).
+const CUADERNO_TRAS_LA_FICHA_MS = 560;
 
 // La entrada propia de la ficha en el historial (ver cerrarConAtrasRef) y los
 // «atrás» que la retiran, que no son de la persona.
@@ -2358,6 +2361,18 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // el viaje (un emblema que llega desde fuera de la pantalla no se lee).
     const seVe = caja && caja.width > 0 && caja.top >= 0 && caja.bottom <= window.innerHeight;
     const vuelta = seVe && src ? { src, desde: { left: caja.left, top: caja.top, width: caja.width } } : null;
+    // En pantallas angostas la ficha y el cuaderno no conviven (10 dic 2026:
+    // «cuando hice clic en hilar mi memoria, se crasheó la app» en el
+    // iPhone; medido, al tocar casi se duplicaba la memoria de las capas).
+    // Los videos de la ficha se sueltan en el toque, la página se apaga
+    // debajo del vestíbulo (medio segundo) y solo entonces entra el cuaderno;
+    // la ficha se cierra ya apagada.
+    if (isVitrinaCarouselViewport) {
+      setViajeALaFicha(true);
+      irALaMemoriaDesdeLaTarjeta(id, { vuelta, cuadernoTarde: CUADERNO_TRAS_LA_FICHA_MS });
+      window.setTimeout(() => { handleCloseShowcase(); setViajeALaFicha(false); }, CUADERNO_TRAS_LA_FICHA_MS);
+      return;
+    }
     irALaMemoriaDesdeLaTarjeta(id, { vuelta });
     window.setTimeout(() => handleCloseShowcase(), vuelta ? 950 : 0);
   };
@@ -2367,16 +2382,42 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // siempre, con sus esferas en el recuadro (Carlos, 2 dic 2026, noche).
   const [volteandoAlMiniverso, setVolteandoAlMiniverso] = useState(false);
   const [fichaVolviendo, setFichaVolviendo] = useState(false);
+  // El verso que gira a espaldas de la caja y el de la ficha de siempre son el
+  // mismo: al volver, se desliza de donde giró a su lugar en vez de brincar
+  // (10 dic 2026; en el teléfono la ficha de siempre es más corta y el verso
+  // quedaba 158 px más abajo).
+  const versoDondeGiroRef = useRef(null);
   const volverAlMiniversoDesdeLaCaja = () => {
     if (volteandoAlMiniverso) return;
     setVolteandoAlMiniverso(true);
     window.setTimeout(() => {
+      const cara = [...document.querySelectorAll('[data-caja-en-el-recorrido]')].find((e) => e.getBoundingClientRect().width > 0);
+      versoDondeGiroRef.current = cara ? cara.getBoundingClientRect().top : null;
       metodo.volverAlMiniverso();
       setVolteandoAlMiniverso(false);
       setFichaVolviendo(true);
       window.setTimeout(() => setFichaVolviendo(false), 800);
     }, 900);
   };
+  useLayoutEffect(() => {
+    const antes = versoDondeGiroRef.current;
+    // El paso cambia un render después: hasta entonces el verso que se ve es
+    // el del revés de la caja.
+    if (antes === null || metodo.activo) return;
+    versoDondeGiroRef.current = null;
+    const verso = [...document.querySelectorAll('[data-verso-de-la-ficha]')].find((e) => e.getBoundingClientRect().width > 0);
+    if (!verso) return;
+    const diferencia = verso.getBoundingClientRect().top - antes;
+    if (Math.abs(diferencia) < 2) return;
+    verso.style.transition = 'none';
+    verso.style.transform = `translateY(${-diferencia}px)`;
+    void verso.offsetHeight;
+    verso.style.transition = 'transform 0.6s cubic-bezier(0.45, 0, 0.2, 1)';
+    verso.style.transform = '';
+    const limpiar = () => { verso.style.transition = ''; };
+    verso.addEventListener('transitionend', limpiar, { once: true });
+  }, [metodo.activo, fichaVolviendo]);
+
   const piezaDelFoco = (pieza) => (
     <ResonanceModal
       key={`${activeShowcase}-${pieza}-${metodo.paso}`}
@@ -2495,7 +2536,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // al abrir el vestíbulo otra vez, no al cerrarlo: el cierre llega dos veces
   // (onClose y onBeforeNavigate).
   const conTodasLasTarjetasRef = useRef(false);
-  const irALaMemoriaDesdeLaTarjeta = (formatId, { deGolpe = false, vuelta = null } = {}) => {
+  const [cuadernoTarde, setCuadernoTarde] = useState(0);
+  const irALaMemoriaDesdeLaTarjeta = (formatId, { deGolpe = false, vuelta = null, cuadernoTarde: tarde = 0 } = {}) => {
     // Desde el frente de la tarjeta, «Hilar mi memoria» también abre las
     // vecinas cuando la forma ya está en «Mientras tanto» (Carlos, 8 dic 2026;
     // ver ResonanceModal: antes solo las abría «Ver las otras formas»).
@@ -2510,6 +2552,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     }
     conTodasLasTarjetasRef.current = false;
     setViajeDeVuelta(vuelta);
+    setCuadernoTarde(tarde);
     marcarFichaRevelada(SHOWCASE_TO_PORTAL[formatId]);
     setTarjetaGiradaId(null);
     setVestibuloDeGolpe(deGolpe);
@@ -2534,6 +2577,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     }
     setVestibuloDeGolpe(false);
     setViajeDeVuelta(null);
+    setCuadernoTarde(0);
     setMemoriaSolaId(null);
     setRegistroDeLaTarjetaTick((n) => n + 1);
   };
@@ -4109,10 +4153,20 @@ const rendernotaAutoral = () => {
   // En «Entre bambalinas», el bloque tiene el verso a sus espaldas: «Volver al
   // miniverso» lo gira (2 dic 2026, noche).
   if (metodo.activo && metodo.paso === 'bambalinas') {
+    // La caja toma el color del verso que tiene a sus espaldas (10 dic 2026).
+    const idDelVerso = activeDefinition?.id ?? activeShowcase;
+    const coloresDelVerso = MINIVERSO_TILE_COLORS[idDelVerso] ?? MINIVERSO_TILE_COLORS.default;
+    const degradadoDelVerso = MINIVERSO_TILE_GRADIENTS[idDelVerso] ?? MINIVERSO_TILE_GRADIENTS.default;
     return (
       <div className="ficha-volteo" data-volteando={volteandoAlMiniverso ? '' : undefined}>
         <div className="ficha-volteo__giro">
-          <div className="ficha-volteo__cara" data-caja-en-el-recorrido>{piezaDelFoco('caja')}</div>
+          <div
+            className="ficha-volteo__cara"
+            data-caja-en-el-recorrido
+            style={{ '--verso-degradado': degradadoDelVerso, '--verso-borde': coloresDelVerso.border }}
+          >
+            {piezaDelFoco('caja')}
+          </div>
           <div className="ficha-volteo__cara ficha-volteo__cara--atras" aria-hidden="true">{renderVersoFundacional()}</div>
         </div>
       </div>
@@ -4218,7 +4272,11 @@ const renderDramaFeaturedWork = () => (
     className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/30"
   >
     {renderLibritoDeLaObra()}
+    {/* Como el video de las otras obras de origen: espera al fin del viaje
+        desde el cuaderno en pantallas angostas (10 dic 2026). */}
+    {viajeALaFicha ? null : (
     <video
+      ref={reproducirAlMontar}
       className="absolute inset-0 h-full w-full object-cover"
       src={OBRA_TRAILER_URL}
       autoPlay
@@ -4227,6 +4285,7 @@ const renderDramaFeaturedWork = () => (
       playsInline
       preload="metadata"
     />
+    )}
     <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/90" />
     <div className="relative z-10 flex h-full min-h-[28rem] flex-col p-6">
       <div>
@@ -4825,12 +4884,16 @@ const renderDramaFeaturedWork = () => (
 
       return (
         <div className="space-y-6">
-          {/* Desktop: obra destacada y columna editorial lateral. */}
-          <div className="hidden gap-6 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          {/* Desktop: obra destacada y columna editorial lateral. Desde el 10
+              dic 2026 también en el teléfono, en una columna: con una sola
+              ficha para todos, aquí se escondían la obra de origen, el video
+              del autor y la caja de «Entre bambalinas», y El drama se
+              quedaba en «El foco cambia». */}
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             {/* Columna izquierda: card inmersiva estilo cine */}
             {renderDramaFeaturedWork()}
             {/* Columna derecha: verso fundacional + AL ENTRAR EN ESCENA… + Cómplices + CTA */}
-            <div className="hidden lg:flex lg:flex-col lg:gap-5">
+            <div className="flex flex-col gap-5">
               {rendernotaAutoral()}
               {renderCollaboratorsSection(activeDefinition.collaborators, activeShowcase ?? 'hdr', true, true)}
               {activePortalExperienceDone && (
@@ -6118,6 +6181,9 @@ const renderDramaFeaturedWork = () => (
           {isMobileViewport ? (
             <div className="space-y-6">
               {quironBlock}
+              {/* El verso, y con el método lo que falta y la caja de «Entre
+                  bambalinas», como en escritorio (10 dic 2026). */}
+              {rendernotaAutoral()}
               {comentariosBlock}
             </div>
           ) : (
@@ -8602,6 +8668,7 @@ const renderDramaFeaturedWork = () => (
                     key={memoriaSolaId}
                     deGolpe={vestibuloDeGolpe}
                     vuelta={viajeDeVuelta}
+                    cuadernoTarde={cuadernoTarde}
                     portal={SHOWCASE_TO_PORTAL[memoriaSolaId]}
                     question={VITRANA_QUESTION_BY_SHOWCASE[memoriaSolaId]}
                     isMobileViewport={isMobileViewport}

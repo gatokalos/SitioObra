@@ -42,6 +42,10 @@ export default function MemoriaSola({
   // noche: «que el icono se traslade al lugar canónico del cuaderno y así se
   // desarma la ficha del miniverso»). { src, desde: { left, top, width } }.
   vuelta = null,
+  // Desde la ficha en pantallas angostas, el cuaderno entra cuando la página
+  // ya se apagó (ms; 10 dic 2026). Antes entraba en el toque, con la ficha
+  // todavía viva debajo.
+  cuadernoTarde = 0,
 }) {
   const capaRef = useRef(null);
   const [viaje, setViaje] = useState(null);
@@ -49,6 +53,12 @@ export default function MemoriaSola({
   // vuelve invisible): en la app instalada del iPhone, con el cuaderno, la
   // galería y la ficha vivos a la vez, la app se cerraba (9 dic 2026).
   const [cuadernoFuera, setCuadernoFuera] = useState(false);
+  const [cuadernoListo, setCuadernoListo] = useState(!cuadernoTarde);
+  useEffect(() => {
+    if (cuadernoListo) return undefined;
+    const t = window.setTimeout(() => setCuadernoListo(true), cuadernoTarde);
+    return () => window.clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [retirandose, setRetirandose] = useState(false);
   const relojes = useRef([]);
   // La vuelta: «esperando» (el emblema donde estaba en la ficha, el cuaderno
@@ -137,7 +147,7 @@ export default function MemoriaSola({
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.35 }}
         >
-          {cuadernoFuera ? null : <ResonanceModal
+          {cuadernoFuera || !cuadernoListo ? null : <ResonanceModal
             open
             portal={portal}
             question={question}

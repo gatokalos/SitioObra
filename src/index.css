@@ -11467,6 +11467,31 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 .ficha-volteo[data-volteando] .ficha-volteo__giro { transform: rotateY(180deg); }
 .ficha-volteo__cara { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .ficha-volteo__cara--atras { position: absolute; inset: 0; transform: rotateY(180deg); pointer-events: none; }
+/* Safari no oculta el revés de los hijos con capa propia: el verso se leía en
+   espejo a través de la caja, aun en reposo. Cada cara se apaga cuando el giro
+   pasa los 90° (0.31 s de 0.85 s con esta curva), como en MiniVersoCard (10 dic 2026). */
+.ficha-volteo__cara--atras { opacity: 0; }
+.ficha-volteo[data-volteando] .ficha-volteo__cara--atras { opacity: 1; transition: opacity 0s linear 0.31s; }
+.ficha-volteo[data-volteando] .ficha-volteo__cara:not(.ficha-volteo__cara--atras) { opacity: 0; transition: opacity 0s linear 0.31s; }
+/* La caja con la forma del verso fundacional que gira a sus espaldas: el
+   rótulo afuera, como «Verso fundacional», el mismo alto mínimo (220 px,
+   MiniVersoCard), las esquinas, el degradado y el borde de la forma (Carlos,
+   10 dic 2026: «del mismo tamaño que el verso fundacional, incluso del mismo
+   color. Para que sea un efecto coreografiado»). */
+.caja-de-bambalinas__rotulo {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.35em;
+  color: rgba(148, 163, 184, 0.7);
+}
+[data-caja-en-el-recorrido] .caja-de-bambalinas {
+  min-height: 220px;
+  justify-content: center;
+  border-radius: 1rem;
+  border-color: var(--verso-borde, rgba(196, 181, 253, 0.2));
+  background: var(--verso-degradado, linear-gradient(160deg, rgba(49, 38, 84, 0.55), rgba(24, 18, 44, 0.7)));
+}
 [data-metodo-saliendo] [data-metodo-campo],
 [data-metodo-saliendo] [data-metodo-puerta],
 [data-metodo-saliendo] [data-metodo-firma],
@@ -11517,6 +11542,8 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 /* El campo es el de La Réplica (tu-texto__campo): oscuro, no el blanco del
    dorso (Carlos, 30 nov 2026). */
 .metodo-ficha__campo { min-height: 9rem; }
+/* Al tomar el foco en el teléfono, el campo sube bajo la flecha de la ficha. */
+[data-metodo-campo] { scroll-margin-top: 4.5rem; }
 .metodo-ficha__campo--rastro { opacity: 0.6; border-style: dashed; font-style: italic; color: #f1e9ff; }
 .metodo-ficha__bloque {
   display: flex;

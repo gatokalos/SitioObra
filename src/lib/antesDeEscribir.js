@@ -3,7 +3,7 @@
 // aceptó el aviso. El servidor lo limpia, le suma lo que consta en el registro
 // del Primer acto (las cartas, la forma mostrada) y lo guarda una sola vez
 // (backend: lib/antesDeEscribir.js; columna resonance_sessions.antes_de_escribir).
-import { safeGetItem } from '@/lib/safeStorage';
+import { safeGetItem, safeSetItem } from '@/lib/safeStorage';
 import { CATALOG } from '@/lib/bitacoraShared';
 
 // El texto de la casilla que la persona acepta. Si el texto cambia, cambia
@@ -14,6 +14,15 @@ import { CATALOG } from '@/lib/bitacoraShared';
 //       Carlos, 6 dic 2026). En el portal el texto completo ya estaba a la
 //       vista junto a la casilla.
 export const AVISO_VIGENTE = 'casilla-investigacion-doctoral-v2';
+
+// Quien ya aceptó este aviso al escribir en una forma lo encuentra marcado en
+// las demás (Carlos, 10 dic 2026: «mantener el checkbox del consentimiento
+// activado para no causar fricción»). Se recuerda solo al enviar, y solo para
+// el texto vigente: si el aviso cambia, se vuelve a pedir. Viaja con la cuenta
+// (recorridoDeLaCuenta.js). La primera vez sigue vacía (D-81, condición b).
+const AVISO_ACEPTADO_KEY = 'gatoencerrado:acepto-el-aviso';
+export const avisoYaAceptado = () => safeGetItem(AVISO_ACEPTADO_KEY) === AVISO_VIGENTE;
+export const recordarAvisoAceptado = () => { safeSetItem(AVISO_ACEPTADO_KEY, AVISO_VIGENTE); };
 
 // La misma clave que ORACULO_RECOMMENDED_SHOWCASE_KEY (transmediaConstants.jsx);
 // se repite aquí para no arrastrar ese archivo a quien solo necesita leerla.
