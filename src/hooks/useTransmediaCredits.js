@@ -25,6 +25,15 @@ import {
  * @param {string|null} deps.userId
  * @param {Function} deps.toast
  */
+
+// La economía de GATokens, apagada (Carlos, 9 dic 2026: «Y QUITA ESE AVISO DE
+// GAT!!»). Frenaba tres artefactos desde la puerta de la ficha —El objeto (AR),
+// La imagen y La vibración— con «… requiere N GATokens. Te faltan N.». Con la
+// llave apagada nada se cobra ni se revisa el saldo: cada activación sigue
+// como pagada y no se le avisa nada a la persona. El chip de energía ya era
+// obsoleto (1 dic 2026); su retiro va con la limpieza.
+export const ECONOMIA_GAT_ENCENDIDA = false;
+
 const useTransmediaCredits = ({ isAuthenticated, userId, toast }) => {
   const baseEnergyByShowcase = useMemo(() => {
     const map = {};
@@ -253,6 +262,7 @@ const useTransmediaCredits = ({ isAuthenticated, userId, toast }) => {
       requiredTokens = null,
       actionLabel = 'esta activación',
     } = {}) => {
+      if (!ECONOMIA_GAT_ENCENDIDA) return { ok: true, state: null, duplicate: false, reason: 'sin-economia' };
       const expectedCost = Number.isFinite(requiredTokens)
         ? Number(requiredTokens)
         : amount < 0

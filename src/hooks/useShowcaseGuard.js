@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { OBRA_VOICE_MIN_GAT, OBRA_VOICE_GAT_ENABLED } from '@/components/transmedia/transmediaConstants';
+import { ECONOMIA_GAT_ENCENDIDA } from '@/hooks/useTransmediaCredits';
 
 /**
  * Manages the guardrail precare flow, showcase auth checks, and Obra voice GAT consumption.
@@ -75,7 +76,8 @@ const useShowcaseGuard = ({
         ? Math.max(Number(availableGATokens), 0)
         : 0;
       // Guardrail solo cuando se conoce el balance y no alcanza para un turno más
-      if (!isAuthenticated && Number.isFinite(availableGATokens) && remainingBeforeSpend < OBRA_VOICE_MIN_GAT) {
+      // Sin la economía de GATokens (9 dic 2026), sin este aviso de energía.
+      if (ECONOMIA_GAT_ENCENDIDA && !isAuthenticated && Number.isFinite(availableGATokens) && remainingBeforeSpend < OBRA_VOICE_MIN_GAT) {
         showGuardrailPrecareOnce({
           message: 'Agotaste tu energía disponible en esta vitrina. Activa tu huella para continuar.',
           actionLabel,
