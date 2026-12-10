@@ -6,6 +6,7 @@ import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { resolvePortalReturnTarget } from '@/lib/portalNavigation';
 import GATChip from '@/components/portal/GATChip';
+import { ECONOMIA_GAT_ENCENDIDA } from '@/hooks/useTransmediaCredits';
 
 const DEFAULT_RETURN_URL = '/?heroTab=experiences#hero';
 
@@ -103,7 +104,7 @@ const PortalHeaderActions = ({ returnUrl = DEFAULT_RETURN_URL }) => {
   return (
     <div className="inline-flex items-center gap-2">
       <AnimatePresence>
-        {showTransferChip && (
+        {ECONOMIA_GAT_ENCENDIDA && showTransferChip && (
           <motion.span
             key="portal-transfer-chip"
             className="rounded-full border border-amber-300/40 bg-amber-500/10 px-3 py-1 text-xs uppercase tracking-[0.3em] text-amber-200 whitespace-nowrap shadow-[0_4px_16px_rgba(0,0,0,0.3)]"

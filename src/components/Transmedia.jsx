@@ -97,7 +97,7 @@ import useObraEmotionTracking from '@/hooks/useObraEmotionTracking';
 import useQuironCinemaFlow from '@/hooks/useQuironCinemaFlow';
 import useShowcaseCarousel from '@/hooks/useShowcaseCarousel';
 import useShowcaseTransition from '@/hooks/useShowcaseTransition';
-import useTransmediaCredits from '@/hooks/useTransmediaCredits';
+import useTransmediaCredits, { ECONOMIA_GAT_ENCENDIDA } from '@/hooks/useTransmediaCredits';
 import useGatBalanceToast from '@/hooks/useGatBalanceToast';
 import useExplorerBadge from '@/hooks/useExplorerBadge';
 import { marcarLlegadaParaProponer } from '@/lib/salidaPropuesta';
@@ -5357,7 +5357,7 @@ const renderDramaFeaturedWork = () => (
                   >
                     <span className="text-base">🪙</span>
                     <span>GAT · Siguiente miniverso{activePortalL3RecommendedForma ? `: ${activePortalL3RecommendedForma}` : ''}</span>
-                    {showL3RewardCoins && (
+                    {ECONOMIA_GAT_ENCENDIDA && showL3RewardCoins && (
                       <span className="pointer-events-none absolute inset-0">
                         {Array.from({ length: 8 }).map((_, i) => {
                           const angle = (i / 8) * Math.PI * 2;
@@ -6058,7 +6058,7 @@ const renderDramaFeaturedWork = () => (
                 >
                   {isQuironUnlocking ? 'Procesando…' : 'Ver cortometraje ahora'}
                 </Button>
-                {showQuironCoins ? (
+                {ECONOMIA_GAT_ENCENDIDA && showQuironCoins ? (
                   <div className="pointer-events-none absolute inset-0 overflow-visible">
                     {Array.from({ length: 6 }).map((_, index) => {
                       const startLeft = 0.35 + index * 0.04;
@@ -6159,6 +6159,7 @@ const renderDramaFeaturedWork = () => (
                   >
                     Leer fragmento
                   </Button>
+                  {ECONOMIA_GAT_ENCENDIDA ? (
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.25em] text-amber-100">
                     <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/60 bg-amber-500/15 px-3 py-1 text-amber-50">
                       <Coins size={14} className="text-amber-50" />
@@ -6166,6 +6167,7 @@ const renderDramaFeaturedWork = () => (
                     </span>
                     <span className="text-slate-400">Lectura y desbloqueo del PDF interactivo</span>
                   </div>
+                  ) : null}
                 </>
               );
             }
@@ -6190,6 +6192,7 @@ const renderDramaFeaturedWork = () => (
                 <Button onClick={() => handleOpenBlogEntry(entry.contentSlug)} className="w-full sm:w-auto justify-center">
                   Leer fragmento
                 </Button>
+                {ECONOMIA_GAT_ENCENDIDA ? (
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.25em] text-amber-100">
                   <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/60 bg-amber-500/15 px-3 py-1 text-amber-50">
                     <Coins size={14} className="text-amber-50" />
@@ -6197,6 +6200,7 @@ const renderDramaFeaturedWork = () => (
                   </span>
                   <span className="text-slate-400">Lectura y desbloqueo del fragmento</span>
                 </div>
+                ) : null}
               </>
             ) : null;
           case 'purchase-link':
@@ -6556,7 +6560,7 @@ const renderDramaFeaturedWork = () => (
           <div className="flex items-start gap-4 md:gap-6">
             <div className="relative h-16 w-16 rounded-2xl border border-purple-400/40 bg-black/40 flex items-center justify-center">
               <Sparkles className="text-purple-200" size={28} />
-              {showBadgeCoins ? (
+              {ECONOMIA_GAT_ENCENDIDA && showBadgeCoins ? (
                 <span className="pointer-events-none absolute inset-0">
                   {Array.from({ length: 6 }).map((_, index) => {
                     const endX = (index - 2.5) * 18;
@@ -6728,7 +6732,7 @@ const renderDramaFeaturedWork = () => (
               <div className="flex-1 overflow-y-auto p-6 md:p-10 md:pt-6 max-h-[88vh] lg:max-h-none" data-desplazable-de-la-ficha>
               <div className="flex items-center justify-end gap-3 mb-6" data-fila-de-arriba-de-la-ficha>
                 <AnimatePresence>
-                  {showL3RewardChip && (
+                  {ECONOMIA_GAT_ENCENDIDA && showL3RewardChip && (
                     <motion.span
                       key="l3-reward-chip"
                       className="mr-auto rounded-full border border-amber-300/40 bg-amber-500/10 px-3 py-1 text-xs uppercase tracking-[0.3em] text-amber-200 shadow-[0_4px_16px_rgba(0,0,0,0.3)]"
@@ -7703,7 +7707,7 @@ const renderDramaFeaturedWork = () => (
   const gatBalanceToastOverlay = typeof document !== 'undefined'
     ? createPortal(
       <AnimatePresence>
-        {gatBalanceToast ? (
+        {ECONOMIA_GAT_ENCENDIDA && gatBalanceToast ? (
           <motion.div
             key={`gat-balance-toast-${gatBalanceToast.id}`}
             initial={{ opacity: 0, y: -12, scale: 0.92 }}

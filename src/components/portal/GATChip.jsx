@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Info } from 'lucide-react';
+import { ECONOMIA_GAT_ENCENDIDA } from '@/hooks/useTransmediaCredits';
 
 const GAT_BALANCE_KEY = 'gatoencerrado:gatokens-available';
 const GAP_PX = 8;
@@ -14,7 +15,10 @@ const readBalance = () => {
   }
 };
 
-const GATChip = () => {
+// Sin la economía de GATokens (9 dic 2026), el chip no se muestra.
+const GATChip = () => (ECONOMIA_GAT_ENCENDIDA ? <GATChipVisible /> : null);
+
+const GATChipVisible = () => {
   const [balance, setBalance]     = useState(readBalance);
   const [isOpen, setIsOpen]       = useState(false);
   const [panelStyle, setPanelStyle] = useState({});
