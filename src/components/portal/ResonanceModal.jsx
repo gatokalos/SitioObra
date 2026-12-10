@@ -2892,7 +2892,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       ultimaPreguntaVista={ultimaPreguntaVista}
                       regresoRecien={regresoRecien}
                       recommendedFormatId={l3Rec?.recommended_format_id ?? null}
-                      onNavigate={(showcaseId) => { if (enElVestibulo) { onNavigateToRecommendation?.(showcaseId); return; } setHolograficoOpen(false); handleClose(); onNavigateToRecommendation?.(showcaseId); }}
+                      /* Desde el vestíbulo la ficha se abre ahí mismo, también
+                         en el teléfono (una sola ficha, 9 dic 2026): avisa que
+                         ya quedó resuelto, para que el cuaderno no navegue. */
+                      onNavigate={(showcaseId) => { if (enElVestibulo) { onNavigateToRecommendation?.(showcaseId); return true; } setHolograficoOpen(false); handleClose(); onNavigateToRecommendation?.(showcaseId); return false; }}
                       /* En Desktop este modal vive DENTRO de la vitrina de
                          Transmedia.jsx: cerrarlo a él no cierra la vitrina, que
                          se queda encima con el `overflow-hidden` puesto en el
@@ -3812,7 +3815,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           ? <div className="cuaderno-vestibulo__ventana" data-vestibulo-ventana>{modal}</div>
           : enPantallaChica && typeof document !== 'undefined'
             /* Desde el vestíbulo, la ventana del método va por encima de su capa. */
-            ? createPortal(enElVestibulo ? <div className="relative z-[160]">{modal}</div> : modal, document.body)
+            ? createPortal(enElVestibulo ? <div className="relative z-[160]" data-ventana-sobre-el-vestibulo>{modal}</div> : modal, document.body)
             : modal}
       {/* ── La última pregunta del gato, en móvil: su propia capa, como la cabina
           del regreso. El gato arriba con lo que la persona dejó; abajo, la hoja

@@ -72,10 +72,18 @@ export default function MemoriaSola({
   const abrirMiniverso = (showcaseId = null) => {
     if (viaje) return;
     if (!showcaseId && portal) patchResonanceRecord(portal, { volver_al_miniverso: true });
-    const esfera = capaRef.current?.querySelector('[data-cuaderno-en-el-vestibulo] button[aria-current="true"]');
+    // En el teléfono el cuaderno no es el del vestíbulo: va en la ventana de
+    // siempre, en su propia capa encima (ResonanceModal,
+    // data-ventana-sobre-el-vestibulo). Ahí se busca la elegida, para que
+    // también en el teléfono viaje a la ficha, y la ventana se funde mientras
+    // viaja (9 dic 2026, una sola ficha).
+    const ventana = document.querySelector('[data-ventana-sobre-el-vestibulo]');
+    const esfera = capaRef.current?.querySelector('[data-cuaderno-en-el-vestibulo] button[aria-current="true"]')
+      ?? [...(ventana?.querySelectorAll('button[aria-current="true"][title]') ?? [])].find((e) => e.getBoundingClientRect().width > 0);
     const caja = esfera?.getBoundingClientRect();
     const src = esfera?.querySelector('img')?.getAttribute('src') ?? null;
     if (!onAbrirMiniverso?.(showcaseId)) return;
+    document.documentElement.setAttribute('data-vestibulo-abriendo', '');
     setViaje({ src, desde: caja ? { left: caja.left, top: caja.top, width: caja.width } : null, hasta: null });
     let intentos = 0;
     const buscar = () => {
@@ -100,7 +108,7 @@ export default function MemoriaSola({
     const raiz = document.documentElement;
     raiz.style.setProperty('--vestibulo-origen-y', `${window.scrollY + window.innerHeight / 2}px`);
     raiz.setAttribute('data-vestibulo', '');
-    return () => raiz.removeAttribute('data-vestibulo');
+    return () => { raiz.removeAttribute('data-vestibulo'); raiz.removeAttribute('data-vestibulo-abriendo'); };
   }, []);
 
   if (typeof document === 'undefined') return null;

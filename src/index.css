@@ -10339,6 +10339,9 @@ body:has(> .cabina-del-regreso:not([data-pozo-al-cuaderno])) .vestibulo-sideral_
 .vestibulo-sideral--abriendo .vestibulo-sideral__contenido,
 .vestibulo-sideral--abriendo .vestibulo-sideral__volver { opacity: 0 !important; pointer-events: none; }
 .vestibulo-sideral--abriendo .vestibulo-sideral__volver { transition: opacity 0.3s ease; }
+/* En el teléfono la ventana del cuaderno va en su propia capa, encima del
+   vestíbulo: se funde igual mientras la esfera viaja a la ficha (9 dic 2026). */
+[data-vestibulo-abriendo] [data-ventana-sobre-el-vestibulo] { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 .vestibulo-sideral__marco {
   position: absolute;
   inset: 0;
@@ -11767,4 +11770,32 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(216, 192, 138, 0.55), transparent);
   }
+}
+
+/* Una sola ficha (Carlos, 9 dic 2026): en el teléfono y la tableta vertical
+   la ficha de escritorio va a una columna, a todo lo ancho, sin el marco de
+   afuera (le robaba ancho al texto: dos marcos, uno dentro del otro). La
+   flecha va en la cabecera de la tarjeta, como en escritorio. */
+@media (max-width: 1023px) {
+  [data-ficha-del-miniverso][data-ficha-del-miniverso] {
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  [data-ficha-del-miniverso] [data-desplazable-de-la-ficha] {
+    max-height: 100dvh;
+    padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 0.75rem calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+  }
+  [data-ficha-del-miniverso] [data-fila-de-arriba-de-la-ficha] { display: none; }
+  [data-ficha-del-miniverso] [data-controles-de-la-ficha] { display: flex; }
+  [data-ficha-del-miniverso] [data-tarjeta-de-la-ficha] > .grid { padding: 1rem; gap: 1.5rem; }
+  /* Sin el marco esmerilado, el fondo va opaco: se transparentaba la galería. */
+  [data-fondo-de-la-ficha] { background: #030409; }
 }

@@ -1802,7 +1802,9 @@ const CuadernoHolografico = ({
   // medio.
   const proceedToShowcase = (formatId) => {
     setVideoOpen(false);
-    onNavigate(formatId);
+    // Si la ficha ya se abrió ahí mismo (el vestíbulo, una sola ficha desde el
+    // 9 dic 2026), el teléfono ya no navega a la página de la forma.
+    if (onNavigate(formatId) === true) return;
     const portalRoute = resolvePortalRoute({ formatId });
     if (isMobileViewport && portalRoute) {
       window.setTimeout(() => navigate(portalRoute, {

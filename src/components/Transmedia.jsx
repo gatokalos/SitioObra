@@ -252,6 +252,11 @@ const VITRANA_QUESTION_BY_SHOWCASE = {
 // junto a las tres esferas.
 const FORMA_SORTEADA_KEY = 'gatoencerrado:forma-sorteada';
 
+// La entrada propia de la ficha en el historial (ver cerrarConAtrasRef) y los
+// «atrás» que la retiran, que no son de la persona.
+const FICHA_EN_EL_HISTORIAL = 'gatoencerradoFichaAbierta';
+const RETIROS_DE_LA_FICHA = new WeakSet();
+
 const Transmedia = ({ allianceOnlyMode = false }) => {
   const [isMiniverseOpen, setIsMiniverseOpen] = useState(false);
   const [hasLoadedMiniverseModal, setHasLoadedMiniverseModal] = useState(false);
@@ -348,12 +353,14 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     query.addEventListener('change', handleChange);
     return () => query.removeEventListener('change', handleChange);
   }, []);
-  // La ficha en su página propia, la del teléfono, en todo lo que mide menos
-  // de 1024 px, tableta vertical incluida (Carlos, 9 dic 2026: «Se queda tu
-  // propuesta 3»). Antes el corte de la ficha era el de 768 px y la tableta
-  // vertical era un híbrido: el cuaderno del teléfono y la ficha de escritorio
-  // en una columna.
-  const fichaEnSuPagina = isVitrinaCarouselViewport;
+  // Una sola ficha para todos (Carlos, 9 dic 2026: «pasamos a hacer el número
+  // 2, ¿no? Que el teléfono abra la misma ficha que el escritorio»). La ficha
+  // de escritorio ya trae el método, el pulso y el viaje desde el cuaderno; en
+  // pantallas angostas va a una columna (index.css, «Una sola ficha»). Las
+  // páginas de cada forma (Portal*.jsx) se quedan para los enlaces directos.
+  // Esa misma tarde, antes, la tableta vertical había pasado a la página
+  // propia (propuesta 3); para volver a ella, `isVitrinaCarouselViewport`.
+  const fichaEnSuPagina = false;
   const { user, session, isDevAuth } = useAuth();
   const { hasActiveSubscription } = useActiveSubscription(user?.id, session);
   const isAuthenticated = Boolean(user);
@@ -1494,12 +1501,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         const hasBienvenida = safeGetItem('gatoencerrado:bienvenida-completed') === '1';
         // Sin Primer acto, la forma que la persona eligió y ya contestó (D-81).
         const hasUnlockedAccess = (hasBienvenida || SEGUNDO_ACTO_SIN_PRIMER_ACTO) && (formatId === recommendedShowcaseId || yaContestada);
-        if (hasUnlockedAccess) {
-          if (navigateToMobilePortalIfReady(formatId)) return;
+        // Con acceso y una sola ficha para todos, sigue abajo: la ficha.
+        if (!(hasUnlockedAccess && !fichaEnSuPagina)) {
+          if (hasUnlockedAccess && navigateToMobilePortalIfReady(formatId)) return;
+          registrarVitrinaBloqueada(formatId, { recomendada: recommendedShowcaseId, pantalla: 'movil' });
+          setMobileVitranaRevealId((prev) => (prev === formatId ? null : formatId));
+          return;
         }
-        registrarVitrinaBloqueada(formatId, { recomendada: recommendedShowcaseId, pantalla: 'movil' });
-        setMobileVitranaRevealId((prev) => (prev === formatId ? null : formatId));
-        return;
       }
       // Desktop anonymous: same rule — recommended vitrana OR one already unlocked
       // with GAT. Everyone else sees the login CTA.
@@ -2236,11 +2244,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     question: VITRANA_QUESTION_BY_SHOWCASE[activeShowcase] ?? null,
     isDevAuth,
     userId: user?.id ?? null,
-    esEscritorio: !isVitrinaCarouselViewport,
+    esEscritorio: !fichaEnSuPagina,
   });
   empezarElMetodoEnLaFichaRef.current = () => {
     const portal = SHOWCASE_TO_PORTAL[activeShowcase];
-    if (!portal || isVitrinaCarouselViewport) return false;
+    if (!portal || fichaEnSuPagina) return false;
     if (readResonanceProgress(portal).l1Done) return false;
     return metodo.empezar();
   };
@@ -2268,7 +2276,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const [obraParaComplices, setObraParaComplices] = useState(null);
   const conAutor = metodo.activo && (metodo.paso === 'foco' || metodo.paso === 'bambalinas');
   useEffect(() => {
-    if (!activeShowcase || isVitrinaCarouselViewport) { setObraParaComplices(null); return undefined; }
+    if (!activeShowcase || fichaEnSuPagina) { setObraParaComplices(null); return undefined; }
     let cuadro = 0;
     let intentos = 0;
     const buscar = () => {
@@ -2287,7 +2295,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     };
     cuadro = window.requestAnimationFrame(buscar);
     return () => window.cancelAnimationFrame(cuadro);
-  }, [activeShowcase, obraCardIndex, isVitrinaCarouselViewport, metodo.activo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeShowcase, obraCardIndex, fichaEnSuPagina, metodo.activo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const raiz = showcaseRef.current;
     if (!raiz) return undefined;
@@ -2547,6 +2555,39 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     handleCloseShowcase();
     if (cuaderno) irALaMemoriaDesdeLaTarjeta(cuaderno, { deGolpe: true });
   };
+  // El «atrás» del teléfono cierra la ficha como la flecha (9 dic 2026, una
+  // sola ficha: antes la ficha del teléfono era una página y «atrás» la
+  // cerraba solo). Mientras está abierta hay una entrada propia en el
+  // historial; al cerrarla por la flecha se retira, para que el siguiente
+  // «atrás» haga lo de siempre. La misma receta que la escena de La escritura
+  // (LiteraturaAppOverlay).
+  const cerrarConAtrasRef = useRef(null);
+  cerrarConAtrasRef.current = cerrarLaFichaConLaFlecha;
+  const fichaAbierta = Boolean(activeShowcase);
+  useEffect(() => {
+    if (!fichaAbierta || !isVitrinaCarouselViewport || typeof window === 'undefined') return undefined;
+    let propia = false;
+    try {
+      const previo = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+      window.history.pushState({ ...previo, idx: (Number(previo.idx) || 0) + 1, [FICHA_EN_EL_HISTORIAL]: true }, '', window.location.href);
+      propia = true;
+    } catch { /* sin historial manipulable: la flecha sigue cerrando */ }
+    const alVolver = (event) => {
+      if (RETIROS_DE_LA_FICHA.has(event)) return;
+      propia = false;
+      cerrarConAtrasRef.current?.();
+    };
+    window.addEventListener('popstate', alVolver);
+    return () => {
+      window.removeEventListener('popstate', alVolver);
+      if (propia && window.history.state?.[FICHA_EN_EL_HISTORIAL]) {
+        try {
+          window.addEventListener('popstate', (event) => RETIROS_DE_LA_FICHA.add(event), { once: true });
+          window.history.back();
+        } catch { /* ignore */ }
+      }
+    };
+  }, [fichaAbierta, isVitrinaCarouselViewport]);
   // El botón del recuadro de la ficha abre el cuaderno del vestíbulo en los
   // tres momentos que lo tienen: «Entre bambalinas» (26 nov 2026), «Termina la
   // escena» y «Tu memoria» (1 dic 2026), como la tarjeta. Los dos últimos
@@ -3747,8 +3788,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const renderCollaboratorsSection = useCallback(
     (collaborators, prefix = 'collab', bare = false, desktopEditorial = false) => {
       // En escritorio los cómplices pasaron a la tarjeta de la obra de origen
-      // (ComplicesEnLaObra, 3 dic 2026); este bloque queda para el teléfono.
-      if (!isVitrinaCarouselViewport) return null;
+      // (ComplicesEnLaObra, 3 dic 2026); desde el 9 dic 2026 también en el
+      // teléfono (una sola ficha). Este bloque queda para la página propia.
+      if (!fichaEnSuPagina) return null;
       if (!Array.isArray(collaborators) || !collaborators.length) return null;
       const normalized = collaborators.map((collab, idx) => ({
         ...collab,
@@ -6530,6 +6572,7 @@ const renderDramaFeaturedWork = () => (
           >
             <motion.div
               className="absolute inset-0 bg-gradient-to-b from-black/95 via-slate-950/90 to-black/95"
+              data-fondo-de-la-ficha
               initial={fichaDesdeElVestibulo ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -6607,7 +6650,7 @@ const renderDramaFeaturedWork = () => (
               {obraDeOrigenEl ? createPortal(<div data-autor-en-la-obra>{piezaDelFoco('video')}</div>, obraDeOrigenEl) : null}
               {/* Los cómplices, dentro de la obra de origen (escritorio; fuera
                   mientras el método va en la ficha). */}
-              {obraParaComplices && !metodo.activo && !isVitrinaCarouselViewport ? createPortal(
+              {obraParaComplices && !metodo.activo && !fichaEnSuPagina ? createPortal(
                 <ComplicesEnLaObra
                   key={`${activeShowcase}-${obraCardIndex}`}
                   complices={(activeDefinition?.collaboratorsByCard ? activeDefinition.collaboratorsByCard[obraCardIndex] : activeDefinition?.collaborators) ?? []}
@@ -6616,8 +6659,8 @@ const renderDramaFeaturedWork = () => (
                 />,
                 obraParaComplices.caja,
               ) : null}
-              <div className="flex-1 overflow-y-auto p-6 md:p-10 md:pt-6 max-h-[88vh] lg:max-h-none">
-              <div className="flex items-center justify-end gap-3 mb-6">
+              <div className="flex-1 overflow-y-auto p-6 md:p-10 md:pt-6 max-h-[88vh] lg:max-h-none" data-desplazable-de-la-ficha>
+              <div className="flex items-center justify-end gap-3 mb-6" data-fila-de-arriba-de-la-ficha>
                 <AnimatePresence>
                   {showL3RewardChip && (
                     <motion.span
@@ -6643,7 +6686,7 @@ const renderDramaFeaturedWork = () => (
                   <ArrowLeft size={14} />
                 </button>
               </div>
-              <div className={`rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-slate-900/85 via-black/60 ${SHOWCASE_CARD_GRADIENT[activeShowcase] ?? 'to-slate-800/20'} shadow-[0_25px_65px_rgba(15,23,42,0.65)] mb-6`}>
+              <div className={`rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-slate-900/85 via-black/60 ${SHOWCASE_CARD_GRADIENT[activeShowcase] ?? 'to-slate-800/20'} shadow-[0_25px_65px_rgba(15,23,42,0.65)] mb-6`} data-tarjeta-de-la-ficha>
                 <div className="grid gap-10 p-6 sm:p-8 lg:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                   <div className="space-y-6">
                     <div className="flex items-start justify-between gap-4">
