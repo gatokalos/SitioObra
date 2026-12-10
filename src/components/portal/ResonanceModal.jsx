@@ -2895,8 +2895,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       /* Desde el vestíbulo la ficha se abre ahí mismo, también
                          en el teléfono (una sola ficha, 9 dic 2026): avisa que
                          ya quedó resuelto, para que el cuaderno no navegue. */
-                      /* Con la vuelta atrás del 9 dic 2026 (noche), el teléfono vuelve a navegar a la página de la forma: no se avisa «resuelto». Con una sola ficha, devolver true desde el vestíbulo. */
-                      onNavigate={(showcaseId) => { if (enElVestibulo) { onNavigateToRecommendation?.(showcaseId); return; } setHolograficoOpen(false); handleClose(); onNavigateToRecommendation?.(showcaseId); }}
+                      onNavigate={(showcaseId) => { if (enElVestibulo) { onNavigateToRecommendation?.(showcaseId); return true; } setHolograficoOpen(false); handleClose(); onNavigateToRecommendation?.(showcaseId); return false; }}
                       /* En Desktop este modal vive DENTRO de la vitrina de
                          Transmedia.jsx: cerrarlo a él no cierra la vitrina, que
                          se queda encima con el `overflow-hidden` puesto en el
