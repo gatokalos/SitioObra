@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from '@/components/ui/use-toast';
@@ -116,14 +116,15 @@ const PortalHeaderActions = ({ returnUrl = DEFAULT_RETURN_URL }) => {
           </motion.span>
         )}
       </AnimatePresence>
+      {/* La flecha en vez de la X, la misma de la ficha de escritorio (Carlos,
+          9 dic 2026: «Sigue con la flecha en vez de la X»). */}
       <button
         type="button"
         onClick={handleBackToSite}
-        aria-label="Cerrar portal"
-        title="Cerrar portal"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-slate-950/70 text-slate-300 transition hover:border-purple-300/50 hover:bg-slate-900/80 hover:text-white"
+        aria-label="Cerrar vitrina"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200/90 transition hover:border-purple-300/40 hover:text-white"
       >
-        <X size={16} />
+        <ArrowLeft size={14} />
       </button>
     </div>
   );
