@@ -9439,6 +9439,16 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 /* La cortina de otra forma lleva el asa al pie (Carlos, 8 dic 2026: «A,
    pero con el handle abajo»): la de arriba se va. */
 .bandeja-de-vidrio--cortina .bloque-forma__asa { display: none; }
+/* En la tableta vertical la caja del cuaderno del teléfono iba de orilla a
+   orilla (Carlos, 9 dic 2026: «Esa tarjeta enorme de abrir este miniverso es
+   simplemente inaceptable»). La caja y el separador van en una columna
+   centrada con medidas de teléfono; la constelación sigue a todo lo ancho y
+   la rodea (Carlos: «No me gusta que se esté desperdiciando toda esa área»;
+   ver `rodeo` en CuadernoHolografico). */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  [data-columna-de-tableta] { width: 100%; max-width: 30rem; margin-inline: auto; }
+  [data-columna-de-tableta="linea"] { max-width: 27.5rem; }
+}
 /* El pie de la cortina se toca entero: abre y cierra, como el título (Carlos,
    8 dic 2026: «el área donde está el handle… no es clicable»). */
 .bandeja-de-vidrio__pie {

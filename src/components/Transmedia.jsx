@@ -348,6 +348,12 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     query.addEventListener('change', handleChange);
     return () => query.removeEventListener('change', handleChange);
   }, []);
+  // La ficha en su página propia, la del teléfono, en todo lo que mide menos
+  // de 1024 px, tableta vertical incluida (Carlos, 9 dic 2026: «Se queda tu
+  // propuesta 3»). Antes el corte de la ficha era el de 768 px y la tableta
+  // vertical era un híbrido: el cuaderno del teléfono y la ficha de escritorio
+  // en una columna.
+  const fichaEnSuPagina = isVitrinaCarouselViewport;
   const { user, session, isDevAuth } = useAuth();
   const { hasActiveSubscription } = useActiveSubscription(user?.id, session);
   const isAuthenticated = Boolean(user);
@@ -1443,11 +1449,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const handleSelectMiniverse = useCallback(
     (formatId) => {
       if (!formatId) return;
-      // isMobileViewport (768px), no isVitrinaCarouselViewport (1024px): esta
-      // ruta corre para cualquier usuario, no solo el carrusel de invitados —
-      // un iPad en el rango 768-1023px debe abrir la vitrina normal, como antes
-      // del fix de iPad portrait (ver handleFormatClick más abajo).
-      if (isMobileViewport && navigateToMobilePortalIfReady(formatId)) {
+      // Corre para cualquier usuario, no solo el carrusel de invitados. Desde
+      // el 9 dic 2026 la tableta vertical (768-1023 px) también va a la página
+      // de la forma, como el teléfono (fichaEnSuPagina).
+      if (fichaEnSuPagina && navigateToMobilePortalIfReady(formatId)) {
         setIsMiniverseShelved(false);
         return;
       }
@@ -1460,7 +1465,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       }
       setIsMiniverseShelved(true);
     },
-    [isMobileViewport, navigateToMobilePortalIfReady, openMiniverseById, setIsMiniversoEditorialModalOpen]
+    [fichaEnSuPagina, navigateToMobilePortalIfReady, openMiniverseById, setIsMiniversoEditorialModalOpen]
   );
 
   useEffect(() => {
@@ -1507,12 +1512,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
           return;
         }
       }
-      // isMobileViewport (768px), no isVitrinaCarouselViewport (1024px): esta
-      // rama corre para cualquier usuario (autenticado incluido) — un iPad en
-      // el rango 768-1023px debe abrir la vitrina normal aquí, no la página
-      // móvil dedicada. isVitrinaCarouselViewport solo aplica arriba, al
-      // carrusel de invitados sin cuenta.
-      if (isMobileViewport && navigateToMobilePortalIfReady(formatId)) {
+      // Esta rama corre para cualquier usuario (autenticado incluido). Hasta
+      // el 9 dic 2026 un iPad en el rango 768-1023 px abría aquí la vitrina de
+      // escritorio; desde entonces va a la página de la forma, como el
+      // teléfono (fichaEnSuPagina).
+      if (fichaEnSuPagina && navigateToMobilePortalIfReady(formatId)) {
         return;
       }
       if (focusLockShowcaseId) {
@@ -1539,7 +1543,6 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       focusLockShowcaseId,
       handleOpenMiniverses,
       isAuthenticated,
-      isMobileViewport,
       isVitrinaCarouselViewport,
       loadShowcaseContent,
       navigateToMobilePortalIfReady,
@@ -2509,11 +2512,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setRegistroDeLaTarjetaTick((n) => n + 1);
   };
   // Abrir el miniverso desde el cuaderno del vestíbulo: en escritorio (y
-  // tableta), la ficha se abre de una vez, debajo del vestíbulo, que hace la
-  // transición encima y se retira. En teléfono, el miniverso sigue abriéndose
-  // en su página, como siempre.
+  // tableta horizontal), la ficha se abre de una vez, debajo del vestíbulo,
+  // que hace la transición encima y se retira. En teléfono y tableta vertical,
+  // el miniverso sigue abriéndose en su página.
   const abrirLaFichaDesdeElVestibulo = (formatId) => {
-    if (!formatId || isMobileViewport || !showcaseDefinitions[formatId]) return false;
+    if (!formatId || fichaEnSuPagina || !showcaseDefinitions[formatId]) return false;
     const definition = showcaseDefinitions[formatId];
     if (definition.slug && definition.type !== 'blog-series') {
       const entry = showcaseContent[formatId];
@@ -2551,7 +2554,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // hasta que «Empezar otra forma» empezó a abrir el cuaderno de debajo
   // (Carlos, 1 dic 2026: «Yo pensé que ya no existía esta arquitectura»).
   abrirElCuadernoDesdeLaFichaRef.current = () => {
-    if (!activeShowcase || isMobileViewport) return false;
+    if (!activeShowcase || fichaEnSuPagina) return false;
     const portalDeLaFicha = SHOWCASE_TO_PORTAL[activeShowcase];
     if (!portalDeLaFicha || !['espera', 'regreso', 'memoria'].includes(momentoDeLaForma(portalDeLaFicha))) return false;
     deLaFichaAlCuaderno(activeShowcase);
