@@ -360,7 +360,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // páginas de cada forma (Portal*.jsx) se quedan para los enlaces directos.
   // Esa misma tarde, antes, la tableta vertical había pasado a la página
   // propia (propuesta 3); para volver a ella, `isVitrinaCarouselViewport`.
-  const fichaEnSuPagina = false;
+  // Vuelta atrás del 9 dic 2026, noche: en el iPhone de Carlos la app se
+  // cerraba cada vez que pasaba del cuaderno a la ficha («se crashó la PWA»).
+  // Mientras se busca la causa, debajo de 1024 px la ficha vuelve a su página
+  // propia, como esa mañana. Para volver a una sola ficha: `false`.
+  const fichaEnSuPagina = isVitrinaCarouselViewport;
   const { user, session, isDevAuth } = useAuth();
   const { hasActiveSubscription } = useActiveSubscription(user?.id, session);
   const isAuthenticated = Boolean(user);
