@@ -35,14 +35,10 @@ import { resolvePortalRoute } from '@/lib/miniversePortalRegistry';
 const SUPABASE_STORAGE = `${import.meta.env.VITE_SUPABASE_URL || ''}/storage/v1/object/public`;
 
 const CINE_INTRO = (
-  <>
-    <p className="mt-4 text-lg font-medium leading-relaxed text-white">
-      La <em>sobreinterpretación</em> también convierte a los otros en relato: tomar distancia revela cuánto de lo que vemos también lo pusimos nosotros.
-    </p>
-    <p className="text-slate-100/90">
-      Una imagen puede detenerse en una herida abierta. El cine decide mostrar qué ocurrió antes, qué viene después y cuánto tiempo nos obliga a mirarla.
-    </p>
-  </>
+ <>
+          <p className="mt-4 text-lg font-medium leading-relaxed text-white">La sobreinterpretación también proyecta historias sobre los demás: tomar distancia revela cuánto de esa imagen pusimos nosotros.</p>
+        <p className="text-slate-100/90">En <em>La imagen</em>, una herida puede quedar detenida en un instante. En <em>La proyección</em>, el cine decide qué mostrar antes, qué revelar después y cuánto tiempo sostener la mirada.</p>
+      </>
 );
 const CINE_TONE = ['cine-ensayo', 'archivo autoficcional', 'nombrar el tabú'];
 const CINE_NOTA_AUTORAL = {

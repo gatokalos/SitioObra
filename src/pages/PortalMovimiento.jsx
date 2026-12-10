@@ -36,16 +36,15 @@ import { ensureAnonId } from '@/lib/identity';
 import { resolvePortalRoute } from '@/lib/miniversePortalRegistry';
 
 const MOVEMENT_INTRO = (
-  <>
-    <p className="mt-4 text-lg font-medium leading-relaxed text-white">
-      La desconexión es pasar el día entero sin notar que uno tiene cuerpo. No es olvido: es quedarse atrapado
-      entre demasiadas preguntas.
+ <>
+            <p className="mt-4 text-lg font-medium leading-relaxed text-white">
+      La desconexión puede ser tan cotidiana como pasar el día entre preguntas sin notar el cuerpo que las sostiene. </p>
+    <p className="text-base leading-relaxed text-slate-200/80 mt-3">
+      La incertidumbre de <em>El riesgo</em> nos obliga a elegir sin saber del todo qué estamos eligiendo. 
+      <strong> En este espacio <em>El cuerpo</em>no interpreta emociones: las atraviesa.</strong>
     </p>
-    <p className="mt-3 text-base leading-relaxed text-slate-200/80">
-      La incertidumbre nos obliga a elegir sin saber del todo qué estamos eligiendo.
-      <strong> En este espacio no se interpretan emociones: se atraviesan.</strong>
-    </p>
-  </>
+
+      </>
 );
 const MOVEMENT_TAGLINE = 'Talleres de Cuerpo Colectivo';
 const MOVEMENT_BODY =

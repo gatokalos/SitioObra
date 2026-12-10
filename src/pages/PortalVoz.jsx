@@ -188,10 +188,10 @@ const collectiveNodeLayout = [
 const SCENE_PORTAL_INTRO = (
   <>
           <p className="text-lg leading-relaxed font-medium text-white mt-4">
-          La vergüenza de ser visto <em>sintiendo</em> aparece antes que cualquier juicio: alguien mira, y lo que sentías cambia de forma.<br/>
+          La vergüenza de ser visto sintiendo puede aparecer antes que cualquier juicio: basta una mirada para que cambie lo que te atreves a mostrar.<br/>
         </p>
         <p className="text-base leading-relaxed text-neutral-300">
-           Hay cosas que se guardan y pueden retomarse después. Esto no es un objeto. Ocurre una vez y desaparece con ese momento.
+           En <em>El drama</em> pueden quedar recuerdos y registros, pero no la escena misma. A diferencia de <em>El objeto</em>, lo que ocurre ante otros no puede guardarse para volver a vivirlo igual.
         </p>
   </>
 );

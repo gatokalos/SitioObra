@@ -42,7 +42,7 @@ const MARIANA_GALLERY = [
 const ARTESANIAS_INTRO =       (
 <>
   <p className="text-base leading-relaxed text-slate-300 mt-3">
-    A diferencia de la escritura, que necesita decirse o leerse para seguir abriendo sentido, el objeto no necesita ser nombrado para sostener lo que carga — basta con tenerlo cerca.
+    A diferencia de La escritura, que necesita decirse o leerse para seguir abriendo sentido, el objeto no necesita ser nombrado para sostener lo que carga — basta con tenerlo cerca.
   </p>
 </>
 );

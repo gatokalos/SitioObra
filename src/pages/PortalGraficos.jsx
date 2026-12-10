@@ -36,14 +36,14 @@ import { resolvePortalRoute } from '@/lib/miniversePortalRegistry';
 
 
 const GRAFICOS_INTRO = (
-  <>
+   <>
     <p className="mt-4 text-lg font-medium leading-relaxed text-white">
       Nadie se ve como cree que se ve, y siempre hay alguien decidiendo qué se mira. Las emociones también se juzgan por <em>su apariencia</em>.
     </p>
     <p className="text-base leading-relaxed text-slate-200/80 mt-3">
-     En La proyección alguien elige qué mostrar y en qué orden. La imagen no da esa tregua: llega de golpe, entera, como una superficie que vuelve a aparecer con los ojos cerrados.
+      En <em>La proyección</em> alguien elige qué mostrar y en qué orden. <em>La imagen</em> no da esa tregua: llega de golpe, entera, como una superficie que vuelve a aparecer con los ojos cerrados.
     </p>
-  </>
+      </>
 );
 const GRAFICOS_NOTA_AUTORAL = {
   title: '#MirarmeLoQueSoy',

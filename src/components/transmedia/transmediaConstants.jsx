@@ -644,10 +644,10 @@ export const showcaseDefinitions = {
     introNode: (
       <>
           <p className="text-lg leading-relaxed font-medium text-white mt-4">
-          La vergüenza de ser visto <em>sintiendo</em> aparece antes que cualquier juicio: alguien mira, y lo que sentías cambia de forma.<br/>
+          La vergüenza de ser visto sintiendo puede aparecer antes que cualquier juicio: basta una mirada para que cambie lo que te atreves a mostrar.<br/>
         </p>
         <p className="text-base leading-relaxed text-neutral-300">
-           Hay cosas que se guardan y pueden retomarse después. Esto no es un objeto. Ocurre una vez y desaparece con ese momento.
+           En <em>El drama</em> pueden quedar recuerdos y registros, pero no la escena misma. A diferencia de <em>El objeto</em>, lo que ocurre ante otros no puede guardarse para volver a vivirlo igual.
         </p>
         {/* Los chips bajaron a la obra destacada (Carlos, 19 nov 2026); ver
             chips, abajo. */}
@@ -697,8 +697,8 @@ iaProfile: {
     intro: 'El cine dentro de #GatoEncerrado es otro modo de entrar al encierro.',
     introNode: (
       <>
-          <p className="mt-4 text-lg font-medium leading-relaxed text-white">La <em>sobreinterpretación</em> también convierte a los otros en relato: tomar distancia revela cuánto de lo que vemos también lo pusimos nosotros.</p>
-        <p className="text-slate-100/90">Una imagen puede detenerse en una herida abierta. El cine decide mostrar qué ocurrió antes, qué viene después y cuánto tiempo nos obliga a mirarla.</p>
+          <p className="mt-4 text-lg font-medium leading-relaxed text-white">La sobreinterpretación también proyecta historias sobre los demás: tomar distancia revela cuánto de esa imagen pusimos nosotros.</p>
+        <p className="text-slate-100/90">En <em>La imagen</em>, una herida puede quedar detenida en un instante. En <em>La proyección</em>, el cine decide qué mostrar antes, qué revelar después y cuánto tiempo sostener la mirada.</p>
       </>
     ),
     promise: 'CopyCats (no-ficción) y Quirón (autoficción) dialogan desde extremos distintos del mismo espectro: una filma el desgaste creativo y la fractura del proceso; la otra abre una confesión íntima que decide hablar del suicidio sin rodeos.',
@@ -820,7 +820,7 @@ iaProfile: {
   </p>
 
   <p className="text-base leading-relaxed text-slate-300 mt-3">
-    A diferencia de la escritura, que necesita decirse o leerse para seguir abriendo sentido, el objeto no necesita ser nombrado para sostener lo que carga — basta con tenerlo cerca.
+    A diferencia de La escritura, que necesita decirse o leerse para seguir abriendo sentido, el objeto no necesita ser nombrado para sostener lo que carga — basta con tenerlo cerca.
   </p>
 
 </>
@@ -877,7 +877,7 @@ iaProfile: {
     introNode: (
       <>
         <p className="text-lg leading-relaxed font-medium text-white mt-4">Aquí te encuentras en un lugar que no termina de decirse.</p>
-         <p className="text-base leading-relaxed text-slate-200/80">A diferencia de <em>La imagen</em>, que ocurre toda al mismo tiempo, la escritura necesita más tiempo para existir detrás de cada palabra — y seguirá exigiéndolo incluso después del punto final.</p>
+         <p className="text-base leading-relaxed text-slate-200/80">A diferencia de <em>La imagen</em>, que ocurre toda al mismo tiempo, <em>La escritura</em> necesita más tiempo para existir detrás de cada palabra — y seguirá exigiéndolo incluso después del punto final.</p>
       </>
     ),
     cartaTitle: '#LaPreguntaInsiste',
@@ -958,9 +958,12 @@ Abrió una experiencia inmersiva donde la resonancia modifica la percepción del
 Este espacio permite recorrer esas composiciones, explorar sus capas y descubrir cómo lo audible deja huella incluso cuando la escena ya terminó. <br/><br/> Aquí, cada visita es una mezcla nueva, un sueño que se reinventa con cada escucha.</p>,
     introNode: (
       <>
-        <p className="text-lg leading-relaxed font-medium text-white mt-4">Casi nadie se detiene a escuchar lo que ya estaba sonando.</p>
-        <p className="text-base leading-relaxed text-slate-300/90 mt-3">Hay cosas que el cuerpo solo percibe con vibración: algo entra sin permiso y se queda. Basta con <em>cerrar los ojos</em> para descubrir que la obra continúa en otra parte.</p>
-      </>
+    <p className="mt-4 text-lg font-medium leading-relaxed text-white">
+      Casi nadie se detiene a escuchar lo que ya estaba sonando.
+    </p>
+    <p className="mt-3 text-base leading-relaxed text-slate-300/90">
+      Hay cosas que <em>El cuerpo</em> no percibe sin <em>La vibración</em>: algo entra sin permiso y se queda. Basta con cerrar los ojos para descubrir que la obra continúa en otra parte.</p>
+  </>
     ),
     highlights: [
       'Video que fluye solo.',
@@ -1054,7 +1057,7 @@ Este espacio permite recorrer esas composiciones, explorar sus capas y descubrir
       Nadie se ve como cree que se ve, y siempre hay alguien decidiendo qué se mira. Las emociones también se juzgan por <em>su apariencia</em>.
     </p>
     <p className="text-base leading-relaxed text-slate-200/80 mt-3">
-      En La proyección alguien elige qué mostrar y en qué orden. La imagen no da esa tregua: llega de golpe, entera, como una superficie que vuelve a aparecer con los ojos cerrados.
+      En <em>La proyección</em> alguien elige qué mostrar y en qué orden. <em>La imagen</em> no da esa tregua: llega de golpe, entera, como una superficie que vuelve a aparecer con los ojos cerrados.
     </p>
       </>
     ),
@@ -1131,10 +1134,10 @@ Este espacio permite recorrer esas composiciones, explorar sus capas y descubrir
     introNode: (
       <>
             <p className="mt-4 text-lg font-medium leading-relaxed text-white">
-      La desconexión es pasar el día entero sin notar que uno tiene cuerpo. No es olvido: es quedarse atrapado entre demasiadas preguntas.    </p>
+      La desconexión puede ser tan cotidiana como pasar el día entre preguntas sin notar el cuerpo que las sostiene. </p>
     <p className="text-base leading-relaxed text-slate-200/80 mt-3">
-      La incertidumbre nos obliga a elegir sin saber del todo qué estamos eligiendo. 
-      <strong> En este espacio no se interpretan emociones: se atraviesan.</strong>
+      La incertidumbre de <em>El riesgo</em> nos obliga a elegir sin saber del todo qué estamos eligiendo. 
+      <strong> En este espacio <em>El cuerpo</em>no interpreta emociones: las atraviesa.</strong>
     </p>
 
       </>
@@ -1323,14 +1326,14 @@ Este espacio permite recorrer esas composiciones, explorar sus capas y descubrir
     tagline: 'Juegos como portales • Apps como rituales felinos.',
     intro: (
       <>
-         <p className="text-lg leading-relaxed font-medium text-white mt-4">Hay una inquietud que casi nadie confiesa: la sospecha de no ser necesario en ninguna parte.</p>
-        <p className="text-base leading-relaxed text-slate-200/80 mt-3">A veces una pregunta no pide nada a cambio. <strong>Aquí, en cambio, algo depende de ti y no sabes bien qué.</strong></p>
+         <p className="text-lg leading-relaxed font-medium text-white mt-4">Hay una inquietud que casi nadie confiesa: la sospecha de no hacer falta en ninguna parte.</p>
+        <p className="text-base leading-relaxed text-slate-200/80 mt-3">A veces <em>La pregunta</em> no pide nada a cambio. <strong>Aquí, en cambio, algo depende de ti y no sabes bien qué.</strong></p>
       </>
     ),
     introNode: (
-      <>
-        <p className="text-lg leading-relaxed font-medium text-white mt-4">Hay una inquietud que casi nadie confiesa: la sospecha de no ser necesario en ninguna parte.</p>
-        <p className="text-base leading-relaxed text-slate-200/80 mt-3">A veces una pregunta no pide nada a cambio. <strong>Aquí, en cambio, algo depende de ti y no sabes bien qué.</strong></p>
+       <>
+         <p className="text-lg leading-relaxed font-medium text-white mt-4">Hay una inquietud que casi nadie confiesa: la sospecha de no hacer falta en ninguna parte.</p>
+        <p className="text-base leading-relaxed text-slate-200/80 mt-3">A veces <em>La pregunta</em> no pide nada a cambio. <strong>Aquí, en cambio, algo depende de ti y no sabes bien qué.</strong></p>
       </>
     ),
     cartaTitle: '#NoHayDesandar',
@@ -1363,13 +1366,23 @@ Este espacio permite recorrer esas composiciones, explorar sus capas y descubrir
     // Pendiente: demo grabado para la tarjeta "Obra destacada" de la
     // vitrina. Mientras esté null, la tarjeta muestra un placeholder.
     videoUrl: null,
-    introNode: (
-      <>
-                  <p className="text-lg leading-relaxed font-medium text-white mt-4">
-Buscar sentido no se apaga cuando encuentra algo. Se vuelve más fino, y empieza a intuir mejor.</p>
-        <p className="text-base leading-relaxed text-slate-200/80 mt-3">El teatro necesita que alguien esté mirando para que algo sea cierto. Aquí no hay público: solo tú y lo que aparece después de la experiencia. No se interpreta nada. Se aprende a observar al observador.</p>
-      </>
-    ),
+   
+introNode: (
+  <>
+    <p className="text-lg leading-relaxed font-medium text-white mt-4">
+      La búsqueda de sentido no se apaga cuando encuentra algo.
+      Se afina y empieza a intuir mejor.
+    </p>
+
+    <p className="text-base leading-relaxed text-slate-200/80 mt-3">
+      En <em>El drama</em>, alguien tiene que mirar para que la escena
+      resulte convincente. En <em>La pregunta</em>, no hay público:
+      solo tú y lo que aparece después de la experiencia.
+      No hay papel que interpretar. Se aprende a observar al observador.
+    </p>
+  </>
+),
+
     loops: [
       'Responde preguntas simbólicas, filosóficas, existenciales, absurdas o personales.',
       'Cada respuesta se guarda como semilla de conocimiento simbólico para IA, literatura y obra interactiva.',

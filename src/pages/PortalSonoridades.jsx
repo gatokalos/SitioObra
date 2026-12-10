@@ -39,7 +39,7 @@ const SONORIDADES_INTRO = (
       Casi nadie se detiene a escuchar lo que ya estaba sonando.
     </p>
     <p className="mt-3 text-base leading-relaxed text-slate-300/90">
-      Hay cosas que el cuerpo solo percibe con vibración: algo entra sin permiso y se queda. Basta con <em>cerrar los ojos</em> para descubrir que la obra continúa en otra parte.</p>
+      Hay cosas que <em>El cuerpo</em> no percibe sin <em>La vibración</em>: algo entra sin permiso y se queda. Basta con cerrar los ojos para descubrir que la obra continúa en otra parte.</p>
   </>
 );
 const SUPABASE_STORAGE = `${import.meta.env.VITE_SUPABASE_URL || ''}/storage/v1/object/public`;

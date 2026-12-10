@@ -1404,7 +1404,7 @@ function HolograficoPanel({
             y no «Explorar»: explorar exige más energía (Carlos, 24 nov). */}
         {onExplorarMiniverso ? (
           <button type="button" onClick={(e) => apagarSobreElBoton(e.currentTarget, onExplorarMiniverso)} className="ultima-pregunta__salida" data-explorar-miniverso>
-            {avisoDeEspera?.salida ?? 'Abrir este miniverso'}
+            {avisoDeEspera?.salida ?? 'Abrir en #Miniverso'}
           </button>
         ) : null}
         {/* En teléfono la pista va al final, debajo de la salida (maqueta de

@@ -36,15 +36,23 @@ const ORACULO_TITLE = 'La pregunta';
 // Pendiente: demo grabado para la tarjeta "Obra destacada". Mientras esté
 // null, la tarjeta muestra un placeholder.
 const ORACULO_VIDEO_URL = null;
-const ORACULO_INTRO =
-  (
+
+const ORACULO_INTRO = (
   <>
-           <p className="text-lg leading-relaxed font-medium text-white mt-4">
-Buscar sentido no se apaga cuando encuentra algo. Se vuelve más fino, y empieza a intuir mejor.</p>
-        <p className="text-base leading-relaxed text-slate-200/80 mt-3">El teatro necesita que alguien esté mirando para que algo sea cierto. Aquí no hay público: solo tú y lo que aparece después de la experiencia. No se interpreta nada. Se aprende a observar al observador.</p>
-  
+    <p className="text-lg leading-relaxed font-medium text-white mt-4">
+      La búsqueda de sentido no se apaga cuando encuentra algo.
+      Se afina y empieza a intuir mejor.
+    </p>
+
+    <p className="text-base leading-relaxed text-slate-200/80 mt-3">
+      En <em>El drama</em>, alguien tiene que mirar para que la escena
+      resulte convincente. En <em>La pregunta</em>, no hay público:
+      solo tú y lo que aparece después de la experiencia.
+      No hay papel que interpretar. Se aprende a observar al observador.
+    </p>
   </>
 );
+
 
 const ORACULO_SEED_NOTES = [
   'Las respuestas se almacenan como semillas de conocimiento simbólico.',
