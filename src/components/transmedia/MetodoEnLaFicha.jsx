@@ -91,11 +91,14 @@ export const useMetodoEnLaFicha = ({ showcase, portal, question, isDevAuth = fal
   // El video del autor y la caja escriben el registro por su cuenta
   // (ResonanceModal): mientras la ficha está en esos cuadros se relee cada
   // segundo, para que el recuadro y el recorrido sigan al día.
+  // También en la puerta con la escena ya terminada, mientras llega «El foco
+  // cambia» (9 dic 2026).
+  const esperandoElFoco = paso === 'puerta' && Boolean(portal && readResonanceProgress(portal).record.l2_escena_terminada);
   useEffect(() => {
-    if (!activo || (paso !== 'foco' && paso !== 'bambalinas')) return undefined;
+    if (!activo || (paso !== 'foco' && paso !== 'bambalinas' && !esperandoElFoco)) return undefined;
     const reloj = window.setInterval(() => setTick((n) => n + 1), 1000);
     return () => window.clearInterval(reloj);
-  }, [activo, paso]);
+  }, [activo, paso, esperandoElFoco]);
 
   // «Volver al miniverso»: el tablero se va y vuelve la ficha de siempre.
   const volverAlMiniverso = () => {

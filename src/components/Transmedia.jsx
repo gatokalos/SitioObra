@@ -2257,7 +2257,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     const portal = SHOWCASE_TO_PORTAL[activeShowcase];
     if (!portal) return;
     marcarEscenaAbierta(portal);
-    if (ABRIR_ARTEFACTO_POR_VITRINA[activeShowcase]) {
+    // Como en la tarjeta (Carlos, 9 dic 2026: «solo La escritura abre su app;
+    // las otras ocho, El drama incluido, pasan "sin gesto"»; los artefactos
+    // oficiales todavía no existen y lo de hoy es provisional): el recorrido
+    // sigue sin el gesto y la ficha pasa a «El foco cambia».
+    if (ARTEFACTO_EN_VENTANA.has(activeShowcase) && ABRIR_ARTEFACTO_POR_VITRINA[activeShowcase]) {
       ABRIR_ARTEFACTO_POR_VITRINA[activeShowcase]();
       return;
     }
@@ -6652,6 +6656,14 @@ const renderDramaFeaturedWork = () => (
               {/* Cuadro 4 (30 nov 2026): el video del autor en el espacio de la
                   obra de origen, encima de lo que ya hay. */}
               {obraDeOrigenEl ? createPortal(<div data-autor-en-la-obra>{piezaDelFoco('video')}</div>, obraDeOrigenEl) : null}
+              {/* Terminada la escena (con gesto o «sin gesto») y todavía en la
+                  puerta, la ficha pide «El foco cambia» como lo pide la
+                  tarjeta: la caja de En el foco, montada y escondida, trae la
+                  recomendación; con ella el método pasa al autor (9 dic 2026:
+                  la ficha se quedaba en la puerta). */}
+              {metodo.activo && metodo.paso === 'puerta' && metodo.registro.l2_escena_terminada ? (
+                <div hidden aria-hidden="true" data-pide-el-foco>{piezaDelFoco('caja')}</div>
+              ) : null}
               {/* Los cómplices, dentro de la obra de origen (escritorio; fuera
                   mientras el método va en la ficha). */}
               {obraParaComplices && !metodo.activo && !fichaEnSuPagina ? createPortal(
