@@ -2796,6 +2796,11 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // Memoria es la ventana de siempre, con la bandeja de vidrio translúcida
   // encima de la constelación, como antes del 26 nov. La columna sólida que
   // la sustituyó fue un error. El gato en la cabina del regreso sigue igual.
+  // El cuaderno del teléfono a la vista, con «Salir del miniverso» al pie: el
+  // mismo orden con que se escoge la vista de la ventana (10 dic 2026).
+  const cuadernoConSalida = enPantallaChica && !checking
+    && !(l1Done && l2NarrativeOpened && !l2ConvDone && convQuestion !== null)
+    && !ultimaPreguntaOpen && holograficoOpen && !bitacoraOpen;
   const vistaCuadernoEnElVestibulo = enElVestibulo && !enPantallaChica && open && !checking
     && !(l1Done && l2NarrativeOpened && !l2ConvDone && convQuestion !== null)
     && !ultimaPreguntaOpen && holograficoOpen && !bitacoraOpen;
@@ -2980,7 +2985,12 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           {/* Botón cerrar. Bajo la barra de estado del iPhone (la app
               instalada dibuja debajo de ella): a 1 rem quedaba tapado por la
               batería y no había cómo salir del cuaderno (Carlos, 10 dic 2026:
-              «en mi iPhone no se alcanza a ver la salida»). */}
+              «en mi iPhone no se alcanza a ver la salida»). En el cuaderno del
+              teléfono ya no va: ahí sale «Salir del miniverso», al pie (Carlos,
+              10 dic 2026: «Quita el ✓, deja solo Salir del miniverso»). En las
+              otras pantallas de esta ventana (la cabina del regreso, las
+              preguntas) sigue siendo la salida. */}
+          {cuadernoConSalida ? null : (
           <button
             type="button"
             onClick={handleClose}
@@ -2990,6 +3000,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           >
             <Check size={18} />
           </button>
+          )}
 
           {import.meta.env.DEV && (
             <div className="absolute left-4 top-4 z-30 flex items-center gap-2">
