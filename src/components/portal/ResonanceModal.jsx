@@ -2806,6 +2806,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       /* De vuelta de la ficha por la flecha (teléfono): sin la
                          pantallita hasta tocar una esfera (10 dic 2026). */
                       sinPantallitaAlLlegar={cuadernoSinPantallita}
+                      /* «Salir del miniverso», al pie (teléfono, 10 dic 2026). */
+                      onSalir={enPantallaChica ? handleClose : null}
                       onPedirPalabra={pedirPalabraDesdeElPozo}
                       portal={portal}
                       onDownloadSouvenir={l3Rec?.step3 ? handleDownloadSouvenir : null}
@@ -2975,11 +2977,15 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             <ConfettiBurst key={burst.id} x={burst.x} y={burst.y} />
           ))}
 
-          {/* Botón cerrar */}
+          {/* Botón cerrar. Bajo la barra de estado del iPhone (la app
+              instalada dibuja debajo de ella): a 1 rem quedaba tapado por la
+              batería y no había cómo salir del cuaderno (Carlos, 10 dic 2026:
+              «en mi iPhone no se alcanza a ver la salida»). */}
           <button
             type="button"
             onClick={handleClose}
-            className="absolute right-4 top-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/35 text-base text-slate-300 backdrop-blur-md transition hover:border-white/35 hover:text-white"
+            className="absolute right-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/35 text-base text-slate-300 backdrop-blur-md transition hover:border-white/35 hover:text-white"
+            style={{ top: 'calc(env(safe-area-inset-top, 0px) + 1rem)' }}
             aria-label="Cerrar"
           >
             <Check size={18} />

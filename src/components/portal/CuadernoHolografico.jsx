@@ -2,7 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, animate, useMotionValue } from 'framer-motion';
-import { MessageCircle, Sparkles, BookOpen, Download, Bell, Check, Heart } from 'lucide-react';
+import { MessageCircle, Sparkles, BookOpen, Download, Bell, Check, Heart, ArrowLeft } from 'lucide-react';
 import VitranaQuestionReveal from '@/components/portal/VitranaQuestionReveal';
 import LoQueQuedo from '@/components/portal/LoQueQuedo';
 import VideoNarrativeAutoplay from '@/components/VideoNarrativeAutoplay';
@@ -361,7 +361,7 @@ const izquierdaReservada = (ancho) => (import.meta.env.DEV ? (ancho >= 560 ? 320
 // la vista —el hilo se traza de punta a punta y las esferas van llegando por
 // el orden del hilo—, y después el bloque (Carlos, 26 nov 2026: «no nos prives
 // de cómo se arma la primera vez la constelación… solo me toca ver la colita»).
-function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, garabatoDesdeElInicio = false, sinReserva = false, onTocarLaElegida = null, invitarALaElegida = false, lazoComoImagen = false, rodeo = null, esperarRodeo = false, garabatoAlAbrir = false, children = null }) {
+function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, garabatoDesdeElInicio = false, sinReserva = false, onTocarLaElegida = null, invitarALaElegida = false, lazoComoImagen = false, rodeo = null, esperarRodeo = false, garabatoAlAbrir = false, anclaEnElBorde = null, esperarAncla = false, children = null }) {
   const i0 = Math.max(0, CATALOG.findIndex(p => p.key === centerKey));
   const N = CATALOG.length;
   // Cada cambio de forma cuenta. La semilla base cambia en cada visita, así
@@ -387,8 +387,8 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
   // «todo se reacomoda y eso es molesto. Se pierde la atención lo que
   // sucedió»). Hasta ese día, abrir el bloque sembraba otro garabato.
   const disposicion = useRef({ clave: null });
-  const clave = `${rodeo ? 'rodeo' : vestibulo ? 'vestibulo' : enOndas ? 'ondas' : 'acostada'}|${vuelta}|${marco?.clave ?? W}|${extra > 0 ? 'abajo' : ''}`;
-  if (W > 0 && H > 0 && !(esperarRodeo && !rodeo) && disposicion.current.clave !== clave) {
+  const clave = `${rodeo ? 'rodeo' : vestibulo ? 'vestibulo' : enOndas ? 'ondas' : 'acostada'}|${vuelta}|${marco?.clave ?? W}|${extra > 0 ? 'abajo' : ''}|${anclaEnElBorde ? `borde${anclaEnElBorde.y}` : ''}`;
+  if (W > 0 && H > 0 && !(esperarRodeo && !rodeo) && !(esperarAncla && !anclaEnElBorde) && disposicion.current.clave !== clave) {
     // `sinReserva`: la constelación de la tarjeta no le deja lugar al panel
     // de ensayo (solo existe en desarrollo y vive en la página, no en la tarjeta).
     const reserva = sinReserva ? 0 : izquierdaReservada(W);
@@ -432,7 +432,13 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
       // costura y las chicas también debajo, desde la primera figura.
       const D = ondasNuevas ? ondasNuevas.ancla.d : Math.round(0.21 * W);
       const d = ondasNuevas ? ondasNuevas.lugares[0].d : Math.max(44, Math.round(0.115 * W));
-      garabatoNuevo = extra > 0
+      // `anclaEnElBorde` (sin la pantallita, 10 dic 2026): la elegida en su
+      // lugar de siempre, a media pantalla y a la derecha, sobre la orilla de
+      // la barrita apagada; las chicas, arriba y abajo de ella (Carlos: «Yo la
+      // tengo en un área… cerca de la mitad, pero a la derecha»).
+      garabatoNuevo = anclaEnElBorde
+        ? trazarGarabato(W, H, semillaBase.current + vuelta, { D, d, cuantas: N - 1, izquierda: reserva, anclaEn: { x: anclaEnElBorde.derecha - D / 2, y: anclaEnElBorde.y } })
+        : extra > 0
         ? trazarGarabato(W, HT, semillaBase.current + vuelta, { D, d, cuantas: N - 1, izquierda: reserva, anclaEn: { x: W - D / 2 - 4, y: H - D / 2 - 4 } })
         : trazarGarabato(W, H, semillaBase.current + vuelta, { D, d, cuantas: N - 1, izquierda: reserva });
     }
@@ -1116,6 +1122,10 @@ function CompletedScenePanel({
   // forma activa (26 nov 2026). En teléfono (sin el bloque en la cabina),
   // igual: la línea de la forma y, abajo, la misma ficha.
   if (enElVestibulo || !bloqueEnLaCabina) {
+    // Sin la línea de la forma: con la escena cumplida ya no orienta, solo
+    // repetía lo que dicen la ficha («Escena cumplida»), la vitrina y las
+    // insignias (Carlos, 10 dic 2026: «Quítala en los dos, teléfono y
+    // escritorio»; ya no estaba al fondo del pozo desde el 18 nov).
     const ficha = (
       <LoQueQuedo
         portal={portal}
@@ -1129,22 +1139,9 @@ function CompletedScenePanel({
         variante="cuaderno"
       />
     );
-    if (enElVestibulo) {
-      return (
-        <>
-          {sinLinea || !nodoLinea ? null : createPortal(
-            <div data-linea-de-la-forma-cumplida data-linea-en-el-vestibulo>
-              <LineaDeLaForma portal={portal} enFoco focoCompleto enEscena />
-            </div>,
-            nodoLinea,
-          )}
-          {ficha}
-        </>
-      );
-    }
+    if (enElVestibulo) return ficha;
     return (
       <div className="flex flex-col gap-4">
-        {sinLinea ? null : <LineaDeLaForma portal={portal} enFoco focoCompleto enEscena />}
         {ficha}
       </div>
     );
@@ -1176,10 +1173,9 @@ function CompletedScenePanel({
           <FraseDeMemoria portal={portal} enEscena sinCierre />
         </div>
       ) : null}
-      {/* Al fondo del pozo la línea se retira: de este lado quedan la ceja, el
-          nombre y la frase (Carlos, 18 nov 2026: «quitas la línea de
+      {/* Sin la línea de la forma con la escena cumplida (Carlos, 10 dic 2026;
+          al fondo del pozo ya se retiraba desde el 18 nov: «quitas la línea de
           tiempo»). */}
-      {sinLinea ? null : <LineaDeLaForma portal={portal} enFoco focoCompleto enEscena />}
       {/* El bloque: su nombre y la fila «Lo que falta · Contestarle a la obra».
           Al abrirla, el gato propone la palabra dentro de la frase y «Pasar al
           acto final» lleva a la cabina. */}
@@ -1199,6 +1195,9 @@ function CompletedScenePanel({
     </div>
   );
 }
+
+// El alto del pie con «Salir del miniverso» en el cuaderno del teléfono.
+const SALIDA_DEL_MINIVERSO = 'calc(3.4rem + env(safe-area-inset-bottom, 0px))';
 
 // El SE y pantallas así de bajas: ahí la línea no cabe dentro de la caja.
 const PANTALLA_BAJA = '(max-height: 600px)';
@@ -1539,7 +1538,7 @@ function HolograficoPanel({
         ) : (
           <>
             {/* El lugar de la bandeja cerrada: invisible, guarda su alto. */}
-            <section ref={bloqueRef} className="bloque-forma" style={{ visibility: 'hidden' }} aria-hidden="true">
+            <section ref={bloqueRef} className="bloque-forma" style={{ visibility: 'hidden' }} aria-hidden="true" data-lugar-de-la-cortina>
               <div className={`bloque-forma__cabecera${conCuerpo ? ' bloque-forma__cabecera--plegable' : ''}`}>{titulo}</div>
             </section>
             {sinHoja ? null : <Hoja
@@ -1717,6 +1716,11 @@ const CuadernoHolografico = ({
   // último que vio el usuario al entrar ahí fue que se cerró la pantallita,
   // pues que se mantenga así»; «Sin barrita»).
   sinPantallitaAlLlegar = false,
+  // «Salir del miniverso», al pie del cuaderno del teléfono (Carlos, 10 dic
+  // 2026: «las 9 formas… son individuales, pero una vez que se interactúa…
+  // y se registran, pues ya se convierten en miniversos»). Hace lo que el
+  // «✓» de arriba.
+  onSalir = null,
 }) => {
   const navigate = useNavigate();
   // Con el cuaderno abierto, la música del Segundo acto ya no vuelve a sonar
@@ -2005,6 +2009,29 @@ const CuadernoHolografico = ({
     observar();
     return () => { mo.disconnect(); ro?.disconnect(); };
   }, [nodoBandeja, cajaMedida]);
+  // Sin la pantallita, dónde va la elegida: donde se sienta cuando la barrita
+  // está encendida (la orilla de arriba de la cortina, a la derecha), medido
+  // del lugar que la barrita guarda aunque esté apagada. Si en ese momento no
+  // hay barrita (otra pieza en el panel), la figura va como siempre.
+  const [anclaSinPantallita, setAnclaSinPantallita] = useState(null);
+  useLayoutEffect(() => {
+    if (!pantallitaApagada || !nodoBandeja || typeof ResizeObserver === 'undefined') return undefined;
+    const medir = () => {
+      const caja = cajaRef.current?.getBoundingClientRect();
+      const nodo = nodoBandeja.getBoundingClientRect();
+      const lugar = scrollContainerRef.current?.querySelector('[data-lugar-de-la-cortina]')?.getBoundingClientRect();
+      if (!caja?.width || !nodo.height || !lugar?.width) return;
+      const orilla = nodo.top + Math.min(nodo.height / 2, nodo.height - lugar.height);
+      const nueva = { derecha: Math.round(lugar.right - 16 - caja.left), y: Math.round(orilla - caja.top) };
+      setAnclaSinPantallita((previa) => (previa && previa.derecha === nueva.derecha && previa.y === nueva.y ? previa : nueva));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(nodoBandeja);
+    if (cajaRef.current) ro.observe(cajaRef.current);
+    const reloj = window.setTimeout(() => setAnclaSinPantallita((previa) => previa ?? false), 700);
+    return () => { ro.disconnect(); window.clearTimeout(reloj); };
+  }, [pantallitaApagada, nodoBandeja, lado, alto]);
   const pantallaBajaDelCuaderno = usePantallaBaja();
   const [espacioDeLaLinea, setEspacioDeLaLinea] = useState(0);
   useEffect(() => {
@@ -2171,7 +2198,7 @@ const CuadernoHolografico = ({
         style={{
           ...(enColumna ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 3.75rem)' } : {}),
           // Sin pantallita, la constelación ocupa la pantalla entera.
-          ...(pantallitaApagada ? { position: 'absolute', inset: 0, paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' } : {}),
+          ...(pantallitaApagada ? { position: 'absolute', inset: 0, bottom: onSalir ? SALIDA_DEL_MINIVERSO : 0, paddingBottom: onSalir ? '0.5rem' : 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' } : {}),
         }}
         data-pantallita-apagada={pantallitaApagada ? '' : undefined}
       >
@@ -2189,6 +2216,8 @@ const CuadernoHolografico = ({
             sinConstelacion={alFondoDelPozo || soloElTitulo}
             elegidaEncima
             elegidaEn={pantallitaApagada ? null : bordeDeLaBandeja}
+            anclaEnElBorde={pantallitaApagada && anclaSinPantallita ? anclaSinPantallita : null}
+            esperarAncla={pantallitaApagada && anclaSinPantallita === null}
             onTocarLaElegida={pantallitaApagada ? encenderLaPantallita : cortinaPlegable ? () => setToquesALaElegida((n) => n + 1) : null}
             invitarALaElegida={pantallitaApagada || (cortinaPlegable && !cortinaAbierta)}
             extraAbajo={pantallitaApagada ? 0 : tabletaVertical && rodeoDeLaCaja ? rodeoDeLaCaja.extra : enOndas && sinLineaEnElCentro ? espacioDeLaLinea : 0}
@@ -2214,7 +2243,7 @@ const CuadernoHolografico = ({
       {/* Panel */}
       {/* Con la pantallita apagada el panel guarda su lugar, invisible: así el
           marco de arriba ya está medido cuando se enciende. */}
-      <div className="min-h-0 overflow-y-auto" style={{ zIndex: 3, visibility: pantallitaApagada ? 'hidden' : undefined }} data-columna-de-tableta="">
+      <div className="min-h-0 overflow-y-auto" style={{ zIndex: 3, visibility: pantallitaApagada ? 'hidden' : undefined }} data-columna-de-tableta="" data-panel-del-cuaderno>
         <HolograficoPanel
           centerKey={centerKey}
           homeKey={portal}
@@ -2245,7 +2274,22 @@ const CuadernoHolografico = ({
 
       {/* Donde se abre la bandeja del bloque morado: encima de todo, sin
           tapar los toques mientras está cerrada. */}
-      <div ref={setNodoBandeja} className="pointer-events-none absolute inset-0" style={{ zIndex: 20 }} />
+      <div ref={setNodoBandeja} className="pointer-events-none absolute inset-x-0 top-0" style={{ zIndex: 20, bottom: onSalir ? SALIDA_DEL_MINIVERSO : 0 }} />
+
+      {/* «Salir del miniverso», siempre al pie y a la vista: la cortina, la
+          constelación y la ficha le dejan su lugar (10 dic 2026). */}
+      {onSalir ? (
+        <div className="relative flex shrink-0 items-start justify-center" style={{ zIndex: 21, height: SALIDA_DEL_MINIVERSO, paddingTop: '0.4rem', marginTop: 'auto' }} data-salida-del-miniverso>
+          <button
+            type="button"
+            onClick={onSalir}
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-4 py-2 text-[0.72rem] uppercase tracking-[0.2em] text-slate-300 backdrop-blur-md transition hover:border-white/35 hover:text-white"
+          >
+            <ArrowLeft size={14} aria-hidden="true" />
+            Salir del miniverso
+          </button>
+        </div>
+      ) : null}
 
       <VideoNarrativeAutoplay
         open={videoOpen}

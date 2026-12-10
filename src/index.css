@@ -11302,7 +11302,15 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
    teléfono, la bandeja; en escritorio, el bloque del vestíbulo. */
 .bandeja-de-vidrio,
 .cuaderno-vestibulo__bloque .bloque-forma:not(.bloque-forma--pozo),
-.cuaderno-vestibulo__bloque .quinta-ficha--cuaderno {
+.cuaderno-vestibulo__bloque .quinta-ficha--cuaderno,
+/* La escena cumplida en el cuaderno del teléfono: tenía todavía la piel del
+   pozo y en escritorio ya era pantallita (Carlos, 10 dic 2026: «debería de
+   ser homogéneo y todos tener el mismo estilo de pantallita análoga»). */
+[data-panel-del-cuaderno] .quinta-ficha--cuaderno,
+/* Y la otra tarjeta de la escena cumplida, la de cuando este navegador no
+   encuentra lo que se escribió (10 dic 2026). */
+.cuaderno-vestibulo__bloque .tarjeta-del-pozo,
+[data-panel-del-cuaderno] .tarjeta-del-pozo {
   border: 1px solid rgba(125, 196, 214, 0.38);
   background:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
@@ -11315,12 +11323,16 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 }
 .bandeja-de-vidrio::before,
 .cuaderno-vestibulo__bloque .bloque-forma:not(.bloque-forma--pozo)::before,
-.cuaderno-vestibulo__bloque .quinta-ficha--cuaderno::before {
+.cuaderno-vestibulo__bloque .quinta-ficha--cuaderno::before,
+[data-panel-del-cuaderno] .quinta-ficha--cuaderno::before,
+.cuaderno-vestibulo__bloque .tarjeta-del-pozo::before,
+[data-panel-del-cuaderno] .tarjeta-del-pozo::before {
   display: none;
 }
 /* La ficha de escena cumplida, también pantallita (9 dic 2026, noche): llega
    con el encendido de bulbos, no con el fundido del pozo. */
-.cuaderno-vestibulo__bloque .quinta-ficha--cuaderno { animation: none; }
+.cuaderno-vestibulo__bloque .quinta-ficha--cuaderno,
+[data-panel-del-cuaderno] .quinta-ficha--cuaderno { animation: none; }
 /* La esfera elegida invita a abrir su caja mientras está cerrada (Carlos, 9
    dic 2026: «que la esfera agrandada mostrara un aliciente para hacerle otro
    tap, y eso desplegara y colapsara la caja»): el aro de las tres esferas

@@ -107,7 +107,9 @@ function FichaQueEnciende({ children, ...props }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || !el.closest('.cuaderno-vestibulo__bloque')) return undefined;
+    // En el cuaderno del vestíbulo y, desde el 10 dic 2026, en el panel del
+    // cuaderno del teléfono: la misma pantallita en los dos.
+    if (!el || !el.closest('.cuaderno-vestibulo__bloque, [data-panel-del-cuaderno]')) return undefined;
     return encenderAlAparecer(el);
   }, []);
   return <section ref={ref} {...props}>{children}</section>;
