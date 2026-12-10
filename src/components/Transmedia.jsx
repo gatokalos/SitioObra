@@ -2574,6 +2574,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     } catch { /* sin historial manipulable: la flecha sigue cerrando */ }
     const alVolver = (event) => {
       if (RETIROS_DE_LA_FICHA.has(event)) return;
+      // Si se sigue en la entrada de la ficha, el «atrás» venía de una capa
+      // de encima (la escena de La escritura pone la suya y la retira al
+      // cerrarse; copia la marca de la ficha): la ficha se queda.
+      if (window.history.state?.[FICHA_EN_EL_HISTORIAL]) return;
       propia = false;
       cerrarConAtrasRef.current?.();
     };
