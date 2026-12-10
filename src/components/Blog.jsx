@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { abrirContacto } from '@/lib/contacto';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Calendar, Clock, Feather, FileSearch, RefreshCw, Send } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, Feather, FileSearch, RefreshCw, Send, Sun } from 'lucide-react';
 import { useSearch, RAW_API_URL } from '@/hooks/useSearch';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
@@ -15,10 +15,12 @@ import {
 } from '@/lib/blogCategories';
 import { recordArticleInteraction } from '@/services/articleInteractionService';
 import { sanitizeExternalHttpUrl } from '@/lib/urlSafety';
+import { safeGetItem, safeSetItem } from '@/lib/safeStorage';
 import { marcarLlegadaDesdeCamerino } from '@/lib/salidaPropuesta';
 import ObraConversationControls from '@/components/miniversos/obra/ObraConversationControls';
 
 const INITIAL_VISIBLE_POSTS = 5;
+const BLOG_READING_THEME_KEY = 'gatoencerrado:intermedio-reading-theme';
 
 const containerVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -157,44 +159,43 @@ const parseReadMinutes = (value) => {
 const markdownComponents = {
   h1: ({ node: _node, ...props }) => (
     <h1
-      className="mt-12 mb-6 border-b border-white/10 pb-4 font-display text-3xl font-semibold leading-tight text-white md:text-4xl"
+      className="mt-12 mb-6 border-b pb-4 font-display text-3xl font-semibold leading-tight md:text-4xl"
       {...props}
     />
   ),
   h2: ({ node: _node, ...props }) => (
     <h2
-      className="mt-10 mb-5 border-b border-white/10 pb-3 font-display text-2xl font-semibold leading-tight text-white md:text-3xl"
+      className="mt-10 mb-5 border-b pb-3 font-display text-2xl font-semibold leading-tight md:text-3xl"
       {...props}
     />
   ),
   h3: ({ node: _node, ...props }) => (
     <h3
-      className="mt-8 mb-3 font-display text-xl font-semibold leading-snug text-slate-50 md:text-2xl"
+      className="mt-8 mb-3 font-display text-xl font-semibold leading-snug md:text-2xl"
       {...props}
     />
   ),
   h4: ({ node: _node, ...props }) => (
     <h4
-      className="mt-7 mb-3 text-sm font-semibold uppercase leading-snug tracking-[0.22em] text-purple-200"
+      className="mt-7 mb-3 text-sm font-semibold uppercase leading-snug tracking-[0.22em]"
       {...props}
     />
   ),
   p: ({ node: _node, ...props }) => (
-    <p className="text-[1.02rem] md:text-[1.08rem] leading-8 font-light text-slate-200" {...props} />
+    <p className="text-[1.02rem] md:text-[1.08rem] leading-8" {...props} />
   ),
-  strong: ({ node: _node, ...props }) => <strong className="font-semibold text-white" {...props} />,
-  em: ({ node: _node, ...props }) => <em className="italic text-slate-100" {...props} />,
+  strong: ({ node: _node, ...props }) => <strong className="font-semibold" {...props} />,
   blockquote: ({ node: _node, ...props }) => (
     <blockquote
-      className="border-l-4 border-purple-400/60 pl-4 italic text-slate-200/90 bg-white/5 py-2 rounded-r-xl"
+      className="border-l-4 px-4 py-2 italic rounded-r-xl"
       {...props}
     />
   ),
   ul: ({ node: _node, ordered: _ordered, ...props }) => (
-    <ul className="ml-6 list-disc space-y-2 text-[1rem] md:text-[1.04rem] text-slate-200" {...props} />
+    <ul className="ml-6 list-disc space-y-2 text-[1rem] md:text-[1.04rem]" {...props} />
   ),
   ol: ({ node: _node, ordered: _ordered, ...props }) => (
-    <ol className="ml-6 list-decimal space-y-2 text-[1rem] md:text-[1.04rem] text-slate-200" {...props} />
+    <ol className="ml-6 list-decimal space-y-2 text-[1rem] md:text-[1.04rem]" {...props} />
   ),
   li: ({ node: _node, ordered: _ordered, ...props }) => (
     // ReactMarkdown envía `ordered` como boolean; lo omitimos para evitar warnings en el DOM.
@@ -202,7 +203,7 @@ const markdownComponents = {
   ),
   a: ({ node: _node, ...props }) => (
     <a
-      className="text-purple-300 underline decoration-dotted hover:text-purple-200 transition-colors"
+      className="underline underline-offset-2 transition-colors"
       target="_blank"
       rel="noopener noreferrer"
       {...props}
@@ -216,7 +217,7 @@ const markdownComponents = {
         src={safeSrc}
         alt={alt || ''}
         loading="lazy"
-        className="my-4 w-full rounded-2xl border border-white/10 object-cover"
+        className="my-4 w-full rounded-2xl border object-cover"
         {...props}
       />
     );
@@ -226,7 +227,12 @@ const markdownComponents = {
 const ArticleCard = ({ post, onSelect }) => {
   const publishedDate = post.published_at ? new Date(post.published_at) : null;
   const previewImage = sanitizeExternalHttpUrl(post.featured_image_url);
-  const hasPreview = Boolean(previewImage);
+  const tags = new Map();
+  for (const tag of Array.isArray(post.tags) ? post.tags : []) {
+    const label = String(tag ?? '').trim();
+    const key = normalizeForSearch(label);
+    if (key && !tags.has(key)) tags.set(key, label);
+  }
 
   return (
     <article
@@ -273,57 +279,35 @@ const ArticleCard = ({ post, onSelect }) => {
         </p>
       </div>
 
-      {Array.isArray(post.tags) && post.tags.length > 0 ? (
+      {tags.size > 0 ? (
         <div className="flex flex-wrap gap-2 mb-8">
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="ge-tag"
-            >
+          {Array.from(tags, ([key, tag]) => (
+            <span key={key} className="ge-tag">
               {tag}
             </span>
           ))}
         </div>
       ) : null}
 
-      {hasPreview ? (
-        <div className="hidden md:block mb-6">
-          <div className="relative h-44 lg:h-64 rounded-2xl overflow-hidden border border-white/10 bg-white/5">
+      <div className="mt-auto">
+        {previewImage ? (
+          <div className="blog-card-cover relative mb-6 h-44 overflow-hidden rounded-2xl border lg:h-64">
             <img
               src={previewImage}
               alt={post.title}
-              className="h-full w-full object-cover saturate-50 contrast-125 opacity-[0.15]"
+              className="h-full w-full object-cover"
               loading="lazy"
             />
-            <div className="absolute inset-0 bg-gradient-to-br from-fuchsia-500/12 via-purple-500/18 to-indigo-500/14 mix-blend-screen" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(255,255,255,0.08),transparent_45%),radial-gradient(circle_at_80%_70%,rgba(0,0,0,0.65),transparent_55%)] opacity-50" />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/40 to-black/80" />
           </div>
-        </div>
-      ) : null}
-      {hasPreview ? (
-        <div className="md:hidden mb-6">
-          <div className="relative h-44 rounded-2xl overflow-hidden border border-white/10 bg-white/5">
-            <img
-              src={previewImage}
-              alt={post.title}
-              className="h-full w-full object-cover saturate-50 contrast-125 opacity-[0.15]"
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-gradient-to-br from-fuchsia-500/12 via-purple-500/18 to-indigo-500/14 mix-blend-screen" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(255,255,255,0.08),transparent_45%),radial-gradient(circle_at_80%_70%,rgba(0,0,0,0.65),transparent_55%)] opacity-50" />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/40 to-black/80" />
-          </div>
-        </div>
-      ) : null}
-
-      <Button
-        onClick={() => onSelect(post)}
-        variant="outline"
-        className="ge-chip-action ge-chip-action--secondary ge-chip-action--compact self-start"
-      >
-        Leer artículo completo
-      </Button>
+        ) : null}
+        <Button
+          onClick={() => onSelect(post)}
+          variant="outline"
+          className="ge-chip-action ge-chip-action--secondary ge-chip-action--compact"
+        >
+          Leer artículo completo
+        </Button>
+      </div>
     </article>
   );
 };
@@ -348,6 +332,13 @@ const FullArticle = ({ post, onClose }) => {
   const articleImage = sanitizeExternalHttpUrl(post?.featured_image_url ?? null);
   const articleCaption = post?.image_caption?.trim?.() ?? '';
   const [showMobileCaption, setShowMobileCaption] = useState(false);
+  const [lightReading, setLightReading] = useState(() => safeGetItem(BLOG_READING_THEME_KEY) === 'light');
+
+  const toggleReadingTheme = () => {
+    const nextReadingMode = !lightReading;
+    setLightReading(nextReadingMode);
+    safeSetItem(BLOG_READING_THEME_KEY, nextReadingMode ? 'light' : 'dark');
+  };
 
   const publishedDate = post.published_at ? new Date(post.published_at) : null;
 
@@ -357,10 +348,11 @@ const FullArticle = ({ post, onClose }) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 20 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
-      className="blog-scroll-surface min-h-[560px] glass-effect rounded-3xl border border-white/10 p-5 sm:p-7 md:p-10 shadow-2xl"
+      className="blog-scroll-surface blog-reader min-h-[560px] rounded-3xl border p-5 shadow-2xl sm:p-7 md:p-10"
+      data-reading-theme={lightReading ? 'light' : 'dark'}
     >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 md:mb-8">
-        <div className="flex flex-col gap-2 text-sm text-slate-400">
+        <div className="blog-reader__meta flex flex-col gap-2 text-sm">
           {publishedDate ? (
             <span className="inline-flex items-center gap-2">
               <Calendar size={16} />
@@ -371,10 +363,12 @@ const FullArticle = ({ post, onClose }) => {
               })}
             </span>
           ) : null}
-          <span className="inline-flex items-center gap-2">
-            <Feather size={16} />
-            {post.author}
-            {post.author_role ? <span className="text-slate-500">/ {post.author_role}</span> : null}
+          <span className="inline-flex items-start gap-2">
+            <Feather size={16} className="mt-0.5 shrink-0" />
+            <span>
+              {post.author}
+              {post.author_role ? ` / ${post.author_role}` : ''}
+            </span>
           </span>
           {post.read_time_minutes ? (
             <span className="inline-flex items-center gap-2">
@@ -384,16 +378,24 @@ const FullArticle = ({ post, onClose }) => {
           ) : null}
         </div>
 
-        <Button
-          onClick={onClose}
-          variant="ghost"
-          className="text-slate-300 hover:text-white hover:bg-white/10 border border-white/10"
-        >
-          Cerrar artículo
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            onClick={toggleReadingTheme}
+            variant="ghost"
+            aria-pressed={lightReading}
+            className="blog-reader__control gap-2"
+          >
+            <Sun size={16} aria-hidden="true" />
+            Fondo claro
+          </Button>
+          <Button type="button" onClick={onClose} variant="ghost" className="blog-reader__control">
+            Cerrar artículo
+          </Button>
+        </div>
       </div>
 
-      <h3 className="mb-6 font-display text-2xl font-semibold text-slate-50 sm:text-3xl md:mb-8 md:text-4xl">
+      <h3 className="blog-reader__title mb-6 font-display text-2xl font-semibold sm:text-3xl md:mb-8 md:text-4xl">
         {post.title}
       </h3>
 
@@ -401,7 +403,7 @@ const FullArticle = ({ post, onClose }) => {
         <button
           type="button"
           onClick={() => setShowMobileCaption((prev) => !prev)}
-          className="md:hidden my-10 overflow-hidden rounded-3xl border border-white/10 bg-white/5 aspect-[16/9] relative text-left"
+          className="blog-reader__cover relative mb-8 aspect-[16/9] w-full overflow-hidden rounded-3xl border text-left md:hidden"
           aria-pressed={showMobileCaption}
         >
           <img
@@ -423,7 +425,7 @@ const FullArticle = ({ post, onClose }) => {
       ) : null}
       {articleImage ? (
         <div className="mb-10 hidden md:block">
-          <div className="relative mx-auto max-w-3xl overflow-hidden rounded-3xl border border-white/10 bg-white/5 aspect-[16/9]">
+          <div className="blog-reader__cover relative mx-auto max-w-3xl overflow-hidden rounded-3xl border aspect-[16/9]">
             <img
               src={articleImage}
               alt={post.title}
@@ -440,13 +442,13 @@ const FullArticle = ({ post, onClose }) => {
         </div>
       ) : null}
       {articleContent ? (
-        <div className="mx-auto flex max-w-3xl flex-col gap-6 text-slate-200 font-light">
+        <div className="blog-reader__prose mx-auto flex min-w-0 flex-col gap-6 font-normal">
           <ReactMarkdown components={markdownComponents} skipHtml={false} linkTarget="_blank">
             {articleContent}
           </ReactMarkdown>
         </div>
       ) : (
-        <div className="space-y-6 text-slate-200 leading-relaxed font-light">
+        <div className="blog-reader__prose mx-auto leading-relaxed">
           <p>
             Este artículo estará disponible muy pronto. Gracias por tu interés en la comunidad crítica de
             #GatoEncerrado.
@@ -456,9 +458,10 @@ const FullArticle = ({ post, onClose }) => {
       <ArticleInteractionPanel post={post} />
       <div className="mt-8 flex justify-center">
         <Button
+          type="button"
           onClick={onClose}
-          variant="outline"
-          className="ge-chip-action ge-chip-action--secondary ge-chip-action--compact"
+          variant="ghost"
+          className="blog-reader__control"
         >
           Cerrar línea editorial
         </Button>
@@ -553,15 +556,16 @@ const ArticleInteractionPanel = ({ post }) => {
 
   return (
     <>
-      <div className="mt-10 rounded-3xl border border-white/10 bg-black/40 p-6 shadow-[0_30px_80px_rgba(0,0,0,0.35)]">
-        <p className="text-base text-slate-200">¿La lectura te movió?</p>
+      <div className="blog-reader__share mt-10 rounded-3xl border p-6">
+        <p className="text-base">¿La lectura te movió?</p>
         <div className="mt-6 flex flex-col gap-3 md:flex-row">
           <Button
-            variant="default"
+            type="button"
+            variant="ghost"
             size="lg"
             onClick={handleShare}
             disabled={status.share === 'loading'}
-            className="ge-chip-action ge-chip-action--primary ge-chip-action--wrap w-full sm:w-auto"
+            className="blog-reader__control blog-reader__control--share w-full gap-2 whitespace-normal sm:w-auto"
           >
             <Send size={18} />
             Compartir este artículo

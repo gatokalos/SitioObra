@@ -2648,7 +2648,7 @@ html[data-vestibulo] .mancha-que-late { animation-play-state: paused; }
    se conserva el tono del vidrio con una superficie opaca equivalente, sin
    mantener un filtro vivo ni transformar la tarjeta al entrar en pantalla. */
 .blog-scroll-surface {
-  background: rgba(8, 8, 14, 0.94) !important;
+  background: var(--blog-surface, rgba(8, 8, 14, 0.94)) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   isolation: isolate;
@@ -2664,6 +2664,107 @@ html[data-vestibulo] .mancha-que-late { animation-play-state: paused; }
 .blog-scroll-surface.hover-glow:hover,
 .blog-scroll-surface.hover-glow:active {
   transform: none;
+}
+
+.blog-card-cover {
+  border-color: rgba(199, 178, 226, 0.24);
+  background-color: #121018;
+}
+
+.blog-card-cover::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 44%, transparent 48%, rgba(10, 6, 19, 0.27) 100%);
+  box-shadow: inset 0 1px 0 rgba(239, 223, 255, 0.1);
+  pointer-events: none;
+  content: '';
+}
+
+.blog-reader {
+  --reader-ink: #e2e8f0;
+  --reader-heading: #f8fafc;
+  --reader-muted: #a0aec3;
+  --reader-accent: #d8b4fe;
+  --reader-accent-ink: #f3e7ff;
+  --reader-line: rgba(255, 255, 255, 0.15);
+  --reader-paper: rgba(255, 255, 255, 0.05);
+  --reader-accent-paper: #2a1c3a;
+  color: var(--reader-ink);
+  border-color: var(--reader-line);
+}
+
+.blog-reader[data-reading-theme='light'] {
+  --blog-surface: #f7f2e8;
+  --reader-ink: #3b2a1f;
+  --reader-heading: #302720;
+  --reader-muted: #63564b;
+  --reader-accent: #603964;
+  --reader-accent-ink: #4b2b50;
+  --reader-line: #c4bdae;
+  --reader-paper: #eee5d8;
+  --reader-accent-paper: #eadde8;
+}
+
+.blog-reader__prose {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+
+.blog-reader__meta {
+  color: var(--reader-muted);
+}
+
+.blog-reader__title,
+.blog-reader__prose :is(h1, h2, h3, strong) {
+  color: var(--reader-heading);
+}
+
+.blog-reader__prose :is(h4, a) {
+  color: var(--reader-accent);
+}
+
+.blog-reader__prose a:hover {
+  color: var(--reader-accent-ink);
+}
+
+.blog-reader__prose :is(h1, h2, img),
+.blog-reader__cover,
+.blog-reader__share {
+  border-color: var(--reader-line);
+}
+
+.blog-reader__cover,
+.blog-reader__prose blockquote,
+.blog-reader__share {
+  background-color: var(--reader-paper);
+}
+
+.blog-reader__prose blockquote {
+  border-color: var(--reader-accent);
+}
+
+.blog-reader .blog-reader__control {
+  min-height: 2.75rem;
+  border: 1px solid var(--reader-line);
+  border-radius: 999px;
+  color: var(--reader-ink);
+}
+
+.blog-reader .blog-reader__control:hover {
+  background-color: var(--reader-paper);
+  color: var(--reader-heading);
+}
+
+.blog-reader .blog-reader__control:is([aria-pressed='true'], .blog-reader__control--share) {
+  border-color: var(--reader-accent);
+  background-color: var(--reader-accent-paper);
+  color: var(--reader-accent-ink);
+}
+
+.blog-reader .blog-reader__control:focus-visible {
+  outline: 2px solid var(--reader-accent);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .glass-effect-card {
