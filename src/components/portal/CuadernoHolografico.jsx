@@ -361,7 +361,7 @@ const izquierdaReservada = (ancho) => (import.meta.env.DEV ? (ancho >= 560 ? 320
 // la vista —el hilo se traza de punta a punta y las esferas van llegando por
 // el orden del hilo—, y después el bloque (Carlos, 26 nov 2026: «no nos prives
 // de cómo se arma la primera vez la constelación… solo me toca ver la colita»).
-function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, garabatoDesdeElInicio = false, sinReserva = false, onTocarLaElegida = null, invitarALaElegida = false, lazoComoImagen = false, rodeo = null, esperarRodeo = false, children = null }) {
+function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sinConstelacion = false, vestibulo = null, llegada = false, bloqueQuieto = false, brinquito = false, elegidaEncima = false, extraAbajo = 0, elegidaEn = null, lazoLigero = false, onBrillo = null, garabatoDesdeElInicio = false, sinReserva = false, onTocarLaElegida = null, invitarALaElegida = false, lazoComoImagen = false, rodeo = null, esperarRodeo = false, garabatoAlAbrir = false, children = null }) {
   const i0 = Math.max(0, CATALOG.findIndex(p => p.key === centerKey));
   const N = CATALOG.length;
   // Cada cambio de forma cuenta. La semilla base cambia en cada visita, así
@@ -422,7 +422,11 @@ function Constellation({ centerKey, onSelect, marco = null, enOndas = false, sin
         hueco: { x0: vestibulo.hueco.x0 * W, x1: vestibulo.hueco.x1 * W, y0: vestibulo.hueco.y0 * H, y1: vestibulo.hueco.y1 * H },
         anclaEn: { x: vestibulo.ancla.x * W, y: vestibulo.ancla.y * H },
       });
-    } else if (vuelta > 0 || (garabatoDesdeElInicio && extra > 0)) {
+    } else if (vuelta > 0 || garabatoAlAbrir || (garabatoDesdeElInicio && extra > 0)) {
+      // `garabatoAlAbrir` (el cuaderno del teléfono, 10 dic 2026): también al
+      // abrir un garabato nuevo. La figura de siempre en ondas era la misma
+      // cada vez (Carlos: «parece como un 6 o una letra G… Lo he visto muy
+      // repetitivo»).
       // Las esferas conservan el tamaño que tenían en la figura de siempre.
       // `garabatoDesdeElInicio` (la tarjeta, 8 dic 2026): la elegida sobre la
       // costura y las chicas también debajo, desde la primera figura.
@@ -1251,6 +1255,11 @@ function HolograficoPanel({
   enElVestibulo = false,
   nodoLinea = null,
   toquesALaElegida = 0,
+  // Al volver de la ficha con la flecha, en el teléfono, la pantallita llega
+  // apagada: sin la cortina mientras está apagada, y cerrada al encenderse
+  // (Carlos, 10 dic 2026).
+  sinHoja = false,
+  empiezaCerrada = false,
 }) {
   const isHome = centerKey === homeKey;
   // El toque a la esfera elegida abre y cierra la caja (ver Constellation).
@@ -1269,7 +1278,7 @@ function HolograficoPanel({
   // El bloque morado —el de la espera con la propia forma al centro, el de
   // «Al entrar en escena…» con otra—: en pantallas chicas es la bandeja (ver
   // Hoja), que llega abierta con la espera y se baja al tocar otra esfera.
-  const [alEntrarAbierto, setAlEntrarAbierto] = useState(() => !bloqueEnLaCabina && isHome && Boolean(avisoDeEspera));
+  const [alEntrarAbierto, setAlEntrarAbierto] = useState(() => !empiezaCerrada && !bloqueEnLaCabina && isHome && Boolean(avisoDeEspera));
   const claveAnterior = useRef(centerKey);
   useEffect(() => {
     if (claveAnterior.current === centerKey) return;
@@ -1533,7 +1542,7 @@ function HolograficoPanel({
             <section ref={bloqueRef} className="bloque-forma" style={{ visibility: 'hidden' }} aria-hidden="true">
               <div className={`bloque-forma__cabecera${conCuerpo ? ' bloque-forma__cabecera--plegable' : ''}`}>{titulo}</div>
             </section>
-            <Hoja
+            {sinHoja ? null : <Hoja
               nodo={nodoBandeja}
               anclaRef={bloqueRef}
               abierto={abierto}
@@ -1572,7 +1581,7 @@ function HolograficoPanel({
                   </motion.div>
                 ) : null}
               </section>
-            </Hoja>
+            </Hoja>}
           </>
         )}
         {lineaAlFondo ? lineaEnSuLugar : null}
@@ -1703,6 +1712,11 @@ const CuadernoHolografico = ({
   bloqueQuieto = false,
   // Avisa si el póster de fondo ya se ve (teléfono: espera al brillo del lazo).
   onBrilloDelLazo = null,
+  // De vuelta de la ficha por la flecha (teléfono): la pantallita se quedó
+  // apagada al entrar al miniverso y así llega (Carlos, 10 dic 2026: «si lo
+  // último que vio el usuario al entrar ahí fue que se cerró la pantallita,
+  // pues que se mantenga así»; «Sin barrita»).
+  sinPantallitaAlLlegar = false,
 }) => {
   const navigate = useNavigate();
   // Con el cuaderno abierto, la música del Segundo acto ya no vuelve a sonar
@@ -1797,6 +1811,13 @@ const CuadernoHolografico = ({
       try { window.localStorage.setItem('gatoencerrado:esferas-tocadas', '1'); } catch { /* sin almacenamiento */ }
       window.dispatchEvent(new Event('gatoencerrado:esferas-tocadas'));
     }
+    // Con la pantallita apagada, primero se enciende y la constelación vuelve
+    // arriba; la forma cambia ya con el marco nuevo medido (un solo garabato).
+    if (pantallitaApagada) {
+      encenderLaPantallita();
+      window.setTimeout(() => { setCenterKey(key); onPosterChange?.(key); }, 80);
+      return;
+    }
     setCenterKey(key);
     onPosterChange?.(key);
   };
@@ -1835,6 +1856,21 @@ const CuadernoHolografico = ({
   const marcoRef = useRef(null);
   const [lado, setLado] = useState(0);
   const [alto, setAlto] = useState(0);
+  // Con la pantallita apagada no hay barrita: la constelación toma la pantalla
+  // entera y la elegida invita; al tocarla (o tocar otra esfera) la pantallita
+  // se enciende cerrada y la constelación vuelve arriba con otro garabato
+  // (Carlos, 10 dic 2026). Solo en el teléfono (la tableta vertical rodea su
+  // caja).
+  const [pantallitaApagada, setPantallitaApagada] = useState(() => Boolean(sinPantallitaAlLlegar)
+    && typeof window !== 'undefined' && window.innerWidth < 600
+    && !enElVestibulo && !alFondoDelPozo && !soloElTitulo && !bloqueEnLaCabina);
+  const encenderLaPantallita = () => setPantallitaApagada(false);
+  // El marco cambia de alto al encenderse: la figura se vuelve a trazar cuando
+  // ya se midió el marco nuevo (si no, se trazaba en el de antes y después se
+  // encogía).
+  const pantallitaApagadaRef = useRef(pantallitaApagada);
+  pantallitaApagadaRef.current = pantallitaApagada;
+  const [modoDelMarco, setModoDelMarco] = useState(() => (pantallitaApagada ? 'completa' : 'arriba'));
   const [enOndas, setEnOndas] = useState(false);
   // El ancho de la caja decide cuándo se vuelve a trazar la figura; el alto,
   // no (18 nov 2026).
@@ -1870,6 +1906,7 @@ const CuadernoHolografico = ({
         setEnOndas(true);
         setLado(Math.max(0, Math.floor(caja.width)));
         setAlto(Math.max(0, Math.floor(caja.height)));
+        setModoDelMarco(pantallitaApagadaRef.current ? 'completa' : 'arriba');
         return;
       }
       setEnOndas(false);
@@ -1898,6 +1935,7 @@ const CuadernoHolografico = ({
   const [cortinaPlegable, setCortinaPlegable] = useState(false);
   const [cortinaAbierta, setCortinaAbierta] = useState(false);
   const [toquesALaElegida, setToquesALaElegida] = useState(0);
+
   // En la tableta vertical, dónde queda la caja dentro de la caja de la
   // constelación, para que la figura la rodee (ver `rodeo` en Constellation).
   // Si en un rato no hay caja, la figura se traza sin rodeo.
@@ -2130,7 +2168,12 @@ const CuadernoHolografico = ({
            En el teléfono la constelación no tiene contenedor: arriba deja la
            franja de la isla del iPhone y la de los botones, para que ninguna
            esfera quede detrás (Carlos, 3 dic 2026). */
-        style={enColumna ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 3.75rem)' } : undefined}
+        style={{
+          ...(enColumna ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 3.75rem)' } : {}),
+          // Sin pantallita, la constelación ocupa la pantalla entera.
+          ...(pantallitaApagada ? { position: 'absolute', inset: 0, paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' } : {}),
+        }}
+        data-pantallita-apagada={pantallitaApagada ? '' : undefined}
       >
         <div
           ref={cajaRef}
@@ -2140,14 +2183,15 @@ const CuadernoHolografico = ({
           <Constellation
             centerKey={centerKey}
             onSelect={handleSelect}
-            marco={lado > 0 && alto > 0 ? { ancho: lado, alto, clave: anchoDeLaCaja } : null}
+            marco={lado > 0 && alto > 0 ? { ancho: lado, alto, clave: `${anchoDeLaCaja}|${modoDelMarco}` } : null}
             enOndas={enOndas}
+            garabatoAlAbrir={enOndas}
             sinConstelacion={alFondoDelPozo || soloElTitulo}
             elegidaEncima
-            elegidaEn={bordeDeLaBandeja}
-            onTocarLaElegida={cortinaPlegable ? () => setToquesALaElegida((n) => n + 1) : null}
-            invitarALaElegida={cortinaPlegable && !cortinaAbierta}
-            extraAbajo={tabletaVertical && rodeoDeLaCaja ? rodeoDeLaCaja.extra : enOndas && sinLineaEnElCentro ? espacioDeLaLinea : 0}
+            elegidaEn={pantallitaApagada ? null : bordeDeLaBandeja}
+            onTocarLaElegida={pantallitaApagada ? encenderLaPantallita : cortinaPlegable ? () => setToquesALaElegida((n) => n + 1) : null}
+            invitarALaElegida={pantallitaApagada || (cortinaPlegable && !cortinaAbierta)}
+            extraAbajo={pantallitaApagada ? 0 : tabletaVertical && rodeoDeLaCaja ? rodeoDeLaCaja.extra : enOndas && sinLineaEnElCentro ? espacioDeLaLinea : 0}
             rodeo={tabletaVertical && !sinCajaQueRodear ? rodeoDeLaCaja : null}
             esperarRodeo={tabletaVertical && !sinCajaQueRodear}
             /* En el teléfono, la llegada de escritorio: las esferas llegan
@@ -2165,10 +2209,12 @@ const CuadernoHolografico = ({
       {/* Separador */}
       {/* Sin línea (otra forma, en teléfono) el separador se va con ella: quedaba
           suelto y cruzaba detrás de las esferas (Carlos, 27 nov 2026). */}
-      <div aria-hidden data-columna-de-tableta="linea" className={`mx-5 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent transition-opacity duration-300${enOndas && sinLineaEnElCentro ? ' opacity-0' : ''}`} style={{ zIndex: 3 }} />
+      <div aria-hidden data-columna-de-tableta="linea" className={`mx-5 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent transition-opacity duration-300${enOndas && sinLineaEnElCentro ? ' opacity-0' : ''}`} style={{ zIndex: 3, visibility: pantallitaApagada ? 'hidden' : undefined }} />
 
       {/* Panel */}
-      <div className="min-h-0 overflow-y-auto" style={{ zIndex: 3 }} data-columna-de-tableta="">
+      {/* Con la pantallita apagada el panel guarda su lugar, invisible: así el
+          marco de arriba ya está medido cuando se enciende. */}
+      <div className="min-h-0 overflow-y-auto" style={{ zIndex: 3, visibility: pantallitaApagada ? 'hidden' : undefined }} data-columna-de-tableta="">
         <HolograficoPanel
           centerKey={centerKey}
           homeKey={portal}
@@ -2192,6 +2238,8 @@ const CuadernoHolografico = ({
           nodoBandeja={nodoBandeja}
           onExplorarMiniverso={onExplorarMiniverso}
           toquesALaElegida={toquesALaElegida}
+          sinHoja={pantallitaApagada}
+          empiezaCerrada={Boolean(sinPantallitaAlLlegar)}
         />
       </div>
 

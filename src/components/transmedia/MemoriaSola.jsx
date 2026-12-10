@@ -46,6 +46,9 @@ export default function MemoriaSola({
   // ya se apagó (ms; 10 dic 2026). Antes entraba en el toque, con la ficha
   // todavía viva debajo.
   cuadernoTarde = 0,
+  // De vuelta de la ficha por la flecha: el cuaderno del teléfono llega sin la
+  // pantallita (10 dic 2026).
+  sinPantallita = false,
 }) {
   const capaRef = useRef(null);
   const [viaje, setViaje] = useState(null);
@@ -160,6 +163,7 @@ export default function MemoriaSola({
             onBeforeNavigate={onCerrar}
             onRequireLogin={onRequireLogin}
             onEmpezarOtraForma={onEmpezarOtraForma}
+            cuadernoSinPantallita={sinPantallita}
           />}
         </motion.div>
         <motion.button

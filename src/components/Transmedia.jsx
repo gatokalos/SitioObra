@@ -2537,7 +2537,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // (onClose y onBeforeNavigate).
   const conTodasLasTarjetasRef = useRef(false);
   const [cuadernoTarde, setCuadernoTarde] = useState(0);
-  const irALaMemoriaDesdeLaTarjeta = (formatId, { deGolpe = false, vuelta = null, cuadernoTarde: tarde = 0 } = {}) => {
+  const [cuadernoSinPantallita, setCuadernoSinPantallita] = useState(false);
+  const irALaMemoriaDesdeLaTarjeta = (formatId, { deGolpe = false, vuelta = null, cuadernoTarde: tarde = 0, sinPantallita = false } = {}) => {
     // Desde el frente de la tarjeta, «Hilar mi memoria» también abre las
     // vecinas cuando la forma ya está en «Mientras tanto» (Carlos, 8 dic 2026;
     // ver ResonanceModal: antes solo las abría «Ver las otras formas»).
@@ -2553,6 +2554,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     conTodasLasTarjetasRef.current = false;
     setViajeDeVuelta(vuelta);
     setCuadernoTarde(tarde);
+    setCuadernoSinPantallita(sinPantallita);
     marcarFichaRevelada(SHOWCASE_TO_PORTAL[formatId]);
     setTarjetaGiradaId(null);
     setVestibuloDeGolpe(deGolpe);
@@ -2578,6 +2580,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setVestibuloDeGolpe(false);
     setViajeDeVuelta(null);
     setCuadernoTarde(0);
+    setCuadernoSinPantallita(false);
     setMemoriaSolaId(null);
     setRegistroDeLaTarjetaTick((n) => n + 1);
   };
@@ -2622,7 +2625,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     const cuaderno = fichaDesdeElVestibulo ? cuadernoDeLaFichaRef.current : null;
     cuadernoDeLaFichaRef.current = null;
     handleCloseShowcase();
-    if (cuaderno) irALaMemoriaDesdeLaTarjeta(cuaderno, { deGolpe: true });
+    // En el teléfono el cuaderno llega sin la pantallita: se apagó al entrar
+    // a la ficha y así se queda (Carlos, 10 dic 2026: volver a verla
+    // desplegada «se siente como un bucle»; «Sin barrita»).
+    if (cuaderno) irALaMemoriaDesdeLaTarjeta(cuaderno, { deGolpe: true, sinPantallita: true });
   };
   // El «atrás» del teléfono cierra la ficha como la flecha (9 dic 2026, una
   // sola ficha: antes la ficha del teléfono era una página y «atrás» la
@@ -8669,6 +8675,7 @@ const renderDramaFeaturedWork = () => (
                     deGolpe={vestibuloDeGolpe}
                     vuelta={viajeDeVuelta}
                     cuadernoTarde={cuadernoTarde}
+                    sinPantallita={cuadernoSinPantallita}
                     portal={SHOWCASE_TO_PORTAL[memoriaSolaId]}
                     question={VITRANA_QUESTION_BY_SHOWCASE[memoriaSolaId]}
                     isMobileViewport={isMobileViewport}

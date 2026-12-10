@@ -692,7 +692,7 @@ const TitulosDeLaCaida = ({ portal, gradiente }) => {
   );
 };
 
-const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null, onVerLasOtrasFormas = null, onVolverAlMiniverso = null, onHacerUnaPausa = null, pieza = null }) => {
+const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNavigateToRecommendation, onL2QuestionReady, isMobileViewport, onRequireLogin, onBeforeNavigate, startInHolografico = false, enElVestibulo = false, startInBitacora = false, bitacoraVentana = null, bitacoraVia = null, soloEnElFoco = false, onIrALaMemoria = null, onExplorarMiniverso = null, onEmpezarOtraForma = null, onVerLasOtrasFormas = null, onVolverAlMiniverso = null, onHacerUnaPausa = null, pieza = null, cuadernoSinPantallita = false }) => {
   const modalRef = useRef(null);
   const submitBtnRef = useRef(null);
   const { user, isDevAuth } = useAuth();
@@ -2803,6 +2803,9 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                     <CuadernoHolografico
                       enElVestibulo={enElVestibulo && vistaCuadernoEnElVestibulo}
                       bloqueQuieto={Boolean(pozoAlCuaderno)}
+                      /* De vuelta de la ficha por la flecha (teléfono): sin la
+                         pantallita hasta tocar una esfera (10 dic 2026). */
+                      sinPantallitaAlLlegar={cuadernoSinPantallita}
                       onPedirPalabra={pedirPalabraDesdeElPozo}
                       portal={portal}
                       onDownloadSouvenir={l3Rec?.step3 ? handleDownloadSouvenir : null}
