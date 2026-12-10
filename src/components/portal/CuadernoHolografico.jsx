@@ -1404,7 +1404,7 @@ function HolograficoPanel({
             y no «Explorar»: explorar exige más energía (Carlos, 24 nov). */}
         {onExplorarMiniverso ? (
           <button type="button" onClick={(e) => apagarSobreElBoton(e.currentTarget, onExplorarMiniverso)} className="ultima-pregunta__salida" data-explorar-miniverso>
-            {avisoDeEspera?.salida ?? 'Abrir en #Miniverso'}
+            {avisoDeEspera?.salida ?? 'Abrir en #Miniversos'}
           </button>
         ) : null}
         {/* En teléfono la pista va al final, debajo de la salida (maqueta de
@@ -1453,10 +1453,10 @@ function HolograficoPanel({
            toques) pero necesita su alto para quedarse donde empieza abierta. */
         isOpen
         onToggle={() => setAlEntrarAbierto((v) => !v)}
-        /* «Interpretar desde el #Miniverso» y no el nombre otra vez (Carlos,
+        /* «Interpretar desde el #Miniversos» y no el nombre otra vez (Carlos,
            9 dic 2026, con DevTools): «el usuario sepa que hay otra manera de
            contestar el método… desde la ficha del miniverso». */
-        travelLabel={hasL1 ? `Volver a ${nombre}` : 'Interpretar desde el #Miniverso'}
+        travelLabel={hasL1 ? `Volver a ${nombre}` : 'Interpretar desde el #Miniversos'}
         travelFormLabel={nombre}
         onTravel={(boton) => apagarSobreElBoton(boton, () => onOpenVideo(entry.showcase))}
         /* Sin sesión, la explicación primero, siempre (Carlos, 26 nov

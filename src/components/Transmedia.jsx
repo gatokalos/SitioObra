@@ -2809,7 +2809,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // en el cuaderno. En el teléfono el botón llega un segundo después; en
   // escritorio, con el clic. Otro toque en la tarjeta lo vuelve a guardar.
   const [avisoDelCuadernoId, setAvisoDelCuadernoId] = useState(null);
-  const AVISO_DEL_CUADERNO = 'Se abre #Miniversos: la constelación donde se hilan las formas que habitas. Ahí espera tu pregunta.';
+  const AVISO_DEL_CUADERNO = 'Se abre #Miniversoss: la constelación donde se hilan las formas que habitas. Ahí espera tu pregunta.';
   const claseDelCuaderno = (formatId) => (memoriaListaEnLaTarjeta(formatId)
     ? `vitrina-con-cuaderno${avisoDelCuadernoId === formatId ? ' vitrina-cuaderno-con-aviso' : ''}`
     : '');
@@ -6763,7 +6763,7 @@ const renderDramaFeaturedWork = () => (
                       <div className="flex min-w-0 items-center gap-4" data-cabecera-de-la-ficha>
                         <MiniverseIconBadge formatId={activeShowcase} />
                         <div className="min-w-0 space-y-3">
-                          <p className={`text-xs uppercase tracking-[0.4em] ${SHOWCASE_EYEBROW_COLOR[activeShowcase] ?? 'text-slate-400/70'}`}>#Miniverso</p>
+                          <p className={`text-xs uppercase tracking-[0.4em] ${SHOWCASE_EYEBROW_COLOR[activeShowcase] ?? 'text-slate-400/70'}`}>#Miniversos</p>
                           <h3 className="font-display text-3xl leading-tight text-white md:text-4xl"><TituloQueSeRevuelve key={activeShowcase} texto={activeDefinition?.label ?? ''} activo={Boolean(activeShowcase)} demora={fichaDesdeElVestibulo ? 1300 : 0} /></h3>
                         </div>
                       </div>

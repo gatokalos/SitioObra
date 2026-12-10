@@ -2855,10 +2855,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                            (Carlos, 2 dic 2026, noche: «ya no hay que
                            reconfirmárselo»). La marca la pone MemoriaSola al abrir
                            la ficha desde este bloque. */
-                        /* Desde el 9 dic 2026, «Abrir en #Miniverso» (Carlos, con
+                        /* Desde el 9 dic 2026, «Abrir en #Miniversoss» (Carlos, con
                            DevTools): «La obra sigue en ti» se fue a la tarjeta. La
-                           segunda vez sigue «Volver a #Miniverso». */
-                        salida: lsRead(portal).volver_al_miniverso ? 'Volver a #Miniverso' : 'Abrir en #Miniverso',
+                           segunda vez sigue «Volver a #Miniversoss». */
+                        salida: lsRead(portal).volver_al_miniverso ? 'Volver a #Miniversoss' : 'Abrir en #Miniversoss',
                         pistaAlFinal: true,
                         /* Solo en este bloque (Carlos, 30 nov 2026, noche): con
                            el número dado ya no se insiste con el recordatorio,

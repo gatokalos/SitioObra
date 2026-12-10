@@ -163,7 +163,7 @@ const TableroEnLaTarjeta = ({
           : 'radial-gradient(120% 60% at 20% 0%, rgba(110,60,90,0.55), transparent 60%), linear-gradient(160deg, #0d1022 0%, #151a36 50%, #2a1b3c 100%)',
       }}
     >
-      {/* Sin la ceja «#Miniversos · forma»: el retorno es la X de la esquina
+      {/* Sin la ceja «#Miniversoss · forma»: el retorno es la X de la esquina
           (BotonDeRetorno, Carlos, 24 nov 2026). El contenido sube al renglón
           que dejó; solo el encabezado de la primera escena libra la esquina
           del botón (index.css). */}

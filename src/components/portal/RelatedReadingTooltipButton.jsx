@@ -286,7 +286,7 @@ const RelatedReadingTooltipButton = ({
           ))}
         </div>
         <div className="relative z-[3] flex h-full w-full flex-col items-center justify-center gap-3 text-center">
-          <p className="text-[11px] leading-snug text-violet-100/90">Averigua más sobre este #Miniverso en El Camerino.</p>
+          <p className="text-[11px] leading-snug text-violet-100/90">Averigua más sobre este miniverso en El Camerino.</p>
           <button
             type="button"
             className="inline-flex items-center rounded-md border border-violet-200/40 bg-violet-300/10 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.24em] text-violet-100 transition hover:bg-violet-300/20"
@@ -342,7 +342,7 @@ const RelatedReadingTooltipButton = ({
               </div>
             </>
           ) : (
-            <p className="espejo-en-la-obra__texto">Averigua más sobre este #Miniverso en El Camerino.</p>
+            <p className="espejo-en-la-obra__texto">Averigua más sobre este miniverso en El Camerino.</p>
           )}
           <button type="button" className="espejo-en-la-obra__boton" onClick={() => irAlCamerino('/#dialogo-critico')}>
             Ir al Camerino →

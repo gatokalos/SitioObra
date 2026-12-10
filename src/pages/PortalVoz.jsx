@@ -1005,7 +1005,7 @@ const PortalVoz = () => {
                   <div className="flex min-w-0 items-center gap-4">
                     <MiniverseIconBadge formatId="miniversos" />
                     <div className="min-w-0 space-y-3">
-                      <p className="text-xs uppercase tracking-[0.4em] text-purple-300">#Miniverso</p>
+                      <p className="text-xs uppercase tracking-[0.4em] text-purple-300">#Miniversos</p>
                       <h3 className="font-display text-3xl leading-tight text-white md:text-4xl">{titleDisplay}</h3>
                     </div>
                   </div>
