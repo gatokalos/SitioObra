@@ -11798,4 +11798,13 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   [data-ficha-del-miniverso] [data-tarjeta-de-la-ficha] > .grid { padding: 1rem; gap: 1.5rem; }
   /* Sin el marco esmerilado, el fondo va opaco: se transparentaba la galería. */
   [data-fondo-de-la-ficha] { background: #030409; }
+  /* La memoria de la app instalada del iPhone (9 dic 2026: «se crashó la
+     PWA»). Las capas de estrellas de la ficha se mezclaban con «screen» sobre
+     toda la pantalla, y lo que la ficha tapa (la galería y el resto de la
+     página) se seguía dibujando. Con `visibility` nada cambia de lugar: al
+     cerrar la ficha todo está donde estaba. */
+  [data-fondo-de-la-ficha] ~ div[aria-hidden="true"] { display: none; }
+  [data-ficha-abierta] main > *:not(:has([data-ficha-del-miniverso])),
+  [data-ficha-abierta] #transmedia > *:not(:has([data-ficha-del-miniverso])),
+  [data-ficha-abierta] .carril-de-vitrinas { visibility: hidden; }
 }

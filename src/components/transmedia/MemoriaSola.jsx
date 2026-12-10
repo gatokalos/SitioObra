@@ -45,6 +45,10 @@ export default function MemoriaSola({
 }) {
   const capaRef = useRef(null);
   const [viaje, setViaje] = useState(null);
+  // En cuanto empieza el viaje a la ficha, el cuaderno se desmonta (no solo se
+  // vuelve invisible): en la app instalada del iPhone, con el cuaderno, la
+  // galería y la ficha vivos a la vez, la app se cerraba (9 dic 2026).
+  const [cuadernoFuera, setCuadernoFuera] = useState(false);
   const [retirandose, setRetirandose] = useState(false);
   const relojes = useRef([]);
   // La vuelta: «esperando» (el emblema donde estaba en la ficha, el cuaderno
@@ -84,6 +88,7 @@ export default function MemoriaSola({
     const src = esfera?.querySelector('img')?.getAttribute('src') ?? null;
     if (!onAbrirMiniverso?.(showcaseId)) return;
     document.documentElement.setAttribute('data-vestibulo-abriendo', '');
+    relojes.current.push(window.setTimeout(() => setCuadernoFuera(true), 350));
     setViaje({ src, desde: caja ? { left: caja.left, top: caja.top, width: caja.width } : null, hasta: null });
     let intentos = 0;
     const buscar = () => {
@@ -132,7 +137,7 @@ export default function MemoriaSola({
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.35 }}
         >
-          <ResonanceModal
+          {cuadernoFuera ? null : <ResonanceModal
             open
             portal={portal}
             question={question}
@@ -145,7 +150,7 @@ export default function MemoriaSola({
             onBeforeNavigate={onCerrar}
             onRequireLogin={onRequireLogin}
             onEmpezarOtraForma={onEmpezarOtraForma}
-          />
+          />}
         </motion.div>
         <motion.button
           type="button"

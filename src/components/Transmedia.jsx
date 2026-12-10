@@ -252,6 +252,19 @@ const VITRANA_QUESTION_BY_SHOWCASE = {
 // junto a las tres esferas.
 const FORMA_SORTEADA_KEY = 'gatoencerrado:forma-sorteada';
 
+// El nombre de la forma que se revuelve, en su propio componente (9 dic 2026):
+// antes el revuelto vivía en Transmedia y cada letra volvía a dibujar la
+// galería y la ficha enteras, decenas de veces por segundo, justo durante el
+// viaje desde el cuaderno (en el iPhone se veía «choppy» y la app instalada
+// se cerraba).
+function TituloQueSeRevuelve({ texto, activo, demora }) {
+  const visto = useScrambleText(texto, { active: activo, demora });
+  return visto;
+}
+// El video de la obra se reproduce al montarse, una sola vez: con una
+// función en línea, React lo volvía a llamar en cada dibujo.
+const reproducirAlMontar = (el) => { if (el) el.play().catch(() => {}); };
+
 // La entrada propia de la ficha en el historial (ver cerrarConAtrasRef) y los
 // «atrás» que la retiran, que no son de la persona.
 const FICHA_EN_EL_HISTORIAL = 'gatoencerradoFichaAbierta';
@@ -281,6 +294,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // sin su animación de entrada: el vestíbulo dibujó el marco y la esfera
   // viajó a su emblema (26 nov 2026).
   const [fichaDesdeElVestibulo, setFichaDesdeElVestibulo] = useState(false);
+  const [viajeALaFicha, setViajeALaFicha] = useState(false);
   // El pulso de la ficha, destapado con «Déjame un pulso →» (Carlos, 9 dic
   // 2026): la ficha lo esconde desde el 30 nov («para no atiborrar»); recorrido
   // el método, el botón del recuadro lo destapa ahí mismo, debajo. Se vuelve a
@@ -2535,6 +2549,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       if (!entry || entry.status === 'error') loadShowcaseContent(formatId);
     }
     setFichaDesdeElVestibulo(true);
+    // Mientras dura el viaje (2.5 s hasta que el vestíbulo se retira), el
+    // video de la obra de origen no se carga en pantallas angostas: en la app
+    // instalada del iPhone ese pico se sumaba al cuaderno (9 dic 2026).
+    if (isVitrinaCarouselViewport) {
+      setViajeALaFicha(true);
+      window.setTimeout(() => setViajeALaFicha(false), 2700);
+    }
     openMiniverseById(formatId);
     return true;
   };
@@ -2570,6 +2591,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const fichaAbierta = Boolean(activeShowcase);
   useEffect(() => {
     if (!fichaAbierta || !isVitrinaCarouselViewport || typeof window === 'undefined') return undefined;
+    // Lo que la ficha tapa deja de dibujarse (index.css, [data-ficha-abierta]):
+    // en la app instalada del iPhone, con la galería, el cuaderno y la ficha
+    // vivos a la vez, la app se cerraba (Carlos, 9 dic 2026: «se crashó la
+    // PWA… si estoy en Safari no pasa nada, se ve un poco choppy»).
+    document.documentElement.setAttribute('data-ficha-abierta', '');
     let propia = false;
     try {
       const previo = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
@@ -2587,6 +2613,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     };
     window.addEventListener('popstate', alVolver);
     return () => {
+      document.documentElement.removeAttribute('data-ficha-abierta');
       window.removeEventListener('popstate', alVolver);
       if (propia && window.history.state?.[FICHA_EN_EL_HISTORIAL]) {
         try {
@@ -3735,10 +3762,6 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     }));
   };
   useEffect(() => { setPulsoDeLaFicha(null); }, [activeShowcase]);
-  const showcaseTitleDisplay = useScrambleText(activeDefinition?.label ?? '', {
-    active: Boolean(activeShowcase),
-    demora: fichaDesdeElVestibulo ? 1300 : 0,
-  });
 
   const previousActiveShowcaseRef = useRef(null);
   const activeParagraphs = useMemo(() => {
@@ -6248,9 +6271,9 @@ const renderDramaFeaturedWork = () => (
                       >
                         {entry.eyebrow === 'Obra de origen' ? renderLibritoDeLaObra() : null}
                         {imageSrc ? (
-                          /\.mp4($|\?)/i.test(imageSrc) ? (
+                          /\.mp4($|\?)/i.test(imageSrc) ? (viajeALaFicha ? null :
                             <video
-                              ref={(el) => { if (el) { el.play().catch(() => {}); } }}
+                              ref={reproducirAlMontar}
                               className="absolute inset-0 h-full w-full object-cover"
                               src={imageSrc}
                               autoPlay
@@ -6710,7 +6733,7 @@ const renderDramaFeaturedWork = () => (
                         <MiniverseIconBadge formatId={activeShowcase} />
                         <div className="min-w-0 space-y-3">
                           <p className={`text-xs uppercase tracking-[0.4em] ${SHOWCASE_EYEBROW_COLOR[activeShowcase] ?? 'text-slate-400/70'}`}>#Miniverso</p>
-                          <h3 className="font-display text-3xl leading-tight text-white md:text-4xl">{showcaseTitleDisplay}</h3>
+                          <h3 className="font-display text-3xl leading-tight text-white md:text-4xl"><TituloQueSeRevuelve key={activeShowcase} texto={activeDefinition?.label ?? ''} activo={Boolean(activeShowcase)} demora={fichaDesdeElVestibulo ? 1300 : 0} /></h3>
                         </div>
                       </div>
                       {/* En escritorio el cierre sube a la esquina donde estuvo
