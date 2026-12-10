@@ -17,6 +17,7 @@ import { useBlogPosts } from '@/hooks/useBlogPosts';
 import { useEmailRedirect } from '@/hooks/useEmailRedirect';
 import LoginToast from '@/components/LoginToast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import RecorridoDeLaCuenta from '@/components/RecorridoDeLaCuenta';
 import { safeGetItem, safeRemoveItem, safeSetItem } from '@/lib/safeStorage';
 import { markIntermedioVisto } from '@/lib/intermedio';
 import { vigilarAppInstalada } from '@/lib/registroSitio';
@@ -1055,6 +1056,7 @@ function App() {
     <>
       <BienvenidaGate />
       <HashAnchorScroller />
+      <RecorridoDeLaCuenta />
       <Routes>
       <Route
         path="/"
