@@ -10,6 +10,7 @@
 // Lo que no viene: la frase de la obra (la recomendación del tercer paso no se
 // guarda en el servidor); el sitio la vuelve a pedir cuando hace falta.
 import { ensureAnonId } from '@/lib/identity';
+import { supabase } from '@/lib/supabaseClient';
 
 const OBRA_API_URL = (import.meta.env.VITE_OBRA_API_URL ?? 'https://api.gatoencerrado.ai').replace(/\/+$/, '');
 const CLAVE = (portal) => `gatoencerrado:resonance:${portal}`;
@@ -94,4 +95,120 @@ export async function traerElRecorridoDeLaCuenta(accessToken) {
   } catch {
     return 0;
   }
+}
+
+// ── El marcador en la cuenta (9 dic 2026, noche) ─────────────────────────────
+// Lo de arriba solo rellena lo vacío con lo que el servidor sabe. No bastaba:
+// con la misma cuenta, cada navegador mostraba un punto distinto (Carlos, con
+// capturas de Chrome y Safari: «Cada navegador tiene su propia versión de
+// avance usando la misma cuenta»), porque momentos como «vio el video del
+// autor» nunca subían. Desde aquí el registro completo de cada forma vive
+// también en la cuenta (tabla recorrido_de_la_cuenta, una fila por forma, solo
+// legible por su dueña): cada navegador sube sus cambios y, al abrir o al
+// volver a la pestaña, toma lo más avanzado de cada forma.
+
+export const PORTALES = ['obra', 'literatura', 'artesanias', 'cine', 'grafico', 'sonoridades', 'movimiento', 'juegos', 'oraculo'];
+const GLOBAL = '_global';
+const CLAVES_GLOBALES = [
+  'gatoencerrado:bienvenida-completed',
+  'gatoencerrado:transmedia-unlocked:v1',
+  'gatoencerrado:oraculo-recommended-showcase',
+];
+
+// Qué tan adelante va una forma, con los momentos de la línea.
+export const avanceDe = (r = {}) => {
+  if (r.bitacora_completed) return 7;
+  if (r.bitacora_available_at && Date.parse(r.bitacora_available_at) <= Date.now()) return 6;
+  if (r.farewell_video_seen) return 5;
+  if (r.l3_recommendation?.step3) return 4;
+  if (r.l2_escena_terminada) return 3;
+  if (r.l2_option || r.l2_conv_done) return 2;
+  if (r.l1) return 1;
+  return 0;
+};
+
+const lleno = (v) => !(v === undefined || v === null || v === '' || v === false);
+
+// Junta dos registros de la misma forma: manda el más avanzado y, de lo que
+// al más avanzado le falte, se queda lo que el otro sí tenga.
+export function fundirRegistros(a = {}, b = {}) {
+  const [menos, mas] = avanceDe(a) <= avanceDe(b) ? [a, b] : [b, a];
+  const r = { ...menos, ...mas };
+  for (const [k, v] of Object.entries(menos)) if (!lleno(r[k]) && lleno(v)) r[k] = v;
+  return r;
+}
+
+const ordenar = (v) => (Array.isArray(v) ? v.map(ordenar) : v && typeof v === 'object'
+  ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, ordenar(v[k])])) : v);
+const igual = (a, b) => JSON.stringify(ordenar(a ?? {})) === JSON.stringify(ordenar(b ?? {}));
+const leerLocal = (portal) => { try { return JSON.parse(localStorage.getItem(CLAVE(portal)) || '{}') || {}; } catch { return {}; } };
+const leerGlobalLocal = () => Object.fromEntries(CLAVES_GLOBALES.map((k) => [k, localStorage.getItem(k)]).filter(([, v]) => v !== null));
+
+// Lo último que se subió de cada forma en esta pestaña.
+const subido = new Map();
+
+// Baja el marcador de la cuenta y lo junta con el de este navegador. Devuelve
+// cuántas formas cambiaron aquí.
+export async function bajarElMarcador(userId) {
+  if (!userId) return 0;
+  const { data, error } = await supabase.from('recorrido_de_la_cuenta').select('portal, registro').eq('user_id', userId);
+  if (error || !Array.isArray(data)) return 0;
+  let cambiadas = 0;
+  for (const { portal, registro } of data) {
+    if (portal === GLOBAL) {
+      for (const k of CLAVES_GLOBALES) {
+        if (registro?.[k] != null && localStorage.getItem(k) === null) { localStorage.setItem(k, String(registro[k])); cambiadas += 1; }
+      }
+      subido.set(GLOBAL, registro ?? {});
+      continue;
+    }
+    const local = leerLocal(portal);
+    const junto = fundirRegistros(local, registro ?? {});
+    if (!igual(junto, local)) { localStorage.setItem(CLAVE(portal), JSON.stringify(junto)); cambiadas += 1; }
+    subido.set(portal, registro ?? {});
+  }
+  return cambiadas;
+}
+
+// Sube lo que cambió en este navegador. Antes de subir una forma, la junta
+// con lo que la cuenta tenga en ese momento, para no pisar lo que otro
+// navegador haya subido mientras tanto.
+export async function subirElMarcador(userId) {
+  if (!userId) return;
+  const porSubir = [];
+  for (const portal of PORTALES) {
+    const local = leerLocal(portal);
+    if (!Object.keys(local).length || igual(local, subido.get(portal))) continue;
+    porSubir.push(portal);
+  }
+  const globalLocal = leerGlobalLocal();
+  const conGlobal = Object.keys(globalLocal).length && !igual(globalLocal, subido.get(GLOBAL));
+  if (!porSubir.length && !conGlobal) return;
+  const { data: enLaCuenta } = porSubir.length
+    ? await supabase.from('recorrido_de_la_cuenta').select('portal, registro').eq('user_id', userId).in('portal', porSubir)
+    : { data: [] };
+  const remoto = new Map((enLaCuenta ?? []).map((f) => [f.portal, f.registro ?? {}]));
+  const ahora = new Date().toISOString();
+  const filas = porSubir.map((portal) => {
+    const junto = fundirRegistros(leerLocal(portal), remoto.get(portal) ?? {});
+    if (!igual(junto, leerLocal(portal))) localStorage.setItem(CLAVE(portal), JSON.stringify(junto));
+    return { user_id: userId, portal, registro: junto, updated_at: ahora };
+  });
+  if (conGlobal) filas.push({ user_id: userId, portal: GLOBAL, registro: { ...(subido.get(GLOBAL) ?? {}), ...globalLocal }, updated_at: ahora });
+  const { error } = await supabase.from('recorrido_de_la_cuenta').upsert(filas, { onConflict: 'user_id,portal' });
+  if (!error) for (const f of filas) subido.set(f.portal, f.registro);
+}
+
+// De qué cuenta es el registro de este navegador. Si en el mismo navegador
+// entra otra cuenta, lo de la anterior no se mezcla: se deja y se toma lo de
+// la cuenta nueva. Lo hecho sin cuenta sí se suma a la primera que entre.
+const DUENO = 'gatoencerrado:recorrido-dueno';
+export function prepararDueno(userId) {
+  try {
+    const dueno = localStorage.getItem(DUENO);
+    if (dueno && dueno !== userId) {
+      for (const portal of PORTALES) localStorage.removeItem(CLAVE(portal));
+    }
+    localStorage.setItem(DUENO, userId);
+  } catch { /* sin almacenamiento */ }
 }
