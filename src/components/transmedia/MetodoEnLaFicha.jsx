@@ -225,7 +225,7 @@ export const FirmaOPuerta = ({ metodo, portal, prosa = null, onHabitar = null })
               <span className="metodo-ficha__entra">Entra</span>
             </button>
           )}
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="metodo-ficha__puerta-cuerpo min-w-0 flex-1 space-y-1">
             {hecha ? (
               <>
                 <p className="metodo-ficha__gesto-titulo font-display text-base uppercase leading-tight tracking-[0.1em]">Gesto hecho</p>

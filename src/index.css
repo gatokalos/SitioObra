@@ -11590,6 +11590,26 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 :has(> [data-librito-en-la-obra]):has([data-perfil-abierto]) > [data-librito-en-la-obra] { opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
 .metodo-ficha__puerta-toggle { background: none; border: 0; padding: 0.2rem; margin-top: 0.2rem; cursor: pointer; flex: none; }
 .metodo-ficha__puerta-prosa { font-size: 0.9rem; line-height: 1.55; color: rgba(226, 232, 240, 0.9); }
+/* En una columna angosta (teléfono y tableta), el texto del bloque va en un
+   espacio aparte, a todo lo ancho, debajo del emblema y el título; antes se
+   apretaba a la derecha del emblema (Carlos, 9 dic 2026, con captura: «Solo
+   corrige este bloque. Quiero que cuando se despliegue el texto aparezca en
+   un espacio aparte»). Igual en la puerta y en el gesto hecho. */
+@media (max-width: 1023px) {
+  .metodo-ficha__puerta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    row-gap: 0.75rem;
+    align-items: center;
+  }
+  .metodo-ficha__puerta > .metodo-ficha__puerta-cuerpo { display: contents; }
+  .metodo-ficha__puerta-cuerpo > * { margin: 0 !important; }
+  .metodo-ficha__puerta-cuerpo > :first-child { grid-column: 2; grid-row: 1; }
+  .metodo-ficha__puerta-cuerpo > :not(:first-child) { grid-column: 1 / -1; }
+  .metodo-ficha__puerta > .metodo-ficha__puerta-toggle { grid-column: 3; grid-row: 1; align-self: start; }
+  .metodo-ficha__puerta > :first-child { grid-column: 1; grid-row: 1; }
+}
 /* El gesto hecho, apagado (Carlos, 2 dic 2026, noche): sin palomita, el
    emblema opaco y monocromático, «o sea, deshabilitado»; y el bloque en
    oscuro, porque «parece que todavía está activo». Como el rastro de la
