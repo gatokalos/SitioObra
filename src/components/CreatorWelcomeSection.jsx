@@ -5,7 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { setBienvenidaReturnPath } from '@/lib/bienvenida';
 import useScrambleText from '@/hooks/useScrambleText';
-import { leerRecuerdoDelPrimerActo, lineasDeLaTarjeta } from '@/lib/recuerdoDelPrimerActo';
+import { leerRecuerdoDelPrimerActo, lineasDeLaTarjeta, lineasDeRespaldo } from '@/lib/recuerdoDelPrimerActo';
 
 const TITLE_FIRST_LINE = 'Tercera llamada,';
 const TITLE_SECOND_LINE = 'tercera...';
@@ -27,10 +27,15 @@ const CreatorWelcomeSection = ({ hasEnteredUniverse = false }) => {
   const titleRef = useRef(null);
   // Quien ya hizo el Primer acto (de un solo uso desde el 8 dic 2026) encuentra
   // la tarjeta del recuerdo en lugar de «¿Una vez más?».
-  const tarjeta = useMemo(
-    () => (hasEnteredUniverse ? lineasDeLaTarjeta(leerRecuerdoDelPrimerActo()) : null),
-    [hasEnteredUniverse],
-  );
+  // Sin recuerdo guardado, con la forma que el Primer acto asignó (10 dic 2026).
+  const tarjeta = useMemo(() => {
+    if (!hasEnteredUniverse) return null;
+    const conRecuerdo = lineasDeLaTarjeta(leerRecuerdoDelPrimerActo());
+    if (conRecuerdo) return conRecuerdo;
+    let asignada = null;
+    try { asignada = window.localStorage.getItem('gatoencerrado:oraculo-recommended-showcase'); } catch { asignada = null; }
+    return lineasDeRespaldo(asignada);
+  }, [hasEnteredUniverse]);
   const isTitleInView = useInView(titleRef, { once: true, amount: 0.8 });
   const titleDisplay = useScrambleText(TITLE, { active: isTitleInView, hashAccents: true });
   const navigate = useNavigate();

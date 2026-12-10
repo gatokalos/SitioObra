@@ -120,6 +120,8 @@ const CLAVES_GLOBALES = [
   'gatoencerrado:bitacora:consented',
   'gatoencerrado:bitacora:canal',
   'gatoencerrado:recordatorio-impreso',
+  // El recuerdo del Primer acto (la tarjeta de la Tercera llamada, 10 dic 2026).
+  'gatoencerrado:recuerdo-primer-acto',
 ];
 
 // Qué tan adelante va una forma, con los momentos de la línea.

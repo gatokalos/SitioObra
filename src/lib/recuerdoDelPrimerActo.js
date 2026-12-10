@@ -50,6 +50,21 @@ const conMinuscula = (frase) => frase.charAt(0).toLowerCase() + frase.slice(1);
 // Lo que dice la tarjeta. `frase` va grande (el mensaje del souvenir); `madre`,
 // en cursiva (la pregunta madre del boleto). Borradores marcados en la maqueta
 // «Tarjeta del recuerdo» (8 dic 2026), por ajustar con Carlos.
+// Sin recuerdo guardado (el Primer acto se hizo antes de la tarjeta, o en otro
+// navegador), pero con la forma que el Primer acto le asignó a la persona: la
+// misma tarjeta, con la frase de las cartas y la pregunta madre de esa forma
+// (Carlos, 10 dic 2026: «El de las cartas», para su propia cuenta, que «sufrió
+// el cambio del primer acto»).
+export const lineasDeRespaldo = (showcase) => {
+  const forma = CATALOG.find((f) => f.showcase === showcase) ?? null;
+  if (!forma) return null;
+  return {
+    gato: `Carlos, quien me creó, se alegró de que tus cartas te llevaran a ${forma.form}.`,
+    frase: null,
+    madre: forma.q ?? null,
+  };
+};
+
 export const lineasDeLaTarjeta = (recuerdo) => {
   if (!recuerdo) return null;
   const showcase = resolveShowcaseFromAppId(recuerdo.appId);
