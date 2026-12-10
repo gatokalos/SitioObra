@@ -11428,6 +11428,14 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+/* Lo mismo en la ficha del teléfono (su página propia), donde el pulso estaba
+   siempre a la vista (Carlos, 9 dic 2026: «empieza por los textos del
+   teléfono»). El margen lo pone el recuadro, no la tarjeta del pulso. */
+.pulso-de-la-ficha { animation: pulso-se-destapa 0.6s ease both; }
+/* Al bajar a verlo, que no quede debajo del chevron pegado al pie
+   (ChevronQueSigue, 19 nov 2026). */
+.pulso-de-la-ficha { scroll-margin-bottom: 4.5rem; }
+.pulso-de-la-ficha > [data-pulse-reaction] { margin-top: 0; }
 /* El campo es el de La Réplica (tu-texto__campo): oscuro, no el blanco del
    dorso (Carlos, 30 nov 2026). */
 .metodo-ficha__campo { min-height: 9rem; }

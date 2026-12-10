@@ -68,10 +68,11 @@ const VitranaQuestionReveal = ({
   enLaFicha = false,
   // La ficha como tablero (30 nov 2026): en su lugar, el recuadro del método.
   reemplazo = null,
-  // En la ficha de escritorio, recorrido el método, el botón deja de llevar al
-  // cuaderno y destapa el pulso de abajo (Carlos, 9 dic 2026: «es para
-  // solucionar el bucle de "Hilar mi memoria" que volvía al cuaderno
-  // holográfico por dos lugares»). Ya a la vista, el botón se deshabilita.
+  // En la ficha, recorrido el método, el botón deja de llevar al cuaderno y
+  // destapa el pulso de abajo (Carlos, 9 dic 2026: «es para solucionar el
+  // bucle de "Hilar mi memoria" que volvía al cuaderno holográfico por dos
+  // lugares»). Ya a la vista, el botón se deshabilita. Primero en escritorio;
+  // el mismo día, también en la ficha del teléfono (su página propia).
   onPulso = null,
   pulsoALaVista = false,
 }) => {

@@ -14,6 +14,7 @@ import ComplicesEnLaObra from '@/components/transmedia/ComplicesEnLaObra';
 import useEsTelefono from '@/hooks/useEsTelefono';
 import RelatedReadingTooltipButton from '@/components/portal/RelatedReadingTooltipButton';
 import VitranaQuestionReveal from '@/components/portal/VitranaQuestionReveal';
+import usePulsoDeLaFicha from '@/hooks/usePulsoDeLaFicha';
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment } from '@/components/portal/ResonanceModal';
 import { readResonanceProgress } from '@/lib/bitacoraShared';
 import { fichaEnPasado } from '@/lib/fichaEnPasado';
@@ -122,6 +123,7 @@ const PortalLiteratura = () => {
   const [latestLiteraturaReading, setLatestLiteraturaReading] = useState(null);
   const [isReadingTooltipOpen, setIsReadingTooltipOpen] = useState(false);
   const [reactionStatus, setReactionStatus] = useState('idle');
+  const pulsoDeLaFicha = usePulsoDeLaFicha();
   const [isResonanceOpen, setIsResonanceOpen] = useState(false);
   const [l1Done, setL1Done] = useState(() => readResonanceProgress('literatura').l1Done);
   const [l2Answer, setL2Answer] = useState(() => readResonanceProgress('literatura').l2Answer);
@@ -323,7 +325,7 @@ const PortalLiteratura = () => {
                 <div className="flex min-w-0 items-center gap-4">
                   <MiniverseIconBadge formatId="miniversoNovela" />
                   <div className="min-w-0 space-y-3">
-                    <p className="text-xs uppercase tracking-[0.4em] text-violet-300">#Miniversos</p>
+                    <p className="text-xs uppercase tracking-[0.4em] text-violet-300">#Miniverso</p>
                     <h3 className="font-display text-3xl leading-tight text-white md:text-4xl">{titleDisplay}</h3>
                   </div>
                 </div>
@@ -347,7 +349,7 @@ const PortalLiteratura = () => {
 
               <div className={`px-6 sm:px-8 pb-6 sm:pb-8 lg:py-8 lg:pl-3 lg:pr-8 transition-opacity duration-300${isResonanceOpen ? ' opacity-30 pointer-events-none lg:opacity-100 lg:pointer-events-auto' : ''}`}>
                 <div className="mb-1 lg:mb-3">
-                  <h4 className="font-display text-xl question-heading-voice">Lo que deja la duda</h4>
+                  <h4 className="font-display text-xl question-heading-voice">La obra toma forma</h4>
                 </div>
                 <div className="space-y-6 lg:flex lg:flex-col lg:gap-5 lg:space-y-0">
                   <VitranaQuestionReveal
@@ -363,9 +365,15 @@ const PortalLiteratura = () => {
                     l3FormaLabel={l3Rec?.forma ?? null}
                     onL3CTA={() => { const r = resolvePortalRoute({ formatId: l3Rec?.recommended_format_id }); if (r) navigate(r); }}
                     onAnswer={handleAnswerResonance}
+                    onPulso={pulsoDeLaFicha.destapar}
+                    pulsoALaVista={pulsoDeLaFicha.aLaVista}
                     label=""
                   />
-                  <ShowcaseReactionInline status={reactionStatus} onReact={handleSendPulse} />
+                  {pulsoDeLaFicha.aLaVista && (
+                    <div ref={pulsoDeLaFicha.ref} className="pulso-de-la-ficha">
+                      <ShowcaseReactionInline status={reactionStatus} onReact={handleSendPulse} />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
