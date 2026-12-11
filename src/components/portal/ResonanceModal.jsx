@@ -2919,7 +2919,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                         /* Desde el 9 dic 2026, «Abrir en #Miniversos» (Carlos, con
                            DevTools): «La obra sigue en ti» se fue a la tarjeta. La
                            segunda vez sigue «Entrar a #Miniversos». */
-                        salida: lsRead(portal).volver_al_miniverso ? 'Entrar al miniversos' : 'Entrar al miniverso',
+                        salida: lsRead(portal).volver_al_miniverso ? 'Entra a su miniverso' : 'Vuelve a su miniverso',
                         pistaAlFinal: true,
                         /* Solo en este bloque (Carlos, 30 nov 2026, noche): con
                            el número dado ya no se insiste con el recordatorio,
