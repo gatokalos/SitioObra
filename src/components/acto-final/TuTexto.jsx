@@ -57,7 +57,7 @@ const MAX_PIEZAS = 9;
 // cercanos a los más raros.
 const GENEROS_DE_LA_IA = ['Carta', 'Diario íntimo', 'Monólogo', 'Crónica poética', 'Guion escénico', 'Ensayo breve', 'Prosa alegórica', 'Ensayo dramático', 'Informe simbólico'];
 const nombreDe = (portal) => CATALOG.find((f) => f.key === portal)?.form ?? null;
-const claveDe = (r) => (r.perspectiveId ? `p-${r.perspectiveId}` : String(r.id));
+export const claveDe = (r) => (r.perspectiveId ? `p-${r.perspectiveId}` : String(r.id));
 const enLista = (nombres) => {
   try { return new Intl.ListFormat('es', { type: 'conjunction' }).format(nombres); } catch { return nombres.join(' y '); }
 };
@@ -66,7 +66,7 @@ const desplegarFuentes = (fuentes) => (fuentes && !Array.isArray(fuentes) && typ
 
 // `aparte`: lo de la derecha sin sesión (la tarjeta para entrar). `bloqueado`:
 // sin sesión se ve todo, pero no se edita, no se junta ni pasa por la IA.
-const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, bloqueado = false }) => {
+const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, bloqueado = false, elegidaInicial = null }) => {
   const userId = user?.id ?? null;
   const guardado = useMemo(() => leerTuTexto(), []);
   // Hasta el 1 dic 2026, «Juntarlas yo» guardaba lo juntado como el texto, sin IA.
@@ -112,8 +112,13 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   const [sigue, setSigue] = useState(false);
   const etapaAntes = useRef('replicas');
 
-  // La esfera elegida: la última réplica, de entrada.
-  const [elegida, setElegida] = useState(() => (replicas.length ? claveDe(replicas[replicas.length - 1]) : null));
+  // La esfera elegida: la última réplica, de entrada; o la que se tocó en las
+  // esferas del formulario del acto final (Carlos, 10 dic 2026: «empezar con la
+  // seleccionada al darle reverso a la tarjeta»).
+  const [elegida, setElegida] = useState(() => elegidaInicial ?? (replicas.length ? claveDe(replicas[replicas.length - 1]) : null));
+  useEffect(() => {
+    if (elegidaInicial) setElegida(elegidaInicial);
+  }, [elegidaInicial]);
   const replicaElegida = replicas.find((r) => claveDe(r) === elegida) ?? replicas[replicas.length - 1] ?? null;
   const formasConReplica = new Set(replicas.map((r) => r.portal).filter(Boolean));
   const enFrio = [...replicas].reverse().find((r) => !r.portal) ?? null;

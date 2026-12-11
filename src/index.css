@@ -488,14 +488,14 @@ body {
 /* Al llegar del pozo, La Réplica en foco: el recuadro de las voces de los
    demás no se ve hasta que la persona deja la suya (30 nov 2026, noche). Se
    esconde, no se borra. */
-.provoca-stage-response[data-foco-del-pozo="esperando"] > :not(.provoca-stage-response__spacer):not(.provoca-stage-response__esperan) {
+.provoca-stage-response[data-foco-del-pozo="esperando"] > :not(.provoca-stage-response__spacer):not(.provoca-stage-response__esperan):not(.provoca-stage-response__alianza) {
   display: none;
 }
 
 /* La Réplica abierta para todos (Carlos, 1 dic 2026, noche): las voces de los
    demás esperan a que la persona deje la suya. En su lugar, una sola frase. Se
    esconden, no se borran. */
-.provoca-stage-response[data-voces-esperan] > :not(.provoca-stage-response__spacer):not(.provoca-stage-response__esperan):not(.provoca-stage-response__pausa) {
+.provoca-stage-response[data-voces-esperan] > :not(.provoca-stage-response__spacer):not(.provoca-stage-response__esperan):not(.provoca-stage-response__pausa):not(.provoca-stage-response__alianza) {
   display: none;
 }
 /* La Réplica en pausa (8 dic 2026): el reloj del regreso en el lado de las
@@ -12027,4 +12027,61 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 body:has([data-salida-del-pozo]:not(:disabled)) .cabina-del-regreso__salida,
 body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
   display: none !important;
+}
+
+/* Las esferas de sus réplicas, en el lugar del formulario después de publicar
+   (Carlos, 10 dic 2026, con maqueta): las mismas de «Tu texto»; las
+   encendidas, con su palomita, llevan su réplica al recuadro de la derecha. */
+.provoca-stage-esferas {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 7.25rem;
+  padding: 0.75rem 1rem 1.1rem;
+}
+/* El aviso, con el aspecto del placeholder de antes (apagado). */
+.provoca-stage-esferas__pista {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: rgba(218, 214, 229, 0.5);
+}
+.provoca-stage-esferas__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.provoca-stage-esferas__una { position: relative; display: inline-flex; }
+.provoca-stage-esferas .tus-replicas__esfera { width: 54px; height: 54px; }
+.provoca-stage-esferas .palomita-de-escena { right: -3px; bottom: -3px; pointer-events: none; }
+@media (max-width: 1023px) {
+  .provoca-stage-esferas__fila { gap: 0.5rem; }
+  .provoca-stage-esferas .tus-replicas__esfera { width: 44px; height: 44px; }
+}
+/* En el teléfono, las nueve en una sola fila. */
+@media (max-width: 480px) {
+  .provoca-stage-esferas { padding-inline: 0.75rem; }
+  .provoca-stage-esferas__fila { flex-wrap: nowrap; gap: 0.25rem; }
+  .provoca-stage-esferas__pista { font-size: 0.9rem; }
+  .provoca-stage-esferas .tus-replicas__esfera { width: 28px; height: 28px; }
+  .provoca-stage-esferas .palomita-de-escena { transform: scale(0.75); right: -5px; bottom: -5px; }
+}
+
+/* «Armar mi texto» debajo de nombre y rol (Carlos, 10 dic 2026): en
+   escritorio, del ancho de uno de los dos campos, no de toda la columna. */
+@media (min-width: 1024px) {
+  .armar-mi-texto-junto { width: calc(50% - 0.375rem); }
+  /* Con las esferas, en escritorio va dentro de la caja. */
+  .armar-mi-texto-junto--en-la-caja { display: none; }
+}
+.provoca-stage-esferas__armar { display: none; }
+@media (min-width: 1024px) {
+  /* Centrado bajo las esferas, en su mismo eje (Carlos, 10 dic 2026). */
+  .provoca-stage-esferas__armar {
+    display: block;
+    align-self: center;
+    width: calc(50% - 0.375rem);
+  }
 }

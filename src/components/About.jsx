@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect, useLayoutEffect, useRef, useMe
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Users, Headphones, Quote, Send, HeartHandshake, RefreshCw, Heart, Play, Camera, Drama, Info, X, ArrowUpRight, LogIn } from 'lucide-react';
+import { Users, Headphones, Quote, Send, HeartHandshake, RefreshCw, Heart, Play, Camera, Drama, Info, X, ArrowUpRight, LogIn, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -35,7 +35,8 @@ import {
   leerMisReplicas,
   siguienteBorradorPendiente,
 } from '@/lib/misReplicas';
-import TuTexto from '@/components/acto-final/TuTexto';
+import TuTexto, { claveDe } from '@/components/acto-final/TuTexto';
+import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import EscenasCumplidas, { hayEscenasCumplidas, leerEscenasCumplidas } from '@/components/acto-final/EscenasCumplidas';
 import CabeceraDeLaReplica from '@/components/acto-final/CabeceraDeLaReplica';
 
@@ -238,7 +239,11 @@ export const ProvocaSection = () => {
   // y el botón «Puedes empezar por el final» se va (Carlos: «Ya no tiene caso.
   // Vamos a mostrar de primera instancia la tarjeta»). Con escenas cumplidas
   // sigue primero «Pasar al acto final».
-  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(() => !telonEnCurso() && !hayEscenasCumplidas());
+  // Desde el 10 dic 2026 la tarjeta se ve siempre, también con escenas
+  // cumplidas: se quitó el mini-componente de entrada (las esferas con «Escena
+  // cumplida» y «Pasar al acto final») (Carlos: «Ahora queremos que siempre se
+  // vea la tarjeta de la réplica»).
+  const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(true);
   // La transformación del contenedor de las escenas en el bloque de la
   // réplica (Carlos, 1 dic 2026: «se desvanecen las escenas, y el bloque
   // pareciera que se transforma en este otro bloque. Y se revelan los
@@ -1192,7 +1197,8 @@ export const ProvocaSection = () => {
   const abrirConTransformacionRef = useRef(abrirConTransformacion);
   abrirConTransformacionRef.current = abrirConTransformacion;
   useEffect(() => {
-    const aLaEntrada = () => { if (hayEscenasCumplidas()) setIsVoiceInputOpen(false); };
+    // La entrada ya no cierra la tarjeta (10 dic 2026: siempre a la vista).
+    const aLaEntrada = () => {};
     const desdeElPozo = () => {
       if (!hayEscenasCumplidas()) { setIsVoiceInputOpen(true); return; }
       abrirConTransformacionRef.current();
@@ -1314,6 +1320,12 @@ export const ProvocaSection = () => {
     stopSilvestreResponse();
     setReplicaEnElRecuadro(replica);
   }, [stopSilvestreResponse]);
+  // Después de publicar, en el lugar del formulario, las esferas de sus
+  // réplicas (Carlos, 10 dic 2026, con maqueta): las encendidas llevan su
+  // réplica de esa forma al recuadro de la derecha; «Leer otra» sigue con las
+  // voces de la comunidad; «Armar mi texto» empieza con la que se tocó.
+  const [esferaElegida, setEsferaElegida] = useState(null);
+  const esferasEnElFormulario = formularioApagado && conEscenas && !replicaEnPausa;
 
   // «Armar mi texto»: la ficha entera se da vuelta (Carlos, 19 nov 2026). El
   // otro lado conserva el alto de la ficha para que nada brinque alrededor.
@@ -1542,6 +1554,7 @@ export const ProvocaSection = () => {
                   cuenta»); con sesión, el archivo que se genera. */}
               <TuTexto
                 replicas={misReplicas}
+                elegidaInicial={esferaElegida}
                 user={user ?? null}
                 onVolver={volverDeTuTexto}
                 onSostener={irAImpulsa}
@@ -1602,7 +1615,56 @@ export const ProvocaSection = () => {
                     transition={{ duration: 0.22, ease: 'easeOut' }}
                     className="mt-4"
                   >
-                    <div className={`provoca-stage-composer${formularioApagado || replicaEnPausa ? ' provoca-stage-composer--apagado' : ''}`} data-candado-de-sesion={candadoDeSesion ? '' : undefined} data-replica-en-pausa={replicaEnPausa ? '' : undefined}>
+                    <div className={`provoca-stage-composer${(formularioApagado || replicaEnPausa) && !esferasEnElFormulario ? ' provoca-stage-composer--apagado' : ''}`} data-candado-de-sesion={candadoDeSesion ? '' : undefined} data-replica-en-pausa={replicaEnPausa ? '' : undefined}>
+                      {esferasEnElFormulario ? (
+                        <div className="form-surface provoca-stage-esferas" data-esferas-del-formulario>
+                          {/* Acompaña a las esferas en el lugar y con el aspecto
+                              del placeholder de antes (Carlos, 10 dic 2026: «solo
+                              pon "Escenas interpretadas:"»). */}
+                          <p className="provoca-stage-esferas__pista">Escenas interpretadas:</p>
+                          <div className="provoca-stage-esferas__fila" role="list" aria-label="Tus réplicas">
+                          {CATALOG.map((forma) => {
+                            const suya = [...misReplicas].reverse().find((r) => r.portal === forma.key) ?? null;
+                            const enElRecuadro = Boolean(suya && replicaEnElRecuadro && claveDe(replicaEnElRecuadro) === claveDe(suya));
+                            return (
+                              <span key={forma.key} className="provoca-stage-esferas__una" role="listitem">
+                                <button
+                                  type="button"
+                                  disabled={!suya}
+                                  onClick={suya ? () => { llevarAlRecuadro(suya); setEsferaElegida(claveDe(suya)); } : undefined}
+                                  title={suya ? `Tu réplica de ${forma.form}` : `${forma.form}: la siguiente réplica se abre cuando cumplas esta forma`}
+                                  aria-label={suya ? `Tu réplica de ${forma.form}` : `${forma.form}: todavía sin réplica`}
+                                  aria-pressed={suya ? enElRecuadro : undefined}
+                                  className={`tus-replicas__esfera${suya ? ' tus-replicas__esfera--encendida' : ''}${enElRecuadro ? ' tus-replicas__esfera--en-el-recuadro' : ''}`}
+                                >
+                                  <img src={PORTAL_EMBLEM_URL[forma.key]} alt="" aria-hidden="true" />
+                                </button>
+                                {suya ? <span className="palomita-de-escena" aria-hidden="true"><Check strokeWidth={3.2} /></span> : null}
+                              </span>
+                            );
+                          })}
+                          </div>
+                          {/* En escritorio, «Armar mi texto» dentro de la caja, en el
+                              lugar del antiguo «Dejar mi réplica» (Carlos, 10 dic
+                              2026, con maqueta). En el teléfono va debajo de los
+                              campos. */}
+                          {(acabaDePublicar || actoFinalTransformado) && conEscenas ? (
+                            <button
+                              type="button"
+                              onClick={armarMiTexto}
+                              className="ultima-pregunta__salida relative provoca-stage-esferas__armar"
+                              data-armar-mi-texto
+                            >
+                              Armar mi texto
+                              {!user && !requiereSesionVisto ? (
+                                <span className="armar-mi-texto__requiere" data-requiere-sesion>
+                                  Requiere sesión
+                                </span>
+                              ) : null}
+                            </button>
+                          ) : null}
+                        </div>
+                      ) : (
                       <textarea
                         ref={voiceTextareaRef}
                         aria-label="Comparte algo que cambió tu forma de mirar, sentir o recordar"
@@ -1614,7 +1676,8 @@ export const ProvocaSection = () => {
                         /* Texto de Claude, por revisar. */
                         placeholder={replicaEnPausa ? 'Tu réplica se abre cuando vuelva tu pregunta.' : formularioApagado ? (conEscenas ? 'Ya dejaste tu réplica. La siguiente se abre cuando cumplas otra forma del Segundo acto.' : 'Para escribir más, entra a las escenas.') : candadoDeSesion ? 'Contéstale lo que te provoca. Para dejarla, inicia sesión.' : 'Contéstale lo que te provoca…'}
                       />
-                      {candadoDeSesion ? (
+                      )}
+                      {esferasEnElFormulario ? null : candadoDeSesion ? (
                         <button
                           type="button"
                           onClick={iniciarSesionDesdeElActoFinal}
@@ -1688,48 +1751,60 @@ export const ProvocaSection = () => {
                       className="hidden"
                       name="website"
                     />
-                       <details className="group mt-4 md:mt-5 mb-5 rounded-2xl border border-emerald-300/20 bg-emerald-500/10 px-4 py-3 text-left">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-                  <span className="flex items-center gap-3">
-                    <HeartHandshake size={16} className="text-emerald-200" />
-                    <span className="text-[0.66rem] uppercase tracking-[0.23em] text-emerald-200/85">
-                      Si algo se te mueve más de lo esperado...
-                    </span>
-                  </span>
-                  <span className="text-[0.62rem] uppercase tracking-[0.16em] text-emerald-200/80 group-open:text-white">
-                    <span className="group-open:hidden">Pulsar Aquí</span>
-                    <span className="hidden group-open:inline">Cerrar</span>
-                  </span>
-                </summary>
-                <div className="mt-4 grid gap-4 pl-7 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center">
-                  <p className="text-sm leading-relaxed text-slate-200/95">
-                    El equipo de Isabel A.C. te ofrece acompañamiento confidencial y puede orientarte.
-                  </p>
-                  <a
-                    href="https://www.ayudaparalavida.com/contacto.html"
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Contacto directo con Isabel Ayuda para la Vida, A.C."
-                    className="group/isabel inline-flex min-h-16 min-w-0 w-full items-center gap-3 rounded-xl border border-emerald-300/30 bg-black/25 px-3 py-2.5 text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.2)] transition duration-300 hover:-translate-y-0.5 hover:border-emerald-200/55 hover:bg-emerald-300/[0.08] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_10px_28px_rgba(0,0,0,0.26),0_0_18px_rgba(52,211,153,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
+                {/* Debajo de nombre y rol, del lado de la tarjeta, en teléfono y en
+                    escritorio (Carlos, 10 dic 2026: «Pasa el botón a ese lado. En
+                    escritorio también (pero no lo hagas kilométrico)»); antes
+                    iba al pie de las voces.
+                    Solo quien ya cumplió una escena llega a «Armar mi texto», con
+                    o sin sesión (Carlos, 1 dic 2026, noche: «no hay señal del
+                    botón para abrir "Tu texto"»). Sin sesión, el botón abre la
+                    tarjeta de iniciar sesión y al entrar se abre «Tu texto». */}
+                {(acabaDePublicar || actoFinalTransformado) && conEscenas ? (
+                  <motion.div
+                    key="devolucion"
+                    initial="oculto"
+                    animate="visible"
+                    exit="oculto"
+                    variants={{
+                      oculto: {},
+                      visible: { transition: { delayChildren: acabaDePublicar ? 1 : 0, staggerChildren: 0.35 } },
+                    }}
+                    className={`armar-mi-texto-junto mt-3 w-full space-y-4${esferasEnElFormulario ? ' armar-mi-texto-junto--en-la-caja' : ''}`}
+                    data-devolucion="armar"
                   >
-                    <img
-                      src="/assets/isabel_banner.png"
-                      alt="Isabel Ayuda para la Vida, A.C."
-                      loading="lazy"
-                      className="h-9 min-w-0 w-auto max-w-[8.5rem] rounded-md object-contain sm:h-10 lg:shrink-0"
-                    />
-                    <span className="hidden h-9 w-px shrink-0 bg-emerald-200/15 lg:block" aria-hidden="true" />
-                    <span className="hidden min-w-0 flex-1 text-[0.65rem] font-semibold uppercase leading-relaxed tracking-[0.14em] lg:block">
-                      Contacto directo
-                    </span>
-                    <ArrowUpRight
-                      size={16}
-                      aria-hidden="true"
-                      className="ml-auto shrink-0 text-emerald-200/75 transition-transform duration-300 group-hover/isabel:-translate-y-0.5 group-hover/isabel:translate-x-0.5 group-hover/isabel:text-white lg:ml-0"
-                    />
-                  </a>
-                </div>
-              </details>
+                    {/* Después de la primera réplica (Carlos, 19 nov 2026):
+                        «Armar mi texto», que da vuelta a la ficha. Sobre él ya
+                        no va frase: lo dice el otro lado (1 dic 2026: «quita el
+                        copy que está por fuera porque ya lo tenemos dentro»).
+                        Al volver del texto ya no aparece «Sostener con mi
+                        huella»: vuelve «Armar mi texto» (Carlos, 1 dic 2026,
+                        noche: «vamos a quitar esto de conocer la causa y regresar
+                        en su lugar el botón que ya había de abrir el texto. Voy
+                        a confiar en que el usuario simplemente haga scroll y vea
+                        abajo la salida»). */}
+                    <motion.div
+                      variants={{ oculto: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
+                    >
+                      <button
+                        type="button"
+                        onClick={armarMiTexto}
+                        className="ultima-pregunta__salida relative"
+                        data-armar-mi-texto
+                      >
+                        Armar mi texto
+                        {/* El hint del botón largo, sin sesión y solo hasta la
+                            primera vez que se toca (Carlos, 1 dic 2026, noche:
+                            «El hint dice requiere sesión»). */}
+                        {!user && !requiereSesionVisto ? (
+                          <span className="armar-mi-texto__requiere" data-requiere-sesion>
+                            Requiere sesión
+                          </span>
+                        ) : null}
+                      </button>
+                    </motion.div>
+                  </motion.div>
+                ) : null}
+
                   </motion.div>
                 ) : null}
               </AnimatePresence>
@@ -1901,6 +1976,52 @@ export const ProvocaSection = () => {
            
               </button>
 
+              {/* La alianza (Isabel A.C.), en el bloque de las voces de los demás:
+                  ahí es más congruente (Carlos, 10 dic 2026). Antes iba debajo
+                  del formulario. Se ve también mientras las voces esperan. */}
+              <details className="provoca-stage-response__alianza group rounded-2xl border border-emerald-300/20 bg-emerald-500/10 px-4 py-3 text-left">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                  <span className="flex items-center gap-3">
+                    <HeartHandshake size={16} className="text-emerald-200" />
+                    <span className="text-[0.66rem] uppercase tracking-[0.23em] text-emerald-200/85">
+                      Si algo se te mueve más de lo esperado...
+                    </span>
+                  </span>
+                  <span className="text-[0.62rem] uppercase tracking-[0.16em] text-emerald-200/80 group-open:text-white">
+                    <span className="group-open:hidden">Pulsar Aquí</span>
+                    <span className="hidden group-open:inline">Cerrar</span>
+                  </span>
+                </summary>
+                <div className="mt-4 grid gap-4 pl-7">
+                  <p className="text-sm leading-relaxed text-slate-200/95">
+                    El equipo de Isabel A.C. te ofrece acompañamiento confidencial y puede orientarte.
+                  </p>
+                  <a
+                    href="https://www.ayudaparalavida.com/contacto.html"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Contacto directo con Isabel Ayuda para la Vida, A.C."
+                    className="group/isabel inline-flex min-h-16 min-w-0 w-full items-center gap-3 rounded-xl border border-emerald-300/30 bg-black/25 px-3 py-2.5 text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.2)] transition duration-300 hover:-translate-y-0.5 hover:border-emerald-200/55 hover:bg-emerald-300/[0.08] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_10px_28px_rgba(0,0,0,0.26),0_0_18px_rgba(52,211,153,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
+                  >
+                    <img
+                      src="/assets/isabel_banner.png"
+                      alt="Isabel Ayuda para la Vida, A.C."
+                      loading="lazy"
+                      className="h-9 min-w-0 w-auto max-w-[8.5rem] rounded-md object-contain sm:h-10 lg:shrink-0"
+                    />
+                    <span className="hidden h-9 w-px shrink-0 bg-emerald-200/15 lg:block" aria-hidden="true" />
+                    <span className="hidden min-w-0 flex-1 text-[0.65rem] font-semibold uppercase leading-relaxed tracking-[0.14em] lg:block">
+                      Contacto directo
+                    </span>
+                    <ArrowUpRight
+                      size={16}
+                      aria-hidden="true"
+                      className="ml-auto shrink-0 text-emerald-200/75 transition-transform duration-300 group-hover/isabel:-translate-y-0.5 group-hover/isabel:translate-x-0.5 group-hover/isabel:text-white lg:ml-0"
+                    />
+                  </a>
+                </div>
+              </details>
+
               {/* La devolución. Entra en cascada un segundo después de la réplica
                   (sin confeti desde el 1 dic 2026), en el punto que la persona
                   ya está mirando: su propia cita. No
@@ -1931,55 +2052,6 @@ export const ProvocaSection = () => {
                       </button>
                       .
                     </p>
-                  </motion.div>
-                ) : null}
-                {/* Solo quien ya cumplió una escena llega a «Armar mi texto», con
-                    o sin sesión (Carlos, 1 dic 2026, noche: «no hay señal del
-                    botón para abrir "Tu texto"»). Sin sesión, el botón abre la
-                    tarjeta de iniciar sesión y al entrar se abre «Tu texto». */}
-                {(acabaDePublicar || actoFinalTransformado) && conEscenas ? (
-                  <motion.div
-                    key="devolucion"
-                    initial="oculto"
-                    animate="visible"
-                    exit="oculto"
-                    variants={{
-                      oculto: {},
-                      visible: { transition: { delayChildren: acabaDePublicar ? 1 : 0, staggerChildren: 0.35 } },
-                    }}
-                    className="mt-4 w-full space-y-4 border-t border-emerald-200/15 pt-5"
-                    data-devolucion="armar"
-                  >
-                    {/* Después de la primera réplica (Carlos, 19 nov 2026):
-                        «Armar mi texto», que da vuelta a la ficha. Sobre él ya
-                        no va frase: lo dice el otro lado (1 dic 2026: «quita el
-                        copy que está por fuera porque ya lo tenemos dentro»).
-                        Al volver del texto ya no aparece «Sostener con mi
-                        huella»: vuelve «Armar mi texto» (Carlos, 1 dic 2026,
-                        noche: «vamos a quitar esto de conocer la causa y regresar
-                        en su lugar el botón que ya había de abrir el texto. Voy
-                        a confiar en que el usuario simplemente haga scroll y vea
-                        abajo la salida»). */}
-                    <motion.div
-                      variants={{ oculto: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
-                    >
-                      <button
-                        type="button"
-                        onClick={armarMiTexto}
-                        className="ultima-pregunta__salida relative"
-                        data-armar-mi-texto
-                      >
-                        Armar mi texto
-                        {/* El hint del botón largo, sin sesión y solo hasta la
-                            primera vez que se toca (Carlos, 1 dic 2026, noche:
-                            «El hint dice requiere sesión»). */}
-                        {!user && !requiereSesionVisto ? (
-                          <span className="armar-mi-texto__requiere" data-requiere-sesion>
-                            Requiere sesión
-                          </span>
-                        ) : null}
-                      </button>
-                    </motion.div>
                   </motion.div>
                 ) : null}
               </AnimatePresence>
