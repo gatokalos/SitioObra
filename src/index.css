@@ -11703,6 +11703,9 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
 [data-pieza="caja"] > div > [data-video-del-autor] { display: none; }
 /* El autor en el espacio de la obra de origen: lo de la obra se apaga y el
    video entra encima. */
+/* La caja toma posición propia: en La imagen no la tenía y el video del autor
+   tapaba la ficha entera, centrado sobre todo (Carlos, 11 dic 2026). */
+[data-obra-con-autor] { position: relative; }
 [data-obra-con-autor] > :not([data-autor-en-la-obra]) { opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
 [data-autor-en-la-obra] { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 1.25rem; overflow: auto; background: #07050d; }
 [data-autor-en-la-obra] > * { width: 100%; max-width: 30rem; }
@@ -12125,14 +12128,33 @@ body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
   transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg));
   transition: transform 0.6s cubic-bezier(0.45, 0, 0.2, 1);
 }
+/* El marco biselado de la cabina (Codex, 10 dic 2026, a pedido de Carlos): la
+   madera con su filo dorado en los cuatro lados, para que la carta parezca de
+   la cabina y a la vez sea el contorno de la vitrina. Nueve partes: las
+   esquinas fijas y los lados que se estiran; el grosor sigue el ancho de la
+   carta (lados 5,6 % y arriba 11,2 %). */
+.mazo-de-escenas__naipe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border: 1px solid transparent;
+  border-image-source: url("/assets/marco-de-la-cabina@5x.webp");
+  border-image-slice: 160 80 80 80;
+  border-image-width: 11.2cqw 5.6cqw 5.6cqw 5.6cqw;
+  border-image-repeat: stretch;
+}
 /* La caja de la cabina mide lo que mide la imagen pintada: anclada arriba
    (el remate de arriba nunca se recorta), del ancho de la carta o, si la
    carta es más angosta que la imagen, del alto de la carta y centrada. El
    beacon y la pantallita van en % de esta caja. */
 .mazo-de-escenas__naipe { container-type: size; }
+/* Debajo de la banda de arriba del marco (11,2 % del ancho de la carta),
+   para que el remate dorado quede entero a la vista. */
 .mazo-de-escenas__lienzo {
   position: absolute;
-  top: 0;
+  top: 10cqw;
   left: 50%;
   width: max(100cqw, 56.25cqh);
   aspect-ratio: 1080 / 1920;
