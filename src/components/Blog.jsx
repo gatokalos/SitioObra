@@ -100,7 +100,7 @@ const NOMBRE_FORMA_VOZ = {
 // «el universo» para el ámbito de la obra entera (Carlos, 11 nov 2026): «la obra»
 // se confundía con la puesta en escena, que es El drama. El id guardado sigue siendo 'obra'.
 // «la función» para el recorrido (Carlos, 11 nov 2026): abarca del Proscenio a la Salida; «los tres actos» dejaba fuera la huella y el Proscenio.
-const AMBITO_VOZ = { obra: 'el universo', recorrido: 'la función', intermedio: 'el Intermedio', adentro: 'adentro' };
+const AMBITO_VOZ = { obra: 'el universo', recorrido: 'la función', intermedio: 'el Camerino', adentro: 'adentro' };
 const leyendaDeVoz = (voz) => {
   if (!voz) return null;
   const principal = NOMBRE_FORMA_VOZ[voz.forma] ?? AMBITO_VOZ[voz.ambito] ?? null;
@@ -1160,7 +1160,7 @@ const Blog = ({ posts = [], isLoading = false, error = null, showBuscador = fals
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <p className="text-xs uppercase tracking-[0.4em] text-slate-400/70 mb-4">INTERMEDIO</p>
+            <p className="text-xs uppercase tracking-[0.4em] text-slate-400/70 mb-4">CAMERINO</p>
             <h2 className="camerino-section-title font-display text-4xl md:text-5xl font-medium mb-6">
               Cambia de lugar<br />en la obra
             </h2>

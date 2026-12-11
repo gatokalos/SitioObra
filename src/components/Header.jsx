@@ -802,7 +802,7 @@ const Header = ({
     ...(showTerceraLlamadaNav ? [{ name: 'Primer acto', href: '#bienvenida-creador' }] : []),
     ...(showTransmediaNav ? [{ name: 'Segundo acto', href: '#transmedia' }] : []),
     ...(showAllianceNav ? [{ name: 'Alianza', href: '#apoya' }] : []),
-    ...(showIntermedioNav ? [{ name: 'El intermedio', href: '#blog-contribuye' }] : []),
+    ...(showIntermedioNav ? [{ name: 'El camerino', href: '#blog-contribuye' }] : []),
     ...(showPerspectivasNav ? [{ name: 'Tercer acto', href: '#provoca' }] : []),
     ...(showIntermedioNav ? [{ name: 'Bajar el telón', href: '#next-show' }] : []),
     ...(showObraDestacadaNav ? [{ name: 'El origen', href: '#about' }] : []),
@@ -843,10 +843,13 @@ const Header = ({
       // (Carlos, 24 nov 2026): «Segundo acto» lleva al botón y ya.
       secondary: enCarril ? undefined : TRANSMEDIA_SECONDARY_ITEMS,
     }),
+    // «El camerino» con #UnaPausa (Carlos, 11 dic 2026): la estación deja de
+    // llamarse «El intermedio». «Entre bambalinas» queda solo para los tres
+    // días de cada forma (D-42): una palabra por cosa.
     station(showIntermedioNav, {
-      name: 'El intermedio',
+      name: 'El camerino',
       href: '#blog-contribuye',
-      description: '#EnElCamerino',
+      description: '#UnaPausa',
       ...(showCuradoriaNav
         ? {
             secondary: [
