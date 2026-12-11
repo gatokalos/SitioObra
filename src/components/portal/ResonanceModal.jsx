@@ -674,8 +674,10 @@ const TitulosDeLaCaida = ({ portal, gradiente }) => {
     const frase = siCabeEnUnRenglon((r.l3_recommendation?.step3 ?? '').replace(/^por si quieres seguir:\s*/i, ''));
     return [
       { Icono: Eye, titulo: 'Primera intuición', dijo: siCabeEnUnRenglon(r.l1_answer) },
-      { Icono: Flame, titulo: dramaturgia.phase2Title, dijo: siCabeEnUnRenglon(r.l2_option) },
-      { Icono: Sparkles, titulo: dramaturgia.phase3Title, dijo: frase },
+      // Las dos de en medio, en pasado (Carlos, 11 dic 2026: «más hacia
+      // logros»); «Primera intuición» y «Memoria» se quedan como están.
+      { Icono: Flame, titulo: dramaturgia.phase2Logro ?? dramaturgia.phase2Title, dijo: siCabeEnUnRenglon(r.l2_option) },
+      { Icono: Sparkles, titulo: dramaturgia.phase3Logro ?? dramaturgia.phase3Title, dijo: frase },
       // La Memoria también cae (Carlos, 29 nov 2026): al fondo quedan solo
       // las dos salidas.
       // Memoria lleva corazón (Carlos, 2 dic 2026: «memoria como recordar, volver al corazón»; el librito ya es de La escritura y del camerino).

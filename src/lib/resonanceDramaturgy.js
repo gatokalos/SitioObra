@@ -11,6 +11,9 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   // luz se mueve, y este momento solo sugiere una continuidad posible. En el
   // registro y en la tesis el momento se sigue llamando En el foco (D-42).
   phase3Title: 'El foco cambia',
+  // En la caída, en pasado (11 dic 2026). «El foco cambió», no «Cambiaste de
+  // foco»: es la luz la que se mueve, no la persona (18 nov 2026).
+  phase3Logro: 'El foco cambió',
   // Sin «Antes del intermedio» (Carlos, 11 dic 2026): la estación ahora se
   // llama El camerino; «Antes de salir de escena» chocaba con la ceja.
   appearanceCue: 'El autor entra a cuadro.',
@@ -112,18 +115,23 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   closingLine: 'La obra sigue en ti.',
 };
 
+// phase2Logro: el mismo verbo en pasado, para los títulos de la caída, donde
+// cada fase ya lleva su palomita (Carlos, 11 dic 2026: «más hacia logros»).
+// Antes, en «Lo que falta», la orden invita; en la caída, el pasado cuenta.
 export const RESONANCE_DRAMATURGY_BY_PORTAL = {
   obra: {
     label: 'Dramaturgia',
     form: 'El drama',
     phase2Eyebrow: 'Sentir la escena',
     phase2Title: 'Ubica desde dónde miras',
+    phase2Logro: 'Ubicaste desde dónde miras',
   },
   literatura: {
     label: 'Literatura',
     form: 'La escritura',
     phase2Eyebrow: 'Sentir la escena',
     phase2Title: 'Reconoce lo que buscas',
+    phase2Logro: 'Reconociste lo que buscas',
     // Modo gesto (Carlos, 11 oct 2026): sustituye a «Ya forma parte de tu obra».
     // Sin número y en futuro: la convocatoria ocurre al abrir el Marcador y el
     // modelo elige de tres a cinco párrafos.
@@ -134,42 +142,49 @@ export const RESONANCE_DRAMATURGY_BY_PORTAL = {
     form: 'El objeto',
     phase2Eyebrow: 'Sentir la escena',
     phase2Title: 'Reconoce lo que conservas',
+    phase2Logro: 'Reconociste lo que conservas',
   },
   grafico: {
     label: 'Gráficos',
     form: 'La imagen',
     phase2Eyebrow: 'Sentir la escena',
     phase2Title: 'Afina tu mirada',
+    phase2Logro: 'Afinaste tu mirada',
   },
   cine: {
     label: 'Cine',
     form: 'La proyección',
     phase2Eyebrow: 'Sentir la escena',
     phase2Title: 'Sostén la mirada',
+    phase2Logro: 'Sostuviste la mirada',
   },
   sonoridades: {
     label: 'Sonoridades',
     form: 'La vibración',
     phase2Eyebrow: 'Sentir la escena',
     phase2Title: 'Afina el oído',
+    phase2Logro: 'Afinaste el oído',
   },
   movimiento: {
     label: 'Movimiento',
     form: 'El cuerpo',
     phase2Eyebrow: 'Sentir la escena',
     phase2Title: 'Escucha tu cuerpo',
+    phase2Logro: 'Escuchaste tu cuerpo',
   },
   juegos: {
     label: 'Juegos',
     form: 'El riesgo',
     phase2Eyebrow: 'Sentir la escena',
     phase2Title: 'Reconoce tu impulso',
+    phase2Logro: 'Reconociste tu impulso',
   },
   oraculo: {
     label: 'Oráculo',
     form: 'La pregunta',
     phase2Eyebrow: 'Sentir la escena',
     phase2Title: 'Sostén la pregunta',
+    phase2Logro: 'Sostuviste la pregunta',
   },
 };
 
