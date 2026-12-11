@@ -3425,7 +3425,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       }
       // «La obra también te escucha» (la forma cumplida, sin réplica) abre su
       // cuaderno, no la ficha, igual que su vitrina (Carlos, 2 dic 2026,
-      // noche). Ahí «Ahora te toca…» lleva a La Réplica.
+      // noche). Ahí «Pasar al acto final» lleva a La Réplica.
       if (caminos.formaCumplida(formatId)) {
         caminos.irALaMemoriaDesdeLaTarjeta(formatId);
         return;

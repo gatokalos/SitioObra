@@ -340,7 +340,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   // La réplica que cuenta aquí es la de esta forma, no cualquiera del navegador
   // (1 dic 2026, noche). Con La Réplica abierta para todos, alguien puede dejar
   // la suya por el camino corto (D-45) antes o durante su forma; si el pozo la
-  // contara, al volver no habría «Ahora te toca…» ni borrador, y se perdería el
+  // contara, al volver no habría «Pasar al acto final» ni borrador, y se perdería el
   // camino largo, que es el dato de D-45. Carlos preguntó por ese caso el 1 dic.
   const replicaPublicada = misReplicas.some((r) => r.portal === portal);
 
@@ -498,7 +498,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
     // bloque del cuaderno (28 nov). Lleva la esfera de la forma cumplida
     // mordiendo la ficha por el centro, la palabra que se eligió con el gato
     // («Lo que aquí dijiste, todavía no tiene nombre», 14 nov, ya lo tiene) y
-    // las dos salidas: «Ahora te toca…», también verde porque la ficha se va
+    // las dos salidas: «Pasar al acto final», también verde porque la ficha se va
     // con el telón, y «Empezar otra forma», que abre el cuaderno alrededor de
     // la ficha. En el cuaderno la ficha se queda sin esfera (la esfera está en
     // la constelación) y, en vez del enlace, la pista de las esferas. Si aún
@@ -568,7 +568,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               data-ahora-te-toca
               data-salida-del-pozo={enElPozoMismo ? '' : undefined}
             >
-              Ahora te toca…
+              Pasar al acto final
             </Button>
           )}
           {/* El pie, con el enlace (pozo) y la pista (cuaderno) en el mismo

@@ -369,7 +369,7 @@ body {
 
 /* Las escenas cumplidas (30 nov y 1 dic 2026): en su propio contenedor, con
    la palomita encima, las nueve esferas de la obra, encendidas y con palomita
-   las terminadas, apagadas las demás. Dentro, «Ahora te toca…» y, en el pozo,
+   las terminadas, apagadas las demás. Dentro, «Pasar al acto final» y, en el pozo,
    «Empezar otra forma». La misma pieza y del mismo tamaño al fondo del pozo y
    en la entrada de La Réplica. */
 .escenas-cumplidas {
@@ -450,7 +450,7 @@ body {
   box-shadow: none;
 }
 .escenas-cumplidas .provoca-share-cta { width: min(100%, 22rem); }
-/* «Empezar otra forma», debajo, pequeño; al tocar «Ahora te toca…» se pliega
+/* «Empezar otra forma», debajo, pequeño; al tocar «Pasar al acto final» se pliega
    sin dejar hueco, para que el contenedor mida lo mismo que en el sitio. */
 .escenas-cumplidas__salidas {
   display: grid;
@@ -463,7 +463,7 @@ body {
   margin-top: 0.55rem;
   transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.35s ease;
 }
-/* Al tocar «Ahora te toca…» en el sitio: se va el contenido y queda la caja,
+/* Al tocar «Pasar al acto final» en el sitio: se va el contenido y queda la caja,
    que viaja hasta el bloque de la réplica. */
 .escenas-cumplidas--se-va .escenas-cumplidas__contenido,
 .escenas-cumplidas--se-va .escenas-cumplidas__sello { opacity: 0; }
@@ -9613,7 +9613,7 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 }
 
 /* Botones del mismo largo en todas las secciones (Carlos, 24 nov 2026):
-   «Forma parte del tuyo» y «Ahora te toca…» heredaban el marco angosto y el
+   «Forma parte del tuyo» y «Pasar al acto final» heredaban el marco angosto y el
    alto de 46 px de La Réplica; en teléfono miden lo que «Entra al camerino» y
    «Cómo empezó» (ge-mobile-cta-width, 40 px de alto). */
 @media (max-width: 639px) {
@@ -10289,7 +10289,7 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 }
 
 /* Los botones importantes de cada sección, del mismo largo («¿Comenzamos?»,
-   «Cómo empezó», «Ahora te toca…», «Entra al camerino», «Forma parte del
+   «Cómo empezó», «Pasar al acto final», «Entra al camerino», «Forma parte del
    tuyo»), con el borde de la bisagra: el trazo del título y el contorno de la
    tarjeta encendida, fondo opaco. La letra es la de siempre (Carlos, 26 nov
    2026: «homologarlos en las secciones del sitio, donde el botón es muy
@@ -10872,7 +10872,7 @@ body:has(> .cabina-del-regreso:not([data-pozo-al-cuaderno])) .vestibulo-sideral_
 }
 /* El final del método en el fondo del pozo (Carlos, 27 nov 2026, opción A):
    las cuatro fases en renglones, palomeándose una por una, y el botón con la
-   forma de «Ahora te toca…». */
+   forma de «Pasar al acto final». */
 .pozo-fases {
   display: flex;
   flex-direction: column;
@@ -11061,7 +11061,7 @@ body:has(> .cabina-del-regreso:not([data-pozo-al-cuaderno])) .vestibulo-sideral_
    (teléfono). La esfera de la forma muerde la ficha por el centro: 140 px en
    escritorio (a los 186 del cuaderno pesaba demasiado) y los 129 del
    cuaderno en teléfono, donde la elegida se sienta igual en el borde de la
-   bandeja. «Ahora te toca…» también es verde: la ficha se va con el telón. */
+   bandeja. «Pasar al acto final» también es verde: la ficha se va con el telón. */
 .quinta-ficha {
   --esfera: 140px;
   position: relative;

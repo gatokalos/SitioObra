@@ -2820,7 +2820,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // Memoria es la ventana de siempre, con la bandeja de vidrio translúcida
   // encima de la constelación, como antes del 26 nov. La columna sólida que
   // la sustituyó fue un error. El gato en la cabina del regreso sigue igual.
-  // El cuaderno del teléfono a la vista, con «Salir del miniverso» al pie: el
+  // El cuaderno del teléfono a la vista, con «Salir de #Miniversos» al pie: el
   // mismo orden con que se escoge la vista de la ventana (10 dic 2026).
   const cuadernoConSalida = enPantallaChica && !checking
     && !(l1Done && l2NarrativeOpened && !l2ConvDone && convQuestion !== null)
@@ -2835,7 +2835,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       /* De vuelta de la ficha por la flecha (teléfono): sin la
                          pantallita hasta tocar una esfera (10 dic 2026). */
                       sinPantallitaAlLlegar={cuadernoSinPantallita}
-                      /* «Salir del miniverso», al pie (teléfono, 10 dic 2026). */
+                      /* «Salir de #Miniversos», al pie (teléfono, 10 dic 2026). */
                       onSalir={enPantallaChica ? handleClose : null}
                       onPedirPalabra={pedirPalabraDesdeElPozo}
                       portal={portal}
@@ -2946,7 +2946,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                       onExplorarMiniverso={onExplorarMiniverso ?? handleClose}
                       huellaOpen={huellaOpen}
                       onHuellaOpenChange={setHuellaOpen}
-                      /* «Ahora te toca…» de la ficha de la forma cumplida, en el
+                      /* «Pasar al acto final» de la ficha de la forma cumplida, en el
                          cuaderno, va al acto final como desde el pozo, con el
                          telón (1 dic 2026); sin los globos del gato (14 nov). */
                       onUltimaPregunta={(carga) => pasarDelPozoAlActoFinal(carga, { conTelon: true, desdeElCuaderno: true })}
@@ -3010,7 +3010,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               instalada dibuja debajo de ella): a 1 rem quedaba tapado por la
               batería y no había cómo salir del cuaderno (Carlos, 10 dic 2026:
               «en mi iPhone no se alcanza a ver la salida»). En el cuaderno del
-              teléfono ya no va: ahí sale «Salir del miniverso», al pie (Carlos,
+              teléfono ya no va: ahí sale «Salir de #Miniversos», al pie (Carlos,
               10 dic 2026: «Quita el ✓, deja solo Salir del miniverso»). En las
               otras pantallas de esta ventana (la cabina del regreso, las
               preguntas) sigue siendo la salida. */}

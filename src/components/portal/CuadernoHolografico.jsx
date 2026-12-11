@@ -1196,7 +1196,7 @@ function CompletedScenePanel({
   );
 }
 
-// El alto del pie con «Salir del miniverso» en el cuaderno del teléfono.
+// El alto del pie con «Salir de #Miniversos» en el cuaderno del teléfono.
 const SALIDA_DEL_MINIVERSO = 'calc(3.4rem + env(safe-area-inset-bottom, 0px))';
 
 // El SE y pantallas así de bajas: ahí la línea no cabe dentro de la caja.
@@ -1716,7 +1716,7 @@ const CuadernoHolografico = ({
   // último que vio el usuario al entrar ahí fue que se cerró la pantallita,
   // pues que se mantenga así»; «Sin barrita»).
   sinPantallitaAlLlegar = false,
-  // «Salir del miniverso», al pie del cuaderno del teléfono (Carlos, 10 dic
+  // «Salir de #Miniversos», al pie del cuaderno del teléfono (Carlos, 10 dic
   // 2026: «las 9 formas… son individuales, pero una vez que se interactúa…
   // y se registran, pues ya se convierten en miniversos»). Hace lo que el
   // «✓» de arriba.
@@ -2276,7 +2276,7 @@ const CuadernoHolografico = ({
           tapar los toques mientras está cerrada. */}
       <div ref={setNodoBandeja} className="pointer-events-none absolute inset-x-0 top-0" style={{ zIndex: 20, bottom: onSalir ? SALIDA_DEL_MINIVERSO : 0 }} />
 
-      {/* «Salir del miniverso», siempre al pie y a la vista: la cortina, la
+      {/* «Salir de #Miniversos», siempre al pie y a la vista: la cortina, la
           constelación y la ficha le dejan su lugar (10 dic 2026). */}
       {onSalir ? (
         <div className="relative flex shrink-0 items-start justify-center" style={{ zIndex: 21, height: SALIDA_DEL_MINIVERSO, paddingTop: '0.4rem', marginTop: 'auto' }} data-salida-del-miniverso>
@@ -2286,7 +2286,7 @@ const CuadernoHolografico = ({
             className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-4 py-2 text-[0.72rem] uppercase tracking-[0.2em] text-slate-300 backdrop-blur-md transition hover:border-white/35 hover:text-white"
           >
             <ArrowLeft size={14} aria-hidden="true" />
-            Salir del miniverso
+            Salir de #Miniversos
           </button>
         </div>
       ) : null}

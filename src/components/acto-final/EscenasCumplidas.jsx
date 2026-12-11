@@ -8,12 +8,12 @@ import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 // encendidas y con palomita las formas que la persona ya terminó (regreso y
 // Memoria contestados), apagadas las demás («los 9 presentados desde el
 // principio, pero deshabilitados, porque a veces eso da la sensación de
-// completar»). Dentro van los botones que se le pasen («Ahora te toca…» y, en
+// completar»). Dentro van los botones que se le pasen («Pasar al acto final» y, en
 // el pozo, «Empezar otra forma»). Las esferas solo se ven; no son botones.
 //
 // Es la misma pieza, del mismo tamaño, al fondo del pozo y en la entrada de
 // La Réplica («No me gusta que las escenas cumplidas en el pozo se vean más
-// chiquitas»). Al tocar «Ahora te toca…», su contenido se desvanece y el
+// chiquitas»). Al tocar «Pasar al acto final», su contenido se desvanece y el
 // contenedor se transforma en el bloque de la réplica. Es el registro de este
 // navegador.
 

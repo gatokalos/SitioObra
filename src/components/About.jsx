@@ -40,7 +40,7 @@ import EscenasCumplidas, { hayEscenasCumplidas, leerEscenasCumplidas } from '@/c
 import CabeceraDeLaReplica from '@/components/acto-final/CabeceraDeLaReplica';
 
 // Mientras el telón del pozo pasa a La Réplica, el sitio se queda en la
-// entrada (las escenas y «Ahora te toca…») aunque llegue el borrador: el
+// entrada (las escenas y «Pasar al acto final») aunque llegue el borrador: el
 // telón avisa cuándo transformar el contenedor en el bloque (1 dic 2026).
 const TELON_HACIA_LA_REPLICA_KEY = 'gatoencerrado:telon-hacia-la-replica';
 const telonEnCurso = () => {
@@ -230,14 +230,14 @@ export const ProvocaSection = () => {
   const prefersReducedMotion = useReducedMotion();
   const [isObraInfoOpen, setIsObraInfoOpen] = useState(false);
   // En escritorio nace abierto, salvo con escenas cumplidas: entonces primero
-  // se ven ellas y «Ahora te toca…» (Carlos, 30 nov 2026, noche).
+  // se ven ellas y «Pasar al acto final» (Carlos, 30 nov 2026, noche).
   // En escritorio la ficha ya no empieza abierta: primero se ve el botón «Puedes
   // empezar por el final», como en teléfono (Carlos, 1 dic 2026, noche). Solo
   // quien ya dejó una réplica la encuentra abierta, con su devolución.
   // Desde el 8 dic 2026 la ficha se ve de entrada, en escritorio y en teléfono,
   // y el botón «Puedes empezar por el final» se va (Carlos: «Ya no tiene caso.
   // Vamos a mostrar de primera instancia la tarjeta»). Con escenas cumplidas
-  // sigue primero «Ahora te toca…».
+  // sigue primero «Pasar al acto final».
   const [isVoiceInputOpen, setIsVoiceInputOpen] = useState(() => !telonEnCurso() && !hayEscenasCumplidas());
   // La transformación del contenedor de las escenas en el bloque de la
   // réplica (Carlos, 1 dic 2026: «se desvanecen las escenas, y el bloque
@@ -370,7 +370,7 @@ export const ProvocaSection = () => {
   // tercer acto las enseña (Carlos, 30 nov 2026, noche: «en el tercer acto es
   // donde se debe demostrar la forma o las formas que se han completado»).
   // No conviven con el bloque de la réplica: van en la entrada, en el lugar
-  // de las comillas, y «Ahora te toca…» las cambia por el bloque. Se lee en
+  // de las comillas, y «Pasar al acto final» las cambia por el bloque. Se lee en
   // cada render: es el registro de este navegador.
   const conEscenas = leerEscenasCumplidas().length > 0;
   // La pausa (ver leerPausaDeLaReplica): solo para quien todavía no deja
@@ -432,7 +432,7 @@ export const ProvocaSection = () => {
     // ampliar una ventana que se montó con el formulario móvil cerrado.
     const media = window.matchMedia('(min-width: 1024px)');
     const openDesktopComposer = () => {
-      // Con escenas cumplidas, primero se ven ellas y «Ahora te toca…», también
+      // Con escenas cumplidas, primero se ven ellas y «Pasar al acto final», también
       // en escritorio (Carlos, 30 nov 2026, noche). Y quien todavía no deja
       // ninguna réplica ve primero el botón «Puedes empezar por el final», en
       // escritorio igual que en teléfono (Carlos, 1 dic 2026, noche: «En ambos
@@ -1479,7 +1479,7 @@ export const ProvocaSection = () => {
                   className="ge-chip-action ge-mobile-cta-width provoca-share-cta ge-chip-action--primary ge-chip-action--bisagra"
                   data-ahora-te-toca
                 >
-                  Ahora te toca…
+                  Pasar al acto final
                 </Button>
               </EscenasCumplidas>
             ) : null}
@@ -1491,7 +1491,7 @@ export const ProvocaSection = () => {
             {/* Quien todavía no deja ninguna réplica puede empezar por el final:
                 el botón lo dice y abre la ficha sin voces (Carlos, 1 dic 2026,
                 noche). Quien ya dejó la suya, sin escenas cumplidas, sigue
-                viendo «Ahora te toca…». */}
+                viendo «Pasar al acto final». */}
             {!isVoiceInputOpen && !conEscenas && <Button
               type="button"
               variant="outline"
@@ -1502,7 +1502,7 @@ export const ProvocaSection = () => {
               className="ge-chip-action ge-mobile-cta-width provoca-share-cta ge-chip-action--primary ge-chip-action--bisagra"
               data-empezar-por-el-final={actoFinalTransformado ? undefined : ''}
             >
-              {actoFinalTransformado ? 'Ahora te toca…' : 'Puedes empezar por el final'}
+              {actoFinalTransformado ? 'Pasar al acto final' : 'Puedes empezar por el final'}
             </Button>}
           </div>
           {fantasma?.hasta ? (
