@@ -11,7 +11,9 @@ export const RESONANCE_SHARED_DRAMATURGY = {
   // luz se mueve, y este momento solo sugiere una continuidad posible. En el
   // registro y en la tesis el momento se sigue llamando En el foco (D-42).
   phase3Title: 'El foco cambia',
-  appearanceCue: 'Antes del intermedio, el autor entra a cuadro.',
+  // Sin «Antes del intermedio» (Carlos, 11 dic 2026): la estación ahora se
+  // llama El camerino; «Antes de salir de escena» chocaba con la ceja.
+  appearanceCue: 'El autor entra a cuadro.',
   phase3Description: 'Este recorrido ha concluido. Las respuestas registradas permiten estudiar cómo las experiencias narrativas son interpretadas, recordadas y resignificadas por distintas personas.',
   returnLead: 'Esto no termina aquí.',
   // "Llamado" convertía al protagonista en aspirante: las llamadas de teatro son
