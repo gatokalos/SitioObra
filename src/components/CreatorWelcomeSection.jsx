@@ -105,7 +105,7 @@ const CreatorWelcomeSection = ({ hasEnteredUniverse = false }) => {
                     {tarjeta.gato ? <p className="tarjeta-recuerdo__dicho">{tarjeta.gato}</p> : null}
                     {tarjeta.frase ? <p className="tarjeta-recuerdo__frase font-display">{tarjeta.frase}</p> : null}
                     {tarjeta.madre ? <p className="tarjeta-recuerdo__madre">{tarjeta.madre}</p> : null}
-                    <p className="tarjeta-recuerdo__firma">El Gato</p>
+                    <p className="tarjeta-recuerdo__firma">El [#]</p>
                   </div>
                   <div className="tarjeta-recuerdo__regla" aria-hidden="true" />
                   <div className="tarjeta-recuerdo__autor">
