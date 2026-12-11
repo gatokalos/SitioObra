@@ -645,7 +645,6 @@ function PantallitaDeLaPregunta({ preguntas }) {
 // solo las dos salidas. La caída se ve una sola vez, al contestar el regreso.
 const TRAMOS_DE_TUNEL = 6;
 const TRAMOS_DE_LA_TORRE = TRAMOS_DE_TUNEL + 2;
-const FONDO_DE_LA_TORRE = `-${((TRAMOS_DE_LA_TORRE - 1) / TRAMOS_DE_LA_TORRE) * 100}%`;
 const SEGUNDOS_DE_LA_CAIDA = 17;
 // Lo que la persona dijo se enseña entero o no se enseña: elegir una frase o
 // cortar sería interpretar (regla del 25 sep 2026, src/lib/ecosDelRecorrido.js).
@@ -2170,8 +2169,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       <motion.div
         aria-hidden="true"
         className="caida-al-pozo__torre"
-        initial={{ y: '0%' }}
-        animate={{ y: '-75%' }}
+        initial={{ '--bajada': 0 }}
+        animate={{ '--bajada': 1 }}
         transition={{ duration: 7, ease: [0.65, 0, 0.35, 1] }}
         onAnimationComplete={() => setCaidaHecha(true)}
       >
@@ -3752,7 +3751,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                 className="fondo-del-pozo"
                 style={{ opacity: enElPozo ? 1 : 0 }}
               >
-                <img src={GATO_DEL_POZO_URL} alt="" className="fondo-del-pozo__imagen" />
+                <img src={fondoDelPozo} alt="" className="fondo-del-pozo__imagen" />
                 <img src={TUNEL_DEL_POZO_URL} alt="" hidden />
               </div>
             ) : null}
@@ -3958,7 +3957,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             <motion.div
               className="torre-del-regreso__torre"
               initial={false}
-              animate={{ y: caidaEnLaCabina ? FONDO_DE_LA_TORRE : '0%' }}
+              animate={{ '--bajada': caidaEnLaCabina ? 1 : 0 }}
               transition={{ duration: sinMovimiento || !caidaEnLaCabina ? 0 : SEGUNDOS_DE_LA_CAIDA, ease: [0.65, 0, 0.35, 1] }}
               onAnimationComplete={() => { if (caidaEnLaCabina) setCaidaHecha(true); }}
               style={{ '--tramos': TRAMOS_DE_LA_TORRE }}
