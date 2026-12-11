@@ -12144,6 +12144,15 @@ body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
   border-image-slice: 160 80 80 80;
   border-image-width: 11.2cqw 5.6cqw 5.6cqw 5.6cqw;
   border-image-repeat: stretch;
+  transition: filter 0.7s ease;
+}
+/* A oscuras el marco también se apaga: el beacon es lo único que llama
+   (Carlos, 11 dic 2026). Al prenderse la luz parpadea con la cabina. */
+.mazo-de-escenas__naipe--oscura::after,
+.mazo-de-escenas--se-vuelve .mazo-de-escenas__naipe::after { filter: grayscale(1) brightness(0.42) contrast(1.05); }
+.mazo-de-escenas[data-encendida] .mazo-de-escenas__naipe--arriba::after {
+  filter: none;
+  animation: mazo-parpadeo 0.7s steps(1) 1;
 }
 /* La caja de la cabina mide lo que mide la imagen pintada: anclada arriba
    (el remate de arriba nunca se recorta), del ancho de la carta o, si la
