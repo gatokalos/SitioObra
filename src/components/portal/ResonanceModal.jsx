@@ -41,16 +41,24 @@ const CAT_CABINA_URL = 'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/obje
 // En escritorio, la cabina del regreso es la del hero (App.jsx): la misma imagen.
 const CABINA_DE_ESCRITORIO_URL = '/assets/gato-cabina-desktop-crt-v1.webp';
 // El gato del fondo del pozo, el del primer acto, en su versión ligera (65 KB).
-const GATO_DEL_POZO_URL = 'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/oraculo/gato-neo@1920.webp';
+// Cosido por arriba con el túnel (11 dic 2026): ver el túnel, abajo.
+const GATO_DEL_POZO_URL = '/assets/gato-neo-pozo@1920.webp';
 // La ficha tiene un alto propio. En un teléfono bajo, su emblema sube en
 // proporción al pozo. Los dos encuadres reservan espacio debajo de Neo.
-const NEO_DEL_POZO_EN_TELEFONO = '/assets/gato-neo-escena-cumplida-movil@1920.webp';
-const NEO_DEL_POZO_EN_TELEFONO_BAJO = '/assets/gato-neo-escena-cumplida-compacto@1920.webp';
-const NEO_DEL_POZO_HORIZONTAL = '/assets/gato-neo-escena-cumplida-horizontal@1920.webp';
+const NEO_DEL_POZO_EN_TELEFONO = '/assets/gato-neo-escena-cumplida-movil-pozo@1920.webp';
+const NEO_DEL_POZO_EN_TELEFONO_BAJO = '/assets/gato-neo-escena-cumplida-compacto-pozo@1920.webp';
+const NEO_DEL_POZO_HORIZONTAL = '/assets/gato-neo-escena-cumplida-horizontal-pozo@1920.webp';
 const TELEFONO_BAJO = '(max-height: 780px)';
 const POZO_HORIZONTAL = '(min-width: 1024px) and (orientation: landscape)';
-// El túnel del descenso del primer acto (105 KB); en la caída va dos veces.
-const TUNEL_DEL_POZO_URL = 'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/oraculo/tile-tunel@1920.webp';
+// El túnel del descenso del primer acto, cosido (Carlos, 11 dic 2026: las
+// orillas no casaban y cada unión dejaba un escalón en las paredes). Con un
+// corte de menor error, la orilla de arriba sigue a la de abajo: el túnel se
+// repite sin costura (1920 × 1014). El primero, bajo la cabina, conserva su
+// orilla de arriba original y termina donde empieza el que se repite; los
+// fondos del pozo (-pozo) van cosidos por arriba con el final del túnel.
+// Scripts: scratchpad del 11 dic (costura.py); las imágenes viejas se quedan.
+const TUNEL_DEL_POZO_INICIO_URL = '/assets/tunel-del-pozo-inicio@1920.webp';
+const TUNEL_DEL_POZO_URL = '/assets/tunel-del-pozo-ciclo@1920.webp';
 // El plazo de la bitácora (72 h) vive sólo en el backend (routes/bitacora.js) y
 // llega como `available_at` en la respuesta de /consent. Aquí no se calcula.
 
@@ -2175,7 +2183,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
         onAnimationComplete={() => setCaidaHecha(true)}
       >
         <img src={CAT_CABINA_URL} alt="" className="caida-al-pozo__tramo caida-al-pozo__tramo--cabina" />
-        <img src={TUNEL_DEL_POZO_URL} alt="" className="caida-al-pozo__tramo" />
+        <img src={TUNEL_DEL_POZO_INICIO_URL} alt="" className="caida-al-pozo__tramo" />
         <img src={TUNEL_DEL_POZO_URL} alt="" className="caida-al-pozo__tramo" />
         <img src={fondoDelPozo} alt="" className="caida-al-pozo__tramo" />
       </motion.div>
@@ -3752,6 +3760,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                 style={{ opacity: enElPozo ? 1 : 0 }}
               >
                 <img src={fondoDelPozo} alt="" className="fondo-del-pozo__imagen" />
+                <img src={TUNEL_DEL_POZO_INICIO_URL} alt="" hidden />
                 <img src={TUNEL_DEL_POZO_URL} alt="" hidden />
               </div>
             ) : null}
@@ -3819,6 +3828,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               caída se van trayendo. */}
           {enPantallaChica && bitacoraOpen ? (
             <div hidden aria-hidden="true">
+              <img src={TUNEL_DEL_POZO_INICIO_URL} alt="" />
               <img src={TUNEL_DEL_POZO_URL} alt="" />
               <img src={fondoDelPozo} alt="" />
             </div>
@@ -3964,7 +3974,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             >
               <img src={enPantallaChica ? CAT_CABINA_URL : CABINA_DE_ESCRITORIO_URL} alt="" className="torre-del-regreso__tramo torre-del-regreso__tramo--cabina" />
               {Array.from({ length: TRAMOS_DE_TUNEL }, (_, i) => (
-                <img key={i} src={TUNEL_DEL_POZO_URL} alt="" className="torre-del-regreso__tramo" />
+                <img key={i} src={i === 0 ? TUNEL_DEL_POZO_INICIO_URL : TUNEL_DEL_POZO_URL} alt="" className="torre-del-regreso__tramo" />
               ))}
               <img src={fondoDelPozo} alt="" className="torre-del-regreso__tramo" />
             </motion.div>

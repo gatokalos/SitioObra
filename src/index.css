@@ -7886,31 +7886,54 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   max-width: none;
   object-fit: cover;
 }
-/* La caída: la torre del primer acto en el panel. Cuatro tramos del alto del
-   panel (la cabina, el túnel dos veces y el pozo); el método la sube tres. */
-.caida-al-pozo {
+/* Las dos torres del pozo (la caída del método y la del regreso), en el
+   marco de su propio panel (Carlos, 11 dic 2026: costuras en pantallas
+   anchas). El túnel y el fondo van cosidos (ResonanceModal), así que cada
+   tramo se pinta a su alto completo: nunca se le
+   recorta arriba ni abajo, ni se encima ni se funde con el de al lado. En una
+   pantalla ancha el tramo mide más que el panel; al llegar, el fondo queda
+   centrado, como el fondo fijo del pozo. La cabina conserva su encuadre de
+   las preguntas. Cada tramo mide 1 px de más y se mete 1 px bajo el
+   siguiente, para que no se asome una raya oscura al caer (10 dic 2026). */
+.caida-al-pozo,
+.torre-del-regreso {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: #03070b;
+  container-type: size;
 }
-.caida-al-pozo__torre {
+.caida-al-pozo__torre,
+.torre-del-regreso__torre {
+  /* El fondo mide 1920 × 1142; el túnel cosido, 1920 × 1014: los dos a la
+     misma escala, para que las paredes casen. */
+  --alto-tramo: max(100cqh, calc(100cqw * 1142 / 1920));
+  --alto-tunel: calc(var(--alto-tramo) * 1014 / 1142);
+  /* Hasta el fondo: la cabina, los tramos de túnel y medio sobrante del fondo. */
+  --recorrido: calc(100cqh + (var(--tramos, 4) - 2) * var(--alto-tunel) + (var(--alto-tramo) - 100cqh) / 2);
   display: flex;
   flex-direction: column;
-  height: 400%;
+  transform: translateY(calc(-1 * var(--bajada, 0) * var(--recorrido)));
   will-change: transform;
 }
-.caida-al-pozo__tramo {
-  /* 1 px de más bajo el siguiente, como la torre del regreso (10 dic 2026). */
-  flex: 0 0 calc(25% + 1px);
-  margin-bottom: -1px;
+.caida-al-pozo__tramo,
+.torre-del-regreso__tramo {
+  flex: none;
   width: 100%;
   max-width: none;
-  min-height: 0;
+  height: calc(var(--alto-tunel) + 1px);
+  margin-bottom: -1px;
   object-fit: cover;
 }
-.caida-al-pozo__tramo--cabina {
+.caida-al-pozo__tramo--cabina,
+.torre-del-regreso__tramo--cabina {
+  height: calc(100cqh + 1px);
   object-position: top;
+}
+/* El último tramo es el fondo del pozo. */
+.caida-al-pozo__tramo:last-child,
+.torre-del-regreso__tramo:last-child {
+  height: calc(var(--alto-tramo) + 1px);
 }
 /* «Llevarme el recuerdo» al pie del pozo: sobre la cabina descansaba en el
    mueble oscuro; aquí cae sobre la arena iluminada y necesita su vidrio. */
@@ -10572,14 +10595,6 @@ body:has(> .cabina-del-regreso:not([data-pozo-al-cuaderno])) .vestibulo-sideral_
 
 /* ── El día del regreso en la cabina (ResonanceModal; Carlos, 26 nov 2026):
    a pantalla completa en todos los aparatos; una sola torre que cae. ── */
-.torre-del-regreso { position: absolute; inset: 0; overflow: hidden; background: #03070b; }
-/* La torre tiene tantos tramos como diga --tramos (28 nov 2026: seis de túnel). */
-.torre-del-regreso__torre { display: flex; flex-direction: column; height: calc(var(--tramos, 4) * 100%); will-change: transform; }
-/* Cada tramo mide 1 px de más y se mete 1 px bajo el siguiente: mientras la
-   torre cae quedaba una raya oscura entre tramos (el fondo asomándose por el
-   medio píxel); las posiciones no cambian (10 dic 2026). */
-.torre-del-regreso__tramo { flex: 0 0 calc(100% / var(--tramos, 4) + 1px); margin-bottom: -1px; width: 100%; max-width: none; min-height: 0; object-fit: cover; }
-.torre-del-regreso__tramo--cabina { object-position: top; }
 @media (min-width: 1024px) {
   /* La cabina del hero, con el mismo encuadre. */
   .torre-del-regreso__tramo--cabina { object-position: 50% 28%; }
