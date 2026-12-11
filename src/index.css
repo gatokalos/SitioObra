@@ -12085,3 +12085,145 @@ body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
     width: calc(50% - 0.375rem);
   }
 }
+
+
+/* ── El mazo de las escenas (Carlos, 10 dic 2026, maqueta «Cabina del regreso» v8) ──
+   Las formas que llegaron a su regreso se juntan en una sola tarjeta del
+   carril, del mismo tamaño que las vitrinas. Arriba, derechita, la que manda;
+   las de atrás, inclinadas. Con una escena por cerrar: la cabina a oscuras con
+   el beacon. Con todas cerradas: el dorso, la cabina a color y sin beacon. */
+.carril-de-vitrinas__mazo,
+.carril-de-vitrinas__lugar--mazo {
+  position: relative;
+}
+.mazo-de-escenas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.mazo-de-escenas__boton {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mazo-de-escenas:not([data-mazo-activo]) .mazo-de-escenas__boton { cursor: default; }
+.mazo-de-escenas__boton:focus-visible { outline: 2px solid rgba(196, 181, 253, 0.8); outline-offset: 4px; border-radius: 1rem; }
+.mazo-de-escenas__naipe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0b0812;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg));
+  transition: transform 0.6s cubic-bezier(0.45, 0, 0.2, 1);
+}
+/* La caja de la cabina mide lo que mide la imagen pintada: anclada arriba
+   (el remate de arriba nunca se recorta), del ancho de la carta o, si la
+   carta es más angosta que la imagen, del alto de la carta y centrada. El
+   beacon y la pantallita van en % de esta caja. */
+.mazo-de-escenas__naipe { container-type: size; }
+.mazo-de-escenas__lienzo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(100cqw, 56.25cqh);
+  aspect-ratio: 1080 / 1920;
+  transform: translateX(-50%);
+}
+.mazo-de-escenas__lienzo > img,
+.mazo-de-escenas__antes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: filter 0.7s ease, opacity 0.9s ease;
+}
+.mazo-de-escenas__antes { object-fit: cover; }
+/* Más abajo que en la cabina, para que no tape al gato (Carlos, 10 dic 2026):
+   su orilla de arriba empieza bajo el mostrador de las tres fichas. */
+.mazo-de-escenas__pantallita {
+  position: absolute;
+  left: 50%;
+  top: 61.5%;
+  z-index: 2;
+  width: min(18rem, 92cqw);
+  transform: translate(-50%, 0);
+}
+/* A oscuras: la luz apagada; el beacon es lo único con color. */
+.mazo-de-escenas__naipe--oscura .mazo-de-escenas__lienzo > img { filter: grayscale(1) brightness(0.42) contrast(1.05); }
+.mazo-de-escenas[data-encendida] .mazo-de-escenas__naipe--arriba .mazo-de-escenas__lienzo > img {
+  filter: none;
+  animation: mazo-parpadeo 0.7s steps(1) 1;
+}
+.mazo-de-escenas__beacon {
+  position: absolute;
+  left: 50.65%;
+  top: 12.51%;
+  width: 17%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(120, 255, 220, 0.75) 0%, rgba(120, 255, 220, 0.18) 45%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: mazo-beacon 2.4s ease-in-out infinite;
+}
+@keyframes mazo-beacon {
+  0%, 100% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.85); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+}
+@keyframes mazo-parpadeo {
+  0% { filter: grayscale(1) brightness(0.42); }
+  18% { filter: none; }
+  30% { filter: grayscale(1) brightness(0.5); }
+  46%, 100% { filter: none; }
+}
+/* La carta nueva entra al mazo desde su lado. */
+.mazo-de-escenas__naipe--entra-izq { animation: mazo-entra-izq 0.9s cubic-bezier(0.45, 0, 0.2, 1) both; }
+.mazo-de-escenas__naipe--entra-der { animation: mazo-entra-der 0.9s cubic-bezier(0.45, 0, 0.2, 1) both; }
+@keyframes mazo-entra-izq {
+  from { transform: translate(calc(var(--x, 0px) - 115%), var(--y, 0)) rotate(calc(var(--r, 0deg) - 8deg)); }
+}
+@keyframes mazo-entra-der {
+  from { transform: translate(calc(var(--x, 0px) + 115%), var(--y, 0)) rotate(calc(var(--r, 0deg) + 8deg)); }
+}
+/* A quien insiste en el mazo cerrado, un empujón (y la página baja sola al
+   tercer acto). Dos nombres para que cada toque vuelva a empezar. */
+.mazo-de-escenas--empujon-0 .mazo-de-escenas__boton,
+.mazo-de-escenas--empujon-1 .mazo-de-escenas__boton { animation: mazo-empujon-a 0.45s ease; }
+.mazo-de-escenas--empujon-1 .mazo-de-escenas__boton { animation-name: mazo-empujon-b; }
+@keyframes mazo-empujon-a {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px) rotate(-1deg); }
+  45% { transform: translateX(6px) rotate(1deg); }
+  70% { transform: translateX(-3px); }
+}
+@keyframes mazo-empujon-b {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px) rotate(-1deg); }
+  45% { transform: translateX(6px) rotate(1deg); }
+  70% { transform: translateX(-3px); }
+}
+/* La tarjeta que se vuelve cabina en su lugar: su imagen se apaga y llega el
+   gato a oscuras, con el beacon. */
+.mazo-de-escenas--se-vuelve .mazo-de-escenas__antes { animation: mazo-se-apaga 1.1s ease both; }
+.mazo-de-escenas--se-vuelve .mazo-de-escenas__cabina-que-llega { animation: mazo-llega-la-cabina 1.1s ease both; }
+.mazo-de-escenas--se-vuelve .mazo-de-escenas__cabina-que-llega > img { filter: grayscale(1) brightness(0.42) contrast(1.05); }
+.mazo-de-escenas--se-vuelve .mazo-de-escenas__beacon { animation: mazo-beacon 2.4s ease-in-out 0.8s infinite both; }
+@keyframes mazo-se-apaga { to { opacity: 0; filter: brightness(0.3); } }
+@keyframes mazo-llega-la-cabina { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mazo-de-escenas__naipe,
+  .mazo-de-escenas__naipe img,
+  .mazo-de-escenas__beacon,
+  .mazo-de-escenas__boton { animation: none !important; transition: none !important; }
+}

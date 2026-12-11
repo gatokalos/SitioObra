@@ -34,6 +34,7 @@ import {
   anotarMiReplica,
   leerMisReplicas,
   siguienteBorradorPendiente,
+  leerBorradoresPorForma,
 } from '@/lib/misReplicas';
 import TuTexto, { claveDe } from '@/components/acto-final/TuTexto';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
@@ -1623,26 +1624,44 @@ export const ProvocaSection = () => {
                               pon "Escenas interpretadas:"»). */}
                           <p className="provoca-stage-esferas__pista">Escenas interpretadas:</p>
                           <div className="provoca-stage-esferas__fila" role="list" aria-label="Tus réplicas">
-                          {CATALOG.map((forma) => {
-                            const suya = [...misReplicas].reverse().find((r) => r.portal === forma.key) ?? null;
+                          {(() => {
+                            // Lo que dejó y no publicó también se ve (Carlos, 10
+                            // dic 2026): la esfera de esa forma lleva su borrador
+                            // al recuadro con su chip. La palomita se gana al
+                            // pasar del segundo acto al tercero.
+                            const borradores = leerBorradoresPorForma();
+                            return CATALOG.map((forma) => {
+                            const publicada = [...misReplicas].reverse().find((r) => r.portal === forma.key) ?? null;
+                            const borrador = !publicada && borradores[forma.key]?.quote ? borradores[forma.key] : null;
+                            const suya = publicada ?? (borrador ? {
+                              id: `borrador-${forma.key}`,
+                              perspectiveId: null,
+                              portal: forma.key,
+                              texto: borrador.quote,
+                              /* Texto de Claude, por revisar. */
+                              etiqueta: 'Borrador · sin publicar',
+                            } : null);
+                            const conPalomita = Boolean(suya) || readResonanceProgress(forma.key).bitacoraDone;
                             const enElRecuadro = Boolean(suya && replicaEnElRecuadro && claveDe(replicaEnElRecuadro) === claveDe(suya));
+                            const nombre = publicada ? `Tu réplica de ${forma.form}` : borrador ? `Tu borrador de ${forma.form}, sin publicar` : null;
                             return (
                               <span key={forma.key} className="provoca-stage-esferas__una" role="listitem">
                                 <button
                                   type="button"
                                   disabled={!suya}
                                   onClick={suya ? () => { llevarAlRecuadro(suya); setEsferaElegida(claveDe(suya)); } : undefined}
-                                  title={suya ? `Tu réplica de ${forma.form}` : `${forma.form}: la siguiente réplica se abre cuando cumplas esta forma`}
-                                  aria-label={suya ? `Tu réplica de ${forma.form}` : `${forma.form}: todavía sin réplica`}
+                                  title={nombre ?? `${forma.form}: la siguiente réplica se abre cuando cumplas esta forma`}
+                                  aria-label={nombre ?? `${forma.form}: todavía sin réplica`}
                                   aria-pressed={suya ? enElRecuadro : undefined}
                                   className={`tus-replicas__esfera${suya ? ' tus-replicas__esfera--encendida' : ''}${enElRecuadro ? ' tus-replicas__esfera--en-el-recuadro' : ''}`}
                                 >
                                   <img src={PORTAL_EMBLEM_URL[forma.key]} alt="" aria-hidden="true" />
                                 </button>
-                                {suya ? <span className="palomita-de-escena" aria-hidden="true"><Check strokeWidth={3.2} /></span> : null}
+                                {conPalomita ? <span className="palomita-de-escena" aria-hidden="true"><Check strokeWidth={3.2} /></span> : null}
                               </span>
                             );
-                          })}
+                            });
+                          })()}
                           </div>
                           {/* En escritorio, «Armar mi texto» dentro de la caja, en el
                               lugar del antiguo «Dejar mi réplica» (Carlos, 10 dic

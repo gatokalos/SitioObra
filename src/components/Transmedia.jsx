@@ -79,6 +79,7 @@ import { writePendingContinuation } from '@/lib/pendingContinuation';
 import { registrarVitrinaBloqueada } from '@/lib/registroSitio';
 import { leerRecuerdoDelPrimerActo } from '@/lib/recuerdoDelPrimerActo';
 import { ConstelacionEnLaTarjeta } from '@/components/portal/CuadernoHolografico';
+import MazoDeEscenas, { TarjetaQueSeVuelveCabina } from '@/components/transmedia/MazoDeEscenas';
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment, enviarPrimeraIntuicion, marcarEscenaAbierta, marcarEscenaSinGesto, marcarRecorridoEnLaTarjeta, marcarFichaRevelada } from '@/components/portal/ResonanceModal';
 import DorsoPrimeraIntuicion from '@/components/transmedia/DorsoPrimeraIntuicion';
 import DorsoLogin from '@/components/transmedia/DorsoLogin';
@@ -589,13 +590,98 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setSoloSuTarjetaId(formatId);
     try { window.sessionStorage.setItem(SOLO_SU_TARJETA_KEY, formatId); } catch { /* sin almacenamiento */ }
   };
-  const soloSuTarjeta = enCarril && Boolean(soloSuTarjetaId) && formats.some((f) => f.id === soloSuTarjetaId);
-  const copiasDelCarril = enCarril && !carrilDeUna && !soloSuTarjeta ? 3 : 1;
+  // ── El mazo de las escenas (Carlos, 10 dic 2026, maqueta v8) ──
+  // Las formas que llegaron a su regreso (con la pregunta de vuelta o ya
+  // contestada) dejan su lugar en la galería y se juntan en una sola tarjeta,
+  // en el lugar de la primera que llegó. Arriba, las que tienen el segundo acto
+  // por cerrar (el beacon); las cerradas son dorsos, la más reciente primero.
+  // Reemplaza a las vitrinas de «Escena cumplida».
+  const MAZO_DEL_CARRIL = 'mazo';
+  const [relojDelMazo, setRelojDelMazo] = useState(0);
+  const [seVuelvenCabina, setSeVuelvenCabina] = useState([]);
+  const fechaDelMazo = (iso) => {
+    const t = iso ? new Date(iso).getTime() : NaN;
+    return Number.isNaN(t) ? Infinity : t;
+  };
+  const enElMazo = formats
+    .map((f) => {
+      const portal = SHOWCASE_TO_PORTAL[f.id];
+      const momento = momentoDeLaForma(portal);
+      if (momento !== 'regreso' && momento !== 'memoria') return null;
+      const { record } = readResonanceProgress(portal);
+      return { id: f.id, cerrada: momento === 'memoria', llegada: fechaDelMazo(record.bitacora_available_at), cierre: fechaDelMazo(record.bitacora_completed_at) };
+    })
+    .filter(Boolean);
+  const cierreReciente = (t) => (t === Infinity ? 0 : t);
+  const cartasDelMazo = enElMazo
+    .filter((c) => !seVuelvenCabina.includes(c.id))
+    .sort((a, b) => (Number(a.cerrada) - Number(b.cerrada)) || (a.cerrada ? cierreReciente(b.cierre) - cierreReciente(a.cierre) : 0));
+  const mazoActivo = cartasDelMazo.some((c) => !c.cerrada);
+  const anfitrionDelMazo = cartasDelMazo.length
+    ? [...cartasDelMazo].sort((a, b) => a.llegada - b.llegada)[0].id
+    : null;
+  const firmaDelMazo = `${anfitrionDelMazo}|${cartasDelMazo.map((c) => `${c.id}${c.cerrada ? '.' : '*'}`).join(',')}|${seVuelvenCabina.join(',')}`;
+  const juegoDelCarril = useMemo(() => {
+    const juego = [];
+    formats.forEach((f) => {
+      if (f.id === anfitrionDelMazo) juego.push({ id: MAZO_DEL_CARRIL, __mazo: true });
+      if (cartasDelMazo.some((c) => c.id === f.id)) return;
+      juego.push(seVuelvenCabina.includes(f.id) ? { ...f, __seVuelveCabina: true } : f);
+    });
+    return juego;
+  }, [firmaDelMazo]); // eslint-disable-line react-hooks/exhaustive-deps
+  // De qué lado del mazo estaba cada carta, para que entre desde ahí.
+  const ladoEnElMazo = Object.fromEntries(cartasDelMazo.map((c) => [
+    c.id,
+    formats.findIndex((f) => f.id === c.id) < formats.findIndex((f) => f.id === anfitrionDelMazo) ? 'izq' : 'der',
+  ]));
+  const miembrosDelMazoRef = useRef([]);
+  miembrosDelMazoRef.current = cartasDelMazo.map((c) => c.id);
+  const mazoActivoRef = useRef(false);
+  mazoActivoRef.current = mazoActivo;
+  // La tarjeta que llega a su regreso con la galería a la vista se vuelve
+  // cabina en su lugar y luego entra al mazo (Carlos, 10 dic 2026). Al llegar
+  // a la página, las que ya estaban en regreso van directo al mazo.
+  const pendientesDelMazo = enElMazo.filter((c) => !c.cerrada).map((c) => c.id).join(',');
+  const pendientesVistosRef = useRef(null);
+  const tiemposDelMazoRef = useRef([]);
+  useEffect(() => {
+    const ahora = pendientesDelMazo ? pendientesDelMazo.split(',') : [];
+    const antes = pendientesVistosRef.current;
+    pendientesVistosRef.current = ahora;
+    if (antes === null) return;
+    const nuevas = ahora.filter((id) => !antes.includes(id));
+    if (!nuevas.length) return;
+    setSeVuelvenCabina((previo) => [...previo, ...nuevas]);
+    tiemposDelMazoRef.current.push(window.setTimeout(
+      () => setSeVuelvenCabina((previo) => previo.filter((id) => !nuevas.includes(id))),
+      1700
+    ));
+  }, [pendientesDelMazo]);
+  useEffect(() => () => tiemposDelMazoRef.current.forEach((t) => window.clearTimeout(t)), []);
+  // Un reloj para el momento en que se cumplen los días de Entre bambalinas.
+  useEffect(() => {
+    const proximas = formats
+      .map((f) => readResonanceProgress(SHOWCASE_TO_PORTAL[f.id]))
+      .filter((p) => p.l1Done && !p.bitacoraDone)
+      .map((p) => fechaDelMazo(p.record.bitacora_available_at))
+      .filter((t) => t !== Infinity && t > Date.now());
+    if (!proximas.length) return undefined;
+    const espera = Math.min(...proximas) - Date.now() + 80;
+    if (espera > 2147483647) return undefined;
+    const t = window.setTimeout(() => setRelojDelMazo((n) => n + 1), espera);
+    return () => window.clearTimeout(t);
+  }, [relojDelMazo, firmaDelMazo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const soloSuTarjeta = enCarril && Boolean(soloSuTarjetaId) && juegoDelCarril.some((f) => f.id === soloSuTarjetaId);
+  // Con pocas tarjetas el carril no da vueltas: con menos de las que caben en
+  // la pantalla se repetirían a la vista.
+  const copiasDelCarril = enCarril && !carrilDeUna && !soloSuTarjeta && juegoDelCarril.length >= 5 ? 3 : 1;
   const listaDelCarril = useMemo(
-    () => Array.from({ length: copiasDelCarril }, (_, c) => formats
+    () => Array.from({ length: copiasDelCarril }, (_, c) => juegoDelCarril
       .filter((f) => !soloSuTarjeta || f.id === soloSuTarjetaId)
       .map((f) => ({ ...f, __copia: copiasDelCarril === 3 ? c : 1 }))).flat(),
-    [copiasDelCarril, soloSuTarjeta, soloSuTarjetaId]
+    [copiasDelCarril, soloSuTarjeta, soloSuTarjetaId, juegoDelCarril]
   );
   const irALaOriginal = useCallback((copia, pista) => {
     if (copia === 1 || !pista || !pista.children[formats.length]) return;
@@ -622,8 +708,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const llegaSinBotonAlTelefono = () => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     if (!window.matchMedia('(max-width: 767px)').matches) return false;
-    // El día del regreso, el botón «Termina la escena» se queda.
-    if (CATALOG.some((f) => momentoDeLaForma(f.key) === 'regreso')) return false;
+    // El día del regreso ya no se queda el botón «Termina la escena» (Carlos,
+    // 10 dic 2026): llegan las tarjetas con el mazo en medio. La forma en
+    // regreso ya está empezada, así que entra por la regla de abajo.
     // Con una forma empezada (en espera o en su memoria) llegan las nueve
     // tarjetas, con la suya al centro y su «Hilar mi memoria» (Carlos, 8 dic
     // 2026: «Sí, quita el botón; que lleguen las nueve»). Retira el botón del
@@ -739,7 +826,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const yaCentroElCarrilRef = useRef({ escritorio: false, movil: false });
   const centrarEnElCarril = useCallback((pista, formaId, cual) => {
     if (!pista || !formaId) return;
-    const tarjeta = pista.querySelector(`[data-tarjeta-forma="${formaId}"]`);
+    // Las formas que están en el mazo se centran en el mazo.
+    const objetivo = miembrosDelMazoRef.current.includes(formaId) ? 'mazo' : formaId;
+    const tarjeta = pista.querySelector(`[data-tarjeta-forma="${objetivo}"]`);
     const lugar = tarjeta ? [...pista.children].find((hijo) => hijo.contains(tarjeta)) : null;
     if (!lugar) return;
     const izquierda = lugar.offsetLeft - (pista.clientWidth - lugar.offsetWidth) / 2;
@@ -752,17 +841,18 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   useEffect(() => {
     if (!enCarril) return undefined;
     const cuadro = window.requestAnimationFrame(() => {
-      centrarEnElCarril(carrilRef.current, formats[(showcaseCarouselIndex + 1) % formats.length]?.id, 'escritorio');
+      // Con una escena por cerrar, el mazo va en medio (Carlos, 10 dic 2026).
+      centrarEnElCarril(carrilRef.current, mazoActivoRef.current ? MAZO_DEL_CARRIL : formats[(showcaseCarouselIndex + 1) % formats.length]?.id, 'escritorio');
     });
     return () => window.cancelAnimationFrame(cuadro);
-  }, [enCarril, carrilRevelado, showcaseCarouselIndex, centrarEnElCarril]);
+  }, [enCarril, carrilRevelado, showcaseCarouselIndex, centrarEnElCarril, mazoActivo, juegoDelCarril.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!enCarril) return undefined;
     const cuadro = window.requestAnimationFrame(() => {
-      centrarEnElCarril(carrilMovilRef.current, formats[mobileShowcaseIndex % formats.length]?.id, 'movil');
+      centrarEnElCarril(carrilMovilRef.current, mazoActivoRef.current ? MAZO_DEL_CARRIL : formats[mobileShowcaseIndex % formats.length]?.id, 'movil');
     });
     return () => window.cancelAnimationFrame(cuadro);
-  }, [enCarril, carrilRevelado, mobileShowcaseIndex, centrarEnElCarril]);
+  }, [enCarril, carrilRevelado, mobileShowcaseIndex, centrarEnElCarril, mazoActivo, juegoDelCarril.length]); // eslint-disable-line react-hooks/exhaustive-deps
   // Después del botón, la sección vuelve a su llegada: la ceja y el título
   // arriba y la galería debajo, en la misma pantalla.
   useEffect(() => {
@@ -833,9 +923,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // se contesta varios minutos). Texto y tarjetas juntos solo en tabletas y
       // escritorio, si caben (Carlos, 24 nov 2026).
       const esTelefono = window.matchMedia('(max-width: 767px)').matches;
-      // El día del regreso, también en escritorio el botón: es un retorno, y
-      // «Termina la escena» abre directo la cabina (Carlos, 27 nov 2026).
-      const diaDelRegreso = formats.some((f) => momentoDeLaForma(SHOWCASE_TO_PORTAL[f.id]) === 'regreso');
+      // El día del regreso ya no hay botón (Carlos, 10 dic 2026: «ya no
+      // queremos que el segundo acto recurra al icono y al botón»): la galería
+      // llega abierta, con el mazo en medio. Antes, desde el 27 nov 2026, el
+      // botón «Termina la escena» abría directo la cabina.
+      const diaDelRegreso = false;
       // Las tres esferas, también en escritorio (Carlos, 3 dic 2026: «en
       // escritorio no lo aplicaste»): la primera llegada con boleto entra en
       // modo botón, como el día del regreso, y «Forma parte del tuyo» abre las
@@ -994,6 +1086,30 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     };
   }, [enCarril, carrilRevelado, allianceOnlyMode, llegaConBoleto, recommendedShowcaseId, llegadaCompleta]);
   const muestraElCarril = enCarril && (modoCarril === 'junto' || (modoCarril === 'boton' && carrilRevelado));
+  // Con una escena por cerrar, el mazo va en medio en cuanto el carril aparece
+  // (también en el teléfono angosto, donde va una tarjeta a la vez).
+  useEffect(() => {
+    if (!muestraElCarril || !mazoActivo) return undefined;
+    const cuadro = window.requestAnimationFrame(() => {
+      centrarEnElCarril(carrilRef.current, MAZO_DEL_CARRIL, 'nuevo');
+      centrarEnElCarril(carrilMovilRef.current, MAZO_DEL_CARRIL, 'nuevo');
+    });
+    return () => window.cancelAnimationFrame(cuadro);
+  }, [muestraElCarril, mazoActivo, carrilDeUna, juegoDelCarril.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // La tarjeta que se vuelve cabina va al centro mientras cambia, para que se
+  // vea el momento; después el mazo toma el centro.
+  const seVuelvenCabinaFirma = seVuelvenCabina.join(',');
+  useEffect(() => {
+    const id = seVuelvenCabina[0];
+    if (!id || !muestraElCarril) return undefined;
+    const cuadro = window.requestAnimationFrame(() => {
+      centrarEnElCarril(carrilRef.current, id, 'escritorio');
+      centrarEnElCarril(carrilMovilRef.current, id, 'movil');
+    });
+    return () => window.cancelAnimationFrame(cuadro);
+  }, [seVuelvenCabinaFirma, muestraElCarril]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Con una o dos tarjetas (las nueve formas en el mazo), el juego va al centro.
+  const juegoCorto = juegoDelCarril.length <= 2;
   // La rueda del mouse (que solo sube y baja) también mueve el carril, una
   // tarjeta por muesca. El trackpad, que ya desliza hacia los lados, no se toca;
   // y en las orillas del carril la rueda vuelve a mover la página.
@@ -1025,8 +1141,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     const pistas = [carrilRef.current, carrilMovilRef.current].filter(Boolean);
     // La forma que va al centro: la recomendada o, sin ella, la que marca el
     // carrusel de siempre.
+    // Las vueltas miden lo que tiene el juego: con el mazo son menos de nueve.
+    const tamanoDelJuego = juegoDelCarril.length;
     const formaDelCentro = (pista) => (
-      recommendedShowcaseId
+      (mazoActivo ? MAZO_DEL_CARRIL : null)
+      ?? recommendedShowcaseId
       ?? (pista === carrilMovilRef.current
         ? formats[mobileShowcaseIndex % formats.length]?.id
         : formats[(showcaseCarouselIndex + 1) % formats.length]?.id)
@@ -1037,7 +1156,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // él (entra a la vista después de no estarlo), la recomendada vuelve al
       // centro (Carlos, 24 nov 2026: «que siempre esté en medio»).
       const primera0 = pista.children[0];
-      const otra0 = pista.children[formats.length];
+      const otra0 = pista.children[tamanoDelJuego];
       if (primera0 && otra0 && pista.scrollLeft < (otra0.offsetLeft - primera0.offsetLeft) / 2) {
         centrarEnElCarril(pista, formaDelCentro(pista), 'nuevo');
       }
@@ -1061,7 +1180,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         window.clearTimeout(espera);
         espera = window.setTimeout(() => {
           const primera = pista.children[0];
-          const otraVuelta = pista.children[formats.length];
+          const otraVuelta = pista.children[tamanoDelJuego];
           if (!primera || !otraVuelta) return;
           const vuelta = otraVuelta.offsetLeft - primera.offsetLeft;
           const centro = pista.scrollLeft + pista.clientWidth / 2 - primera.offsetLeft;
@@ -1077,7 +1196,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       };
     });
     return () => limpiezas.forEach((limpiar) => limpiar());
-  }, [enCarril, copiasDelCarril, muestraElCarril, modoCarril, recommendedShowcaseId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enCarril, copiasDelCarril, muestraElCarril, modoCarril, recommendedShowcaseId, juegoDelCarril.length, mazoActivo]); // eslint-disable-line react-hooks/exhaustive-deps
   const moverElCarril = useCallback((sentido) => {
     if (focusLockShowcaseId) releaseDesktopFocusLock();
     const pista = carrilRef.current;
@@ -2456,8 +2575,12 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     escalaAnteriorRef.current = escalaPuesta;
     // Si la persona no ha movido el carrusel, la forma del centro es la de
     // la llegada (la recomendada, cuando la hay).
+    // tarjetaVisible cuenta las tarjetas del juego (el mazo es una); con una
+    // escena por cerrar, la de la llegada es el mazo.
     const id = tarjetaGiradaId
-      ?? formats[(tarjetaVisible > 0 ? tarjetaVisible : mobileShowcaseIndex) % formats.length]?.id;
+      ?? (tarjetaVisible > 0
+        ? juegoDelCarril[tarjetaVisible % juegoDelCarril.length]?.id
+        : (mazoActivoRef.current ? MAZO_DEL_CARRIL : formats[mobileShowcaseIndex % formats.length]?.id));
     if (!id) return undefined;
     const cuadro = window.requestAnimationFrame(() => centrarEnElCarril(carrilMovilRef.current, id, 'nuevo'));
     return () => window.cancelAnimationFrame(cuadro);
@@ -2479,7 +2602,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   useEffect(() => {
     if (escalaBajaAnteriorRef.current === escalaEnVentanaBaja) return undefined;
     escalaBajaAnteriorRef.current = escalaEnVentanaBaja;
-    const id = tarjetaGiradaId ?? recommendedShowcaseId ?? formats[(showcaseCarouselIndex + 1) % formats.length]?.id;
+    const id = tarjetaGiradaId ?? (mazoActivoRef.current ? MAZO_DEL_CARRIL : null) ?? recommendedShowcaseId ?? formats[(showcaseCarouselIndex + 1) % formats.length]?.id;
     if (!id) return undefined;
     const cuadro = window.requestAnimationFrame(() => {
       centrarEnElCarril(carrilRef.current, id, 'nuevo');
@@ -3283,6 +3406,42 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       return;
     }
     girarLaTarjeta(formatId);
+  };
+  // El mazo en la galería, o la tarjeta que en este momento se vuelve cabina.
+  // El toque en el mazo con una escena por cerrar abre lo que ya existía: el
+  // gato en la cabina en grande, las preguntas, el pozo y la réplica.
+  const piezaDelMazo = (f, copia) => {
+    const tarjetaForma = copia === 1 ? f.id : undefined;
+    if (f.__seVuelveCabina) return <TarjetaQueSeVuelveCabina imagen={f.image} tarjetaForma={tarjetaForma} />;
+    const primeraPorCerrar = cartasDelMazo.find((c) => !c.cerrada)?.id ?? null;
+    // Con una sola forma por cerrar, el hover enciende su pregunta en la
+    // pantallita del mueble (Carlos, 10 dic 2026: «ponla de vuelta para una
+    // sola forma»): la que contestó, tal como se mostró (D-67), o la vigente.
+    const unaSolaPorCerrar = cartasDelMazo.filter((c) => !c.cerrada).length === 1;
+    const preguntaDeLaUnica = unaSolaPorCerrar && primeraPorCerrar
+      ? (readResonanceProgress(SHOWCASE_TO_PORTAL[primeraPorCerrar]).record.l1_question || VITRANA_QUESTION_BY_SHOWCASE[primeraPorCerrar] || null)
+      : null;
+    return (
+      <MazoDeEscenas
+        cartas={cartasDelMazo}
+        activa={mazoActivo}
+        pregunta={preguntaDeLaUnica}
+        lado={ladoEnElMazo}
+        tarjetaForma={tarjetaForma}
+        onAparece={() => {
+          centrarEnElCarril(carrilRef.current, MAZO_DEL_CARRIL, 'nuevo');
+          centrarEnElCarril(carrilMovilRef.current, MAZO_DEL_CARRIL, 'nuevo');
+        }}
+        onAbrir={() => { if (primeraPorCerrar) irALaMemoriaDesdeLaTarjeta(primeraPorCerrar); }}
+        onInsistir={() => {
+          // A quien insiste en el mazo cerrado: un empujón y la página baja
+          // sola al tercer acto (Carlos, 10 dic 2026).
+          window.setTimeout(() => {
+            document.getElementById('provoca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 420);
+        }}
+      />
+    );
   };
   // Ir a otra forma desde el libreto, o desde la recomendación del método, ya
   // no abre su ficha: lleva a su tarjeta en la galería y la gira, para empezar
@@ -8353,17 +8512,23 @@ const renderDramaFeaturedWork = () => (
                   <div className={`relative ${carrilDeUna ? 'flow-root' : ''}`}>
                     <div
                       ref={carrilMovilRef}
-                      className={`carril-de-vitrinas carril-de-vitrinas--movil ${carrilDeUna ? 'carril-de-vitrinas--una' : ''} ${carrilConTitulo ? 'carril-de-vitrinas--con-titulo' : ''} ${soloSuTarjeta ? 'carril-de-vitrinas--sola' : ''} ${llegadaCompleta && carrilDeUna ? 'carril-de-vitrinas--llegada' : ''} ${!carrilDeUna && escalaEnVentanaBaja < 1 ? 'carril-de-vitrinas--encogida' : ''}`}
+                      className={`carril-de-vitrinas carril-de-vitrinas--movil ${carrilDeUna ? 'carril-de-vitrinas--una' : ''} ${carrilConTitulo ? 'carril-de-vitrinas--con-titulo' : ''} ${soloSuTarjeta || juegoCorto ? 'carril-de-vitrinas--sola' : ''} ${llegadaCompleta && carrilDeUna ? 'carril-de-vitrinas--llegada' : ''} ${!carrilDeUna && escalaEnVentanaBaja < 1 ? 'carril-de-vitrinas--encogida' : ''}`}
                       aria-label="Las nueve formas"
                       onScroll={carrilDeUna ? (e) => setTarjetaVisible(Math.round(e.currentTarget.scrollLeft / pasoDeUna())) : undefined}
                     >
                       {listaDelCarril.map((f) => (
+                        f.__mazo || f.__seVuelveCabina ? (
+                          <div key={`${f.id}-${f.__copia}`} className="carril-de-vitrinas__lugar carril-de-vitrinas__lugar--mazo">
+                            {piezaDelMazo(f, f.__copia)}
+                          </div>
+                        ) : (
                         <div
                           key={`${f.id}-${f.__copia}`}
                           className={`carril-de-vitrinas__lugar ${copiasDelCarril === 3 && recommendedShowcaseId && f.id !== recommendedShowcaseId && !dosTiempos && !vitrinaEnEspera(f.id) && !vecinasAbiertas ? 'carril-vecina' : ''}`}
                         >
                           {vitrinaMovil(f, f.__copia)}
                         </div>
+                        )
                       ))}
                     </div>
                     {/* Los nueve puntitos dicen que son nueve y cuál está a la
@@ -8374,8 +8539,9 @@ const renderDramaFeaturedWork = () => (
                         bajo las tarjetas, también con la tarjeta abierta. */}
                     {carrilDeUna && !soloSuTarjeta ? (
                       <div aria-hidden="true" className="carril-puntitos">
-                        {formats.map((f, i) => (
-                          <span key={f.id} className={i === tarjetaVisible % formats.length ? 'is-actual' : undefined} />
+                        {/* Uno por tarjeta del juego: el mazo cuenta como una. */}
+                        {juegoDelCarril.map((f, i) => (
+                          <span key={f.id} className={i === tarjetaVisible % juegoDelCarril.length ? 'is-actual' : undefined} />
                         ))}
                       </div>
                     ) : null}
@@ -8415,11 +8581,18 @@ const renderDramaFeaturedWork = () => (
             ) : null}
             <div
               ref={enCarril ? carrilRef : undefined}
-              className={enCarril ? `carril-de-vitrinas ${soloSuTarjeta ? 'carril-de-vitrinas--sola' : ''} ${escalaEnVentanaBaja < 1 ? 'carril-de-vitrinas--encogida' : ''}` : 'grid grid-cols-3 gap-8 min-h-[720px]'}
+              className={enCarril ? `carril-de-vitrinas ${soloSuTarjeta || juegoCorto ? 'carril-de-vitrinas--sola' : ''} ${escalaEnVentanaBaja < 1 ? 'carril-de-vitrinas--encogida' : ''}` : 'grid grid-cols-3 gap-8 min-h-[720px]'}
               aria-label={enCarril ? 'Las nueve formas' : undefined}
             >
               {(enCarril ? listaDelCarril : visibleShowcases).map((format, index) => {
                 const copia = format.__copia ?? 1;
+                if (format.__mazo || format.__seVuelveCabina) {
+                  return (
+                    <div key={`${format.id}-${copia}`} className="carril-de-vitrinas__mazo">
+                      {piezaDelMazo(format, copia)}
+                    </div>
+                  );
+                }
                 const Icon = format.icon;
                 const iconClass = format.iconClass ?? 'text-purple-200';
                 const tileGradient =

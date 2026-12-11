@@ -73,6 +73,11 @@ export function guardarBorradorDeForma(portal, borrador) {
   escribirJson(BORRADORES_POR_FORMA_KEY, mapa);
 }
 
+// Los borradores que todavía no se publican, por forma.
+export function leerBorradoresPorForma() {
+  return leerJson(BORRADORES_POR_FORMA_KEY, {});
+}
+
 export function quitarBorradorDeForma(portal) {
   if (!portal) return;
   const mapa = leerJson(BORRADORES_POR_FORMA_KEY, {});

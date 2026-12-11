@@ -67,6 +67,8 @@ const PASOS = [
   { id: 'foco', titulo: 'El foco cambia', nota: 'Terminó la escena; el autor entra a cuadro.' },
   { id: 'bambalinas', titulo: 'Entre bambalinas', nota: 'Ya vio el video; las tres filas.' },
   { id: 'ficha', titulo: 'Ficha revelada', nota: 'Tocó «Mientras tanto»; la tarjeta abre la ficha y el método, el libreto.' },
+  // El mazo (10 dic 2026): para ver en vivo cómo la tarjeta se vuelve cabina.
+  { id: 'regreso-pronto', titulo: 'El regreso en 20 segundos', nota: 'Entre bambalinas; a los 20 s la tarjeta se vuelve cabina y entra al mazo.' },
   { id: 'regreso', titulo: 'El día del regreso', nota: 'La pregunta ya volvió.' },
   { id: 'memoria', titulo: 'La Memoria', nota: 'Ya contestó el regreso; falta contestarle a la obra.' },
   // El acto final después de la primera réplica (19 nov 2026).
@@ -134,6 +136,7 @@ const registroDelPasoEnLaTarjeta = (paso, forma) => {
   if (paso === 'ficha') return { ...r, bitacora_available_at: new Date(ahora + 3 * 864e5).toISOString() };
   Object.assign(r, { bitacora_consented: true, bitacora_available_at: new Date(ahora - 36e5).toISOString() });
   if (paso === 'regreso') return r;
+  if (paso === 'regreso-pronto') return { ...r, bitacora_available_at: new Date(ahora + 20e3).toISOString() };
   // La Memoria: el regreso ya contestado, con lo que el método guarda al cerrarlo.
   return {
     ...r,
