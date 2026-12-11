@@ -109,11 +109,16 @@ export function bajarElTelonHaciaLaReplica({ fondo = null, encuadre = 'center' }
     window.requestAnimationFrame(seguir);
     // Llega en su lugar (1.1 s) y se deja leer.
     await esperar(1100 + 2200);
+    // La copia se queda arriba mientras la noche se va (Carlos, 11 dic 2026:
+    // «promete que el copy se va a quedar pero desvanece y reaparece»). La de
+    // verdad está en el sitio, debajo de la noche: si el cambio se hacía antes
+    // de que la noche se fuera, la cabecera se apagaba con ella y volvía a
+    // aparecer mientras se aclaraba. Ya sin nada encima, el cambio no se ve.
+    telon.classList.add('telon-del-pozo--fuera');
+    await esperar(1300);
     siguiendo = false;
     original.style.visibility = '';
     copia.remove();
-    telon.classList.add('telon-del-pozo--fuera');
-    await esperar(1300);
     telon.remove();
   };
   run();
