@@ -6349,7 +6349,11 @@ const renderDramaFeaturedWork = () => (
               {/* El verso, y con el método lo que falta y la caja de «Entre
                   bambalinas», como en escritorio (10 dic 2026). */}
               {rendernotaAutoral()}
-              {comentariosBlock}
+              {/* «Formas de habitar» ya no va (Carlos, 11 dic 2026): repetía la
+                  pregunta de «La obra toma forma» y su «Improvisa una
+                  respuesta» bajaba a la Salida en vez de abrir el método. En
+                  escritorio tampoco está; el pulso vive bajo la pregunta. */}
+              {false && comentariosBlock}
             </div>
           ) : (
             <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
