@@ -12138,14 +12138,8 @@ body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
   border-image: url("/assets/filo-dorado-mazo@5x.webp") 80 / 1rem stretch;
   transition: filter 0.7s ease;
 }
-/* A oscuras el marco también se apaga: el beacon es lo único que llama
-   (Carlos, 11 dic 2026). Al prenderse la luz parpadea con la cabina. */
-.mazo-de-escenas__naipe--oscura::after,
-.mazo-de-escenas--se-vuelve .mazo-de-escenas__naipe::after { filter: grayscale(1) brightness(0.42) contrast(1.05); }
-.mazo-de-escenas[data-encendida] .mazo-de-escenas__naipe--arriba::after {
-  filter: none;
-  animation: mazo-parpadeo 0.7s steps(1) 1;
-}
+/* El filo dorado va siempre natural, también a oscuras: apagado se perdía
+   (Carlos, 11 dic 2026). */
 /* La caja de la cabina mide lo que mide la imagen pintada: anclada arriba
    (el remate de arriba nunca se recorta), del ancho de la carta o, si la
    carta es más angosta que la imagen, del alto de la carta y centrada. El
@@ -12248,4 +12242,12 @@ body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
   .mazo-de-escenas__naipe img,
   .mazo-de-escenas__beacon,
   .mazo-de-escenas__boton { animation: none !important; transition: none !important; }
+}
+
+/* Las de atrás del mazo asoman por abajo (Carlos, 11 dic 2026: versión C):
+   el carril les da aire para que no se corten, y el margen negativo lo
+   devuelve, así lo de abajo no se mueve. */
+.carril-de-vitrinas:has(.mazo-de-escenas) {
+  padding-bottom: 64px;
+  margin-bottom: -42px;
 }

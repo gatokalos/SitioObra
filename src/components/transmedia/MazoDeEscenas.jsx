@@ -28,10 +28,20 @@ export const CABINA_DEL_MAZO = '/assets/gato-cabina-mazo.webp';
 // pantalla pintada, como en la cabina (ResonanceModal), al 50 % y 67,1 %.
 
 // Cómo asoman las de atrás (en % de la carta y grados), como en la maqueta.
+// Nunca por arriba de la de enfrente (Carlos, 11 dic 2026: las esquinas
+// giradas se cruzaban sobre el remate como un recorte): a tamaño completo,
+// cada una baja lo justo para que su esquina girada quede bajo la orilla de
+// arriba. El abanico asoma a los lados y por abajo.
 const REPOSO = [
-  [-2.6, -0.9, -6], [2.6, -0.9, 6], [-1, -1.6, -2.5], [1.3, -1.9, 3],
-  [-2, -2.1, -4], [2, -2.3, 4.5], [-0.7, -2.5, -1.5], [0.7, -2.8, 1.5],
+  [-2.6, -6], [2.6, 6], [-1, -2.5], [1.3, 3],
+  [-2, -4], [2, 4.5], [-0.7, -1.5], [0.7, 1.5],
 ];
+// Cuánto sube la esquina al girar, en % del alto; media carta de ancho sobre
+// su alto, con holgura (escritorio 0,6; teléfono 0,63).
+const bajaDetras = (grados) => {
+  const t = (Math.abs(grados) * Math.PI) / 180;
+  return (0.32 * Math.sin(t) - 0.5 * (1 - Math.cos(t))) * 100 + 0.4;
+};
 const ESPERA_DE_LA_LUZ = 650;
 const conHover = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 const sinMovimiento = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -136,12 +146,12 @@ export default function MazoDeEscenas({ cartas, activa, pregunta = null, onAbrir
         aria-label={activa ? 'Abrir la cabina del regreso' : 'Tus escenas: ir al tercer acto'}
       >
         {atras.map((carta, j) => {
-          const [x, y, r] = REPOSO[Math.min(j, REPOSO.length - 1)];
+          const [x, r] = REPOSO[Math.min(j, REPOSO.length - 1)];
           return (
             <span
               key={carta.id}
               className={`mazo-de-escenas__naipe${carta.cerrada ? '' : ' mazo-de-escenas__naipe--oscura'}${entrando[carta.id] ? ` mazo-de-escenas__naipe--entra-${entrando[carta.id]}` : ''}`}
-              style={{ '--x': `${x}%`, '--y': `${y}%`, '--r': `${r}deg`, zIndex: 18 - j }}
+              style={{ '--x': `${x}%`, '--y': `${bajaDetras(r).toFixed(2)}%`, '--r': `${r}deg`, zIndex: 18 - j }}
               aria-hidden="true"
             >
               <Lienzo />
