@@ -566,6 +566,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               disabled={!palabra || cargando || !propuesta}
               className="ge-chip-action ge-mobile-cta-width quinta-ficha__ahora"
               data-ahora-te-toca
+              data-salida-del-pozo={enElPozoMismo ? '' : undefined}
             >
               Ahora te toca…
             </Button>
@@ -573,6 +574,10 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
           {/* El pie, con el enlace (pozo) y la pista (cuaderno) en el mismo
               lugar: las dos fichas miden lo mismo y, al pasar del pozo al
               cuaderno, el enlace se va, llega la pista y nada brinca. */}
+          {/* Al fondo del pozo, sin «Empezar otra forma»: la única salida es
+              «Pasar al acto final» (Carlos, 10 dic 2026: era lo que dejaba la
+              réplica pendiente). */}
+          {enElPozoMismo && !onEmpezarOtraForma ? null : (
           <div className="quinta-ficha__pie">
             <button
               type="button"
@@ -600,6 +605,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               Toca otra esfera: cada una es otra forma de la obra.
             </p>
           </div>
+          )}
         </FichaQueEnciende>
       );
     }

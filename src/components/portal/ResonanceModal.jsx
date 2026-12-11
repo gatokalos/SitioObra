@@ -42,6 +42,13 @@ const CAT_CABINA_URL = 'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/obje
 const CABINA_DE_ESCRITORIO_URL = '/assets/gato-cabina-desktop-crt-v1.webp';
 // El gato del fondo del pozo, el del primer acto, en su versión ligera (65 KB).
 const GATO_DEL_POZO_URL = 'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/oraculo/gato-neo@1920.webp';
+// La ficha tiene un alto propio. En un teléfono bajo, su emblema sube en
+// proporción al pozo. Los dos encuadres reservan espacio debajo de Neo.
+const NEO_DEL_POZO_EN_TELEFONO = '/assets/gato-neo-escena-cumplida-movil@1920.webp';
+const NEO_DEL_POZO_EN_TELEFONO_BAJO = '/assets/gato-neo-escena-cumplida-compacto@1920.webp';
+const NEO_DEL_POZO_HORIZONTAL = '/assets/gato-neo-escena-cumplida-horizontal@1920.webp';
+const TELEFONO_BAJO = '(max-height: 780px)';
+const POZO_HORIZONTAL = '(min-width: 1024px) and (orientation: landscape)';
 // El túnel del descenso del primer acto (105 KB); en la caída va dos veces.
 const TUNEL_DEL_POZO_URL = 'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/oraculo/tile-tunel@1920.webp';
 // El plazo de la bitácora (72 h) vive sólo en el backend (routes/bitacora.js) y
@@ -1002,6 +1009,23 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     query.addEventListener('change', alCambiar);
     return () => query.removeEventListener('change', alCambiar);
   }, []);
+  const [encuadreDelPozo, setEncuadreDelPozo] = useState('vertical');
+  useEffect(() => {
+    if (!open || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const horizontal = window.matchMedia(POZO_HORIZONTAL);
+    const bajo = window.matchMedia(TELEFONO_BAJO);
+    const actualizar = () => setEncuadreDelPozo(horizontal.matches ? 'horizontal' : bajo.matches ? 'compacto' : 'vertical');
+    actualizar();
+    horizontal.addEventListener('change', actualizar);
+    bajo.addEventListener('change', actualizar);
+    return () => {
+      horizontal.removeEventListener('change', actualizar);
+      bajo.removeEventListener('change', actualizar);
+    };
+  }, [open]);
+  const neoEnTelefono = encuadreDelPozo === 'compacto' ? NEO_DEL_POZO_EN_TELEFONO_BAJO : NEO_DEL_POZO_EN_TELEFONO;
+  const fondoDelPozo = encuadreDelPozo === 'horizontal' ? NEO_DEL_POZO_HORIZONTAL
+    : enPantallaChica ? neoEnTelefono : GATO_DEL_POZO_URL;
 
   // Con el modal anclado a la pantalla, el fondo no debe seguir desplazándose
   // detrás: en un teléfono eso se siente como si la página se escapara.
@@ -2154,7 +2178,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
         <img src={CAT_CABINA_URL} alt="" className="caida-al-pozo__tramo caida-al-pozo__tramo--cabina" />
         <img src={TUNEL_DEL_POZO_URL} alt="" className="caida-al-pozo__tramo" />
         <img src={TUNEL_DEL_POZO_URL} alt="" className="caida-al-pozo__tramo" />
-        <img src={GATO_DEL_POZO_URL} alt="" className="caida-al-pozo__tramo" />
+        <img src={fondoDelPozo} alt="" className="caida-al-pozo__tramo" />
       </motion.div>
       {/* Una sola línea a media caída, en el túnel, que se va antes de llegar:
           el anuncio del final sin volver a los globos (Carlos, 14 nov 2026). */}
@@ -2189,7 +2213,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       // cuaderno se oscurece y la cabecera llega en su lugar (1 dic 2026).
       bajarElTelonHaciaLaReplica(desdeLaCabina
         ? { fondo: enPantallaChica ? CAT_CABINA_URL : CABINA_DE_ESCRITORIO_URL, encuadre: enPantallaChica ? 'center top' : '50% 28%' }
-        : desdeElCuaderno ? {} : { fondo: GATO_DEL_POZO_URL });
+        : desdeElCuaderno ? {} : { fondo: fondoDelPozo });
       window.setTimeout(() => irAlSitio('#provoca'), 2300);
       return;
     }
@@ -2894,8 +2918,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                            la ficha desde este bloque. */
                         /* Desde el 9 dic 2026, «Abrir en #Miniversos» (Carlos, con
                            DevTools): «La obra sigue en ti» se fue a la tarjeta. La
-                           segunda vez sigue «Volver a #Miniversos». */
-                        salida: lsRead(portal).volver_al_miniverso ? 'Volver a #Miniversos' : 'Abrir en #Miniversos',
+                           segunda vez sigue «Entrar a #Miniversos». */
+                        salida: lsRead(portal).volver_al_miniverso ? 'Entrar al miniversos' : 'Entrar al miniverso',
                         pistaAlFinal: true,
                         /* Solo en este bloque (Carlos, 30 nov 2026, noche): con
                            el número dado ya no se insiste con el recordatorio,
@@ -2990,8 +3014,9 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               10 dic 2026: «Quita el ✓, deja solo Salir del miniverso»). En las
               otras pantallas de esta ventana (la cabina del regreso, las
               preguntas) sigue siendo la salida. */}
-          {cuadernoConSalida ? null : (
+          {cuadernoConSalida || (hayCaida && !caidaHecha) ? null : (
           <button
+            data-cerrar-la-ventana
             type="button"
             onClick={handleClose}
             className="absolute right-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/35 text-base text-slate-300 backdrop-blur-md transition hover:border-white/35 hover:text-white"
@@ -3745,7 +3770,6 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   key={formaAlCentro}
                   enElPozo
                   variante="pozo"
-                  onEmpezarOtraForma={abrirElCuadernoDesdeElPozo}
                   gradiente={PORTAL_GRADIENT[formaAlCentro]}
                   portal={formaAlCentro}
                   entry={CATALOG.find((f) => f.key === formaAlCentro)}
@@ -3797,13 +3821,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           {enPantallaChica && bitacoraOpen ? (
             <div hidden aria-hidden="true">
               <img src={TUNEL_DEL_POZO_URL} alt="" />
-              <img src={GATO_DEL_POZO_URL} alt="" />
+              <img src={fondoDelPozo} alt="" />
             </div>
           ) : null}
           {pozoEnTelefono ? (
             <div className="pozo-en-telefono" data-pozo-en-telefono={cayendoEnTelefono ? 'cayendo' : 'al-fondo'} data-pozo-al-cuaderno={pozoAlCuaderno === 'saliendo' ? 'saliendo' : undefined}>
               <div aria-hidden="true" className="fondo-del-pozo">
-                <img src={GATO_DEL_POZO_URL} alt="" className="fondo-del-pozo__imagen" />
+                <img src={fondoDelPozo} alt="" className="fondo-del-pozo__imagen" />
               </div>
               {hayCaidaEnTelefono ? laCaida : null}
               {!cayendoEnTelefono ? (
@@ -3812,7 +3836,6 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                     key={portal}
                     enElPozo
                     variante="pozo"
-                    onEmpezarOtraForma={abrirElCuadernoDesdeElPozo}
                     gradiente={PORTAL_GRADIENT[portal]}
                     portal={portal}
                     entry={CATALOG.find((f) => f.key === portal)}
@@ -3944,7 +3967,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               {Array.from({ length: TRAMOS_DE_TUNEL }, (_, i) => (
                 <img key={i} src={TUNEL_DEL_POZO_URL} alt="" className="torre-del-regreso__tramo" />
               ))}
-              <img src={GATO_DEL_POZO_URL} alt="" className="torre-del-regreso__tramo" />
+              <img src={fondoDelPozo} alt="" className="torre-del-regreso__tramo" />
             </motion.div>
           </div>
           {caidaEnLaCabina && !caidaHecha && !sinMovimiento ? (
@@ -3964,10 +3987,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                 onUltimaPregunta={(carga) => pasarDelPozoAlActoFinal(carga, { conTelon: true })}
                 onPedirPalabra={pedirPalabraDesdeElPozo}
                 onGoToSite={irAlSitio}
-                /* «Empezar otra forma» abre el cuaderno alrededor de la ficha
-                   (Carlos, 1 dic 2026, maqueta «El fondo del pozo»); del 29
-                   nov a esa noche bajaba a las vitrinas. */
-                onEmpezarOtraForma={abrirElCuadernoDesdeElPozo}
+                /* Sin «Empezar otra forma» desde el 10 dic 2026 (Carlos: era
+                   lo que dejaba la réplica pendiente): la única salida es
+                   «Pasar al acto final». Del 1 dic a ese día abría el cuaderno
+                   alrededor de la ficha. */
               />
             </div>
           ) : null}
@@ -4087,7 +4110,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
           </>) : null}
               {/* Sin controles arriba: la flecha va dentro del globo y, después
                   de las preguntas, la caída y el fondo del pozo tienen su salida. */}
-              {!bitacoraOpen ? (
+              {/* Ni durante la caída ni al fondo mientras «Pasar al acto final»
+                  esté a la mano (index.css, [data-salida-del-pozo]): no hay
+                  otra salida que dejar la réplica (Carlos, 10 dic 2026: «Es
+                  muy importante»). Si «Pasar al acto final» no está (este navegador
+                  no encuentra lo escrito), la flecha vuelve, para que nadie se
+                  quede adentro. */}
+              {!bitacoraOpen && !(caidaEnLaCabina && !caidaHecha && !sinMovimiento) ? (
                 <button
                   type="button"
                   onClick={handleClose}

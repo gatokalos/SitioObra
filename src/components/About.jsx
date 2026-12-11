@@ -1752,7 +1752,11 @@ export const ProvocaSection = () => {
                     Si empiezas otra forma, el reloj vuelve a contar desde ahí. Las voces de quienes ya pasaron por #GatoEncerrado aparecen cuando dejas la tuya.
                   </p>
                 </div>
-              ) : vocesEsperan ? (
+              ) : vocesEsperan || (focoDelPozo && !replicaEnElRecuadro) ? (
+                /* También al llegar del pozo (Carlos, 10 dic 2026: «Aquí debería
+                   de decir que las voces que pasan por gatoencerrado aparecen
+                   aquí… ¿Por qué no está presente?»); desde el 30 nov ahí el
+                   recuadro iba vacío. */
                 <p className="provoca-stage-response__esperan">
                   Las voces de quienes ya pasaron por #GatoEncerrado aparecen cuando dejas la tuya.
                 </p>

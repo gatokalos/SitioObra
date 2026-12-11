@@ -488,7 +488,7 @@ body {
 /* Al llegar del pozo, La Réplica en foco: el recuadro de las voces de los
    demás no se ve hasta que la persona deja la suya (30 nov 2026, noche). Se
    esconde, no se borra. */
-.provoca-stage-response[data-foco-del-pozo="esperando"] > :not(.provoca-stage-response__spacer) {
+.provoca-stage-response[data-foco-del-pozo="esperando"] > :not(.provoca-stage-response__spacer):not(.provoca-stage-response__esperan) {
   display: none;
 }
 
@@ -7901,7 +7901,9 @@ textarea.tu-texto__titulo-propio { resize: none; overflow: hidden; line-height: 
   will-change: transform;
 }
 .caida-al-pozo__tramo {
-  flex: 0 0 25%;
+  /* 1 px de más bajo el siguiente, como la torre del regreso (10 dic 2026). */
+  flex: 0 0 calc(25% + 1px);
+  margin-bottom: -1px;
   width: 100%;
   max-width: none;
   min-height: 0;
@@ -10573,7 +10575,10 @@ body:has(> .cabina-del-regreso:not([data-pozo-al-cuaderno])) .vestibulo-sideral_
 .torre-del-regreso { position: absolute; inset: 0; overflow: hidden; background: #03070b; }
 /* La torre tiene tantos tramos como diga --tramos (28 nov 2026: seis de túnel). */
 .torre-del-regreso__torre { display: flex; flex-direction: column; height: calc(var(--tramos, 4) * 100%); will-change: transform; }
-.torre-del-regreso__tramo { flex: 0 0 calc(100% / var(--tramos, 4)); width: 100%; max-width: none; min-height: 0; object-fit: cover; }
+/* Cada tramo mide 1 px de más y se mete 1 px bajo el siguiente: mientras la
+   torre cae quedaba una raya oscura entre tramos (el fondo asomándose por el
+   medio píxel); las posiciones no cambian (10 dic 2026). */
+.torre-del-regreso__tramo { flex: 0 0 calc(100% / var(--tramos, 4) + 1px); margin-bottom: -1px; width: 100%; max-width: none; min-height: 0; object-fit: cover; }
 .torre-del-regreso__tramo--cabina { object-position: top; }
 @media (min-width: 1024px) {
   /* La cabina del hero, con el mismo encuadre. */
@@ -12012,4 +12017,14 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   [data-ficha-abierta] main > *:not(:has([data-ficha-del-miniverso])),
   [data-ficha-abierta] #transmedia > *:not(:has([data-ficha-del-miniverso])),
   [data-ficha-abierta] .carril-de-vitrinas { visibility: hidden; }
+}
+
+/* Al fondo del pozo, mientras «Pasar al acto final» está a la mano, no hay otra
+   salida: ni la flecha de la cabina (teléfono) ni el «✓» de la ventana
+   (escritorio). Si el botón no está o está apagado, vuelven (Carlos, 10 dic
+   2026: «para que no haya otra opción más que dejar la réplica. Es muy
+   importante»). */
+body:has([data-salida-del-pozo]:not(:disabled)) .cabina-del-regreso__salida,
+body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
+  display: none !important;
 }
