@@ -16,14 +16,14 @@ import { encenderPantallita } from '@/lib/pantallita';
 //   página baja sola al tercer acto.
 // La carta que llega después entra al mazo desde su lado.
 
-export const CABINA_DEL_MAZO = '/assets/gato-cabina-mobile-v1.webp';
+export const CABINA_DEL_MAZO = '/assets/gato-cabina-mazo.webp';
 
 // La cabina nunca se recorta arriba (Carlos, 10 dic 2026: el remate dorado de
 // arriba es la referencia): la imagen va anclada a la orilla de arriba y, en
 // cualquier tamaño de tarjeta, su caja (.mazo-de-escenas__lienzo) mide lo que
 // mide la imagen pintada. El beacon y la pantallita se colocan en esa caja,
 // así caen siempre en la esfera turquesa y en la pantalla del mueble.
-// Medidas en gato-cabina-mobile-v1.webp (1080 × 1920): el remate empieza a
+// Medidas en el lienzo (1080 × 1920): el remate empieza a
 // 17 px de arriba; la esfera, al 50,65 % del ancho y 12,51 % del alto; la
 // pantalla pintada, como en la cabina (ResonanceModal), al 50 % y 67,1 %.
 

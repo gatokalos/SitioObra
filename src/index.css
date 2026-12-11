@@ -12122,17 +12122,12 @@ body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
   inset: 0;
   overflow: hidden;
   border-radius: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
   background: #0b0812;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
   transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg));
   transition: transform 0.6s cubic-bezier(0.45, 0, 0.2, 1);
 }
-/* El marco biselado de la cabina (Codex, 10 dic 2026, a pedido de Carlos): la
-   madera con su filo dorado en los cuatro lados, para que la carta parezca de
-   la cabina y a la vez sea el contorno de la vitrina. Nueve partes: las
-   esquinas fijas y los lados que se estiran; el grosor sigue el ancho de la
-   carta (lados 5,6 % y arriba 11,2 %). */
+/* El filo de la cabina va en nueve partes para seguir el recorte de cada carta. */
 .mazo-de-escenas__naipe::after {
   content: "";
   position: absolute;
@@ -12140,10 +12135,7 @@ body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
   z-index: 3;
   pointer-events: none;
   border: 1px solid transparent;
-  border-image-source: url("/assets/marco-de-la-cabina@5x.webp");
-  border-image-slice: 160 80 80 80;
-  border-image-width: 11.2cqw 5.6cqw 5.6cqw 5.6cqw;
-  border-image-repeat: stretch;
+  border-image: url("/assets/filo-dorado-mazo@5x.webp") 80 / 1rem stretch;
   transition: filter 0.7s ease;
 }
 /* A oscuras el marco también se apaga: el beacon es lo único que llama
@@ -12159,11 +12151,9 @@ body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
    carta es más angosta que la imagen, del alto de la carta y centrada. El
    beacon y la pantallita van en % de esta caja. */
 .mazo-de-escenas__naipe { container-type: size; }
-/* Debajo de la banda de arriba del marco (11,2 % del ancho de la carta),
-   para que el remate dorado quede entero a la vista. */
 .mazo-de-escenas__lienzo {
   position: absolute;
-  top: 10cqw;
+  top: 0;
   left: 50%;
   width: max(100cqw, 56.25cqh);
   aspect-ratio: 1080 / 1920;
@@ -12254,6 +12244,7 @@ body:has([data-salida-del-pozo]:not(:disabled)) [data-cerrar-la-ventana] {
 @keyframes mazo-llega-la-cabina { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .mazo-de-escenas__naipe,
+  .mazo-de-escenas__naipe::after,
   .mazo-de-escenas__naipe img,
   .mazo-de-escenas__beacon,
   .mazo-de-escenas__boton { animation: none !important; transition: none !important; }
