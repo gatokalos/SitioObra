@@ -1992,7 +1992,7 @@ const MiniverseModal = ({
                                   aria-label="Ver el impacto de dejar una huella"
                                   className="white-glass-btn h-11 min-w-[10.5rem] px-6 text-base font-semibold tracking-[0.2px]"
                                 >
-                                  ¿Cómo se activa?
+                                  ¿Dónde se activa?
                                 </Button>
                               </div>
                             </div>
@@ -2013,13 +2013,13 @@ const MiniverseModal = ({
                           <div className="relative z-10 flex h-full flex-col gap-5">
                             <div className="flex items-center gap-3">
                               <span className="text-[0.65rem] uppercase tracking-[0.35em] text-slate-400/80">
-                                Impacto en cadena
+                                Dónde se activa
                               </span>
                               <span className="h-px flex-1 bg-white/10" />
                             </div>
 
                             <h3 className="font-display text-2xl text-slate-50">
-                              Esto activa tu huella
+                              Impacto en cadena
                             </h3>
 
                             <div className="space-y-2.5">

@@ -252,7 +252,7 @@ const AlianzaSocial = ({ entradaLateral = false }) => {
                   </button>
                 </div>
                 <h3 className="font-display text-3xl text-slate-100">
-                  Déjame tu huella
+                  Cómo funciona:
                 </h3>
                 <div className="space-y-4 text-slate-300/80 leading-relaxed font-light">
                   <p>
@@ -382,7 +382,7 @@ const AlianzaSocial = ({ entradaLateral = false }) => {
                     "Cada experiencia alimenta una investigación sobre cómo las obras transforman a quienes las habitan —conocimiento que el proyecto devuelve, abierto, a la comunidad."
                   </p>
                   <div className="mt-4 text-sm text-slate-400">
-                    <p className="font-semibold text-slate-200">Equipo 💜 #GatoEncerrado</p>
+                    <p className="font-semibold text-slate-200">Equipo 💜 GatoEncerrado</p>
                   </div>
                 </div>
               </motion.div>
