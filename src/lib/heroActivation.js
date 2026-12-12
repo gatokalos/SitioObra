@@ -127,15 +127,27 @@ export const readUmbralPendiente = () => {
   return leerElMomentoDelUmbral();
 };
 
+// La PWA aprende el [#] una vez (Carlos, 12 dic 2026). Con dos personas que
+// probaron la app instalada, la escena ya
+// encendida y el [#] chico en la esquina hicieron que tocaran la orbe, el gato
+// o la pantalla, y nunca el [#]. En el navegador eso lo enseña el vuelo del [#]
+// desde el centro hasta la esquina. Ahora la app abre como el navegador, con
+// el [#] al centro, hasta la primera vez que se toca; desde entonces arranca
+// encendida, como pidió Carlos el 2026-08-19, sin cobrar el ritual en cada
+// apertura (el «peaje» del 21 sep).
+export const PWA_INDICE_APRENDIDO_KEY = 'gatoencerrado:pwa-indice-aprendido';
+
+const pwaYaAprendioElIndice = () => isInstalledPWA() && safeGetItem(PWA_INDICE_APRENDIDO_KEY) === '1';
+
 // La decisión de entrada que comparten Hero, Header y App: la escena arranca
-// encendida si el navegador recuerda el ritual o si es la PWA (Carlos,
-// 2026-08-19), salvo que haya un umbral pendiente.
+// encendida si el navegador recuerda el ritual o si es la PWA que ya aprendió
+// el [#] (Carlos, 2026-08-19 y 12 dic 2026), salvo que haya un umbral pendiente.
 export const readSceneStartsActivated = () => (
-  (readHeroActivatedFromSession() || isInstalledPWA()) && !readUmbralPendiente()
+  (readHeroActivatedFromSession() || pwaYaAprendioElIndice()) && !readUmbralPendiente()
 );
 
 export const readIndexStartsRevealed = () => (
-  (readIndexCueUsedFromSession() || isInstalledPWA()) && !readUmbralPendiente()
+  (readIndexCueUsedFromSession() || pwaYaAprendioElIndice()) && !readUmbralPendiente()
 );
 
 // "¿Ya usó el usuario el botón # del Hero para abrir el índice?" — mientras esto
@@ -158,6 +170,8 @@ export const writeIndexCueUsedToSession = () => {
   if (!isInstalledPWA()) {
     const scene = readBrowserScene();
     scene.indexRevealed = true;
+  } else {
+    safeSetItem(PWA_INDICE_APRENDIDO_KEY, '1');
   }
   try {
     window.sessionStorage.setItem(HERO_INDEX_CUE_USED_SESSION_KEY, 'true');

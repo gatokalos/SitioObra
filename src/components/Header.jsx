@@ -157,9 +157,10 @@ const Header = ({
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const lastHeaderScrollYRef = useRef(0);
   const headerIdleTimerRef = useRef(null);
-  // La PWA instalada arranca con la escena ya activada (ver Hero.jsx) — el #
-  // del Header debe estar disponible desde el primer render, no oculto
-  // esperando un clic ritual que en esa entrada nunca va a ocurrir.
+  // La PWA instalada que ya aprendió el [#] arranca con la escena ya activada
+  // (ver Hero.jsx y heroActivation.js) — el # del Header debe estar disponible
+  // desde el primer render, no oculto esperando un clic ritual que en esa
+  // entrada nunca va a ocurrir.
   const [hasUsedHeroIndexCue, setHasUsedHeroIndexCue] = useState(
     () => readIndexStartsRevealed()
   );
