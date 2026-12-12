@@ -278,7 +278,7 @@ const EnsayoDeVisitante = () => {
   // navegador, con la forma de arriba, y baja a la Tercera llamada; no borra
   // nada más. Los mensajes son de ensayo: el real lo escribe el servidor.
   const RECUERDOS_DE_ENSAYO = [
-    { id: 'explora', titulo: 'Pasillo de exploración', nota: 'Con el mensaje que el Gato teje con las cinco respuestas (de ensayo).', recuerdo: { camino: 'explora', mensaje: 'Buscas lo que se esconde detrás de una imagen, y aun así te dejas llevar por lo que sientes. Esa mezcla te sostiene. Quédate con la pregunta un rato más.' } },
+    { id: 'explora', titulo: 'Pasillo de exploración', nota: 'Con el mensaje que el Gato teje con las cinco respuestas (de ensayo).', recuerdo: { camino: 'explora', mensaje: 'Buscas lo que se esconde detrás de una imagen, y aun así te dejas llevar por lo que sientes. Esa mezcla te trajo hasta aquí.' } },
     { id: 'umbral', titulo: 'Pasillo del umbral', nota: 'Con su animal y el mensaje del souvenir (de ensayo).', recuerdo: { camino: 'umbral', animal: 'Una libélula de fuego', mensaje: 'Te detienes en lo que otros dejan pasar, y lo guardas sin prisa por nombrarlo. Algo de eso ya está cambiando de forma.' } },
     { id: 'obra', titulo: 'Camino de una obra', nota: 'Con la frase del Gato hecha con sus respuestas (de ensayo).', recuerdo: { camino: 'obra', gato: 'Le conté a Carlos, quien me creó, que viste Es un gato encerrado en el Teatro Camafeo. Le dio gusto que la compartieras con alguien cercano.' } },
   ];
