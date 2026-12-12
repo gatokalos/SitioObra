@@ -3,6 +3,7 @@ import { CATALOG } from '@/lib/bitacoraShared';
 import { LEVEL2_QUESTIONS } from '@/components/portal/ResonanceModal';
 import { UMBRAL_CRUZADO_SESSION_KEY } from '@/lib/heroActivation';
 import { BIENVENIDA_APP_TO_SHOWCASE } from '@/lib/bienvenidaBridge';
+import { RECUERDO_DEL_PRIMER_ACTO_KEY } from '@/lib/recuerdoDelPrimerActo';
 
 // Panel de ensayo, solo en Vite DEV (Carlos, 14 nov 2026). Con `?devAuth=1`
 // se entra como cuenta y se ve todo abierto, pero lo nuevo del segundo acto es
@@ -270,6 +271,25 @@ const EnsayoDeVisitante = () => {
     { id: 'enlace', titulo: 'Por el enlace del correo', nota: 'Como quien abre el aviso de los tres días.' },
   ];
 
+  // La tarjeta del recuerdo (Carlos, 12 dic 2026: «en local me gustaría tener
+  // una versión… para mi cuenta necesito ver algo»). Su cuenta hizo el Primer
+  // acto antes de que el recuerdo viajara con el mensaje, así que su tarjeta
+  // solo dice la línea de la forma. Esto escribe un recuerdo de ensayo en este
+  // navegador, con la forma de arriba, y baja a la Tercera llamada; no borra
+  // nada más. Los mensajes son de ensayo: el real lo escribe el servidor.
+  const RECUERDOS_DE_ENSAYO = [
+    { id: 'explora', titulo: 'Pasillo de exploración', nota: 'Con el mensaje que el Gato teje con las cinco respuestas (de ensayo).', recuerdo: { camino: 'explora', mensaje: 'Buscas lo que se esconde detrás de una imagen, y aun así te dejas llevar por lo que sientes. Esa mezcla te sostiene. Quédate con la pregunta un rato más.' } },
+    { id: 'umbral', titulo: 'Pasillo del umbral', nota: 'Con su animal y el mensaje del souvenir (de ensayo).', recuerdo: { camino: 'umbral', animal: 'Una libélula de fuego', mensaje: 'Te detienes en lo que otros dejan pasar, y lo guardas sin prisa por nombrarlo. Algo de eso ya está cambiando de forma.' } },
+    { id: 'obra', titulo: 'Camino de una obra', nota: 'Con la frase del Gato hecha con sus respuestas (de ensayo).', recuerdo: { camino: 'obra', gato: 'Le conté a Carlos, quien me creó, que viste Es un gato encerrado en el Teatro Camafeo. Le dio gusto que la compartieras con alguien cercano.' } },
+  ];
+  const verLaTarjeta = (recuerdo) => {
+    const appId = Object.entries(BIENVENIDA_APP_TO_SHOWCASE)
+      .find(([app, vitrina]) => vitrina === forma.showcase && app.startsWith('miniverso-'))?.[0] ?? forma.showcase;
+    poner(RECUERDO_DEL_PRIMER_ACTO_KEY, JSON.stringify({ appId, fecha: new Date().toISOString(), ...recuerdo }));
+    poner('gatoencerrado:bienvenida-completed', '1');
+    recargar('#bienvenida-creador');
+  };
+
   // El umbral del regreso (21 nov 2026): como quien vuelve otro día. Si hay
   // algo pendiente, la cinta de la portada dice su momento y el gato lo lleva.
   const volverAEntrar = () => {
@@ -463,6 +483,27 @@ const EnsayoDeVisitante = () => {
             </div>
             <p className="text-[0.64rem] leading-snug text-slate-500">
               Cada una deja la pregunta recién vuelta, así que se puede repetir cuantas veces quieras.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-amber-200/80">La tarjeta del recuerdo</p>
+            <div className="flex flex-col gap-1">
+              {RECUERDOS_DE_ENSAYO.map((opcion) => (
+                <button
+                  key={opcion.id}
+                  type="button"
+                  data-ensayo-recuerdo={opcion.id}
+                  onClick={() => verLaTarjeta(opcion.recuerdo)}
+                  className="flex flex-col rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-left text-sm text-slate-100 transition hover:border-amber-300/50 hover:bg-amber-400/10"
+                >
+                  <span className="leading-tight">{opcion.titulo}</span>
+                  <span className="text-[0.64rem] leading-snug text-slate-400">{opcion.nota}</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[0.64rem] leading-snug text-slate-500">
+              Con la forma de arriba. Solo cambia el recuerdo guardado en este navegador; tu progreso se queda.
             </p>
           </div>
 
