@@ -47,9 +47,12 @@ export const leerRecuerdoDelPrimerActo = () => {
 
 const conMinuscula = (frase) => frase.charAt(0).toLowerCase() + frase.slice(1);
 
-// Lo que dice la tarjeta. `frase` va grande (el mensaje del souvenir); `madre`,
-// en cursiva (la pregunta madre del boleto). Borradores marcados en la maqueta
-// «Tarjeta del recuerdo» (8 dic 2026), por ajustar con Carlos.
+// Lo que dice la tarjeta. `frase` va grande: el mensaje que el Gato tejió con
+// las respuestas (el del souvenir en el Umbral, el de Exploración). Borradores
+// marcados en la maqueta «Tarjeta del recuerdo» (8 dic 2026), por ajustar con
+// Carlos. Sin la pregunta madre (Carlos, 12 dic 2026): salía tres veces, en el
+// boleto, aquí y en la cabina; con dos basta, y aquí ya no tiene caso. `madre`
+// se queda en null para que la tarjeta no la pinte.
 // Sin recuerdo guardado (el Primer acto se hizo antes de la tarjeta, o en otro
 // navegador), pero con la forma que el Primer acto le asignó a la persona: la
 // misma tarjeta, con la frase de las cartas y la pregunta madre de esa forma
@@ -61,7 +64,7 @@ export const lineasDeRespaldo = (showcase) => {
   return {
     gato: `Carlos, quien me creó, se alegró de que tus cartas te llevaran a ${forma.form}.`,
     frase: null,
-    madre: forma.q ?? null,
+    madre: null,
   };
 };
 
@@ -69,7 +72,6 @@ export const lineasDeLaTarjeta = (recuerdo) => {
   if (!recuerdo) return null;
   const showcase = resolveShowcaseFromAppId(recuerdo.appId);
   const forma = CATALOG.find((f) => f.showcase === showcase) ?? null;
-  const madre = forma?.q ?? null;
   const conSuForma = forma
     ? `Carlos, quien me creó, se alegró de que tus cartas te llevaran a ${forma.form}.`
     : null;
@@ -79,12 +81,12 @@ export const lineasDeLaTarjeta = (recuerdo) => {
         ? `Le conté a Carlos, quien me creó, que bajaste al pozo y te encontraste con ${conMinuscula(recuerdo.animal)}. Se alegró de que te quedaras hasta el final.`
         : conSuForma,
       frase: recuerdo.mensaje,
-      madre: recuerdo.mensaje ? null : madre,
+      madre: null,
     };
   }
   return {
     gato: (recuerdo.camino === 'obra' && recuerdo.gato) || conSuForma,
-    frase: null,
-    madre,
+    frase: recuerdo.camino === 'explora' ? recuerdo.mensaje : null,
+    madre: null,
   };
 };

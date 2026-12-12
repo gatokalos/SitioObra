@@ -11956,6 +11956,12 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   color: rgba(233, 213, 255, 0.7);
 }
 
+/* Sin la pregunta madre (12 dic 2026), en el camino de una obra la firma va
+   justo después de lo que dice el Gato: el mismo aire que dejaba la pregunta. */
+.tarjeta-recuerdo__dicho + .tarjeta-recuerdo__firma {
+  margin-top: 0.75rem;
+}
+
 .tarjeta-recuerdo__autor {
   display: flex;
   flex-direction: column;
