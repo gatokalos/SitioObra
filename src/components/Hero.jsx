@@ -1326,6 +1326,13 @@ const Hero = () => {
     const destCenterX = destRect.left + destRect.width / 2;
     const destCenterY = destRect.top + destRect.height / 2;
     const scaleRatio = sourceRect.height / destRect.height;
+    // El [#] que vuela llega con la letra del [#] real de la esquina (Carlos,
+    // 12 dic 2026): antes volaba en text-2xl y el del Header es text-3xl
+    // (text-4xl en pantallas anchas), así que al llegar «crecía» de golpe.
+    const destMark = destEl.matches?.('.header-hashtag-mark')
+      ? destEl
+      : destEl.querySelector?.('.header-hashtag-mark');
+    const destFontSize = destMark ? window.getComputedStyle(destMark).fontSize : null;
     setTransmigrationOrigin({
       x: sourceCenterX - destCenterX,
       y: sourceCenterY - destCenterY,
@@ -1336,6 +1343,7 @@ const Hero = () => {
       destLeft: destRect.left,
       destWidth: destRect.width,
       destHeight: destRect.height,
+      destFontSize,
     });
   }, []);
 
@@ -2098,6 +2106,7 @@ const Hero = () => {
                             left: transmigrationOrigin.destLeft,
                             width: transmigrationOrigin.destWidth,
                             height: transmigrationOrigin.destHeight,
+                            ...(transmigrationOrigin.destFontSize ? { fontSize: transmigrationOrigin.destFontSize } : {}),
                             zIndex: 60,
                           }}
                           aria-hidden="true"
