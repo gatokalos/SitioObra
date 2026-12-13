@@ -7,7 +7,7 @@ const GatokensRevealModal = React.lazy(() => import('@/components/GatokensReveal
 const VideoNarrativeAutoplay = React.lazy(() => import('@/components/VideoNarrativeAutoplay'));
 const isotipoGatoWebp = '/assets/isotipo_hero.webp';
 const isotipoGatoDesktopWebp = '/assets/isotipo_hero_desktop_a.webp';
-import PWAInstructionsOverlay from '@/components/PWAInstructionsOverlay';
+import PWAInstructionsOverlay, { masTardeLlegaEn } from '@/components/PWAInstructionsOverlay';
 import PWAFirstLaunchWelcome from '@/components/PWAFirstLaunchWelcome';
 import { RESONANCE_BRIDGE_VIDEO_ENABLED } from '@/components/transmedia/transmediaConstants';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -1475,14 +1475,59 @@ const Hero = () => {
     !readHeroPwaPromptRecentlyDeclined()
   ), [hasActivatedAudio, isInstalledPwa, isMobileViewport, user]);
 
+  // El último pulso del [#] despierta «Quizá más tarde» (Carlos, 12 dic 2026:
+  // «el último pulso tiene que despertar el quizá más tarde… de lo contrario
+  // el usuario va a querer clicar el hashtag dado que sigue pulsando»). El
+  // [#] da un pulso más brillante; en su cima aparece «Quizá más tarde» y el
+  // [#] se queda quieto. Con el tiempo, espera a que termine el pulso en curso
+  // para que el último arranque donde termina el anterior (nada brinca); con
+  // el toque, empieza ya.
+  const [ultimoPulsoDelIndice, setUltimoPulsoDelIndice] = useState(false);
+  const ultimoPulsoTimersRef = useRef([]);
+  const despertarMasTarde = useCallback(({ alTerminarElPulso = false } = {}) => {
+    ultimoPulsoTimersRef.current.forEach((id) => window.clearTimeout(id));
+    ultimoPulsoTimersRef.current = [];
+    if (prefersReducedMotion) {
+      setPwaInstallStep(PWA_INSTALL_STEP_COUNT);
+      return;
+    }
+    let espera = 0;
+    if (alTerminarElPulso) {
+      const marca = document.querySelector('.hero-threshold-index-mark');
+      const pulso = marca?.getAnimations?.().find((a) => a.animationName === 'hero-threshold-index-pulse');
+      const tiempo = Number(pulso?.currentTime);
+      if (Number.isFinite(tiempo)) espera = (2400 - (tiempo % 2400)) % 2400;
+    }
+    ultimoPulsoTimersRef.current.push(window.setTimeout(() => {
+      setUltimoPulsoDelIndice(true);
+      ultimoPulsoTimersRef.current.push(window.setTimeout(() => {
+        setPwaInstallStep(PWA_INSTALL_STEP_COUNT);
+      }, alTerminarElPulso ? 1200 : 0));
+    }, espera));
+  }, [prefersReducedMotion]);
+  useEffect(() => () => ultimoPulsoTimersRef.current.forEach((id) => window.clearTimeout(id)), []);
+  useEffect(() => {
+    if (!isHeroPwaInstructionsOpen) {
+      setUltimoPulsoDelIndice(false);
+      return undefined;
+    }
+    if (pwaInstallStep >= PWA_INSTALL_STEP_COUNT) return undefined;
+    const id = window.setTimeout(
+      () => despertarMasTarde({ alTerminarElPulso: true }),
+      masTardeLlegaEn(PWA_INSTALL_STEP_COUNT, prefersReducedMotion),
+    );
+    return () => window.clearTimeout(id);
+  }, [isHeroPwaInstructionsOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const advancePwaInstallGuide = useCallback(() => {
     const now = Date.now();
     if (now - lastPwaStepAtRef.current < 350) return;
     lastPwaStepAtRef.current = now;
     // Todas las instrucciones salen de golpe (Carlos, 12 dic 2026): el toque
-    // ya no avanza de una en una; trae «Quizá más tarde» y deja la guía hecha.
-    setPwaInstallStep(PWA_INSTALL_STEP_COUNT);
-  }, []);
+    // ya no avanza de una en una; trae «Quizá más tarde» con el último pulso.
+    if (pwaInstallStep >= PWA_INSTALL_STEP_COUNT) return;
+    despertarMasTarde();
+  }, [despertarMasTarde, pwaInstallStep]);
 
   useEffect(() => {
     writePwaInstallStep(pwaInstallFlow.id, pwaInstallStep);
@@ -2088,7 +2133,7 @@ const Hero = () => {
                     objeto 3D sin alterar la coreografía original del Hero. */}
                 <span
                   aria-hidden="true"
-                  className={`hero-hashtag-prerendered header-hashtag-mark hero-threshold-index-mark ${hasEchoReachedThreshold || isHeroPwaInstructionsOpen ? 'hero-hashtag-prerendered--awake' : ''}${isHeroPwaInstructionsOpen && pwaInstallStep === PWA_INSTALL_STEP_COUNT ? ' hero-threshold-index-mark--install-complete' : ''}`}
+                  className={`hero-hashtag-prerendered header-hashtag-mark hero-threshold-index-mark ${hasEchoReachedThreshold || isHeroPwaInstructionsOpen ? 'hero-hashtag-prerendered--awake' : ''}${isHeroPwaInstructionsOpen && pwaInstallStep === PWA_INSTALL_STEP_COUNT ? ' hero-threshold-index-mark--install-complete' : ''}${isHeroPwaInstructionsOpen && ultimoPulsoDelIndice ? ' hero-threshold-index-mark--ultimo-pulso' : ''}`}
                 >
                   [#]
                 </span>

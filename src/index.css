@@ -1499,6 +1499,31 @@ body {
   filter: drop-shadow(0 0 6px rgb(196 181 253 / 0.26));
 }
 
+/* El último pulso del [#] despierta «Quizá más tarde» (Carlos, 12 dic 2026):
+   arranca donde termina el pulso de siempre, sube un poco más brillante y se
+   asienta quieto, en el mismo estado de la guía completa. */
+.hero-hashtag-prerendered--awake.hero-threshold-index-mark--ultimo-pulso {
+  animation: hero-threshold-index-ultimo 2.4s ease-in-out 1 forwards;
+}
+
+@keyframes hero-threshold-index-ultimo {
+  0% {
+    opacity: 0.76;
+    transform: scale(0.96);
+    filter: drop-shadow(0 0 3px rgba(139, 92, 246, 0.18));
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 16px rgba(196, 181, 253, 0.62)) brightness(1.24);
+  }
+  100% {
+    opacity: 0.94;
+    transform: scale(1);
+    filter: drop-shadow(0 0 6px rgb(196 181 253 / 0.26));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pwa-install-symbol { transition: none; }
   .hero-hashtag-prerendered--awake.hero-threshold-index-mark { animation: none; }

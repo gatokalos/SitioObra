@@ -15,6 +15,11 @@ const SYMBOLS = { menu: MoreVertical, download: Download, share: Share, plus: Pl
 const PRIMERA_INSTRUCCION_MS = 2600;
 const ENTRE_INSTRUCCIONES_MS = 450;
 const MAS_TARDE_SOLO_MS = 3000;
+// Cuándo le toca a «Quizá más tarde» si nadie toca el [#]. Lo lleva Hero.jsx:
+// el último pulso del [#] es el que lo despierta (Carlos, 12 dic 2026).
+export const masTardeLlegaEn = (pasos, reducido = false) => (
+  (reducido ? 0 : PRIMERA_INSTRUCCION_MS + (pasos - 1) * ENTRE_INSTRUCCIONES_MS) + MAS_TARDE_SOLO_MS
+);
 
 const PWAInstructionsOverlay = ({
   isOpen,
@@ -30,22 +35,17 @@ const PWAInstructionsOverlay = ({
   const guideRef = useRef(null);
   const [alturaDeMasTarde, setAlturaDeMasTarde] = useState(null);
 
-  const [masTardePorTiempo, setMasTardePorTiempo] = useState(false);
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') {
       setPrimeraInstruccionLista(false);
-      setMasTardePorTiempo(false);
       return undefined;
     }
-    const primera = prefersReducedMotion ? 0 : PRIMERA_INSTRUCCION_MS;
-    const timerId = window.setTimeout(() => setPrimeraInstruccionLista(true), primera);
-    const ultima = primera + (prefersReducedMotion ? 0 : (steps.length - 1) * ENTRE_INSTRUCCIONES_MS);
-    const masTardeId = window.setTimeout(() => setMasTardePorTiempo(true), ultima + MAS_TARDE_SOLO_MS);
-    return () => {
-      window.clearTimeout(timerId);
-      window.clearTimeout(masTardeId);
-    };
-  }, [isOpen, prefersReducedMotion, steps.length]);
+    const timerId = window.setTimeout(
+      () => setPrimeraInstruccionLista(true),
+      prefersReducedMotion ? 0 : PRIMERA_INSTRUCCION_MS,
+    );
+    return () => window.clearTimeout(timerId);
+  }, [isOpen, prefersReducedMotion]);
 
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') return undefined;
@@ -107,7 +107,7 @@ const PWAInstructionsOverlay = ({
   const viewportStyle = { '--pwa-vh': visibleHeight ? `${visibleHeight / 100}px` : '1svh' };
   // Si toca el [#] antes de que salgan, salen ya (y con ellas «Quizá más tarde»).
   const instruccionesALaVista = primeraInstruccionLista || currentStep > 1;
-  const conMasTarde = currentStep > 1 || masTardePorTiempo;
+  const conMasTarde = currentStep >= steps.length;
 
   return (
     <>
