@@ -181,10 +181,11 @@ const PWAInstructionsOverlay = ({
                     )}
                     <span className="header-hashtag-mark">]</span>
                   </span>
-                  {!final && <ArrowDown strokeWidth={1} className="pwa-install-arrow" />}
                   </span>
-                  {/* El texto guarda su lugar desde el principio (nada brinca)
-                      y se enciende escalonado. */}
+                  {/* El texto va intercalado bajo su ícono, en la misma
+                      columna que el [#] (Carlos, 12 dic 2026: «que los
+                      intercalaras»). Guarda su lugar desde el principio (nada
+                      brinca) y se enciende escalonado. */}
                   <motion.span
                     className="hero-pwa-hash-whisper pwa-install-step__texto"
                     initial={false}
@@ -193,6 +194,7 @@ const PWAInstructionsOverlay = ({
                   >
                     {step.text}
                   </motion.span>
+                  {!final && <ArrowDown strokeWidth={1} className="pwa-install-arrow" aria-hidden="true" />}
                 </motion.li>
               );
             })}
