@@ -252,6 +252,11 @@ const VITRANA_QUESTION_BY_SHOWCASE = {
 // la ruleta le dio. Se guarda una vez y no se vuelve a sortear. Ver más abajo,
 // junto a las tres esferas.
 const FORMA_SORTEADA_KEY = 'gatoencerrado:forma-sorteada';
+// El sorteo, en espera (Carlos, 12 dic 2026): «no tienes que borrar el código
+// de sorteo, simplemente dejarlo en standby y dejar que el segundo acto se
+// revele tal como es». Quien llega sin Primer acto escoge su pregunta sin que
+// el azar le encienda una. Para volver a encenderlo: false.
+const SORTEO_EN_ESPERA = true;
 
 // El nombre de la forma que se revuelve, en su propio componente (9 dic 2026):
 // antes el revuelto vivía en Transmedia y cada letra volvía a dibujar la
@@ -725,6 +730,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // el sorteo. Sin botón, solo quien ya tiene su forma (sorteada o escogida).
     if (safeGetItem('gatoencerrado:bienvenida-completed') !== '1') {
       if (!SEGUNDO_ACTO_SIN_PRIMER_ACTO || user) return false;
+      // Con el sorteo en espera, entra sin botón, como antes del 8 dic.
+      if (SORTEO_EN_ESPERA) return true;
       return Boolean(safeGetItem(FORMA_SORTEADA_KEY) || safeGetItem('gatoencerrado:forma-elegida'));
     }
     // Con Primer acto también (Carlos, 7 dic 2026: «que vuelva igual para
@@ -3229,7 +3236,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // llegar, sin forma contestada ni en curso. Como las tres esferas, sigue a la
   // vista después de resolverse, hasta el botón.
   const sorteoEnJuego = Boolean(
-    sinPrimerActo && enCarril && !sinSorteoPendiente && !tresEsferasCerradasRef.current &&
+    !SORTEO_EN_ESPERA && sinPrimerActo && enCarril && !sinSorteoPendiente && !tresEsferasCerradasRef.current &&
     !formaContestadaId && !formaEnCursoId && !formaDelBotonDelCarril() && formaPorSortear
   );
   tresEsferasEnJuegoRef.current = tresEsferasEnJuego || sorteoEnJuego;
