@@ -1,14 +1,20 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Share, Plus, Check, MoreVertical, Download, ArrowDown } from 'lucide-react';
 
 const SYMBOLS = { menu: MoreVertical, download: Download, share: Share, plus: Plus, check: Check };
 
 // La primera instrucción (en amarillo) espera a que se alcance a leer «Esta
-// obra se disfruta más como app instalada.» (Carlos, 22 nov 2026). Las
-// siguientes salen al tocar el [#], como siempre.
+// obra se disfruta más como app instalada.» (Carlos, 22 nov 2026).
+// Todas de golpe (Carlos, 12 dic 2026: «se vuelve enfadoso porque el usuario
+// piensa que tiene que leer las instrucciones uno por uno, pero en realidad son
+// todas de golpe»): las cuatro salen escalonadas junto a su ícono, sin tocar
+// nada, y «Quizá más tarde» llega con el siguiente toque al [#] o solo, poco
+// después de la última, lo que pase primero. Antes salía una por toque.
 const PRIMERA_INSTRUCCION_MS = 2600;
+const ENTRE_INSTRUCCIONES_MS = 450;
+const MAS_TARDE_SOLO_MS = 3000;
 
 const PWAInstructionsOverlay = ({
   isOpen,
@@ -24,17 +30,22 @@ const PWAInstructionsOverlay = ({
   const guideRef = useRef(null);
   const [alturaDeMasTarde, setAlturaDeMasTarde] = useState(null);
 
+  const [masTardePorTiempo, setMasTardePorTiempo] = useState(false);
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') {
       setPrimeraInstruccionLista(false);
+      setMasTardePorTiempo(false);
       return undefined;
     }
-    const timerId = window.setTimeout(
-      () => setPrimeraInstruccionLista(true),
-      prefersReducedMotion ? 0 : PRIMERA_INSTRUCCION_MS,
-    );
-    return () => window.clearTimeout(timerId);
-  }, [isOpen, prefersReducedMotion]);
+    const primera = prefersReducedMotion ? 0 : PRIMERA_INSTRUCCION_MS;
+    const timerId = window.setTimeout(() => setPrimeraInstruccionLista(true), primera);
+    const ultima = primera + (prefersReducedMotion ? 0 : (steps.length - 1) * ENTRE_INSTRUCCIONES_MS);
+    const masTardeId = window.setTimeout(() => setMasTardePorTiempo(true), ultima + MAS_TARDE_SOLO_MS);
+    return () => {
+      window.clearTimeout(timerId);
+      window.clearTimeout(masTardeId);
+    };
+  }, [isOpen, prefersReducedMotion, steps.length]);
 
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') return undefined;
@@ -94,10 +105,9 @@ const PWAInstructionsOverlay = ({
   if (!isOpen || typeof document === 'undefined') return null;
 
   const viewportStyle = { '--pwa-vh': visibleHeight ? `${visibleHeight / 100}px` : '1svh' };
-  // Si toca el [#] antes de que salga la primera, la del paso siguiente sale ya.
-  const instruction = primeraInstruccionLista || currentStep > 1
-    ? steps[currentStep - 1]?.text
-    : null;
+  // Si toca el [#] antes de que salgan, salen ya (y con ellas «Quizá más tarde»).
+  const instruccionesALaVista = primeraInstruccionLista || currentStep > 1;
+  const conMasTarde = currentStep > 1 || masTardePorTiempo;
 
   return (
     <>
@@ -119,28 +129,8 @@ const PWAInstructionsOverlay = ({
             >
               {subtitle}
             </motion.h2>
-            <div id="pwa-install-current-step" className="pwa-install-copy-slot" aria-live="polite" aria-atomic="true">
-              <AnimatePresence mode="wait" initial={false}>
-                {instruction && (
-                  <motion.span
-                    key={currentStep}
-                    className="hero-pwa-hash-whisper"
-                    initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 4 }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                      // La primera entra despacio; todas se van rápido.
-                      transition: { duration: prefersReducedMotion ? 0.1 : currentStep === 1 ? 0.6 : 0.2 },
-                    }}
-                    exit={{ opacity: 0, transition: { duration: prefersReducedMotion ? 0.1 : 0.2 } }}
-                  >
-                    {instruction}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </div>
           </section>
-          {currentStep >= steps.length && (
+          {conMasTarde && (
             <motion.div
               className="pwa-install-footer"
               style={alturaDeMasTarde === null ? undefined : { top: alturaDeMasTarde, bottom: 'auto', translate: '0 -50%' }}
@@ -163,20 +153,20 @@ const PWAInstructionsOverlay = ({
       )}
       {anchorRef.current && createPortal(
         <div ref={guideRef} className="pwa-install-guide" style={viewportStyle}>
-          <ol className="pwa-install-sequence" aria-hidden="true">
+          <ol id="pwa-install-current-step" className="pwa-install-sequence pwa-install-sequence--con-texto" aria-live="polite">
             {steps.map((step, index) => {
               const Icon = SYMBOLS[step.symbol];
-              const reached = currentStep > index;
-              const current = currentStep === index + 1;
               const final = index === steps.length - 1;
+              const retraso = prefersReducedMotion || currentStep > 1 ? 0 : index * (ENTRE_INSTRUCCIONES_MS / 1000);
               return (
                 <motion.li
                   key={step.symbol}
-                  className={`pwa-install-step${reached ? ' pwa-install-step--reached' : ''}${current ? ' pwa-install-step--current' : ''}${final && reached ? ' pwa-install-step--final' : ''}`}
+                  className={`pwa-install-step${instruccionesALaVista ? ' pwa-install-step--current' : ''}${final && instruccionesALaVista ? ' pwa-install-step--final' : ''}`}
                   initial={{ opacity: 0, y: prefersReducedMotion ? 0 : -5 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: prefersReducedMotion ? 0.12 : 0.35, delay: prefersReducedMotion ? 0 : index * 0.08 }}
                 >
+                  <span className="pwa-install-step__icono" aria-hidden="true">
                   <span className="pwa-install-symbol">
                     <span className="header-hashtag-mark">[</span>
                     {Icon ? <Icon strokeWidth={1.5} className="pwa-install-symbol__icon" /> : (
@@ -192,6 +182,17 @@ const PWAInstructionsOverlay = ({
                     <span className="header-hashtag-mark">]</span>
                   </span>
                   {!final && <ArrowDown strokeWidth={1} className="pwa-install-arrow" />}
+                  </span>
+                  {/* El texto guarda su lugar desde el principio (nada brinca)
+                      y se enciende escalonado. */}
+                  <motion.span
+                    className="hero-pwa-hash-whisper pwa-install-step__texto"
+                    initial={false}
+                    animate={{ opacity: instruccionesALaVista ? 1 : 0, y: instruccionesALaVista || prefersReducedMotion ? 0 : 4 }}
+                    transition={{ duration: prefersReducedMotion ? 0.1 : 0.5, delay: instruccionesALaVista ? retraso : 0 }}
+                  >
+                    {step.text}
+                  </motion.span>
                 </motion.li>
               );
             })}

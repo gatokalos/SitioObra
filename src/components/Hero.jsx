@@ -47,7 +47,6 @@ import { pedirElMomento } from '@/lib/umbralDelRegreso';
 import { precargarVitrinas } from '@/lib/precargaVitrinas';
 import {
   getPwaInstallFlow,
-  nextPwaInstallStep,
   readPwaInstallStep,
   writePwaInstallStep,
   PWA_INSTALL_STEP_COUNT,
@@ -1476,7 +1475,9 @@ const Hero = () => {
     const now = Date.now();
     if (now - lastPwaStepAtRef.current < 350) return;
     lastPwaStepAtRef.current = now;
-    setPwaInstallStep(nextPwaInstallStep);
+    // Todas las instrucciones salen de golpe (Carlos, 12 dic 2026): el toque
+    // ya no avanza de una en una; trae «Quizá más tarde» y deja la guía hecha.
+    setPwaInstallStep(PWA_INSTALL_STEP_COUNT);
   }, []);
 
   useEffect(() => {
@@ -2072,7 +2073,7 @@ const Hero = () => {
                 onKeyDown={handleHeroHashKeyDown}
                 aria-hidden={hasActivatedAudio}
                 aria-label={isHeroPwaInstructionsOpen
-                  ? (pwaInstallStep < PWA_INSTALL_STEP_COUNT ? 'Mostrar el siguiente paso de instalación' : 'Guía de instalación completa')
+                  ? (pwaInstallStep < PWA_INSTALL_STEP_COUNT ? 'Mostrar la opción de seguir sin instalar' : 'Guía de instalación completa')
                   : 'Activar escena'}
                 aria-describedby={isHeroPwaInstructionsOpen ? 'pwa-install-title pwa-install-current-step' : undefined}
                 aria-disabled={!isHeroThresholdReady}
