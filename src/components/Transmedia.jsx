@@ -3093,16 +3093,25 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setFormaElegidaId(formatId);
     safeSetItem(FORMA_ELEGIDA_KEY, formatId);
     setAvisoDeCuriosidadId(null);
-    // La escogida toma su color y se queda de frente, con su emblema y su
-    // botón, hasta que la persona pulse «Improvisa una respuesta» (Carlos, 7
-    // dic 2026: «que se quede de frente y espere el clic… que esté muy claro
-    // el orden donde seleccionar requiere algo»). Antes giraba sola, como la
-    // recomendada, que gira porque quien viene del Primer acto ya vio su
-    // pregunta madre en el boleto; quien escoge aquí todavía no. Si había
-    // otra girada, se cierra (lo escrito sin enviar se conserva).
+    // «Habitar la pregunta…» voltea la tarjeta directo (Carlos, 12 dic 2026:
+    // «quítalo y que voltee directo»): el botón ya es el compromiso con esa
+    // forma, y el siguiente paso es escribir. Reemplaza lo del 7 dic, cuando la
+    // escogida se quedaba de frente con su botón «Improvisa una respuesta»
+    // («que se quede de frente y espere el clic… que esté muy claro el orden
+    // donde seleccionar requiere algo»). Si había otra girada, se cierra (lo
+    // escrito sin enviar se conserva). El giro espera a que la forma quede
+    // escogida: de eso depende que la tarjeta tenga dorso.
     if (tarjetaGiradaId && tarjetaGiradaId !== formatId) setTarjetaGiradaId(null);
     setTarjetaConLoginId(null);
+    voltearAlEscogerRef.current = formatId;
   };
+  const voltearAlEscogerRef = useRef(null);
+  useEffect(() => {
+    const formatId = voltearAlEscogerRef.current;
+    if (!formatId || formatId !== formaElegidaId) return;
+    voltearAlEscogerRef.current = null;
+    if (laTarjetaTieneDorso(formatId)) girarLaTarjeta(formatId);
+  }, [formaElegidaId]); // eslint-disable-line react-hooks/exhaustive-deps
   // La ola sale de la tarjeta elegida hacia los dos lados del carril.
   const retrasoDeLaOla = (formatId) => {
     if (!olaDeCuriosidad) return '0s';
