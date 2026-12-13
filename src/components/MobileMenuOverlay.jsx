@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown, ChevronRight, Lock, LogIn } from 'lucide-react';
-import FormasDelProtagonista from '@/components/FormasDelProtagonista';
+import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
+import ProgramaDeManoPantallita from '@/components/ProgramaDeManoPantallita';
 import { encenderPantallita } from '@/lib/pantallita';
 
 const MobileMenuOverlay = ({
@@ -52,8 +52,6 @@ const MobileMenuOverlay = ({
     return () => window.removeEventListener('keydown', handleEscape);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   // Título y chevron son zonas de clic independientes cuando el ítem tiene
   // sub-secciones: el título siempre navega a item.href, el chevron siempre
   // expande/contrae — antes todo el renglón era un solo botón que solo
@@ -72,12 +70,10 @@ const MobileMenuOverlay = ({
     });
   };
 
-  // La franja «Protagonista» se enciende como la pantallita de la cabina
-  // cuando el menú ya entró (lib/pantallita.js; Carlos, 24 nov 2026).
-  const encenderFranja = useCallback((el) => {
+  const encenderCabecera = useCallback((el) => {
     if (el && !el.dataset.encendida) {
       el.dataset.encendida = '1';
-      encenderPantallita(el, { demora: 450 });
+      encenderPantallita(el, { demora: 240 });
     }
   }, []);
   const handleSignOut = async () => {
@@ -97,6 +93,8 @@ const MobileMenuOverlay = ({
     onNavigate(secondaryItem.href);
   };
 
+  if (!isOpen) return null;
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -112,28 +110,32 @@ const MobileMenuOverlay = ({
         transition={{ duration: 0.24, ease: 'easeOut' }}
         id="site-index-menu"
         data-site-index-root
-        className="hero-scene-glass-panel pointer-events-auto fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+4.25rem)] z-10 mx-auto flex w-auto max-w-[22rem] flex-col overflow-hidden rounded-2xl border border-white/10 sm:left-6 sm:right-auto sm:mx-0 sm:w-[22rem] xl:w-[20rem] xl:max-w-[calc(100vw-2rem)] 2xl:left-[calc((100vw-1280px)/2+1.5rem)]"
+        className="hero-scene-glass-panel pointer-events-auto fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+4.25rem)] z-10 mx-auto flex w-auto max-w-[22rem] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0a080e]/80 sm:left-6 sm:right-auto sm:mx-0 sm:w-[22rem] xl:w-[20rem] xl:max-w-[calc(100vw-2rem)] 2xl:left-[calc((100vw-1280px)/2+1.5rem)]"
         style={{ maxHeight: 'calc(100dvh - env(safe-area-inset-top) - 80px)' }}
         aria-modal="false"
         role="dialog"
-        aria-label="Índice de navegación principal"
+        aria-labelledby="site-index-title"
+        aria-describedby={sessionGreeting ? undefined : 'site-index-intro'}
       >
         <div className="flex min-h-0 flex-col">
-        <div className="shrink-0 border-b border-white/10 px-4 pb-3 pt-4">
-          <div className="flex items-center">
-            <p className="text-xs uppercase tracking-[0.34em] text-slate-300/90">Programa de mano</p>
-          </div>
-        </div>
+        <header ref={encenderCabecera} className="pantallita-de-la-cabina mx-2 mt-2 shrink-0 rounded-xl border">
+          <ProgramaDeManoPantallita
+            tituloId="site-index-title"
+            descripcionId="site-index-intro"
+            sessionGreeting={sessionGreeting}
+            sessionEmail={sessionEmail}
+            onSignIn={onSignIn}
+            onSignOut={handleSignOut}
+          />
+        </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-[calc(env(safe-area-inset-bottom)+8px)] pt-2 xl:max-h-[calc(100vh-7rem)] xl:pb-2">
-
-
           <section className="rounded-2xl border border-white/10 bg-black/35 p-2">
             {menuItems.map((item) => {
               const isHere = activeSectionHref === item.href;
               return (
               <div key={item.name} className="rounded-xl transition hover:bg-white/[0.04]">
-                <div className="group flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3">
+                <div className={`group flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 ${isHere ? 'bg-violet-200/[0.07] ring-1 ring-inset ring-violet-200/15' : ''}`}>
                   {/* Estación anunciada pero todavía cerrada: se lee, no se
                       navega. Va como texto y no como botón para que no reciba
                       foco ni prometa una acción que no existe. */}
@@ -150,6 +152,7 @@ const MobileMenuOverlay = ({
                     <button
                       type="button"
                       onClick={() => handleTitleClick(item)}
+                      aria-current={isHere ? 'location' : undefined}
                       className="min-w-0 flex-1 text-left"
                     >
                       <p className={`font-display text-[1.08rem] leading-tight ${isHere ? 'text-white' : 'text-slate-100'}`}>{item.name}</p>
@@ -168,11 +171,10 @@ const MobileMenuOverlay = ({
                         aria-label="Todavía no disponible"
                       />
                     ) : null}
-                    {/* Antes, un punto esmeralda; ahora ese punto es solo
-                        «sesión encendida», y la sección se dice con palabras. */}
                     {isHere ? (
-                      <span className="shrink-0 text-[10px] uppercase tracking-[0.2em] text-slate-300/85">
-                        estás aquí
+                      <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-violet-100">
+                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-violet-100 shadow-[0_0_8px_rgba(237,233,254,0.55)]" />
+                        Estás aquí
                       </span>
                     ) : null}
                     {item.secondary?.length ? (
@@ -248,54 +250,6 @@ const MobileMenuOverlay = ({
               );
             })}
           </section>
-
-          {sessionGreeting ? (
-            <section ref={encenderFranja} className="pantallita-de-la-cabina mt-2 rounded-2xl border p-2" aria-label="Sesión">
-              {/* Con el color y las franjas de la pantallita de la cabina,
-                  como la caja del saludo en la barra (24 nov 2026). */}
-              {/* Dos hileras (Carlos, 12 nov 2026): arriba el saludo y el correo
-                  completos, sin recortar; abajo «Cerrar sesión» como texto
-                  discreto, alineado con el saludo y no con el foquito. */}
-              {/* A la derecha, las formas que lleva la persona (Carlos, 24 nov 2026). */}
-              <div className="flex items-center gap-3 rounded-xl px-3 py-3">
-              <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                <div className="min-w-0">
-                  <p className="flex items-center gap-2 font-display text-[1.02rem] leading-tight text-slate-100">
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full bg-teal-300 shadow-[0_0_8px_rgba(94,234,212,0.65)]"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 break-words">{sessionGreeting}</span>
-                  </p>
-                  {sessionEmail ? (
-                    <p className="mt-1 pl-4 text-[11px] text-slate-400/85 [overflow-wrap:anywhere]">{sessionEmail}</p>
-                  ) : null}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="self-start pl-4 text-xs text-slate-400 underline-offset-4 transition hover:text-slate-100 hover:underline focus-visible:text-slate-100 focus-visible:underline focus-visible:outline-none"
-                >
-                  Cerrar sesión
-                </button>
-              </div>
-              <FormasDelProtagonista variante="telefono" className="shrink-0" />
-              </div>
-            </section>
-          ) : onSignIn ? (
-            <section ref={encenderFranja} className="pantallita-de-la-cabina mt-2 rounded-2xl border p-2" aria-label="Sesión">
-              {/* Sin foquito: el punto esmeralda es solo sesión encendida. */}
-              <button
-                type="button"
-                onClick={onSignIn}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left font-display text-[1.02rem] leading-tight text-slate-100 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50"
-                data-iniciar-sesion-programa
-              >
-                <LogIn size={16} aria-hidden="true" className="shrink-0 text-slate-300" />
-                Iniciar sesión
-              </button>
-            </section>
-          ) : null}
 
         </div>
       </div>

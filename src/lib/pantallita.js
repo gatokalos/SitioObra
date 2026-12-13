@@ -72,7 +72,11 @@ const sonar = (encendiendo) => {
 
 export const encenderPantallita = (el, { demora = 0, conSonido = true } = {}) => {
   if (!el || typeof el.animate !== 'function') return;
-  if (conSonido) window.setTimeout(() => sonar(true), demora);
+  if (conSonido) {
+    window.setTimeout(() => {
+      if (el.isConnected) sonar(true);
+    }, demora);
+  }
   if (reduceMovimiento()) return;
   const luz = ponerLuz(el);
   const curva = 'cubic-bezier(.2,.8,.2,1)';

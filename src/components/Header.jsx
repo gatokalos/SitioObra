@@ -8,6 +8,8 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { supabase } from '@/lib/supabaseClient';
 import LoginOverlay from '@/components/ContributionModal/LoginOverlay';
 import MobileMenuOverlay from '@/components/MobileMenuOverlay';
+import CuentaEnBarra from '@/components/CuentaEnBarra';
+import { encenderPantallita } from '@/lib/pantallita';
 import { createPortalLaunchState } from '@/lib/portalNavigation';
 import { INITIAL_GAT_BALANCE, readStoredInt } from '@/components/transmedia/transmediaConstants';
 import {
@@ -32,8 +34,6 @@ import { ensureAnonId } from '@/lib/identity';
 import { createHeroStars } from '@/lib/heroStars';
 import { abrirContacto } from '@/lib/contacto';
 import { leerCarril } from '@/lib/carril';
-import { apagarPantallita, encenderPantallita } from '@/lib/pantallita';
-import FormasDelProtagonista from '@/components/FormasDelProtagonista';
 import { writePendingContinuation } from '@/lib/pendingContinuation';
 import { irALaReplica } from '@/lib/llegadaALaReplica';
 
@@ -43,6 +43,7 @@ import { irALaReplica } from '@/lib/llegadaALaReplica';
 // pantalla completa.
 const PROGRAMA_EN_BARRA_QUERY =
   '(min-width: 1024px) and (hover: hover) and (pointer: fine), (min-width: 1024px) and (orientation: landscape)';
+const AVISO_PROGRAMA_ESCRITORIO_KEY = 'gatoencerrado:aviso-programa-escritorio-visto';
 const BITACORA_API_BASE = (import.meta.env.VITE_OBRA_API_URL ?? 'https://api.gatoencerrado.ai').replace(/\/+$/, '');
 
 const GAT_BALANCE_STORAGE_KEY = 'gatoencerrado:gatokens-available';
@@ -410,11 +411,7 @@ const Header = ({
     user?.user_metadata?.full_name ||
     (user?.email ? user.email.split('@')[0] : '');
   const simplifiedName = profileName ? profileName.trim().split(/\s+/)[0] : '';
-  // «Protagonista» en vez de «Bajo el foco» (Carlos, 24 nov 2026). En la barra
-  // de escritorio la caja solo saluda («Hola, nombre») y «Protagonista» va
-  // dentro de su panel; el foquito se queda como está.
   const greetingLabel = user ? `Protagonista: ${simplifiedName || 'gato'}` : '';
-  const saludoDeBarra = user ? `Hola, ${simplifiedName || 'gato'}` : '';
   const statusDotClass = user ? 'bg-emerald-400' : 'bg-slate-600';
   // Mientras el # del Hero siga presente sin usarse, el toggle # del Header
   // se mantiene oculto: solo debe haber un # clicable en pantalla a la vez.
@@ -506,55 +503,26 @@ const Header = ({
     && typeof window.matchMedia === 'function'
     && window.matchMedia(PROGRAMA_EN_BARRA_QUERY).matches
   ));
-  const [isBarraAbierta, setIsBarraAbierta] = useState(false);
+  const [estadoBarra, setEstadoBarra] = useState('cerrada');
+  const isBarraAbierta = estadoBarra !== 'cerrada';
+  const muestraAvisoDelPrograma = esBarraDeEscritorio && estadoBarra === 'bienvenida';
+  const isIndexExpanded = esBarraDeEscritorio ? isBarraAbierta : isMenuOpen;
+  const accionDelPrograma = muestraAvisoDelPrograma
+    ? 'Cerrar el aviso del Programa de mano'
+    : `${isIndexExpanded ? 'Cerrar' : 'Abrir'} el Programa de mano`;
+  const avisoMostradoRef = useRef(false);
+  const encenderAvisoDelPrograma = useCallback((panel) => {
+    if (!panel || panel.dataset.encendida) return;
+    panel.dataset.encendida = '1';
+    encenderPantallita(panel);
+  }, []);
   const [enCarril] = useState(leerCarril);
-  // La caja del saludo en la barra despliega «Protagonista», el correo y «Cerrar sesión».
-  const [isSesionDeBarraAbierta, setIsSesionDeBarraAbierta] = useState(false);
-  useEffect(() => {
-    if (!isBarraAbierta) setIsSesionDeBarraAbierta(false);
-  }, [isBarraAbierta]);
-  // El panel se enciende y se apaga como la pantallita de la cabina
-  // (lib/pantallita.js; Carlos, 24 nov 2026). Se apaga al tocar «Hola» otra
-  // vez, con un clic fuera o con Esc; «Cerrar sesión» lo cierra de golpe.
-  const cajaDeSesionRef = useRef(null);
-  const panelDeSesionRef = useRef(null);
-  const apagandoSesionRef = useRef(false);
-  const encenderPanelDeSesion = useCallback((el) => {
-    panelDeSesionRef.current = el;
-    if (el && !el.dataset.encendida) {
-      el.dataset.encendida = '1';
-      encenderPantallita(el);
-    }
-  }, []);
-  const apagarPanelDeSesion = useCallback(async () => {
-    if (apagandoSesionRef.current) return;
-    apagandoSesionRef.current = true;
-    await apagarPantallita(panelDeSesionRef.current);
-    setIsSesionDeBarraAbierta(false);
-    apagandoSesionRef.current = false;
-  }, []);
-  useEffect(() => {
-    if (!isSesionDeBarraAbierta) return undefined;
-    const alTocar = (evento) => {
-      if (cajaDeSesionRef.current?.contains(evento.target)) return;
-      apagarPanelDeSesion();
-    };
-    const alTeclear = (evento) => {
-      if (evento.key === 'Escape') apagarPanelDeSesion();
-    };
-    document.addEventListener('pointerdown', alTocar);
-    document.addEventListener('keydown', alTeclear);
-    return () => {
-      document.removeEventListener('pointerdown', alTocar);
-      document.removeEventListener('keydown', alTeclear);
-    };
-  }, [isSesionDeBarraAbierta, apagarPanelDeSesion]);
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
     const consulta = window.matchMedia(PROGRAMA_EN_BARRA_QUERY);
     const alCambiar = (evento) => {
       setEsBarraDeEscritorio(evento.matches);
-      if (!evento.matches) setIsBarraAbierta(false);
+      if (!evento.matches) setEstadoBarra('cerrada');
     };
     consulta.addEventListener?.('change', alCambiar);
     return () => consulta.removeEventListener?.('change', alCambiar);
@@ -563,7 +531,7 @@ const Header = ({
   useEffect(() => {
     if (shouldGateIndexUntilHeroReveal) {
       setIsMenuOpen(false);
-      setIsBarraAbierta(false);
+      setEstadoBarra('cerrada');
     }
   }, [shouldGateIndexUntilHeroReveal]);
 
@@ -571,8 +539,11 @@ const Header = ({
     if (typeof window === 'undefined') return undefined;
     const handleOpenIndex = () => {
       if (shouldGateIndexUntilHeroReveal) return;
-      if (esBarraDeEscritorio) setIsBarraAbierta(true);
-      else setIsMenuOpen(true);
+      if (esBarraDeEscritorio) {
+        setEstadoBarra((estado) => (estado === 'cerrada' ? 'abierta' : estado));
+      } else {
+        setIsMenuOpen(true);
+      }
     };
     window.addEventListener('gatoencerrado:open-index', handleOpenIndex);
     return () => window.removeEventListener('gatoencerrado:open-index', handleOpenIndex);
@@ -830,7 +801,7 @@ const Header = ({
   // acto» en vez de «Tercera llamada», porque la llamada es la voz que se oye dentro
   // de la escena («Tercera llamada, tercera... ¿Comenzamos?»), no el nombre del lugar.
   const mobileMenuItems = [
-    { name: 'El proscenio', href: '#hero', description: '#AnteLaDuda' },
+    { name: 'El proscenio', href: '#hero', description: '#LaObraEnTi' },
     station(showTerceraLlamadaNav, {
       name: 'Primer acto',
       href: '#bienvenida-creador',
@@ -976,11 +947,30 @@ const Header = ({
     setIsGatInfoOpen(false);
     setHasOpenedIndexOnce(true);
     if (esBarraDeEscritorio) {
-      setIsBarraAbierta((prev) => !prev);
+      if (muestraAvisoDelPrograma) {
+        setEstadoBarra('abierta');
+        return;
+      }
+      if (isBarraAbierta) {
+        setEstadoBarra('cerrada');
+        return;
+      }
+
+      let esPrimeraApertura = !avisoMostradoRef.current;
+      avisoMostradoRef.current = true;
+      if (esPrimeraApertura) {
+        try {
+          esPrimeraApertura = window.localStorage.getItem(AVISO_PROGRAMA_ESCRITORIO_KEY) !== '1';
+          if (esPrimeraApertura) window.localStorage.setItem(AVISO_PROGRAMA_ESCRITORIO_KEY, '1');
+        } catch {
+          // La referencia mantiene el aviso de una sola vez con el almacenamiento bloqueado.
+        }
+      }
+      setEstadoBarra(esPrimeraApertura ? 'bienvenida' : 'abierta');
       return;
     }
     setIsMenuOpen((prev) => !prev);
-  }, [shouldGateIndexUntilHeroReveal, esBarraDeEscritorio]);
+  }, [shouldGateIndexUntilHeroReveal, esBarraDeEscritorio, isBarraAbierta, muestraAvisoDelPrograma]);
 
   const acknowledgeGatRevealPulse = useCallback((source = 'header-chip') => {
     if (typeof window === 'undefined') return;
@@ -1716,6 +1706,68 @@ const Header = ({
           data-site-index-root
         >
           <div className="relative flex items-center justify-between">
+            <div className="relative flex items-center gap-3 text-white">
+              {!isGatLinktreeOpen ? (
+              <motion.button
+                id="header-index-hashtag"
+                type="button"
+                whileHover={{ scale: 1.05, textShadow: '0 0 8px rgba(233, 213, 255, 0.5)' }}
+                className={`relative flex shrink-0 cursor-pointer items-center gap-3 p-1 transition ${indexSurfaceClass} ${
+                  isMenuOpen ? 'drop-shadow-[0_0_14px_rgba(255,255,255,0.22)]' : ''
+                }`}
+                animate={{ opacity: shouldGateIndexUntilHeroReveal ? 0 : 1 }}
+                transition={{ duration: 0.65, ease: 'easeOut' }}
+                style={{
+                  pointerEvents: shouldGateIndexUntilHeroReveal ? 'none' : 'auto',
+                  visibility: shouldGateIndexUntilHeroReveal ? 'hidden' : 'visible',
+                }}
+                onClick={handleToggleIndex}
+                aria-controls={esBarraDeEscritorio ? 'programa-de-mano-barra' : 'site-index-menu'}
+                aria-expanded={isIndexExpanded}
+                aria-label={`${accionDelPrograma}${user ? ' · sesión iniciada' : ''}`}
+                tabIndex={shouldGateIndexUntilHeroReveal ? -1 : 0}
+              >
+                <span
+                  className={`header-hashtag-mark h-10 w-10 text-3xl sm:h-11 sm:w-11 sm:text-4xl transition-opacity duration-300 ${showIndexGuidePulse ? 'header-index-cue-pulse' : ''} ${esBarraDeEscritorio && isBarraAbierta ? 'opacity-40' : ''}`}
+                  aria-hidden="true"
+                >
+                  [#]
+                </span>
+                {/* Foquito de sesión (Carlos, 4 nov 2026): el punto esmeralda
+                    significa una sola cosa en todo el sitio, sesión encendida.
+                    Sin sesión no hay punto; el [#] sigue siendo el botón.
+                    Desde el 12 nov 2026 va al costado izquierdo, a media altura,
+                    y no empuja al [#] (Carlos). */}
+                {/* 13 nov 2026 (Carlos): turquesa, porque el esmeralda parecía un
+                    indicador de hardware; y se apaga mientras el programa de
+                    mano está abierto, que trae su propio foquito, para que no
+                    haya dos a la vez. */}
+                {/* Lo mismo con la barra de escritorio abierta: ahí el foquito
+                    va en el control de la orilla derecha. */}
+                {user && !isMenuOpen && !(esBarraDeEscritorio && isBarraAbierta) ? (
+                  <span
+                    className="pointer-events-none absolute -left-2.5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-teal-300 shadow-[0_0_8px_rgba(94,234,212,0.65)]"
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </motion.button>
+              ) : null}
+              {muestraAvisoDelPrograma && !isGatLinktreeOpen ? (
+                <section
+                  ref={encenderAvisoDelPrograma}
+                  aria-labelledby="aviso-programa-titulo"
+                  className="pantallita-de-la-cabina pantallita-de-la-cabina--panel absolute left-0 top-full z-10 mt-2 w-80 rounded-xl border backdrop-blur-md"
+                >
+                  <h2 id="aviso-programa-titulo" className="border-b border-white/10 px-5 pb-2 pt-3 font-display text-base leading-tight text-violet-100">
+                    Programa de mano
+                  </h2>
+                  <p className="px-5 py-3 text-sm leading-relaxed text-slate-200">
+                    Esta obra no tiene un único principio ni un orden obligatorio. Entra por donde quieras y decide cómo continuar.
+                  </p>
+                </section>
+              ) : null}
+            </div>
+
           {/* El Programa de mano en la barra de escritorio, al centro y sin
               rótulo (Carlos, 23 nov 2026: «que aparezca cinematográficamente y
               bien centrado»): las estaciones entran una tras otra, de borrosas
@@ -1734,7 +1786,7 @@ const Header = ({
                   visible: { transition: { staggerChildren: prefersReducedMotion ? 0 : 0.07 } },
                   oculto: { transition: { staggerChildren: prefersReducedMotion ? 0 : 0.04, staggerDirection: -1 } },
                 }}
-                className="programa-de-mano-barra programa-de-mano-barra--con-sesion"
+                className="programa-de-mano-barra"
               >
                 {mobileMenuItems
                   // Con sesión, Contacto deja la fila: su lugar en la orilla
@@ -1768,7 +1820,10 @@ const Header = ({
                       key={item.href}
                       variants={entrada}
                       type="button"
-                      onClick={() => handleNavClick(item.href)}
+                      onClick={() => {
+                        if (muestraAvisoDelPrograma) setEstadoBarra('abierta');
+                        handleNavClick(item.href);
+                      }}
                       aria-current={isHere ? 'location' : undefined}
                       className={`relative font-display text-[1.02rem] leading-tight transition-colors hover:text-white ${isHere ? 'text-white' : 'text-slate-100/80'}`}
                     >
@@ -1784,124 +1839,6 @@ const Header = ({
               </motion.div>
             ) : null}
           </AnimatePresence>
-          {/* Con sesión, la orilla derecha de la barra lleva el saludo,
-              en espejo del [#] (Carlos, 23 nov 2026): el foquito, el saludo y,
-              al tocarla, el correo y «Cerrar sesión», como en el Programa de
-              mano del teléfono (MobileMenuOverlay). */}
-          <AnimatePresence>
-            {esBarraDeEscritorio && isBarraAbierta && !isGatLinktreeOpen && user ? (
-              <motion.div
-                key="programa-de-mano-sesion"
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, filter: 'blur(0px)', transition: { duration: prefersReducedMotion ? 0.1 : 0.55, delay: prefersReducedMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] } }}
-                exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.25 } }}
-                ref={cajaDeSesionRef}
-                className="absolute right-0 top-1/2 z-10 -translate-y-1/2"
-              >
-                <button
-                  type="button"
-                  onClick={() => (isSesionDeBarraAbierta ? apagarPanelDeSesion() : setIsSesionDeBarraAbierta(true))}
-                  aria-expanded={isSesionDeBarraAbierta}
-                  className="pantallita-de-la-cabina flex items-center gap-2 rounded-md border px-3 py-1.5 font-display text-[1.02rem] leading-tight text-slate-50/95 transition-colors"
-                >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-teal-300 shadow-[0_0_8px_rgba(94,234,212,0.65)]" aria-hidden="true" />
-                  {saludoDeBarra}
-                </button>
-                {isSesionDeBarraAbierta ? (
-                    <div
-                      ref={encenderPanelDeSesion}
-                      className="pantallita-de-la-cabina pantallita-de-la-cabina--panel absolute right-0 top-full mt-2 flex min-w-full flex-col items-start gap-2 rounded-xl border px-4 py-3 backdrop-blur-md"
-                    >
-                      <p className="text-[10px] uppercase tracking-[0.3em] text-slate-300/80">Protagonista</p>
-                      <FormasDelProtagonista variante="barra" className="my-0.5" />
-                      {user?.email ? (
-                        <p className="whitespace-nowrap text-[11px] text-slate-400/85">{user.email}</p>
-                      ) : null}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsSesionDeBarraAbierta(false);
-                          handleLogout();
-                        }}
-                        className="text-xs text-slate-400 underline-offset-4 transition hover:text-slate-100 hover:underline focus-visible:text-slate-100 focus-visible:underline focus-visible:outline-none"
-                      >
-                        Cerrar sesión
-                      </button>
-                    </div>
-                ) : null}
-              </motion.div>
-            ) : null}
-            {/* Sin sesión, en el mismo lugar de la caja «Bajo el foco»:
-                «Iniciar sesión», sin foquito (el punto esmeralda es solo
-                sesión). Abre la ventana de siempre con la invitación. */}
-            {esBarraDeEscritorio && isBarraAbierta && !isGatLinktreeOpen && !user ? (
-              <motion.div
-                key="programa-de-mano-entrar"
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, filter: 'blur(0px)', transition: { duration: prefersReducedMotion ? 0.1 : 0.55, delay: prefersReducedMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] } }}
-                exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.25 } }}
-                className="absolute right-0 top-1/2 z-10 -translate-y-1/2"
-              >
-                <button
-                  type="button"
-                  onClick={abrirLoginDesdeElPrograma}
-                  className="pantallita-de-la-cabina flex items-center gap-2 rounded-md border px-3 py-1.5 font-display text-[1.02rem] leading-tight text-slate-50/95 transition-colors"
-                  data-iniciar-sesion-programa
-                >
-                  <LogIn size={15} aria-hidden="true" className="shrink-0" />
-                  Iniciar sesión
-                </button>
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
-            <div className="flex items-center gap-3 text-white">
-              {!isGatLinktreeOpen ? (
-              <motion.button
-                id="header-index-hashtag"
-                type="button"
-                whileHover={{ scale: 1.05, textShadow: '0 0 8px rgba(233, 213, 255, 0.5)' }}
-                className={`relative flex shrink-0 cursor-pointer items-center gap-3 p-1 transition ${indexSurfaceClass} ${
-                  isMenuOpen ? 'drop-shadow-[0_0_14px_rgba(255,255,255,0.22)]' : ''
-                }`}
-                animate={{ opacity: shouldGateIndexUntilHeroReveal ? 0 : 1 }}
-                transition={{ duration: 0.65, ease: 'easeOut' }}
-                style={{
-                  pointerEvents: shouldGateIndexUntilHeroReveal ? 'none' : 'auto',
-                  visibility: shouldGateIndexUntilHeroReveal ? 'hidden' : 'visible',
-                }}
-                onClick={handleToggleIndex}
-                aria-controls={esBarraDeEscritorio ? 'programa-de-mano-barra' : 'site-index-menu'}
-                aria-expanded={esBarraDeEscritorio ? isBarraAbierta : isMenuOpen}
-                aria-label={`${(esBarraDeEscritorio ? isBarraAbierta : isMenuOpen) ? 'Cerrar' : 'Abrir'} el Programa de mano${user ? ' · sesión iniciada' : ''}`}
-                tabIndex={shouldGateIndexUntilHeroReveal ? -1 : 0}
-              >
-                <span
-                  className={`header-hashtag-mark h-10 w-10 text-3xl sm:h-11 sm:w-11 sm:text-4xl transition-opacity duration-300 ${showIndexGuidePulse ? 'header-index-cue-pulse' : ''} ${esBarraDeEscritorio && isBarraAbierta ? 'opacity-40' : ''}`}
-                  aria-hidden="true"
-                >
-                  [#]
-                </span>
-                {/* Foquito de sesión (Carlos, 4 nov 2026): el punto esmeralda
-                    significa una sola cosa en todo el sitio, sesión encendida.
-                    Sin sesión no hay punto; el [#] sigue siendo el botón.
-                    Desde el 12 nov 2026 va al costado izquierdo, a media altura,
-                    y no empuja al [#] (Carlos). */}
-                {/* 13 nov 2026 (Carlos): turquesa, porque el esmeralda parecía un
-                    indicador de hardware; y se apaga mientras el programa de
-                    mano está abierto, que trae su propio foquito, para que no
-                    haya dos a la vez. */}
-                {/* Lo mismo con la barra de escritorio abierta: ahí el foquito
-                    va en el saludo de la orilla derecha (Carlos, 23 nov 2026). */}
-                {user && !isMenuOpen && !(esBarraDeEscritorio && isBarraAbierta) ? (
-                  <span
-                    className="pointer-events-none absolute -left-2.5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-teal-300 shadow-[0_0_8px_rgba(94,234,212,0.65)]"
-                    aria-hidden="true"
-                  />
-                ) : null}
-              </motion.button>
-              ) : null}
-            </div>
-
             <div className="flex items-center gap-3">
               {/* Oculto por completo mientras isGatLinktreeOpen: dentro del HUB ya
                   estás en el Vestíbulo Sideral (y su saldo vive en el footer del
@@ -2061,6 +1998,19 @@ const Header = ({
                 </>,
                 document.body
               )}
+              {esBarraDeEscritorio && isBarraAbierta && !isGatLinktreeOpen ? (
+                <div className="relative z-10 shrink-0">
+                  <CuentaEnBarra
+                    sessionGreeting={greetingLabel}
+                    sessionEmail={user?.email}
+                    onSignIn={() => {
+                      setEstadoBarra('abierta');
+                      abrirLoginDesdeElPrograma();
+                    }}
+                    onSignOut={handleLogout}
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
 

@@ -9045,11 +9045,7 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   white-space: nowrap;
 }
 
-/* Con sesión, la caja del saludo («Hola, nombre») ocupa la orilla derecha y
-   es más ancha que el [#]: en pantallas de menos de 1360 px la fila se corre a
-   la izquierda para quedar al centro entre los dos y no chocar con la caja
-   (con «La salida» la fila mide unos 770 px). */
-/* La caja del saludo y su panel, del color de la pantallita de la cabina (el
+/* El control del programa y su panel, del color de la pantallita de la cabina (el
    recuadro de los íconos de las nueve formas: rgb(27, 76, 96), medido en
    gato-cabina-mobile-crt-v1.webp), con líneas de barrido tenues (Carlos, 24
    nov 2026). */
@@ -9072,7 +9068,8 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 }
 
 @media (max-width: 1359px) {
-  .programa-de-mano-barra--con-sesion {
+  /* La fila queda centrada entre el [#] y el acceso a la cuenta. */
+  .programa-de-mano-barra {
     left: calc(50% - 2rem);
   }
 }
