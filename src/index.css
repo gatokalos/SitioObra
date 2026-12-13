@@ -10276,6 +10276,22 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 .vitrina-dos-tiempos .vitrina-pozo-glass__meta { transition: filter 1.4s ease-in-out var(--ola-retraso, 0s); }
 .vitrina-apagada .vitrina-pozo-glass__meta { filter: grayscale(1); transition: filter 0.8s ease; }
 .vitrina-en-espera .vitrina-pozo-glass__meta { filter: grayscale(1) brightness(0.55); transition: filter 0.8s ease; }
+/* Sin Primer acto, las nueve a todo color (Carlos, 12 dic 2026): el color ya
+   no es el premio de tocar una tarjeta («el gustito… puede manipular la
+   decisión de revisar todas las preguntas solamente para verlas del color que
+   son»). Sin recomendada que distinguir, ninguna va en gris al llegar; el
+   hover en escritorio y el toque en el teléfono la dejan como estaba:
+   gris, el vidrio con su pregunta y, con el clic, el aviso y el botón. Quien
+   llega con Primer acto no cambia: su recomendada sigue siendo la única a
+   color (D-72). */
+.vitrina-a-color:not(.vitrina-con-aviso) .vitrina-curiosidad__gris,
+.vitrina-a-color:not(.vitrina-con-aviso) .vitrina-curiosidad__velo { opacity: 0; }
+.vitrina-a-color:not(.vitrina-con-aviso) .vitrina-pozo-glass__meta { filter: none; }
+@media (hover: hover) and (min-width: 1024px) {
+  .vitrina-a-color:hover .vitrina-curiosidad__gris,
+  .vitrina-a-color:hover .vitrina-curiosidad__velo { opacity: 1; }
+  .vitrina-a-color:hover .vitrina-pozo-glass__meta { filter: grayscale(1); }
+}
 .vitrina-espera__chip {
   position: absolute;
   left: 50%;

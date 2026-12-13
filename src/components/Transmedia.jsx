@@ -3727,6 +3727,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         // Sin Primer acto, en el teléfono, la pregunta llega con el toque (ver index.css).
         sinPrimerActo ? 'vitrina-al-toque' : '',
         apagada ? 'vitrina-apagada' : '',
+        // Sin Primer acto, las nueve a todo color (ver index.css).
+        apagada && sinPrimerActo ? 'vitrina-a-color' : '',
         conAviso ? 'vitrina-con-aviso' : '',
         enEspera ? 'vitrina-en-espera' : '',
         curiosa ? 'vitrina-curiosa' : '',
@@ -8118,7 +8120,13 @@ const renderDramaFeaturedWork = () => (
               </h2>
               {enCarril && carrilRevelado && !llegadaCompleta ? null : (
               <p data-carril-texto="" className="text-lg text-slate-300/80 max-w-3xl mx-auto leading-relaxed font-light">
-    Este universo cabe en nueve versos. De cada uno, nace un <em>miniverso</em>.{enCarril && modoCarril === 'boton' ? null : <> <strong>Forma parte del tuyo.</strong></>}
+    Este universo cabe en nueve versos. De cada uno, nace un <em>miniverso</em>.{enCarril && modoCarril === 'boton'
+      // En el teléfono, con la galería ya abierta (sin el botón «Forma parte
+      // del tuyo» a la vista), la frase va en su propio renglón (Carlos, 12 dic
+      // 2026): ese renglón encoge la galería lo justo para que asome la tarjeta
+      // de junto y se lea como carrusel, no como una sola opción.
+      ? (carrilRevelado ? <><br /><strong>Forma parte del tuyo.</strong></> : null)
+      : <> <strong>Forma parte del tuyo.</strong></>}
            </p>
               )}
               {/* En el carril, «Forma parte del tuyo» es el botón del gran
