@@ -118,10 +118,10 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
         </label>
         {/* «Enviar» va dentro del campo, como «Dejar mi réplica» en La Réplica
             (Carlos, 7 dic 2026: «pudiéramos tener el botón de enviar adentro
-            del textarea como hemos hecho ya en otros lugares del sitio»). Desde
-            el 12 dic 2026 dice «Improvisar una respuesta» (Carlos, con maqueta):
-            la tarjeta ya no pasa por el frente con «Improvisa una respuesta»,
-            así que el llamado vive aquí. */}
+            del textarea como hemos hecho ya en otros lugares del sitio»). El 12 dic
+            2026 dijo por un rato «Improvisar una respuesta»; volvió a «Enviar»
+            porque el botón del aviso ya lo dice (Carlos: «Regrésale el
+            "Enviar" al botón de adentro»). */}
         <div className="relative flex flex-1 flex-col">
           <textarea
             id={idIntuicion}
@@ -136,11 +136,10 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
             type="submit"
             disabled={!puedeEnviar}
             data-dorso="enviar"
-            className="cabina-escritura-accion absolute bottom-2.5 left-2.5 right-2.5 min-h-[2.25rem] justify-center whitespace-nowrap"
-            style={{ letterSpacing: '0.08em' }}
+            className="cabina-escritura-accion absolute bottom-2.5 right-2.5 min-h-[2.25rem]"
           >
             <Send size={14} aria-hidden="true" />
-            {enviando ? 'Enviando…' : 'Improvisar una respuesta'}
+            {enviando ? 'Enviando…' : 'Enviar'}
           </button>
         </div>
       </div>
