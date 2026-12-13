@@ -1106,7 +1106,11 @@ const Hero = () => {
     const hero = heroSectionRef.current;
     if (!hero) return 0;
     const rect = hero.getBoundingClientRect();
-    const travel = Math.max(rect.height * 0.9, 1);
+    // El fundido termina 80 px antes de que la Tercera llamada quede encuadrada
+    // bajo la barra (la sección queda a 80 px del borde). Con el 90 % de la
+    // altura, en el iPhone SE el Primer acto encuadrado dejaba la música sonando
+    // y había que seguir bajando (Carlos, 12 dic 2026).
+    const travel = Math.max(rect.height - 160, rect.height * 0.5, 1);
     const progress = Math.min(Math.max((-rect.top) / travel, 0), 1);
     return HERO_LOGGED_IN_AUDIO_VOLUME * (1 - progress);
   }, []);
