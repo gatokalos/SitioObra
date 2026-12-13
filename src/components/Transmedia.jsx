@@ -765,6 +765,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // al dorso se escribe varios minutos y necesita la pantalla.
   // Por debajo de esta escala la pregunta de la tarjeta ya no se lee.
   const ESCALA_MINIMA_DE_LLEGADA = 0.58;
+  // El renglón «Forma parte del tuyo.» (12 dic 2026) se quita solo si por su
+  // culpa la llegada completa ya no cabe: en el iPhone SE dejaba la escala al
+  // 58.9 %, pegada al mínimo, y en Safari caía debajo y la tarjeta salía sola,
+  // sin título ni descripción (Carlos, con captura).
+  const [renglonDelTuyoSobra, setRenglonDelTuyoSobra] = useState(false);
   // De esta escala para arriba se puede escribir al dorso sin que la galería
   // crezca: la tarjeta gira en su lugar y la descripción se queda. Por debajo,
   // la letra del campo sería muy chica: la galería vuelve a su tamaño.
@@ -1041,7 +1046,16 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         const bajoElTexto = texto && texto.getBoundingClientRect().height > 0
           ? window.innerHeight - (piso(texto) + 16 + 14) - 22
           : 0;
-        const escalaDeLlegada = Math.min(1, bajoElTexto / ideal);
+        let escalaDeLlegada = Math.min(1, bajoElTexto / ideal);
+        const renglonDelTuyo = texto?.querySelector('[data-renglon-del-tuyo]');
+        if (renglonDelTuyo && escalaDeLlegada < ESCALA_MINIMA_DE_LLEGADA) {
+          const renglon = Number.parseFloat(window.getComputedStyle(texto).lineHeight) || 0;
+          const sinElRenglon = Math.min(1, (bajoElTexto + renglon) / ideal);
+          if (sinElRenglon >= ESCALA_MINIMA_DE_LLEGADA) {
+            escalaDeLlegada = sinElRenglon;
+            setRenglonDelTuyoSobra(true);
+          }
+        }
         // La primera medida puede salir corta (la letra del título aún no
         // carga): la decisión de dejar la llegada completa espera a que la
         // página se asiente.
@@ -8134,7 +8148,7 @@ const renderDramaFeaturedWork = () => (
       // del tuyo» a la vista), la frase va en su propio renglón (Carlos, 12 dic
       // 2026): ese renglón encoge la galería lo justo para que asome la tarjeta
       // de junto y se lea como carrusel, no como una sola opción.
-      ? (carrilRevelado ? <><br /><strong>Forma parte del tuyo.</strong></> : null)
+      ? (carrilRevelado && !renglonDelTuyoSobra ? <span data-renglon-del-tuyo=""><br /><strong>Forma parte del tuyo.</strong></span> : null)
       : <> <strong>Forma parte del tuyo.</strong></>}
            </p>
               )}
