@@ -158,10 +158,16 @@ const HERO_INACTIVE_SIGNAL_TAIL_RATIO = ((665 - 378) / 620).toFixed(5);
 // Así el brillo del símbolo es la consecuencia visual del eco, no una segunda
 // instrucción separada.
 const HERO_HASH_INSINUATED_OPACITY = 0.28;
-// La espiral sustituye a la vieja frase mecanografiada: nace en el fondo,
-// recorre la cinta y, solo cuando alcanza al gato, enciende el [#].
-const HERO_INACTIVE_SIGNAL_REVEAL_MS = 5200;
-const HERO_INACTIVE_SIGNAL_DRIFT_START_MS = HERO_INACTIVE_SIGNAL_REVEAL_MS - 1000;
+// La espiral sustituye a la vieja frase mecanografiada. Desde el 12 dic 2026
+// llega ya desarrollada (Carlos, por quienes la probaron: «podría ser más
+// impactante si empieza desarrollada desde el inicio… el desarrollamiento no
+// les gustó»): antes se dibujaba desde la orbe durante 5.2 s y el [#] no
+// respondía hasta el final. Ahora aparece entera con un fundido, la frase
+// corre desde el primer instante hacia la punta que toca el [#], y el [#] se
+// enciende al segundo y medio: sigue siendo consecuencia de la cinta.
+const HERO_INACTIVE_SIGNAL_REVEAL_MS = 1500;
+const HERO_INACTIVE_SIGNAL_DRIFT_START_MS = 0;
+const HERO_INACTIVE_SIGNAL_ENTRADA_S = 1;
 // El margen conserva el primer «Ante» completo durante el segundo de
 // desplazamiento que antecede a la llegada al [#].
 const HERO_INACTIVE_SIGNAL_TEXT_OFFSET = 24;
@@ -255,12 +261,14 @@ const HeroInactiveSignal = ({
               y: '17vh',
               scale: 0.12,
               filter: ['blur(0px)', 'blur(8px)'],
+              // La salida conserva su paso de siempre; solo la entrada se alargó.
+              transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] },
             }
       }
       transition={
         prefersReducedMotion
           ? { duration: 0.12 }
-          : { duration: 0.58, ease: [0.22, 1, 0.36, 1] }
+          : { duration: HERO_INACTIVE_SIGNAL_ENTRADA_S, ease: [0.22, 1, 0.36, 1] }
       }
       style={{
         '--hero-signal-center-y': centerY === null ? '40vh' : `${centerY}px`,
@@ -342,13 +350,9 @@ const HeroInactiveSignal = ({
               stroke="white"
               strokeWidth="58"
               strokeLinecap="round"
-              initial={{ pathLength: prefersReducedMotion ? 1 : 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{
-                duration: prefersReducedMotion ? 0.12 : HERO_INACTIVE_SIGNAL_REVEAL_MS / 1000,
-                ease: [0.42, 0, 0.18, 1],
-              }}
-              onAnimationComplete={prefersReducedMotion ? undefined : onReachThreshold}
+              // Entera desde el inicio: ya no se dibuja (12 dic 2026). El
+              // temporizador de arriba marca el encendido del [#].
+              initial={{ pathLength: 1 }}
             />
           </mask>
           <path
