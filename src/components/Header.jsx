@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabaseClient';
 import LoginOverlay from '@/components/ContributionModal/LoginOverlay';
 import MobileMenuOverlay from '@/components/MobileMenuOverlay';
 import CuentaEnBarra from '@/components/CuentaEnBarra';
+import { TEXTO_DEL_PROGRAMA } from '@/components/ProgramaDeManoPantallita';
 import { encenderPantallita } from '@/lib/pantallita';
 import { createPortalLaunchState } from '@/lib/portalNavigation';
 import { INITIAL_GAT_BALANCE, readStoredInt } from '@/components/transmedia/transmediaConstants';
@@ -1762,7 +1763,7 @@ const Header = ({
                     Programa de mano
                   </h2>
                   <p className="px-5 py-3 text-sm leading-relaxed text-slate-200">
-                    Esta obra no tiene un único principio ni un orden obligatorio. Entra por donde quieras y decide cómo continuar.
+                    {TEXTO_DEL_PROGRAMA}
                   </p>
                 </section>
               ) : null}

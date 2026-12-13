@@ -2,6 +2,13 @@ import React from 'react';
 import { LogIn, LogOut } from 'lucide-react';
 import FormasDelProtagonista from '@/components/FormasDelProtagonista';
 
+// El texto del Programa de mano, el mismo en el teléfono y en escritorio
+// (Carlos, 12 dic 2026, con maqueta: «homogéneo en el programa de mano para
+// móvil y escritorio»). Reemplaza «Tu papel en la obra / Elige desde dónde
+// mirar.» en el teléfono y, en escritorio, «…ni un orden obligatorio. Entra
+// por donde quieras y decide cómo continuar.».
+export const TEXTO_DEL_PROGRAMA = 'Esta obra no tiene un único principio ni un orden fijo. Entra por donde quieras.';
+
 const ACCION_DE_SESION = 'inline-flex min-h-[44px] shrink-0 items-center rounded-md text-sm text-slate-200 underline decoration-slate-400/70 underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-200/60';
 
 const ProgramaDeManoPantallita = ({ tituloId, descripcionId, sessionGreeting, sessionEmail, onSignIn, onSignOut }) => {
@@ -35,12 +42,9 @@ const ProgramaDeManoPantallita = ({ tituloId, descripcionId, sessionGreeting, se
         </>
       ) : (
         <>
-          <div className={`px-5 pb-3 ${tituloId ? 'pt-2.5' : 'pt-4'}`}>
-            <Encabezado className="font-display text-2xl leading-tight text-violet-50">Tu papel en la obra</Encabezado>
-            <p id={descripcionId} className="mt-1 text-sm leading-snug text-slate-300">
-              Elige desde dónde mirar.
-            </p>
-          </div>
+          <p id={descripcionId} className={`px-5 pb-1 text-sm leading-relaxed text-slate-200 ${tituloId ? 'pt-3' : 'pt-4'}`}>
+            {TEXTO_DEL_PROGRAMA}
+          </p>
           {onSignIn ? (
             <div className="flex justify-end px-4">
               <button
