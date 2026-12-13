@@ -1732,6 +1732,35 @@ body {
   outline: none;
 }
 
+/* La llamada del chevron (Carlos, 12 dic 2026): un toque sin acción en el
+   hero (la orbe, el gato) enciende los tres trazos en cascada hacia abajo y el
+   dibujo baja dos veces. Sin cambiar de tamaño: brillo y un desliz. El brillo
+   va en el dibujo, porque el botón lleva el filtro en línea de su entrada. */
+.hero-scroll-cue--llamada {
+  color: #fff;
+}
+.hero-scroll-cue--llamada .hero-scroll-cue__glyph {
+  animation: hero-scroll-cue-llamada 1.3s ease-in-out 1;
+  filter: drop-shadow(0 0 10px rgba(196, 181, 253, 0.75));
+}
+.hero-scroll-cue--llamada .hero-scroll-cue__echo {
+  animation: hero-scroll-cue-eco 0.9s ease-in-out 1;
+}
+.hero-scroll-cue--llamada .hero-scroll-cue__echo--near { animation-delay: 0.12s; }
+.hero-scroll-cue--llamada .hero-scroll-cue__echo--primary { animation-delay: 0.24s; }
+
+@keyframes hero-scroll-cue-llamada {
+  0% { opacity: 1; transform: translateY(-2px); }
+  28% { transform: translateY(7px); }
+  50% { transform: translateY(0); }
+  72% { transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(-2px); }
+}
+
+@keyframes hero-scroll-cue-eco {
+  40% { opacity: 1; stroke-width: 2.2; }
+}
+
 @keyframes hero-scroll-cue-drift {
   0%, 100% {
     opacity: 0.58;
@@ -1751,6 +1780,12 @@ body {
   .hero-scroll-cue__glyph {
     animation: none;
     opacity: 0.86;
+  }
+
+  /* Con movimiento reducido, la llamada es solo brillo. */
+  .hero-scroll-cue--llamada .hero-scroll-cue__glyph {
+    animation: none;
+    opacity: 1;
   }
 }
 

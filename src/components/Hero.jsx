@@ -1149,6 +1149,52 @@ const Hero = () => {
     }
   }, [location.hash, location.pathname, location.search, navigate, user]);
 
+  // El chevron contesta los toques sin acción (Carlos, 12 dic 2026). Dos
+  // personas que probaron el sitio en el teléfono tocaban la orbe y el gato,
+  // que no hacen nada, y no veían el chevron. Un toque con el dedo en el hero
+  // que no cae en un botón ni en un enlace enciende el eco del chevron, en
+  // cascada hacia abajo: no pasa nada donde tocó, pero se señala adónde ir.
+  // Solo con el dedo (teléfono y tableta; el mouse no), solo si fue un toque
+  // y no un arrastre para bajar, y con una pausa entre una llamada y otra.
+  const [chevronLlama, setChevronLlama] = useState(false);
+  useEffect(() => {
+    const hero = heroSectionRef.current;
+    if (!hasActivatedAudio || !hero) return undefined;
+    let inicio = null;
+    let ultima = 0;
+    let apagar = 0;
+    const alBajar = (event) => {
+      inicio = event.pointerType === 'touch'
+        ? { x: event.clientX, y: event.clientY, t: performance.now() }
+        : null;
+    };
+    const alSubir = (event) => {
+      const desde = inicio;
+      inicio = null;
+      if (!desde || event.pointerType !== 'touch') return;
+      if (Math.hypot(event.clientX - desde.x, event.clientY - desde.y) > 10) return;
+      if (performance.now() - desde.t > 600) return;
+      const objetivo = event.target instanceof Element ? event.target : null;
+      if (objetivo?.closest('button, a, input, textarea, select, label, [role="button"], [data-con-accion]')) return;
+      const ahora = performance.now();
+      if (ahora - ultima < 2500) return;
+      ultima = ahora;
+      setChevronLlama(true);
+      window.clearTimeout(apagar);
+      apagar = window.setTimeout(() => setChevronLlama(false), 1400);
+    };
+    const alCancelar = () => { inicio = null; };
+    hero.addEventListener('pointerdown', alBajar, { passive: true });
+    hero.addEventListener('pointerup', alSubir, { passive: true });
+    hero.addEventListener('pointercancel', alCancelar, { passive: true });
+    return () => {
+      hero.removeEventListener('pointerdown', alBajar);
+      hero.removeEventListener('pointerup', alSubir);
+      hero.removeEventListener('pointercancel', alCancelar);
+      window.clearTimeout(apagar);
+    };
+  }, [hasActivatedAudio]);
+
   const handleOpenHeroWelcome = useCallback(() => {
     handleOpenMiniverseList(null, 'Explora los miniversos');
   }, [handleOpenMiniverseList]);
@@ -2136,7 +2182,7 @@ const Hero = () => {
                 exit={{ opacity: 0, y: -4, filter: 'blur(8px)' }}
                 transition={{ duration: 0.7, ease: 'easeOut', delay: 0.35 }}
                 onClick={scrollToNextHeroSection}
-                className="hero-scroll-cue hero-scroll-cue--hero-bottom"
+                className={`hero-scroll-cue hero-scroll-cue--hero-bottom${chevronLlama ? ' hero-scroll-cue--llamada' : ''}`}
                 aria-label="Continuar hacia la siguiente sección"
               >
                 <svg
