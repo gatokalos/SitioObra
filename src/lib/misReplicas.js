@@ -65,6 +65,43 @@ export function anotarMiReplica({ portal = null, texto, termino = null, perspect
   avisar();
 }
 
+// Quitar las que se retiraron (14 dic 2026). Sin esto, lo del navegador se
+// quedaba y el pozo seguía diciendo «Ya está en el acto final».
+export function quitarMisReplicas(perspectiveIds = []) {
+  const quitar = new Set(perspectiveIds.map((v) => String(v)));
+  if (!quitar.size) return;
+  const lista = leerMisReplicas();
+  const quedan = lista.filter((r) => !(r.perspectiveId && quitar.has(String(r.perspectiveId))));
+  if (quedan.length !== lista.length) escribirJson(MIS_REPLICAS_KEY, quedan);
+  // Aunque aquí no estuviera (llegó de la cuenta), se vuelve a preguntar al servidor.
+  avisar();
+}
+
+// ── De dónde viene la réplica (D-45, nota del 14 dic 2026) ──────────────────
+// Quien sale del fondo del pozo sin texto llega a La Réplica sin borrador, y la
+// réplica no sabía de qué forma venía. El pozo lo deja dicho para esta visita;
+// vale una hora, para no pegarle una forma a una réplica escrita otro día.
+const ORIGEN_KEY = 'gatoencerrado:replica-desde';
+const ORIGEN_VIGENCIA_MS = 60 * 60 * 1000;
+export function recordarFormasDeOrigen(formas = []) {
+  const limpias = formas.filter((f) => typeof f === 'string' && f);
+  try {
+    window.sessionStorage.setItem(ORIGEN_KEY, JSON.stringify({ formas: limpias, at: Date.now() }));
+  } catch { /* sin almacenamiento */ }
+}
+export function leerFormasDeOrigen() {
+  try {
+    const crudo = JSON.parse(window.sessionStorage.getItem(ORIGEN_KEY) || 'null');
+    if (!crudo || !Array.isArray(crudo.formas) || Date.now() - Number(crudo.at) > ORIGEN_VIGENCIA_MS) return [];
+    return crudo.formas.filter((f) => typeof f === 'string' && f);
+  } catch {
+    return [];
+  }
+}
+export function olvidarFormasDeOrigen() {
+  try { window.sessionStorage.removeItem(ORIGEN_KEY); } catch { /* sin almacenamiento */ }
+}
+
 // ── Un borrador por forma ───────────────────────────────────────────────────
 export function guardarBorradorDeForma(portal, borrador) {
   if (!portal || !borrador?.quote) return;
@@ -176,8 +213,11 @@ export async function guardarTuTextoEnElServidor(userId, texto, fuentes = [], ex
 export function useMisReplicas(userId = null) {
   const [locales, setLocales] = useState(() => (typeof window === 'undefined' ? [] : leerMisReplicas()));
   const [delServidor, setDelServidor] = useState(null);
+  // Cada aviso vuelve a preguntar al servidor, también cuando se retira una
+  // réplica que solo estaba allá (14 dic 2026).
+  const [vuelta, setVuelta] = useState(0);
   useEffect(() => {
-    const releer = () => setLocales(leerMisReplicas());
+    const releer = () => { setLocales(leerMisReplicas()); setVuelta((v) => v + 1); };
     const alCambiarOtraPestana = (e) => { if (e.key === MIS_REPLICAS_KEY) releer(); };
     window.addEventListener(EVENTO, releer);
     window.addEventListener('storage', alCambiarOtraPestana);
@@ -191,7 +231,7 @@ export function useMisReplicas(userId = null) {
     let vigente = true;
     void traerMisReplicasDelServidor().then((lista) => { if (vigente) setDelServidor(lista); });
     return () => { vigente = false; };
-  }, [userId, locales.length]);
+  }, [userId, locales.length, vuelta]);
   return useMemo(() => juntarReplicas(locales, delServidor), [locales, delServidor]);
 }
 

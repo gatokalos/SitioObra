@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { ensureAnonId } from '@/lib/identity';
 import { encenderAlAparecer } from '@/lib/pantallita';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
-import { useMisReplicas } from '@/lib/misReplicas';
+import { useMisReplicas, quitarMisReplicas, recordarFormasDeOrigen } from '@/lib/misReplicas';
 import { PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 
@@ -414,8 +414,14 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   // Sin ningún texto que llevar (ni en el servidor ni en la cuenta), el botón
   // igual lleva al acto final, sin borrador: un botón apagado en el fondo del
   // pozo deja a la persona sin salida (Carlos, 13 dic 2026).
+  // Sin borrador, La Réplica igual debe saber de qué forma viene quien baja
+  // del pozo (D-45, nota del 14 dic 2026): cada réplica guarda de dónde viene.
+  const irAlActoFinalSinBorrador = () => {
+    recordarFormasDeOrigen([portal]);
+    onGoToSite?.('#provoca');
+  };
   const pasarAlActoFinal = () => {
-    if (!sesion || !palabra) { onGoToSite?.('#provoca'); return; }
+    if (!sesion || !palabra) { irAlActoFinalSinBorrador(); return; }
     onUltimaPregunta?.(cargaCon(termino));
   };
   // Sin palabra elegida (cerró la cabina a media elección, o contestó antes del
@@ -423,23 +429,32 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   // ahí baja el telón al acto final. Es el mismo paso de todos, no uno nuevo.
   const pedirPalabra = () => {
     if (!propuesta) return;
-    if (!sesion || !palabra) { onGoToSite?.('#provoca'); return; }
+    if (!sesion || !palabra) { irAlActoFinalSinBorrador(); return; }
     // La forma va con la petición: en el cuaderno la ficha puede ser la de
     // otra forma cumplida, no la de la cabina (1 dic 2026).
     onPedirPalabra?.({ propuesta, armarCarga: cargaCon, portal });
   };
 
+  // Retira la réplica de este pozo, no todas las del navegador (Carlos, 14 dic
+  // 2026). Sin ids no se manda nada: el servidor, sin ids, retira todas.
   const retirarReplica = async () => {
+    const ids = [...new Set(misReplicas
+      .filter((r) => r.portal === portal)
+      .map((r) => Number(r.perspectiveId))
+      .filter((n) => Number.isInteger(n) && n > 0))];
+    if (!ids.length) { await fetchReplicas(); return; }
     if (typeof window !== 'undefined' && !window.confirm(CONFIRMA_RETIRO_REPLICA)) return;
     try {
       const response = await fetch(`${OBRA_API_URL}/api/replica`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ anonId, anon_id: anonId }),
+        body: JSON.stringify({ anonId, anon_id: anonId, ids }),
       });
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error();
-      setReplicas([]);
+      const retiradas = Array.isArray(data.ids) ? data.ids.map(Number) : [];
+      setReplicas((antes) => antes.filter((r) => !retiradas.includes(Number(r.id))));
+      quitarMisReplicas(retiradas);
       // Retirar la réplica no cambia lo que el gato leyó (Carlos, 28 nov 2026):
       // al retirarla le salió otra propuesta con otros nombres. La propuesta se
       // queda; solo la palabra vuelve a elegirse, entre los mismos nombres.

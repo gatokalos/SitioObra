@@ -35,6 +35,8 @@ import {
   leerMisReplicas,
   siguienteBorradorPendiente,
   leerBorradoresPorForma,
+  leerFormasDeOrigen,
+  olvidarFormasDeOrigen,
 } from '@/lib/misReplicas';
 import TuTexto, { claveDe } from '@/components/acto-final/TuTexto';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
@@ -1038,6 +1040,11 @@ export const ProvocaSection = () => {
     setIsSubmittingVoice(true);
     let submitError = null;
     let perspectivePublicadaId = null;
+    // De dónde viene la réplica (D-45, nota del 14 dic 2026): del borrador del
+    // pozo, del pozo sin borrador, o de ninguna forma (en frío; entonces solo
+    // cuenta la emoción que escogió, el término). Nada le inventa una forma.
+    const formasDeOrigen = borradorPortal ? [borradorPortal] : leerFormasDeOrigen();
+    const formaDeOrigen = formasDeOrigen[formasDeOrigen.length - 1] ?? null;
     try {
       const { data, error } = await submitAudiencePerspective({
         quote,
@@ -1050,6 +1057,7 @@ export const ProvocaSection = () => {
           anon_id: ensureAnonId() ?? null,
           ...(borradorId ? { borrador_id: borradorId } : {}),
           ...(terminoFijado ? { termino: terminoFijado } : {}),
+          formas: formasDeOrigen,
         },
       });
       submitError = error;
@@ -1090,11 +1098,12 @@ export const ProvocaSection = () => {
     void registrarPublicadoEnBorrador(quote, perspectivePublicadaId);
     // Queda en «Tus réplicas» con su forma, y en el recuadro, para escucharla
     // con la voz de la obra (19 nov 2026).
-    anotarMiReplica({ portal: borradorPortal, texto: quote, termino: terminoFijado, perspectiveId: perspectivePublicadaId, nombre: authorName });
+    anotarMiReplica({ portal: formaDeOrigen, texto: quote, termino: terminoFijado, perspectiveId: perspectivePublicadaId, nombre: authorName });
+    olvidarFormasDeOrigen();
     setReplicaEnElRecuadro({
       id: perspectivePublicadaId || `local-${Date.now()}`,
       perspectiveId: perspectivePublicadaId != null ? String(perspectivePublicadaId) : null,
-      portal: borradorPortal,
+      portal: formaDeOrigen,
       texto: quote,
       nombre: authorName,
       etiqueta: 'Solo tú ves esto · en revisión',
