@@ -2971,7 +2971,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // «Puedes cambiar cuando quieras. Elegir es habitar.» y «Elegir esta forma»;
   // (6 dic, noche): «No hace falta empezar por el principio. Mirar es libre.
   // Participar también.» y «Elegir mi forma…».
-  const AVISO_SIN_PRIMER_ACTO = '¿Te llama esta forma?';
+  const AVISO_SIN_PRIMER_ACTO = '¿Te llama esta forma? Elegir es habitar.';
   const BOTON_SIN_PRIMER_ACTO = 'Improvisar una respuesta…';
   const ELIGIO_SIN_PRIMER_ACTO_KEY = 'gatoencerrado:eligio-sin-primer-acto';
   const sinPrimerActo = SEGUNDO_ACTO_SIN_PRIMER_ACTO && !isAuthenticated && !hasBienvenidaPass;
