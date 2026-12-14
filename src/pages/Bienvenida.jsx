@@ -113,6 +113,17 @@ const Bienvenida = () => {
     if (sitioAnonId) {
       url.searchParams.set('sitio_anon_id', sitioAnonId);
     }
+    // La forma que la persona ya eligió en el Segundo acto antes de hacer el
+    // Primer acto (Carlos, 14 dic 2026): con ella, la Bienvenida cambia la
+    // primera ficha («Ya elegiste una forma…»). Es la marca que pone el botón
+    // de la tarjeta (FORMA_ELEGIDA_KEY en Transmedia.jsx).
+    try {
+      const formaElegida = window.localStorage.getItem('gatoencerrado:forma-elegida');
+      const yaHizoElPrimerActo = window.localStorage.getItem('gatoencerrado:bienvenida-completed') === '1';
+      if (formaElegida && !yaHizoElPrimerActo) {
+        url.searchParams.set('forma_elegida', formaElegida);
+      }
+    } catch { /* sin almacenamiento */ }
     const siteOrigin = getSiteBridgeOrigin();
     url.searchParams.set('site_origin', siteOrigin);
     url.searchParams.set('siteOrigin', siteOrigin);
