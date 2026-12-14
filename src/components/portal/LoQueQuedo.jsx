@@ -190,6 +190,21 @@ const ultimaPalabra = (sesion) => {
   return { campo: elegido[0], texto: elegido[1].trim() };
 };
 
+// Si la fila de este navegador no trae texto, lo que la cuenta trajo al
+// registro local (Carlos, 13 dic 2026: en la app del iPhone, «Pasar al acto
+// final» llegó apagado al fondo del pozo). La app no comparte almacenamiento
+// con Safari: su anon_id es otro, y el regreso contestado ahí crea una fila
+// nueva solo con el regreso. Con «Todavía no» esa fila no tiene ningún texto,
+// y la intuición vive en la fila del otro navegador. El recorrido de la
+// cuenta sí la trae al registro local. Sin `campo`: ese texto no es de esta
+// fila y no se corrige desde aquí.
+const palabraDelRegistro = (portal) => {
+  const r = registroLocal(portal);
+  const texto = [r.bitacora_p3_response, r.bitacora_p2_response, r.bitacora_p1_response, r.l1_answer]
+    .find((v) => typeof v === 'string' && v.trim());
+  return texto ? { campo: null, texto: texto.trim() } : null;
+};
+
 // Los momentos del gato, en plantilla: nada que no haya dicho la persona, y
 // cada respuesta en su propio globo, precedida de lo que se le preguntó
 // (Carlos, 28 oct 2026: «dos respuestas del usuario se junten en un solo
@@ -336,7 +351,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   useEffect(() => { void fetchReplicas(); }, [fetchReplicas]);
 
   const sesion = useMemo(() => sesionDeLaForma(sessions ?? [], portal), [sessions, portal]);
-  const palabra = useMemo(() => ultimaPalabra(sesion), [sesion]);
+  const palabra = useMemo(() => ultimaPalabra(sesion) ?? (sesion ? palabraDelRegistro(portal) : null), [sesion, portal]);
   // La réplica que cuenta aquí es la de esta forma, no cualquiera del navegador
   // (1 dic 2026, noche). Con La Réplica abierta para todos, alguien puede dejar
   // la suya por el camino corto (D-45) antes o durante su forma; si el pozo la
@@ -396,15 +411,19 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
     borradorId: propuesta?.borradorId ?? null,
     momentos: momentosDe(sesion, t === FUERA_DE_LA_LISTA ? null : t, entry?.form ?? entry?.name ?? 'la obra', { recien: regresoRecien }),
   });
+  // Sin ningún texto que llevar (ni en el servidor ni en la cuenta), el botón
+  // igual lleva al acto final, sin borrador: un botón apagado en el fondo del
+  // pozo deja a la persona sin salida (Carlos, 13 dic 2026).
   const pasarAlActoFinal = () => {
-    if (!sesion || !palabra) return;
+    if (!sesion || !palabra) { onGoToSite?.('#provoca'); return; }
     onUltimaPregunta?.(cargaCon(termino));
   };
   // Sin palabra elegida (cerró la cabina a media elección, o contestó antes del
   // 27 nov 2026): el gato la pregunta en su cabina, un nombre a la vez, y de
   // ahí baja el telón al acto final. Es el mismo paso de todos, no uno nuevo.
   const pedirPalabra = () => {
-    if (!sesion || !palabra || !propuesta) return;
+    if (!propuesta) return;
+    if (!sesion || !palabra) { onGoToSite?.('#provoca'); return; }
     // La forma va con la petición: en el cuaderno la ficha puede ser la de
     // otra forma cumplida, no la de la cabina (1 dic 2026).
     onPedirPalabra?.({ propuesta, armarCarga: cargaCon, portal });
@@ -563,7 +582,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               type="button"
               variant="outline"
               onClick={palabraElegida ? pasarAlActoFinal : pedirPalabra}
-              disabled={!palabra || cargando || !propuesta}
+              disabled={cargando || !propuesta}
               className="ge-chip-action ge-mobile-cta-width quinta-ficha__ahora"
               data-ahora-te-toca
               data-salida-del-pozo={enElPozoMismo ? '' : undefined}
@@ -593,7 +612,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               <button
                 type="button"
                 onClick={palabraElegida ? pasarAlActoFinal : pedirPalabra}
-                disabled={!palabra || cargando || !propuesta}
+                disabled={cargando || !propuesta}
                 className="pozo-memoria__otra pozo-memoria__otra--pequena quinta-ficha__dejar"
                 data-dejar-mi-replica
               >
@@ -679,7 +698,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
                   </div>
                 )}
                 {!cargando && propuesta ? (
-                  <button type="button" onClick={pasarAlActoFinal} disabled={!palabra} className="tarjeta-del-pozo__salida">
+                  <button type="button" onClick={pasarAlActoFinal} className="tarjeta-del-pozo__salida">
                     Pasar al acto final
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
