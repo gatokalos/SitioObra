@@ -1,5 +1,9 @@
 // El fundido de la música en el iPhone (Carlos, 12 dic 2026).
 //
+// DESCONECTADO el 13 dic 2026: tras publicarlo, el sitio y la app se cerraban en
+// el iPhone de Carlos (galería y pregunta diferida). Sospecha, no diagnóstico:
+// nadie lo llama hasta saber si los cierres paran sin él.
+//
 // Safari en iOS y iPadOS no deja que la página cambie el volumen de un <audio>:
 // el elemento suena siempre a volumen completo y `volume` se lee como 1. Los
 // fundidos por volumen del hero (según el scroll) y de la sección de las formas

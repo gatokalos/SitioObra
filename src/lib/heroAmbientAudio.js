@@ -1,4 +1,3 @@
-import { prepararFundidoEnElIphone } from '@/lib/fundidoEnElIphone';
 
 const HERO_LOGGED_IN_AUDIO_URL =
   'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/Sonoridades/audio/A2_Melody_MSTR.m4a';
@@ -91,8 +90,6 @@ export const getHeroAmbientAudio = () => {
   audio.loop = true;
   audio.preload = 'none';
   audio.playsInline = true;
-  // Antes de cualquier `src`: en el iPhone el fundido pasa por Web Audio.
-  prepararFundidoEnElIphone(audio);
 
   audio.addEventListener('canplay', () => {
     sharedState = { ...sharedState, isReady: true };

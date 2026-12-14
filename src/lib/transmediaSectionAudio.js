@@ -6,7 +6,6 @@ import {
   pauseHeroAmbient,
   resumeHeroAmbientPlayback,
 } from '@/lib/heroAmbientAudio';
-import { prepararFundidoEnElIphone } from '@/lib/fundidoEnElIphone';
 
 const TRANSMEDIA_SECTION_AUDIO_URL =
   'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/Sonoridades/audio/RecurringDream.mp3';
@@ -70,8 +69,6 @@ export const getTransmediaSectionAudio = () => {
   audio.loop = true;
   audio.preload = 'metadata';
   audio.playsInline = true;
-  // Antes del `src`: en el iPhone el fundido pasa por Web Audio.
-  prepararFundidoEnElIphone(audio);
   audio.src = TRANSMEDIA_SECTION_AUDIO_URL;
   audio.volume = TRANSMEDIA_AMBIENT_DEFAULT_VOLUME;
   audio.load();
