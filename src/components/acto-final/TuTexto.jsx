@@ -38,7 +38,7 @@ import ChevronQueSigue from '@/components/ChevronQueSigue';
 import { Download, FileText, HeartHandshake, Image as ImagenIcono, Layers, Maximize2, Minimize2, PenLine, Send, Sparkles } from 'lucide-react';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 import { CATALOG } from '@/lib/bitacoraShared';
-import { leerTuTexto, guardarTuTexto, traerTuTextoDelServidor, guardarTuTextoEnElServidor, fechaCorta } from '@/lib/misReplicas';
+import { leerTuTexto, guardarTuTexto, traerTuTextoDelServidor, guardarTuTextoEnElServidor, fechaCorta, formasDe } from '@/lib/misReplicas';
 import { hilarConLaIA, versionesDeLaIA, anotarGestoDeTuTexto, proponerParaElBlog } from '@/lib/tuTextoIA';
 import { pdfDeTuTexto, llevarseElPdf, llevarseElArchivo } from '@/lib/pdfDeTuTexto';
 import { tarjetaDeTuTexto, esMicroliteratura } from '@/lib/tarjetaDeTuTexto';
@@ -58,6 +58,12 @@ const MAX_PIEZAS = 9;
 const GENEROS_DE_LA_IA = ['Carta', 'Diario íntimo', 'Monólogo', 'Crónica poética', 'Guion escénico', 'Ensayo breve', 'Prosa alegórica', 'Ensayo dramático', 'Informe simbólico'];
 const nombreDe = (portal) => CATALOG.find((f) => f.key === portal)?.form ?? null;
 export const claveDe = (r) => (r.perspectiveId ? `p-${r.perspectiveId}` : String(r.id));
+// Una réplica de varias formas (D-45, nota del 14 dic 2026) vive en la esfera
+// de la más reciente. Las otras formas del grupo tienen su propio campo, vacío
+// de entrada, con la invitación de Carlos como placeholder: no se guarda, no se
+// junta y la IA no la lee. Lo que la persona escriba ahí es una pieza más.
+const INVITACION_DE_LA_FORMA = 'Si algo particular se te ocurrió de esta forma, siéntete libre de ponerlo aquí.';
+const claveDeForma = (r, forma) => `${claveDe(r)}::${forma}`;
 const enLista = (nombres) => {
   try { return new Intl.ListFormat('es', { type: 'conjunction' }).format(nombres); } catch { return nombres.join(' y '); }
 };
@@ -119,15 +125,28 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   useEffect(() => {
     if (elegidaInicial) setElegida(elegidaInicial);
   }, [elegidaInicial]);
-  const replicaElegida = replicas.find((r) => claveDe(r) === elegida) ?? replicas[replicas.length - 1] ?? null;
-  const formasConReplica = new Set(replicas.map((r) => r.portal).filter(Boolean));
-  const enFrio = [...replicas].reverse().find((r) => !r.portal) ?? null;
+  const [claveElegida, formaElegida] = String(elegida ?? '').split('::');
+  const replicaElegida = replicas.find((r) => claveDe(r) === claveElegida) ?? replicas[replicas.length - 1] ?? null;
+  // La esfera tocada es otra forma del grupo de esa réplica, no la suya.
+  const otraFormaDelGrupo = replicaElegida && formaElegida && formaElegida !== replicaElegida.portal
+    && formasDe(replicaElegida).includes(formaElegida) ? formaElegida : null;
+  const formasConReplica = new Set(replicas.flatMap(formasDe));
+  const enFrio = [...replicas].reverse().find((r) => !formasDe(r).length) ?? null;
   const textoDe = (r) => ediciones[claveDe(r)] ?? r.texto;
+  const nombresDe = (r) => formasDe(r).map(nombreDe).filter(Boolean);
+  // Las piezas, en orden: de cada réplica de varias formas, primero lo que la
+  // persona escribió en las otras formas del grupo, y luego la réplica.
   const material = replicas
-    .map((r) => ({ forma: nombreDe(r.portal), texto: String(textoDe(r) ?? '').trim() }))
+    .flatMap((r) => {
+      const otras = formasDe(r).filter((k) => k !== r.portal && formasDe(r).length > 1);
+      return [
+        ...otras.map((k) => ({ forma: nombreDe(k), nombres: [nombreDe(k)].filter(Boolean), texto: String(ediciones[claveDeForma(r, k)] ?? '').trim() })),
+        { forma: nombresDe(r).length > 1 ? enLista(nombresDe(r)) : nombreDe(r.portal), nombres: nombresDe(r), texto: String(textoDe(r) ?? '').trim() },
+      ];
+    })
     .filter((m) => m.texto.length >= 10)
     .slice(-MAX_PIEZAS);
-  const formasDelMaterial = [...new Set(material.map((m) => m.forma).filter(Boolean))];
+  const formasDelMaterial = [...new Set(material.flatMap((m) => m.nombres))];
 
   // Con cuenta, lo de la cuenta manda si es más reciente que lo del navegador.
   useEffect(() => {
@@ -381,17 +400,19 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
     <div className="tu-texto__esferas" role="list">
       {CATALOG.map((forma) => {
         const encendida = formasConReplica.has(forma.key);
-        const suya = encendida ? [...replicas].reverse().find((r) => r.portal === forma.key) : null;
-        const activa = !bloqueado && etapaVista === 'replicas' && suya && claveDe(suya) === elegida;
+        const suya = encendida ? [...replicas].reverse().find((r) => formasDe(r).includes(forma.key)) : null;
+        const deOtraForma = Boolean(suya) && suya.portal !== forma.key && formasDe(suya).length > 1;
+        const claveDeLaEsfera = suya ? (deOtraForma ? claveDeForma(suya, forma.key) : claveDe(suya)) : null;
+        const activa = !bloqueado && etapaVista === 'replicas' && suya && claveDeLaEsfera === (otraFormaDelGrupo ? elegida : claveDe(replicaElegida ?? {}));
         return (
           <button
             key={forma.key}
             type="button"
             role="listitem"
             disabled={bloqueado || !encendida}
-            onClick={encendida && !bloqueado ? () => { setElegida(claveDe(suya)); setEtapa('replicas'); } : undefined}
+            onClick={encendida && !bloqueado ? () => { setElegida(claveDeLaEsfera); setEtapa('replicas'); } : undefined}
             title={forma.form}
-            aria-label={encendida ? `Tu réplica de ${forma.form}` : `${forma.form}: todavía sin réplica`}
+            aria-label={!encendida ? `${forma.form}: todavía sin réplica` : deOtraForma ? `${forma.form}: lo que se te ocurrió de esta forma` : `Tu réplica de ${forma.form}`}
             className={`tus-replicas__esfera${encendida ? ' tus-replicas__esfera--encendida' : ''}${activa ? ' tus-replicas__esfera--en-el-recuadro' : ''}`}
             data-esfera-de-tu-texto={forma.key}
           >
@@ -576,10 +597,14 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
   let pie = null;
 
   if (etapaVista === 'replicas') {
-    const etiquetaDeLaReplica = replicaElegida
-      ? `${nombreDe(replicaElegida.portal) ?? 'Desde el acto final'} · ${fechaCorta(replicaElegida.fecha)}`
-      : '';
-    const largoDeLaReplica = replicaElegida ? String(textoDe(replicaElegida) ?? '').length : 0;
+    // Textos de Claude, por revisar (salvo la invitación, que es de Carlos).
+    const etiquetaDeLaReplica = !replicaElegida ? ''
+      : otraFormaDelGrupo ? `${nombreDe(otraFormaDelGrupo)} · ${fechaCorta(replicaElegida.fecha)}`
+        : `${nombresDe(replicaElegida).length ? enLista(nombresDe(replicaElegida)) : 'Desde el acto final'} · ${fechaCorta(replicaElegida.fecha)}`;
+    const claveDelCampo = otraFormaDelGrupo ? claveDeForma(replicaElegida, otraFormaDelGrupo) : null;
+    const largoDeLaReplica = !replicaElegida ? 0
+      : otraFormaDelGrupo ? String(ediciones[claveDelCampo] ?? '').length
+        : String(textoDe(replicaElegida) ?? '').length;
     cuerpo = bloqueado ? (
       /* Sin sesión, una muestra apagada: el campo con una voz del laboratorio,
          no su réplica, y las esferas que no se tocan (Carlos, 2 dic 2026: «Los
@@ -609,12 +634,13 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
         <p className="tu-texto__etiqueta">{etiquetaDeLaReplica}</p>
         <div className="form-surface tu-texto__marco">
           <textarea
-            key={claveDe(replicaElegida)}
-            value={textoDe(replicaElegida)}
-            onChange={(e) => { tocado.current = true; const v = e.target.value; setEdiciones((prev) => ({ ...prev, [claveDe(replicaElegida)]: v })); }}
+            key={claveDelCampo ?? claveDe(replicaElegida)}
+            value={otraFormaDelGrupo ? (ediciones[claveDelCampo] ?? '') : textoDe(replicaElegida)}
+            onChange={(e) => { tocado.current = true; const v = e.target.value; setEdiciones((prev) => ({ ...prev, [claveDelCampo ?? claveDe(replicaElegida)]: v })); }}
             rows={4}
             ref={replicaRef}
-            aria-label={`Tu réplica de ${nombreDe(replicaElegida.portal) ?? 'el acto final'}`}
+            placeholder={otraFormaDelGrupo ? INVITACION_DE_LA_FORMA : undefined}
+            aria-label={otraFormaDelGrupo ? `Lo que se te ocurrió de ${nombreDe(otraFormaDelGrupo)}` : `Tu réplica de ${nombreDe(replicaElegida.portal) ?? 'el acto final'}`}
             className="tu-texto__campo-ficha tu-texto__campo--mide"
             data-replica-de-tu-texto
           />
@@ -625,7 +651,11 @@ const TuTexto = ({ replicas, user = null, onVolver, onSostener, aparte = null, b
             </span>
           </div>
         </div>
-        <p className="tu-texto__nota">Cámbiala si quieres. La que ya publicaste se queda como está.</p>
+        <p className="tu-texto__nota">
+          {otraFormaDelGrupo
+            ? `Tu réplica completa está en ${nombreDe(replicaElegida.portal) ?? 'otra forma'}.`
+            : 'Cámbiala si quieres. La que ya publicaste se queda como está.'}
+        </p>
       </div>
     ) : null;
     pie = (

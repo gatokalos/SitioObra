@@ -37,6 +37,7 @@ import {
   leerBorradoresPorForma,
   leerFormasDeOrigen,
   olvidarFormasDeOrigen,
+  formasDe,
 } from '@/lib/misReplicas';
 import TuTexto, { claveDe } from '@/components/acto-final/TuTexto';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
@@ -301,6 +302,9 @@ export const ProvocaSection = () => {
   // De qué forma salió el borrador que está en la caja (19 nov 2026): con eso
   // la réplica queda anotada con su forma en «Tus réplicas».
   const [borradorPortal, setBorradorPortal] = useState(null);
+  // Con varias formas en un mismo regreso, las del grupo, de la más antigua a la
+  // más reciente (D-45, nota del 14 dic 2026): una sola réplica las lleva todas.
+  const [borradorFormas, setBorradorFormas] = useState(null);
   // El acto final después de la primera réplica (Carlos, 19 nov 2026, maqueta
   // aprobada): el formulario se apaga hasta que llegue el borrador de otra
   // forma, la columna izquierda enseña «Tus réplicas», el recuadro de la
@@ -343,7 +347,7 @@ export const ProvocaSection = () => {
   // 2026; D-45).
   const traeBorradorDeOtraForma = hasVoiceDraftText
     && Boolean(borradorPortal)
-    && !misReplicas.some((r) => r.portal === borradorPortal);
+    && !misReplicas.some((r) => formasDe(r).includes(borradorPortal));
   const formularioApagado = actoFinalTransformado && !traeBorradorDeOtraForma;
   // El candado del tercer acto (Carlos, 30 nov 2026, noche: «el tercer acto
   // tiene que tener un lock donde no puedas dejar réplica a menos que hayas
@@ -713,6 +717,7 @@ export const ProvocaSection = () => {
       if (parsed?.termino) setTerminoFijado(parsed.termino);
       if (parsed?.borradorId) setBorradorId(parsed.borradorId);
       if (parsed?.portal) setBorradorPortal(parsed.portal);
+      if (Array.isArray(parsed?.formas) && parsed.formas.length > 1) setBorradorFormas(parsed.formas);
       // El borrador que trae forma es el del pozo: también al volver de
       // iniciar sesión, la réplica se presenta en foco.
       if (parsed?.portal && parsed?.quote) setLlegoDelPozo(true);
@@ -737,6 +742,7 @@ export const ProvocaSection = () => {
       if (e.detail?.termino) setTerminoFijado(e.detail.termino);
       if (e.detail?.borradorId) setBorradorId(e.detail.borradorId);
       if (e.detail?.portal) setBorradorPortal(e.detail.portal);
+      if (e.detail?.portal) setBorradorFormas(Array.isArray(e.detail?.formas) && e.detail.formas.length > 1 ? e.detail.formas : null);
       if (e.detail?.portal) setLlegoDelPozo(true);
       // Con el telón del pozo en curso, el bloque espera su transformación.
       if (telonEnCurso()) return;
@@ -761,6 +767,7 @@ export const ProvocaSection = () => {
       ...(terminoFijado ? { termino: terminoFijado } : {}),
       ...(borradorId ? { borradorId } : {}),
       ...(borradorPortal ? { portal: borradorPortal } : {}),
+      ...(borradorPortal && borradorFormas ? { formas: borradorFormas } : {}),
       updatedAt: new Date().toISOString(),
     };
     if (!payload.quote && !payload.name && !payload.role) {
@@ -768,7 +775,7 @@ export const ProvocaSection = () => {
       return;
     }
     safeSetItem(PROVOCA_DRAFT_KEY, JSON.stringify(payload));
-  }, [voiceDraft, voiceName, voiceRole, huellaDeOrigen, terminoFijado, borradorId, borradorPortal]);
+  }, [voiceDraft, voiceName, voiceRole, huellaDeOrigen, terminoFijado, borradorId, borradorPortal, borradorFormas]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1043,7 +1050,9 @@ export const ProvocaSection = () => {
     // De dónde viene la réplica (D-45, nota del 14 dic 2026): del borrador del
     // pozo, del pozo sin borrador, o de ninguna forma (en frío; entonces solo
     // cuenta la emoción que escogió, el término). Nada le inventa una forma.
-    const formasDeOrigen = borradorPortal ? [borradorPortal] : leerFormasDeOrigen();
+    const formasDeOrigen = borradorPortal
+      ? (borradorFormas?.length > 1 && borradorFormas[borradorFormas.length - 1] === borradorPortal ? borradorFormas : [borradorPortal])
+      : leerFormasDeOrigen();
     const formaDeOrigen = formasDeOrigen[formasDeOrigen.length - 1] ?? null;
     try {
       const { data, error } = await submitAudiencePerspective({
@@ -1098,12 +1107,13 @@ export const ProvocaSection = () => {
     void registrarPublicadoEnBorrador(quote, perspectivePublicadaId);
     // Queda en «Tus réplicas» con su forma, y en el recuadro, para escucharla
     // con la voz de la obra (19 nov 2026).
-    anotarMiReplica({ portal: formaDeOrigen, texto: quote, termino: terminoFijado, perspectiveId: perspectivePublicadaId, nombre: authorName });
+    anotarMiReplica({ portal: formaDeOrigen, formas: formasDeOrigen, texto: quote, termino: terminoFijado, perspectiveId: perspectivePublicadaId, nombre: authorName });
     olvidarFormasDeOrigen();
     setReplicaEnElRecuadro({
       id: perspectivePublicadaId || `local-${Date.now()}`,
       perspectiveId: perspectivePublicadaId != null ? String(perspectivePublicadaId) : null,
       portal: formaDeOrigen,
+      ...(formasDeOrigen.length > 1 ? { formas: formasDeOrigen } : {}),
       texto: quote,
       nombre: authorName,
       etiqueta: 'Solo tú ves esto · en revisión',
@@ -1112,6 +1122,7 @@ export const ProvocaSection = () => {
     setTerminoFijado(null);
     setBorradorId(null);
     setBorradorPortal(null);
+    setBorradorFormas(null);
     safeRemoveItem(PROVOCA_DRAFT_KEY);
     // La ficha queda abierta para mostrar la voz recién enviada y su devolución.
     setVoiceDraft('');
@@ -1125,6 +1136,7 @@ export const ProvocaSection = () => {
       setTerminoFijado(pendiente.termino ?? null);
       setBorradorId(pendiente.borradorId ?? null);
       setBorradorPortal(pendiente.portal);
+      setBorradorFormas(Array.isArray(pendiente.formas) && pendiente.formas.length > 1 ? pendiente.formas : null);
     }
   }, [
     corregirHuellaGuardada,
@@ -1132,6 +1144,7 @@ export const ProvocaSection = () => {
     llevarLaVistaALasVoces,
     huellaDeOrigen,
     borradorPortal,
+    borradorFormas,
     terminoFijado,
     isSubmittingVoice,
     loadPendingPerspectives,
@@ -1225,6 +1238,12 @@ export const ProvocaSection = () => {
   // donde se escucha con la voz de la obra; el texto no se repite a la
   // izquierda (Carlos, 19 nov 2026).
   const nombreDeLaForma = (portal) => CATALOG.find((f) => f.key === portal)?.form ?? null;
+  // Con varias formas, todas: «El riesgo, La pregunta y La escritura».
+  const nombresDeLaReplica = (r) => {
+    const nombres = formasDe(r).map(nombreDeLaForma).filter(Boolean);
+    if (!nombres.length) return null;
+    try { return new Intl.ListFormat('es', { type: 'conjunction' }).format(nombres); } catch { return nombres.join(' y '); }
+  };
   // Ya transformado el acto final, el recuadro es de la comunidad: sus réplicas
   // se ven y se editan en «Armar mi texto», esfera por esfera (Carlos, 19 nov
   // 2026: «ya no estaría viendo su réplica en el recuadro. Ya lo estaría viendo
@@ -1237,11 +1256,11 @@ export const ProvocaSection = () => {
     quote: `“${replicaMostrada.texto}”`,
     author: replicaMostrada.nombre || voiceName.trim() || 'Tú',
     // La escrita en frío ya no dice de dónde viene (19 nov 2026).
-    role: nombreDeLaForma(replicaMostrada.portal) ?? '',
+    role: nombresDeLaReplica(replicaMostrada) ?? '',
     isPending: true,
     // Texto de Claude, por revisar: «Tu réplica · <forma>».
     etiqueta: replicaMostrada.etiqueta
-      ?? (nombreDeLaForma(replicaMostrada.portal) ? `Tu réplica · ${nombreDeLaForma(replicaMostrada.portal)}` : 'Tu réplica'),
+      ?? (nombresDeLaReplica(replicaMostrada) ? `Tu réplica · ${nombresDeLaReplica(replicaMostrada)}` : 'Tu réplica'),
     displayVariant: 'large',
   } : null;
   // Las voces de los demás, ya transformado el acto final: el recuadro dice
@@ -1640,7 +1659,9 @@ export const ProvocaSection = () => {
                             // pasar del segundo acto al tercero.
                             const borradores = leerBorradoresPorForma();
                             return CATALOG.map((forma) => {
-                            const publicada = [...misReplicas].reverse().find((r) => r.portal === forma.key) ?? null;
+                            // La réplica de varias formas enciende las esferas de
+                            // todas, y cada una la trae (D-45, nota del 14 dic 2026).
+                            const publicada = [...misReplicas].reverse().find((r) => formasDe(r).includes(forma.key)) ?? null;
                             const borrador = !publicada && borradores[forma.key]?.quote ? borradores[forma.key] : null;
                             const suya = publicada ?? (borrador ? {
                               id: `borrador-${forma.key}`,
@@ -1652,7 +1673,7 @@ export const ProvocaSection = () => {
                             } : null);
                             const conPalomita = Boolean(suya) || readResonanceProgress(forma.key).bitacoraDone;
                             const enElRecuadro = Boolean(suya && replicaEnElRecuadro && claveDe(replicaEnElRecuadro) === claveDe(suya));
-                            const nombre = publicada ? `Tu réplica de ${forma.form}` : borrador ? `Tu borrador de ${forma.form}, sin publicar` : null;
+                            const nombre = publicada ? `Tu réplica de ${nombresDeLaReplica(publicada) ?? forma.form}` : borrador ? `Tu borrador de ${forma.form}, sin publicar` : null;
                             return (
                               <span key={forma.key} className="provoca-stage-esferas__una" role="listitem">
                                 <button

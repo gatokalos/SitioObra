@@ -14,7 +14,8 @@ import { Button } from '@/components/ui/button';
 import { ensureAnonId } from '@/lib/identity';
 import { encenderAlAparecer } from '@/lib/pantallita';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
-import { useMisReplicas, quitarMisReplicas, recordarFormasDeOrigen } from '@/lib/misReplicas';
+import { useMisReplicas, quitarMisReplicas, recordarFormasDeOrigen, formasDe } from '@/lib/misReplicas';
+import { CATALOG } from '@/lib/bitacoraShared';
 import { PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
 
@@ -146,6 +147,55 @@ export const pedirPropuestaDelGato = async ({ portal, anonId, isDevAuth }) => {
   } catch {
     return { terminos: [], respuestas: {}, borradorId: null };
   }
+};
+
+// Con varias formas en un mismo regreso (D-45, nota del 14 dic 2026: «un solo
+// pozo y una sola réplica»), el gato escribe UN borrador con las palabras de
+// todas, y la respuesta tentativa lleva la palabra que la persona eligió para la
+// más reciente. Si falla, se queda la propuesta de la forma más reciente.
+const pedirBorradorDelGrupo = async ({ formas, termino, anonId, isDevAuth }) => {
+  const palabra = termino && termino !== FUERA_DE_LA_LISTA ? termino : null;
+  if (isDevAuth) {
+    // Ejemplo para la vista previa DEV, como PROPUESTA_DE_EJEMPLO.
+    return palabra
+      ? { terminos: [palabra], respuestas: { [palabra]: `Quizá lo que me provoca ${palabra} es que algo siguió moviéndose solo, sin que yo le diera permiso.` }, borradorId: null }
+      : { terminos: [], respuestas: {}, borradorId: null };
+  }
+  try {
+    const res = await fetch(`${OBRA_API_URL}/api/huella/ultima-pregunta`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ anon_id: anonId, miniverso_id: formas[formas.length - 1], formas, termino: palabra }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error();
+    // Un servidor viejo no conoce `formas` y devuelve el borrador de una sola.
+    if (!Array.isArray(data.formas) || data.formas.length < 2) return null;
+    return { terminos: data.terminos ?? [], respuestas: data.respuestas ?? {}, borradorId: data.borrador_id ?? null, formas: data.formas };
+  } catch {
+    return null;
+  }
+};
+
+// Qué tan grandes van las esferas del grupo, respecto a la de una sola: con dos
+// y tres, las medidas de la maqueta; con más, las que caben en el teléfono.
+const tamanoDelGrupo = (n) => (n <= 2 ? 0.86 : n === 3 ? 0.78 : Math.round((2.85 / (n * 0.95 + 0.05)) * 100) / 100);
+const nombreDeLaForma = (k) => CATALOG.find((f) => f.key === k)?.form ?? null;
+const enLista = (nombres) => {
+  try { return new Intl.ListFormat('es', { type: 'conjunction' }).format(nombres); } catch { return nombres.join(' y '); }
+};
+// La palabra de cada forma del grupo, juntando las formas que comparten palabra:
+// [{ palabra: 'la ira reprimida', formas: ['El riesgo', 'La pregunta'] }, …].
+const nombresDelGrupo = (grupo) => {
+  const lista = [];
+  grupo.forEach((k) => {
+    const palabra = palabraElegidaLocal(k);
+    const forma = nombreDeLaForma(k);
+    if (!palabra || palabra === FUERA_DE_LA_LISTA || !forma) return;
+    const ya = lista.find((x) => x.palabra === palabra);
+    if (ya) ya.formas.push(forma); else lista.push({ palabra, formas: [forma] });
+  });
+  return lista;
 };
 
 // Las preguntas que el servidor no guarda, desde este navegador si las tiene.
@@ -291,7 +341,10 @@ const momentosDe = (sesion, termino, nombreForma = 'la obra', { recien = false }
 // la constelación y va al panel derecho, sobre el gato del fondo del pozo, como
 // una tarjeta de vidrio: las siete palabras de la obra a la vista y el botón
 // dorado. De ahí se pasa directo al acto final, sin los globos del gato.
-const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = false, enElPozo = false, gradiente = 'from-emerald-400 via-teal-500 to-cyan-500', onUltimaPregunta, onPedirPalabra, onGoToSite, onEmpezarOtraForma = null, variante = 'cuaderno' }) => {
+// `grupo` (D-45, nota del 14 dic 2026): al fondo del pozo, las formas que
+// llegaron juntas al mismo regreso, de la más antigua a la más reciente, que es
+// `portal`. Un solo pozo y una sola réplica para todas.
+const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = false, enElPozo = false, gradiente = 'from-emerald-400 via-teal-500 to-cyan-500', onUltimaPregunta, onPedirPalabra, onGoToSite, onEmpezarOtraForma = null, variante = 'cuaderno', grupo = null }) => {
   const { isDevAuth, user } = useAuth();
   const misReplicas = useMisReplicas(user?.id ?? null);
   const anonId = useMemo(() => ensureAnonId(), []);
@@ -357,7 +410,22 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   // la suya por el camino corto (D-45) antes o durante su forma; si el pozo la
   // contara, al volver no habría «Pasar al acto final» ni borrador, y se perdería el
   // camino largo, que es el dato de D-45. Carlos preguntó por ese caso el 1 dic.
-  const replicaPublicada = misReplicas.some((r) => r.portal === portal);
+  // Una réplica de varias formas cuenta para todas ellas (14 dic 2026).
+  const replicaPublicada = misReplicas.some((r) => formasDe(r).includes(portal));
+  const grupoDelPozo = variante === 'pozo' && Array.isArray(grupo) && grupo.length > 1 && grupo[grupo.length - 1] === portal
+    ? grupo
+    : null;
+  const [borradorDelGrupo, setBorradorDelGrupo] = useState(null);
+  const [cargandoGrupo, setCargandoGrupo] = useState(false);
+  const grupoPedido = useRef(false);
+  useEffect(() => {
+    if (!enElPozo || !grupoDelPozo || !sesion || replicaPublicada || !palabraElegida || grupoPedido.current) return;
+    grupoPedido.current = true;
+    setCargandoGrupo(true);
+    void pedirBorradorDelGrupo({ formas: grupoDelPozo, termino: palabraElegida, anonId, isDevAuth })
+      .then((b) => setBorradorDelGrupo(b))
+      .finally(() => setCargandoGrupo(false));
+  }, [enElPozo, grupoDelPozo, sesion, replicaPublicada, palabraElegida, anonId, isDevAuth]);
 
   // Al abrir la fila, el gato lee el recorrido y propone una o dos palabras
   // (POST /api/huella/ultima-pregunta). Si falla, la frase no propone ninguna y
@@ -397,18 +465,22 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   }, [enElPozo, sesion, replicaPublicada]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Lo que viaja al acto final con una palabra dada.
+  // Con un grupo, la respuesta del borrador de todas si trae la palabra; si no,
+  // la de la forma más reciente, con su borrador.
+  const delGrupo = (t) => (grupoDelPozo && borradorDelGrupo?.respuestas?.[t] ? borradorDelGrupo : null);
   const cargaCon = (t) => ({
     // La forma va con la carga: en el cuaderno la ficha puede ser de otra
     // forma cumplida, no la de la cabina (1 dic 2026).
     portal,
+    ...(grupoDelPozo ? { formas: grupoDelPozo } : {}),
     anonId,
     sessionId: sesion.id,
     campo: palabra.campo,
     original: palabra.texto,
     texto: palabra.texto,
     termino: t,
-    respuestas: propuesta?.respuestas ?? {},
-    borradorId: propuesta?.borradorId ?? null,
+    respuestas: delGrupo(t)?.respuestas ?? propuesta?.respuestas ?? {},
+    borradorId: delGrupo(t) ? (delGrupo(t).borradorId ?? null) : (propuesta?.borradorId ?? null),
     momentos: momentosDe(sesion, t === FUERA_DE_LA_LISTA ? null : t, entry?.form ?? entry?.name ?? 'la obra', { recien: regresoRecien }),
   });
   // Sin ningún texto que llevar (ni en el servidor ni en la cuenta), el botón
@@ -417,7 +489,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   // Sin borrador, La Réplica igual debe saber de qué forma viene quien baja
   // del pozo (D-45, nota del 14 dic 2026): cada réplica guarda de dónde viene.
   const irAlActoFinalSinBorrador = () => {
-    recordarFormasDeOrigen([portal]);
+    recordarFormasDeOrigen(grupoDelPozo ?? [portal]);
     onGoToSite?.('#provoca');
   };
   const pasarAlActoFinal = () => {
@@ -439,7 +511,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
   // 2026). Sin ids no se manda nada: el servidor, sin ids, retira todas.
   const retirarReplica = async () => {
     const ids = [...new Set(misReplicas
-      .filter((r) => r.portal === portal)
+      .filter((r) => formasDe(r).includes(portal))
       .map((r) => Number(r.perspectiveId))
       .filter((n) => Number.isInteger(n) && n > 0))];
     if (!ids.length) { await fetchReplicas(); return; }
@@ -458,7 +530,9 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
       // Retirar la réplica no cambia lo que el gato leyó (Carlos, 28 nov 2026):
       // al retirarla le salió otra propuesta con otros nombres. La propuesta se
       // queda; solo la palabra vuelve a elegirse, entre los mismos nombres.
-      guardarPalabraElegida(portal, null);
+      // Con un grupo, las palabras se quedan: se eligieron forma por forma en la
+      // cabina, y el pozo no sabe volver a pedirlas juntas (14 dic 2026).
+      if (!grupoDelPozo) guardarPalabraElegida(portal, null);
     } catch {
       await fetchReplicas();
     }
@@ -556,14 +630,36 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
       const enElPozoMismo = variante === 'pozo';
       const forma = entry?.form ?? entry?.name ?? '';
       const conNombre = Boolean(palabraElegida) && palabraElegida !== FUERA_DE_LA_LISTA;
+      // Con un grupo (Carlos, 14 dic 2026, maqueta «El pozo de varias formas»):
+      // las esferas en fila, de la más antigua a la más reciente, la más reciente
+      // al frente; «Escenas cumplidas»; y una sola frase con la palabra que eligió
+      // en cada forma, en el orden en que el gato las preguntó. Textos de Claude,
+      // por revisar.
+      const conGrupo = enElPozoMismo && Boolean(grupoDelPozo);
+      const nombres = conGrupo ? nombresDelGrupo(grupoDelPozo) : [];
+      const ningunoCabe = conGrupo && !nombres.length && grupoDelPozo.every((k) => palabraElegidaLocal(k) === FUERA_DE_LA_LISTA);
       // En el cuaderno, «Ya forma parte de tu obra» solo con la réplica de esta
       // forma. Quien saltó a La Réplica y no la dejó encuentra, en el lugar de
       // la pista, cómo volver a dejarla (Carlos, 2 dic 2026: el candado del 1
       // dic la daba por terminada aunque no la hubiera dejado).
       const sinReplicaTrasElSalto = variante === 'cuaderno' && escenaCerrada && !replicaPublicada;
       return (
-        <FichaQueEnciende className={`quinta-ficha quinta-ficha--${variante}`} data-bloque-en-el-pozo={portal} data-quinta-ficha>
-          {enElPozoMismo ? (
+        <FichaQueEnciende
+          className={`quinta-ficha quinta-ficha--${variante}${conGrupo ? ' quinta-ficha--grupo' : ''}`}
+          style={conGrupo ? { '--tamano-grupo': tamanoDelGrupo(grupoDelPozo.length) } : undefined}
+          data-bloque-en-el-pozo={portal}
+          data-quinta-ficha
+        >
+          {conGrupo ? (
+            <span className="quinta-ficha__esferas" data-formas={grupoDelPozo.length} aria-hidden="true">
+              {grupoDelPozo.map((k, i) => (
+                <span key={k} className="quinta-ficha__esfera" style={{ zIndex: i + 1 }}>
+                  {PORTAL_EMBLEM_URL[k] ? <img src={PORTAL_EMBLEM_URL[k]} alt="" decoding="async" /> : null}
+                  <span className="palomita-de-escena"><Check strokeWidth={3.2} /></span>
+                </span>
+              ))}
+            </span>
+          ) : enElPozoMismo ? (
             <span className="quinta-ficha__esfera" aria-hidden="true">
               {PORTAL_EMBLEM_URL[portal] ? <img src={PORTAL_EMBLEM_URL[portal]} alt="" decoding="async" /> : null}
               <span className="palomita-de-escena"><Check strokeWidth={3.2} /></span>
@@ -571,8 +667,26 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
           ) : null}
           {/* Textos de Claude, aprobados por Carlos el 1 dic 2026: la ceja y
               «ya tiene nombre» (variación de la línea que eligió el 14 nov). */}
-          <p className="quinta-ficha__ceja">Escena cumplida{forma ? ` · ${forma}` : ''}</p>
-          {conNombre ? (
+          <p className="quinta-ficha__ceja">{conGrupo ? 'Escenas cumplidas' : `Escena cumplida${forma ? ` · ${forma}` : ''}`}</p>
+          {conGrupo ? (
+            nombres.length ? (
+              <>
+                <p className="quinta-ficha__titulo"><span className="block">Lo que dijiste</span><span className="block">{nombres.length === 1 ? 'ya tiene nombre:' : 'ya tiene nombres:'}</span></p>
+                <p className="quinta-ficha__nombres">
+                  {nombres.map((n, i) => {
+                    const ultimo = i === nombres.length - 1;
+                    return (
+                      <span key={n.palabra} className="block">
+                        {ultimo && i > 0 ? 'y ' : ''}<em className={n.palabra.length > 24 ? 'quinta-ficha__nombre-largo' : undefined}>«{n.palabra}»</em> en {enLista(n.formas.map((f, j) => (j === 0 ? f : `en ${f}`)))}{ultimo ? '.' : i === nombres.length - 2 ? '' : ','}
+                      </span>
+                    );
+                  })}
+                </p>
+              </>
+            ) : (
+              <p className="quinta-ficha__titulo quinta-ficha__titulo--solo"><span className="block">{ningunoCabe ? 'Lo que dijiste' : 'Lo que dijiste,'}</span><span className="block">{ningunoCabe ? 'no cabe en un nombre.' : 'todavía no tiene nombre.'}</span></p>
+            )
+          ) : conNombre ? (
             <>
               <p className="quinta-ficha__titulo"><span className="block">Lo que aquí dijiste</span><span className="block">ya tiene nombre:</span></p>
               <p className="quinta-ficha__palabra">«{palabraElegida}»</p>
@@ -597,7 +711,7 @@ const LoQueQuedo = ({ portal, entry, chip = null, late = false, regresoRecien = 
               type="button"
               variant="outline"
               onClick={palabraElegida ? pasarAlActoFinal : pedirPalabra}
-              disabled={cargando || !propuesta}
+              disabled={cargando || !propuesta || (conGrupo && cargandoGrupo)}
               className="ge-chip-action ge-mobile-cta-width quinta-ficha__ahora"
               data-ahora-te-toca
               data-salida-del-pozo={enElPozoMismo ? '' : undefined}

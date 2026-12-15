@@ -1115,6 +1115,10 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   // acerca, se enciende la pantallita del mueble con las demás.
   const formaEnTurno = ordenDePalabras[turnoDePalabra] ?? portal;
   const variasFormas = ordenDePalabras.length > 1;
+  // Las formas que llegaron juntas a este regreso, de la más antigua a la más
+  // reciente (esta): bajan a un solo pozo y dejan una sola réplica (D-45, nota
+  // del 14 dic 2026).
+  const grupoDelRegreso = variasFormas && ordenDePalabras[ordenDePalabras.length - 1] === portal ? ordenDePalabras : null;
   const nombreEnTurno = getResonanceDramaturgy(formaEnTurno).form;
   const propuestaDelGato = propuestas[formaEnTurno] ?? null;
   const terminosDelGato = propuestaDelGato?.terminos ?? [];
@@ -2203,13 +2207,16 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     // Réplica queda cerrada. Va en la forma de la carga, que en el cuaderno
     // puede ser otra forma cumplida.
     const formaDeLaCarga = carga.portal ?? portal;
-    lsPatch(formaDeLaCarga, { ultima_pregunta_abierta: true });
-    if (formaDeLaCarga === portal) setUltimaPreguntaVista(true);
+    // Con un grupo, todas sus formas quedan cerradas: una sola réplica las lleva.
+    const formasDeLaCarga = Array.isArray(carga.formas) && carga.formas.length > 1 ? carga.formas : [formaDeLaCarga];
+    formasDeLaCarga.forEach((f) => lsPatch(f, { ultima_pregunta_abierta: true }));
+    if (formasDeLaCarga.includes(portal)) setUltimaPreguntaVista(true);
     const termino = carga.termino ?? null;
     escribirBorradorDeReplica({
       quote: (termino && carga.respuestas?.[termino]) || carga.texto,
       borradorId: carga.borradorId ?? null,
       portal: formaDeLaCarga,
+      formas: formasDeLaCarga.length > 1 ? formasDeLaCarga : null,
       huella: { anonId: carga.anonId, sessionId: carga.sessionId, campo: carga.campo, original: carga.original },
       termino,
     });
@@ -3788,6 +3795,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   onUltimaPregunta={pasarDelPozoAlActoFinal}
                   onPedirPalabra={pedirPalabraDesdeElPozo}
                   onGoToSite={irAlSitio}
+                  grupo={formaAlCentro === portal ? grupoDelRegreso : null}
                 />
               </div>
             ) : null}
@@ -3855,6 +3863,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                     onUltimaPregunta={pasarDelPozoAlActoFinal}
                     onPedirPalabra={pedirPalabraDesdeElPozo}
                     onGoToSite={irAlSitio}
+                    grupo={grupoDelRegreso}
                   />
                   {/* El recuerdo deja el fondo del pozo también en teléfono
                       (Carlos, 19 nov 2026: «en teléfonos se te ha olvidado
@@ -3998,6 +4007,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                 onUltimaPregunta={(carga) => pasarDelPozoAlActoFinal(carga, { conTelon: true })}
                 onPedirPalabra={pedirPalabraDesdeElPozo}
                 onGoToSite={irAlSitio}
+                grupo={grupoDelRegreso}
                 /* Sin «Empezar otra forma» desde el 10 dic 2026 (Carlos: era
                    lo que dejaba la réplica pendiente): la única salida es
                    «Pasar al acto final». Del 1 dic a ese día abría el cuaderno

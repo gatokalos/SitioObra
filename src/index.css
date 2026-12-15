@@ -11258,6 +11258,56 @@ body:has(> .cabina-del-regreso:not([data-pozo-al-cuaderno])) .vestibulo-sideral_
   color: #f1e9ff;
   text-shadow: 0 0 22px rgba(94, 234, 212, 0.4), 0 2px 18px rgba(0, 0, 0, 0.9);
 }
+/* Varias formas en un mismo regreso (Carlos, 14 dic 2026, maqueta «El pozo de
+   varias formas»): un solo pozo y una sola réplica. Las esferas en fila, de la
+   más antigua a la más reciente, la más reciente al frente; más chicas cuantas
+   más son (el tamaño lo pone LoQueQuedo en --tamano-grupo), para que quepan
+   sobre la ficha. Debajo del título, una frase con la palabra de cada forma. */
+.quinta-ficha--grupo { --esfera-grupo: calc(var(--esfera) * var(--tamano-grupo, 0.86)); }
+.quinta-ficha--grupo.quinta-ficha--pozo {
+  margin-top: calc(var(--esfera-grupo) / 2);
+  padding-top: calc(var(--esfera-grupo) / 2 + 0.9rem);
+}
+.quinta-ficha__esferas {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  transform: translate(-50%, -50%);
+}
+.quinta-ficha__esferas .quinta-ficha__esfera {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: none;
+  width: var(--esfera-grupo);
+  height: var(--esfera-grupo);
+  transform: none;
+}
+.quinta-ficha__esferas .quinta-ficha__esfera + .quinta-ficha__esfera { margin-left: calc(var(--esfera-grupo) * -0.05); }
+.quinta-ficha__esferas .palomita-de-escena {
+  width: calc(var(--esfera-grupo) * 0.2);
+  height: calc(var(--esfera-grupo) * 0.2);
+}
+.quinta-ficha__nombres {
+  margin: -0.1rem 0 0.35rem;
+  font-family: "Vox Round", "Inter", sans-serif;
+  font-size: clamp(0.94rem, 1.4vw, 1.12rem);
+  line-height: 1.38;
+  color: rgba(204, 251, 241, 0.86);
+  text-wrap: balance;
+}
+.quinta-ficha__nombres em {
+  font-style: italic;
+  font-size: 1.12em;
+  white-space: nowrap;
+  color: #f1e9ff;
+  text-shadow: 0 0 22px rgba(94, 234, 212, 0.4), 0 2px 18px rgba(0, 0, 0, 0.9);
+}
+/* «una emoción que no entiendes del todo» no cabe entera en un iPhone SE. */
+.quinta-ficha__nombres em.quinta-ficha__nombre-largo { white-space: normal; }
 .quinta-ficha .ge-chip-action { width: 100%; max-width: 22rem; }
 .quinta-ficha .ge-chip-action.quinta-ficha__ahora {
   border: 1.4px solid rgba(94, 234, 212, 0.82) !important;

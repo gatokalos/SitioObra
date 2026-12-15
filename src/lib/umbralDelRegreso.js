@@ -32,7 +32,8 @@ const PASE_KEY = 'gatoencerrado:bienvenida-completed';
 const yaLeContesto = (portal) => {
   try {
     const lista = JSON.parse(window.localStorage.getItem(MIS_REPLICAS_KEY) ?? '[]');
-    return Array.isArray(lista) && lista.some((r) => r?.portal === portal && String(r?.texto ?? '').trim());
+    // Una réplica de varias formas contesta por todas (D-45, nota del 14 dic 2026).
+    return Array.isArray(lista) && lista.some((r) => (r?.portal === portal || (Array.isArray(r?.formas) && r.formas.includes(portal))) && String(r?.texto ?? '').trim());
   } catch {
     return false;
   }

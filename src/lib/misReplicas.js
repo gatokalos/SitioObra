@@ -47,13 +47,23 @@ export function leerMisReplicas() {
   return Array.isArray(lista) ? lista.filter((r) => r && typeof r.texto === 'string' && r.texto.trim()) : [];
 }
 
-export function anotarMiReplica({ portal = null, texto, termino = null, perspectiveId = null, nombre = null }) {
+// Las formas de las que viene una réplica (D-45, nota del 14 dic 2026): con
+// varias formas en un mismo regreso, una sola réplica las lleva todas, de la
+// más antigua a la más reciente; `portal` es la más reciente, donde vive.
+export function formasDe(r) {
+  if (Array.isArray(r?.formas) && r.formas.length) return r.formas;
+  return r?.portal ? [r.portal] : [];
+}
+
+export function anotarMiReplica({ portal = null, formas = null, texto, termino = null, perspectiveId = null, nombre = null }) {
   const limpio = typeof texto === 'string' ? texto.trim() : '';
   if (!limpio) return;
+  const delGrupo = Array.isArray(formas) ? formas.filter((f) => typeof f === 'string' && f) : [];
   const lista = leerMisReplicas();
   lista.push({
     id: perspectiveId || `local-${Date.now()}`,
     portal: portal || null,
+    ...(delGrupo.length > 1 ? { formas: delGrupo } : {}),
     texto: limpio,
     termino: termino || null,
     fecha: new Date().toISOString(),
@@ -61,7 +71,7 @@ export function anotarMiReplica({ portal = null, texto, termino = null, perspect
     nombre: nombre || null,
   });
   escribirJson(MIS_REPLICAS_KEY, lista);
-  quitarBorradorDeForma(portal);
+  (delGrupo.length > 1 ? delGrupo : [portal]).forEach(quitarBorradorDeForma);
   avisar();
 }
 
@@ -126,7 +136,7 @@ export function quitarBorradorDeForma(portal) {
 // El borrador más reciente de una forma que todavía no tiene réplica.
 export function siguienteBorradorPendiente(replicas = leerMisReplicas()) {
   const mapa = leerJson(BORRADORES_POR_FORMA_KEY, {});
-  const contestadas = new Set(replicas.map((r) => r.portal).filter(Boolean));
+  const contestadas = new Set(replicas.flatMap(formasDe));
   return Object.values(mapa)
     .filter((b) => b?.quote && b.portal && !contestadas.has(b.portal))
     .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0] ?? null;
@@ -163,6 +173,10 @@ export async function traerMisReplicasDelServidor() {
       .map((r) => ({
         id: `srv-${r.id}`,
         portal: FORMAS.has(r.miniverso_id) ? r.miniverso_id : null,
+        // Las formas del grupo, si el servidor ya las devuelve (migración del 14 dic).
+        ...(Array.isArray(r.formas) && r.formas.filter((f) => FORMAS.has(f)).length > 1
+          ? { formas: r.formas.filter((f) => FORMAS.has(f)) }
+          : {}),
         texto: r.quote.trim().replace(/^[“"]|[”"]$/g, ''),
         termino: r.termino || null,
         fecha: r.created_at,
@@ -176,12 +190,20 @@ export async function traerMisReplicasDelServidor() {
 }
 
 // Lo del servidor manda; lo del navegador que el servidor no tenga se queda.
+// Si el servidor todavía no sabe las formas del grupo, se quedan las que anotó
+// este navegador.
 export function juntarReplicas(locales, delServidor) {
   if (!delServidor) return locales;
   const textos = new Set(delServidor.map((r) => normal(r.texto)));
   const ids = new Set(delServidor.map((r) => r.perspectiveId).filter(Boolean));
   const soloAqui = locales.filter((r) => !(r.perspectiveId && ids.has(String(r.perspectiveId))) && !textos.has(normal(r.texto)));
-  return [...delServidor, ...soloAqui].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+  const conGrupo = locales.filter((r) => Array.isArray(r.formas) && r.formas.length > 1);
+  const delServidorConGrupo = delServidor.map((r) => {
+    if (Array.isArray(r.formas) && r.formas.length > 1) return r;
+    const local = conGrupo.find((l) => (l.perspectiveId && r.perspectiveId && String(l.perspectiveId) === String(r.perspectiveId)) || normal(l.texto) === normal(r.texto));
+    return local ? { ...r, formas: local.formas } : r;
+  });
+  return [...delServidorConGrupo, ...soloAqui].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
 }
 
 export async function traerTuTextoDelServidor() {

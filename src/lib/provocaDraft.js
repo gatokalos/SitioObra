@@ -55,12 +55,15 @@ export const PREGUNTA_FUERA_DE_LA_LISTA = '¿Qué te provocó esta obra?';
 // El borrador lleva su forma (19 nov 2026): con ella, el acto final sabe de
 // qué forma salió cada réplica, y cada forma guarda su propio borrador para que
 // el de una segunda no pise al de la primera (lib/misReplicas.js).
-export function escribirBorradorDeReplica({ quote, huella, termino, borradorId = null, portal = null }) {
+// `formas` (D-45, nota del 14 dic 2026): con varias formas en un mismo
+// regreso, las del grupo, de la más antigua a la más reciente (`portal`).
+export function escribirBorradorDeReplica({ quote, huella, termino, borradorId = null, portal = null, formas = null }) {
   const texto = typeof quote === 'string' ? palabraEnPrimeraPersona(quote).slice(0, PROVOCA_QUOTE_MAX_CHARS) : '';
   if (!texto) return;
+  const delGrupo = Array.isArray(formas) && formas.length > 1 ? formas : null;
   try {
     const previousRaw = localStorage.getItem(PROVOCA_DRAFT_KEY);
-    const previous = previousRaw ? JSON.parse(previousRaw) : {};
+    const { formas: _formasDeAntes, ...previous } = previousRaw ? JSON.parse(previousRaw) : {};
     localStorage.setItem(PROVOCA_DRAFT_KEY, JSON.stringify({
       ...previous,
       quote: texto,
@@ -68,11 +71,12 @@ export function escribirBorradorDeReplica({ quote, huella, termino, borradorId =
       ...(termino ? { termino } : {}),
       ...(borradorId ? { borradorId } : {}),
       ...(portal ? { portal } : {}),
+      ...(delGrupo ? { formas: delGrupo } : {}),
       updatedAt: new Date().toISOString(),
     }));
   } catch {}
-  guardarBorradorDeForma(portal, { quote: texto, huella, termino, borradorId });
+  guardarBorradorDeForma(portal, { quote: texto, huella, termino, borradorId, ...(delGrupo ? { formas: delGrupo } : {}) });
   try {
-    window.dispatchEvent(new CustomEvent('gatoencerrado:provoca-draft', { detail: { quote: texto, huella, termino, borradorId, portal } }));
+    window.dispatchEvent(new CustomEvent('gatoencerrado:provoca-draft', { detail: { quote: texto, huella, termino, borradorId, portal, formas: delGrupo } }));
   } catch {}
 }
