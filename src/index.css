@@ -12191,6 +12191,62 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   [data-ficha-abierta] .carril-de-vitrinas { visibility: hidden; }
 }
 
+/* La ficha pide la cuenta (D-10, nota del 15 dic 2026; maqueta «La segunda
+   forma», versión 4): sin cuenta y con otra forma sin terminar su regreso, el
+   bloque de la forma («#Miniversos», el nombre, la descripción y «Al entrar en
+   escena») cede su lugar al tigre mientras tanto, sin cambiar de alto; la
+   flecha para cerrar la ficha se queda. A la derecha, RecuadroDeLaCuenta. En
+   escritorio, el tigre de La Réplica en espejo, del lado izquierdo (Carlos: «el
+   de la réplica tiene el tigre al lado derecho y aquí sería del lado
+   izquierdo»); en el teléfono, el de las ventanas de login, arriba y fundido
+   hacia abajo («la imagen del tigre en los móviles tiene que ser la misma
+   imagen que usamos en los modales de login convencionales»). */
+[data-tarjeta-de-la-ficha][data-pide-cuenta] > .grid > :first-child { position: relative; }
+[data-tarjeta-de-la-ficha][data-pide-cuenta] > .grid > :first-child > :not([data-tigre-de-la-cuenta]) { visibility: hidden; }
+[data-tarjeta-de-la-ficha][data-pide-cuenta] [data-controles-de-la-ficha] { visibility: visible; position: relative; z-index: 2; }
+[data-tigre-de-la-cuenta] + * { margin-top: 0 !important; }
+[data-tigre-de-la-cuenta] {
+  position: absolute;
+  z-index: 1;
+  margin: 0 !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-tigre-de-la-cuenta]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+@media (max-width: 1023px) {
+  [data-tigre-de-la-cuenta] {
+    top: -1rem;
+    left: -1rem;
+    right: -1rem;
+    bottom: 0;
+    border-radius: 2.5rem 2.5rem 0 0;
+  }
+  [data-tigre-de-la-cuenta]::before {
+    background: url('https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/Merch/loggin_tiger.jpg') center 8% / cover no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+  }
+}
+@media (min-width: 1024px) {
+  [data-tigre-de-la-cuenta] {
+    top: -2.5rem;
+    bottom: -2.5rem;
+    left: -2.5rem;
+    right: -2.5rem;
+    border-radius: 2.5rem 0 0 2.5rem;
+  }
+  [data-tigre-de-la-cuenta]::before {
+    transform: scaleX(-1);
+    background: url('/assets/replica-tiger-desktop.webp') right center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(to left, #000 60%, transparent 100%);
+    mask-image: linear-gradient(to left, #000 60%, transparent 100%);
+  }
+}
+
 /* Al fondo del pozo, mientras «Pasar al acto final» está a la mano, no hay otra
    salida: ni la flecha de la cabina (teléfono) ni el «✓» de la ventana
    (escritorio). Si el botón no está o está apagado, vuelven (Carlos, 10 dic

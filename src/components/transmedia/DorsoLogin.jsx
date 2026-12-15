@@ -7,11 +7,15 @@ import { useLoginEnLaTarjeta } from '@/hooks/useLoginEnLaTarjeta';
 // gira y el acceso ocurre ahí mismo, «también con su tigre». El texto es el de
 // la ventana de login (LoginOverlay.jsx); arriba va el nombre de la forma a la
 // que se quiere entrar. En teléfono sigue la ventana de siempre.
-const TIGRE_URL = 'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/Merch/loggin_tiger.jpg';
+//
+// Desde el 15 dic 2026 (D-10: la segunda forma vuelve a pedir la cuenta) el
+// reverso también lo usa la tarjeta de otra forma, en el teléfono y en
+// escritorio, con el aviso como título y frase.
+export const TIGRE_URL = 'https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/Merch/loggin_tiger.jpg';
 const DEGRADADO_DEL_BOTON =
   'linear-gradient(90deg, rgba(158,92,255,0.9) 0%, rgba(197,77,150,0.88) 28%, rgba(255,120,33,0.94) 72%, rgba(255,87,24,0.9) 100%)';
 
-const DorsoLogin = ({ formaTitle, onVolver, onEntrar, onAntesDeSalir }) => {
+const DorsoLogin = ({ formaTitle, onVolver, onEntrar, onAntesDeSalir, titulo = null, frase = null }) => {
   const login = useLoginEnLaTarjeta({ onEntrar, onAntesDeSalir });
   const uid = useId();
   const idCorreo = `${uid}-correo`;
@@ -43,10 +47,10 @@ const DorsoLogin = ({ formaTitle, onVolver, onEntrar, onAntesDeSalir }) => {
             Login
           </span>
           <h3 className="font-display text-[1.75rem] leading-[0.98] tracking-[-0.02em] text-white">
-            Para continuar, <br /> hay que cruzar
+            {titulo ?? (<>Para continuar, <br /> hay que cruzar</>)}
           </h3>
           <p className="text-sm leading-relaxed text-white/80">
-            Aquí seguimos. Y más allá, hay algo nuevo por habitar.
+            {frase ?? 'Aquí seguimos. Y más allá, hay algo nuevo por habitar.'}
           </p>
         </div>
 

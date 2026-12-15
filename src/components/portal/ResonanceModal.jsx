@@ -33,6 +33,7 @@ import { getResonanceDramaturgy, PORTAL_EMBLEM_URL } from '@/lib/resonanceDramat
 import { ECO_SIN_ESPEJO, esIntuicionLarga, buildL1Acknowledgment, buildL2Acknowledgment } from '@/lib/ecosDelRecorrido';
 import { escribirBorradorDeReplica, PALABRAS_DE_LA_OBRA, FUERA_DE_LA_LISTA } from '@/lib/provocaDraft';
 import usePosterYaCargado from '@/hooks/usePosterYaCargado';
+import { pideCuentaParaEmpezar } from '@/lib/otraForma';
 
 export { readGlobalConsent, writeGlobalConsent };
 
@@ -383,6 +384,14 @@ export const enviarPrimeraIntuicion = async ({
   superficie = null,
   avisoCompletoALaVista = null,
 }) => {
+  // Último seguro de la regla de otra forma (D-10, nota del 15 dic 2026): sin
+  // cuenta, otra forma no se empieza mientras la anterior no termine su
+  // regreso. Las puertas (el reverso de la tarjeta y el recuadro de la ficha)
+  // ya lo evitan; esto cubre la que se nos olvide.
+  if (!userId && pideCuentaParaEmpezar(portal)) {
+    console.warn('[otra forma] empezar esta forma pide la cuenta:', portal);
+    return null;
+  }
   const anonId = ensureAnonId();
   // El eco crudo solo queda si el ajustado no llega a tiempo o no pasa la
   // verificación del servidor.

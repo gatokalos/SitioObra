@@ -83,6 +83,8 @@ import MazoDeEscenas, { TarjetaQueSeVuelveCabina } from '@/components/transmedia
 import ResonanceModal, { LEVEL2_QUESTIONS, buildL1Acknowledgment, enviarPrimeraIntuicion, marcarEscenaAbierta, marcarEscenaSinGesto, marcarRecorridoEnLaTarjeta, marcarFichaRevelada } from '@/components/portal/ResonanceModal';
 import DorsoPrimeraIntuicion from '@/components/transmedia/DorsoPrimeraIntuicion';
 import DorsoLogin from '@/components/transmedia/DorsoLogin';
+import RecuadroDeLaCuenta from '@/components/transmedia/RecuadroDeLaCuenta';
+import { AVISO_DE_OTRA_FORMA, formaSinTerminar, pideCuentaParaEmpezar } from '@/lib/otraForma';
 import TableroEnLaTarjeta from '@/components/transmedia/TableroEnLaTarjeta';
 import ComplicesEnLaObra from '@/components/transmedia/ComplicesEnLaObra';
 import { useSilvestreVoice } from '@/hooks/useSilvestreVoice';
@@ -3146,10 +3148,21 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // permita contestarla»; la cuenta se pedirá después, en el cuaderno).
     // La que ya hizo su pausa sigue con su recorrido en la tarjeta (9 dic 2026).
     if (formaEnCursoId) return formatId === formaEnCursoId || formaYaEmpezada(formatId);
-    if (formaContestadaId) return true;
+    // Desde el 15 dic 2026 (D-10: la segunda forma vuelve a pedir la cuenta),
+    // otra forma se abre sin cuenta solo cuando la anterior terminó su regreso;
+    // si no, la tarjeta gira al reverso con el login (laTarjetaPideCuenta).
+    if (formaContestadaId) return !pideCuentaParaEmpezar(SHOWCASE_TO_PORTAL[formatId]);
     // Antes de contestar: la recomendada y, si la curiosidad ganó, las nueve.
     return formatId === recommendedShowcaseId || (dosTiempos && formatId === formaElegidaId);
   };
+  // Otra forma sin cuenta, con una anterior sin terminar su regreso (D-10, nota
+  // del 15 dic 2026): el toque gira la tarjeta al reverso con el login, en el
+  // teléfono y en escritorio, con el aviso que nombra la forma en curso.
+  const laTarjetaPideCuenta = (formatId) =>
+    !isAuthenticated
+    && recorreSinCuenta
+    && Boolean(VITRANA_QUESTION_BY_SHOWCASE[formatId] && SHOWCASE_TO_PORTAL[formatId])
+    && pideCuentaParaEmpezar(SHOWCASE_TO_PORTAL[formatId]);
   const pideIntuicionEnLaTarjeta = (formatId) =>
     laTarjetaLlevaElRecorrido(formatId) &&
     !readResonanceProgress(SHOWCASE_TO_PORTAL[formatId]).l1Done;
@@ -3331,8 +3344,31 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   };
   // Otra vitrina encendida, o ninguna: el dorso de login se cierra.
   useEffect(() => {
-    if (tarjetaConLoginId && desktopVitranaRevealId !== tarjetaConLoginId) setTarjetaConLoginId(null);
-  }, [desktopVitranaRevealId, tarjetaConLoginId]);
+    // En el carril el reverso de login se abre con el toque, sin vitrina
+    // revelada (15 dic 2026): ahí solo lo cierra otra vitrina encendida.
+    if (!tarjetaConLoginId) return;
+    if (enCarril ? (desktopVitranaRevealId && desktopVitranaRevealId !== tarjetaConLoginId) : desktopVitranaRevealId !== tarjetaConLoginId) setTarjetaConLoginId(null);
+  }, [desktopVitranaRevealId, tarjetaConLoginId, enCarril]);
+  // La ficha de otra forma, sin cuenta y con una anterior sin terminar su
+  // regreso (D-10, nota del 15 dic 2026; maqueta «La segunda forma», versión 4):
+  // el recuadro dice el aviso y pide la cuenta ahí mismo, y el bloque de la
+  // forma cede su lugar al tigre. Mirar la ficha sigue libre.
+  const portalDeLaFicha = activeShowcase && VITRANA_QUESTION_BY_SHOWCASE[activeShowcase] ? SHOWCASE_TO_PORTAL[activeShowcase] : null;
+  const formaQueFrenaLaFicha = useMemo(
+    () => (!isAuthenticated && portalDeLaFicha && pideCuentaParaEmpezar(portalDeLaFicha) ? formaSinTerminar(portalDeLaFicha) : null),
+    [isAuthenticated, portalDeLaFicha, activePortalL1Done, registroDeLaTarjetaTick, registroDeLaForma], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const recuadroDeLaCuenta = formaQueFrenaLaFicha ? (
+    <RecuadroDeLaCuenta
+      key={`cuenta-${activeShowcase}`}
+      formaEnCurso={formaQueFrenaLaFicha.form}
+      // Con Google o Apple la página se va y vuelve: regresa a la tarjeta de
+      // esta forma, que ya con cuenta gira a su pregunta.
+      onAntesDeSalir={() => {
+        try { window.sessionStorage.setItem(GIRAR_AL_VOLVER_KEY, activeShowcase); } catch { /* sin almacenamiento */ }
+      }}
+    />
+  ) : null;
   // Entró con el código del correo, sin salir de la página: la tarjeta deja el
   // login y enseña su pregunta.
   useEffect(() => {
@@ -3429,6 +3465,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // da el recordatorio.
     if (!laTarjetaTieneDorso(formatId) && momentoDeLaForma(SHOWCASE_TO_PORTAL[formatId]) === 'espera') {
       irALaMemoriaDesdeLaTarjeta(formatId);
+      return;
+    }
+    // Otra forma que pide la cuenta: gira al reverso con el login.
+    if (laTarjetaPideCuenta(formatId)) {
+      girarAlLogin(formatId);
       return;
     }
     if (!laTarjetaTieneDorso(formatId)) {
@@ -3943,6 +3984,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       >
         <DorsoLogin
           formaTitle={format.title}
+          {...(laTarjetaPideCuenta(format.id) ? {
+            titulo: <>Otra forma,<br />con tu cuenta</>,
+            frase: AVISO_DE_OTRA_FORMA.frase(formaSinTerminar(SHOWCASE_TO_PORTAL[format.id])?.form),
+          } : {})}
           onAntesDeSalir={() => {
             try { window.sessionStorage.setItem(GIRAR_AL_VOLVER_KEY, format.id); } catch { /* sin almacenamiento */ }
           }}
@@ -7023,9 +7068,13 @@ const renderDramaFeaturedWork = () => (
                   <ArrowLeft size={14} />
                 </button>
               </div>
-              <div className={`rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-slate-900/85 via-black/60 ${SHOWCASE_CARD_GRADIENT[activeShowcase] ?? 'to-slate-800/20'} shadow-[0_25px_65px_rgba(15,23,42,0.65)] mb-6`} data-tarjeta-de-la-ficha>
+              <div className={`rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-slate-900/85 via-black/60 ${SHOWCASE_CARD_GRADIENT[activeShowcase] ?? 'to-slate-800/20'} shadow-[0_25px_65px_rgba(15,23,42,0.65)] mb-6`} data-tarjeta-de-la-ficha data-pide-cuenta={formaQueFrenaLaFicha ? '' : undefined}>
                 <div className="grid gap-10 p-6 sm:p-8 lg:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                   <div className="space-y-6">
+                    {/* Sin cuenta y con otra forma sin terminar, el bloque de la
+                        forma cede su lugar al tigre mientras tanto (index.css,
+                        «La ficha pide la cuenta»). */}
+                    {formaQueFrenaLaFicha ? <div aria-hidden="true" data-tigre-de-la-cuenta /> : null}
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex min-w-0 items-center gap-4" data-cabecera-de-la-ficha>
                         <MiniverseIconBadge formatId={activeShowcase} />
@@ -7136,7 +7185,7 @@ const renderDramaFeaturedWork = () => (
                           enLaFicha
                           onPulso={dejarElPulsoALaVista}
                           pulsoALaVista={pulsoDeLaFicha === activeShowcase}
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
+                          reemplazo={recuadroDeLaCuenta ?? (metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null)}
                           autoReveal={activePortalL1Done}
                           portal="obra"
                           l2Done={activePortalL2Done}
@@ -7181,7 +7230,7 @@ const renderDramaFeaturedWork = () => (
                           enLaFicha
                           onPulso={dejarElPulsoALaVista}
                           pulsoALaVista={pulsoDeLaFicha === activeShowcase}
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
+                          reemplazo={recuadroDeLaCuenta ?? (metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null)}
                           autoReveal={activePortalL1Done}
                           portal="literatura"
                           l2Done={activePortalL2Done}
@@ -7224,7 +7273,7 @@ const renderDramaFeaturedWork = () => (
                           enLaFicha
                           onPulso={dejarElPulsoALaVista}
                           pulsoALaVista={pulsoDeLaFicha === activeShowcase}
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
+                          reemplazo={recuadroDeLaCuenta ?? (metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null)}
                           autoReveal={activePortalL1Done}
                           portal="artesanias"
                           l2Done={activePortalL2Done}
@@ -7267,7 +7316,7 @@ const renderDramaFeaturedWork = () => (
                           enLaFicha
                           onPulso={dejarElPulsoALaVista}
                           pulsoALaVista={pulsoDeLaFicha === activeShowcase}
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
+                          reemplazo={recuadroDeLaCuenta ?? (metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null)}
                           autoReveal={activePortalL1Done}
                           portal="grafico"
                           l2Done={activePortalL2Done}
@@ -7311,7 +7360,7 @@ const renderDramaFeaturedWork = () => (
                           enLaFicha
                           onPulso={dejarElPulsoALaVista}
                           pulsoALaVista={pulsoDeLaFicha === activeShowcase}
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
+                          reemplazo={recuadroDeLaCuenta ?? (metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null)}
                           autoReveal={activePortalL1Done}
                           portal="cine"
                           l2Done={activePortalL2Done}
@@ -7354,7 +7403,7 @@ const renderDramaFeaturedWork = () => (
                           enLaFicha
                           onPulso={dejarElPulsoALaVista}
                           pulsoALaVista={pulsoDeLaFicha === activeShowcase}
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
+                          reemplazo={recuadroDeLaCuenta ?? (metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null)}
                           autoReveal={activePortalL1Done}
                           portal="sonoridades"
                           l2Done={activePortalL2Done}
@@ -7397,7 +7446,7 @@ const renderDramaFeaturedWork = () => (
                           enLaFicha
                           onPulso={dejarElPulsoALaVista}
                           pulsoALaVista={pulsoDeLaFicha === activeShowcase}
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
+                          reemplazo={recuadroDeLaCuenta ?? (metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null)}
                           autoReveal={activePortalL1Done}
                           portal="movimiento"
                           l2Done={activePortalL2Done}
@@ -7440,7 +7489,7 @@ const renderDramaFeaturedWork = () => (
                           enLaFicha
                           onPulso={dejarElPulsoALaVista}
                           pulsoALaVista={pulsoDeLaFicha === activeShowcase}
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
+                          reemplazo={recuadroDeLaCuenta ?? (metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null)}
                           autoReveal={activePortalL1Done}
                           portal="juegos"
                           l2Done={activePortalL2Done}
@@ -7483,7 +7532,7 @@ const renderDramaFeaturedWork = () => (
                           enLaFicha
                           onPulso={dejarElPulsoALaVista}
                           pulsoALaVista={pulsoDeLaFicha === activeShowcase}
-                          reemplazo={metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null}
+                          reemplazo={recuadroDeLaCuenta ?? (metodo.activo ? <RecuadroDelMetodo metodo={metodo} portal={SHOWCASE_TO_PORTAL[activeShowcase]} question={VITRANA_QUESTION_BY_SHOWCASE[activeShowcase]} /> : null)}
                           autoReveal={activePortalL1Done}
                           portal="oraculo"
                           l2Done={activePortalL2Done}
@@ -8479,6 +8528,11 @@ const renderDramaFeaturedWork = () => (
                     />
                   </motion.div>
                     );
+                    // El reverso con el login también en el teléfono (Carlos,
+                    // 15 dic 2026: a la par del escritorio).
+                    if (copia === 1 && tarjetaConLoginId === format.id) {
+                      return renderDorsoDeLogin(format, tarjeta, 'min-[700px]:max-lg:mx-auto min-[700px]:max-lg:max-w-[520px]');
+                    }
                     return copia === 1 && tarjetaGiradaId === format.id
                       ? renderDorsoDeLaTarjeta(format, tarjeta, 'min-[700px]:max-lg:mx-auto min-[700px]:max-lg:max-w-[520px]')
                       : tarjeta;
