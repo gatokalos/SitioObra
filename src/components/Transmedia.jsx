@@ -74,7 +74,7 @@ import MemoriaSola from '@/components/transmedia/MemoriaSola';
 import TresEsferas from '@/components/transmedia/TresEsferas';
 import { precargarVitrinas } from '@/lib/precargaVitrinas';
 import { PORTAL_EMBLEM_URL } from '@/lib/resonanceDramaturgy';
-import { esperarLasTresEsferas, soltarMusicaTrasLasTresEsferas } from '@/lib/transmediaSectionAudio';
+import { esperarLasTresEsferas, soltarMusicaAlPrimerContacto, soltarMusicaTrasLasTresEsferas } from '@/lib/transmediaSectionAudio';
 import { writePendingContinuation } from '@/lib/pendingContinuation';
 import { registrarVitrinaBloqueada } from '@/lib/registroSitio';
 import { leerRecuerdoDelPrimerActo } from '@/lib/recuerdoDelPrimerActo';
@@ -897,7 +897,25 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // (su línea pegada al header en escritorio, a 16 px en teléfono; index.css).
   useEffect(() => {
     if (!enCarril || allianceOnlyMode) return undefined;
+    // El alto de la pantalla, sin lo que cambia al hacer scroll (Carlos, 15
+    // dic 2026, en el iPhone SE: al bajar, las tarjetas se reacomodaban de un
+    // tamaño a otro). En Safari del teléfono la barra de direcciones se esconde
+    // y reaparece con el dedo, y cada vez la ventana cambia de alto: la escala
+    // de la llegada se volvía a medir (0.606 → 0.620 → 0.593 medido con la
+    // barra simulada) y si bajaba del mínimo la llegada se perdía. Se mide con
+    // el alto grande (100lvh, la barra escondida), que no cambia: con la barra
+    // a la vista, ella tapa el pie de la tarjeta hasta el primer movimiento,
+    // como en cualquier página. En la app instalada y en escritorio es el
+    // mismo alto de siempre.
+    let sonda = null;
+    if (typeof CSS !== 'undefined' && CSS.supports?.('height', '100lvh')) {
+      sonda = document.createElement('div');
+      sonda.setAttribute('aria-hidden', 'true');
+      sonda.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none;';
+      document.body.appendChild(sonda);
+    }
     const medir = () => {
+      const altoDePantalla = Math.max(window.innerHeight, sonda?.getBoundingClientRect().height || 0);
       const seccion = transmediaSectionRef.current;
       const linea = seccion?.querySelector(':scope > .section-divider');
       const bloque = seccion?.querySelector('[data-carril-cabecera]');
@@ -912,7 +930,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       const base = linea.getBoundingClientRect().top;
       const piso = (el) => llegada + (el.getBoundingClientRect().bottom - corrimiento - base);
       const resto = 16 + 14 + 22 + (esEscritorio ? 64 : 0) + 16;
-      const conTexto = texto && texto.getBoundingClientRect().height > 0 ? window.innerHeight - piso(texto) - resto : -1;
+      const conTexto = texto && texto.getBoundingClientRect().height > 0 ? altoDePantalla - piso(texto) - resto : -1;
       // Con el botón pulsado, en escritorio las flechas van a los costados
       // (no ocupan alto); en teléfono la galería llena la pantalla bajo el [#].
       // Todos los teléfonos van una a la vez (Carlos, 24 nov 2026): el
@@ -931,8 +949,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       }
       const arribaDeUna = Math.round(pieDelHashtag + 4);
       const sinTexto = esEscritorio
-        ? window.innerHeight - piso(titulo) - (resto - 64)
-        : Math.min(728, window.innerHeight - 80 - 14 - 22 - 16);
+        ? altoDePantalla - piso(titulo) - (resto - 64)
+        : Math.min(728, altoDePantalla - 80 - 14 - 22 - 16);
       // En teléfonos, siempre el botón: la tarjeta llena la pantalla (al dorso
       // se contesta varios minutos). Texto y tarjetas juntos solo en tabletas y
       // escritorio, si caben (Carlos, 24 nov 2026).
@@ -992,7 +1010,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         const arribaHoy = llegada + (entrada.getBoundingClientRect().top - margenActual - corrimiento - base);
         const pieDelTexto = piso(texto);
         const franja = entrada.querySelector('.miniverse-inline-threshold')?.getBoundingClientRect().height || 120;
-        const deseado = Math.max(pieDelTexto + 12, window.innerHeight / 2 - franja / 2);
+        const deseado = Math.max(pieDelTexto + 12, altoDePantalla / 2 - franja / 2);
         entrada.style.marginTop = `${Math.max(0, Math.round(deseado - arribaHoy))}px`;
       }
       setModoCarril((antes) => (carrilRevelado && antes ? antes : modo));
@@ -1026,7 +1044,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         const ideal = Math.round(anchoPleno * 478 / 428 + pie);
         // Con título: la tarjeta empieza bajo el título (su margen de 16 px y
         // el aire de 14 px del carril) y termina a 16 px del pie.
-        const disponible = window.innerHeight - (piso(titulo) + 16 + 14) - 16;
+        const disponible = altoDePantalla - (piso(titulo) + 16 + 14) - 16;
         let ancho = anchoPleno;
         let altoUna;
         conTitulo = window.innerWidth > 380 && disponible >= 560;
@@ -1040,13 +1058,13 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         }
         if (!conTitulo) {
           ancho = anchoPleno;
-          altoUna = Math.min(window.innerHeight - arribaDeUna - 16, ideal);
+          altoUna = Math.min(altoDePantalla - arribaDeUna - 16, ideal);
         }
         // La llegada completa: la tarjeta en su tamaño ideal (de orilla a
         // orilla, la imagen en su proporción) y una escala que la hace caber
         // entera bajo la descripción. No se recorta ni se aplasta.
         const bajoElTexto = texto && texto.getBoundingClientRect().height > 0
-          ? window.innerHeight - (piso(texto) + 16 + 14) - 22
+          ? altoDePantalla - (piso(texto) + 16 + 14) - 22
           : 0;
         let escalaDeLlegada = Math.min(1, bajoElTexto / ideal);
         const renglonDelTuyo = texto?.querySelector('[data-renglon-del-tuyo]');
@@ -1106,6 +1124,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       window.clearTimeout(asentada);
       window.removeEventListener('resize', medir);
       vigia?.disconnect();
+      sonda?.remove();
     };
   }, [enCarril, carrilRevelado, allianceOnlyMode, llegaConBoleto, recommendedShowcaseId, llegadaCompleta]);
   const muestraElCarril = enCarril && (modoCarril === 'junto' || (modoCarril === 'boton' && carrilRevelado));
@@ -3308,8 +3327,19 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     if ((pendiente && (!yaSeSabe || tresEsferasEnJuego)) || (sorteoEnJuego && !carrilRevelado)) esperarLasTresEsferas();
     else soltarMusicaTrasLasTresEsferas();
   }, [llegaConBoleto, recommendedShowcaseId, tresEsferasEnJuego, sorteoEnJuego, carrilRevelado]); // eslint-disable-line react-hooks/exhaustive-deps
-  const girarLaTarjeta = (formatId) => {
+  // Destapar la pregunta en la ficha también es primer contacto (Carlos, 15
+  // dic 2026: «o cuando se hace clic para leer su pregunta»).
+  const alDestaparLaPregunta = () => {
+    setHeartBounceKey((k) => k + 1);
+    soltarMusicaAlPrimerContacto();
+  };
+  const girarLaTarjeta = (formatId, { sola = false } = {}) => {
     if (tarjetaGirandoId || tarjetaGiradaId === formatId) return;
+    // La tarjeta sin aviso enseña la pregunta madre al voltear: ese toque es
+    // el primer contacto y suelta la música (Carlos, 15 dic 2026). El dorso
+    // con el tablero ya no la enseña, y el giro que la recomendada hace sola
+    // no es un toque.
+    if (!sola && !tableroEnLaTarjeta(formatId)) soltarMusicaAlPrimerContacto();
     // Con otra tarjeta girada, el toque ya no se ignora: la abierta se cierra
     // y gira la nueva (Carlos, 15 nov 2026: «que gire la nueva y cierre la
     // girada»). Lo escrito sin enviar en la que se cierra se conserva (ver
@@ -3426,6 +3456,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
         return;
       }
       setAvisoDeCuriosidadId(formatId);
+      // El aviso revela la pregunta madre: primer contacto, la música entra.
+      soltarMusicaAlPrimerContacto();
       if (!isAuthenticated) {
         registrarVitrinaBloqueada(formatId, {
           recomendada: recommendedShowcaseId,
@@ -3699,7 +3731,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       window.clearInterval(vigia);
       espera = window.setTimeout(() => {
         giroSoloHechoRef.current = true;
-        girarLaTarjeta(recommendedShowcaseId);
+        girarLaTarjeta(recommendedShowcaseId, { sola: true });
       }, 900);
     }, 400);
     return () => {
@@ -7193,7 +7225,7 @@ const renderDramaFeaturedWork = () => (
                           l3Step3={activePortalL3Step3}
                           bitacoraCompleted={activePortalBitacoraDone}
                           onAnswer={() => handleAnswerResonance(setIsDramaResonanceOpen)}
-                          onReveal={() => setHeartBounceKey(k => k + 1)}
+                          onReveal={alDestaparLaPregunta}
                           label=""
                         />
                         {activeShowcase === 'miniversos' ? (
@@ -7238,7 +7270,7 @@ const renderDramaFeaturedWork = () => (
                           l3Step3={activePortalL3Step3}
                           bitacoraCompleted={activePortalBitacoraDone}
                           onAnswer={() => handleAnswerResonance(setIsLiteraturaResonanceOpen)}
-                          onReveal={() => setHeartBounceKey(k => k + 1)}
+                          onReveal={alDestaparLaPregunta}
                           label=""
                         />
                         <ShowcaseReactionInline
@@ -7281,7 +7313,7 @@ const renderDramaFeaturedWork = () => (
                           l3Step3={activePortalL3Step3}
                           bitacoraCompleted={activePortalBitacoraDone}
                           onAnswer={() => handleAnswerResonance(setIsArtesaniasResonanceOpen)}
-                          onReveal={() => setHeartBounceKey(k => k + 1)}
+                          onReveal={alDestaparLaPregunta}
                           label=""
                         />
                         <ShowcaseReactionInline
@@ -7324,7 +7356,7 @@ const renderDramaFeaturedWork = () => (
                           l3Step3={activePortalL3Step3}
                           bitacoraCompleted={activePortalBitacoraDone}
                           onAnswer={() => handleAnswerResonance(setIsGraficosResonanceOpen)}
-                          onReveal={() => setHeartBounceKey(k => k + 1)}
+                          onReveal={alDestaparLaPregunta}
                           label=""
                         />
                         <ShowcaseReactionInline
@@ -7368,7 +7400,7 @@ const renderDramaFeaturedWork = () => (
                           l3Step3={activePortalL3Step3}
                           bitacoraCompleted={activePortalBitacoraDone}
                           onAnswer={() => handleAnswerResonance(setIsCineResonanceOpen)}
-                          onReveal={() => setHeartBounceKey(k => k + 1)}
+                          onReveal={alDestaparLaPregunta}
                           label=""
                         />
                         <ShowcaseReactionInline
@@ -7411,7 +7443,7 @@ const renderDramaFeaturedWork = () => (
                           l3Step3={activePortalL3Step3}
                           bitacoraCompleted={activePortalBitacoraDone}
                           onAnswer={() => handleAnswerResonance(setIsSonoroResonanceOpen)}
-                          onReveal={() => setHeartBounceKey(k => k + 1)}
+                          onReveal={alDestaparLaPregunta}
                           label=""
                         />
                         <ShowcaseReactionInline
@@ -7454,7 +7486,7 @@ const renderDramaFeaturedWork = () => (
                           l3Step3={activePortalL3Step3}
                           bitacoraCompleted={activePortalBitacoraDone}
                           onAnswer={() => handleAnswerResonance(setIsMovimientoResonanceOpen)}
-                          onReveal={() => setHeartBounceKey(k => k + 1)}
+                          onReveal={alDestaparLaPregunta}
                           label=""
                         />
                         <ShowcaseReactionInline
@@ -7497,7 +7529,7 @@ const renderDramaFeaturedWork = () => (
                           l3Step3={activePortalL3Step3}
                           bitacoraCompleted={activePortalBitacoraDone}
                           onAnswer={() => handleAnswerResonance(setIsJuegosResonanceOpen)}
-                          onReveal={() => setHeartBounceKey(k => k + 1)}
+                          onReveal={alDestaparLaPregunta}
                           label=""
                         />
                         <ShowcaseReactionInline
@@ -7540,7 +7572,7 @@ const renderDramaFeaturedWork = () => (
                           l3Step3={activePortalL3Step3}
                           bitacoraCompleted={activePortalBitacoraDone}
                           onAnswer={() => handleAnswerResonance(setIsOraculoResonanceOpen)}
-                          onReveal={() => setHeartBounceKey(k => k + 1)}
+                          onReveal={alDestaparLaPregunta}
                           label=""
                         />
                         <ShowcaseReactionInline
@@ -8751,6 +8783,13 @@ const renderDramaFeaturedWork = () => (
                       if (isShowcaseOpenTransitionActive) return;
                       if (enCarril) irALaOriginal(copia, carrilRef.current);
                       entrarPorLaTarjeta(format.id);
+                    }}
+                    // En escritorio el cursor asoma la pregunta madre de la
+                    // apagada (index.css, .vitrina-apagada:hover): primer
+                    // contacto, la música entra (Carlos, 15 dic 2026: «en
+                    // escritorios con hover y en móviles con tap»).
+                    onMouseEnter={() => {
+                      if (vitrinaApagada(format.id) && window.matchMedia('(hover: hover) and (min-width: 1024px)').matches) soltarMusicaAlPrimerContacto();
                     }}
                   >
                     <div className="relative vitrina-pozo-glass__media flex-1 min-h-[320px] bg-slate-500/20 overflow-hidden">

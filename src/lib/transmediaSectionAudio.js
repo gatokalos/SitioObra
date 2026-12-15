@@ -120,6 +120,8 @@ export const setTransmediaAmbientMuted = (nextMuted) => {
   if (!audio) return;
   sharedState = { ...sharedState, isMuted: Boolean(nextMuted) };
   writeTransmediaAudioPreference(!nextMuted);
+  // Quien enciende la bocina a propósito no espera el primer contacto.
+  if (!nextMuted) esperaElPrimerContacto = false;
   if (nextMuted) {
     audio.pause();
     audio.volume = 0;
@@ -205,6 +207,30 @@ export const esperarLasTresEsferas = () => {
 export const soltarMusicaTrasLasTresEsferas = () => {
   if (!esperaLasTresEsferas) return;
   esperaLasTresEsferas = false;
+  emit();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('gatoencerrado:musica-del-segundo-acto'));
+  }
+};
+
+// El primer contacto con la pregunta madre (Carlos, 15 dic 2026: «quiero que
+// la música de las 9 formas no aparezca en cuanto vemos el viewport […] es más
+// dramático el efecto»; y enseguida: «quiero que la dramatización suceda la
+// primera vez que se pone en contacto con la pregunta madre, no cuando voltea
+// la tarjeta»). En cada visita la sección llega callada. La suelta, dentro
+// del mismo toque, el primero que revela una pregunta madre: el aviso de una
+// tarjeta (su primer tiempo; en escritorio, ya el cursor que asoma su
+// pregunta), la tarjeta sin aviso que voltea a su pregunta, o destapar la
+// pregunta en la ficha. En escritorio el navegador no deja sonar nada con el
+// cursor solo si la persona aún no ha hecho clic en la página: entonces entra
+// con su primer clic. Después se porta como siempre: suena a la
+// vista de la sección y se apaga al salir. El giro que la recomendada hace
+// sola no cuenta. Encender la bocina a propósito también la suelta.
+let esperaElPrimerContacto = true;
+export const musicaEsperaElPrimerContacto = () => esperaElPrimerContacto;
+export const soltarMusicaAlPrimerContacto = () => {
+  if (!esperaElPrimerContacto) return;
+  esperaElPrimerContacto = false;
   emit();
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('gatoencerrado:musica-del-segundo-acto'));

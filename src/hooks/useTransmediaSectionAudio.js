@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import {
   getTransmediaSectionAudio,
   musicaEsperaLasTresEsferas,
+  musicaEsperaElPrimerContacto,
   musicaDelSegundoActoCallada,
   pauseTransmediaAmbient,
   readTransmediaAudioPreference,
@@ -43,45 +44,63 @@ const useTransmediaSectionAudio = ({ isSilvestrePlaying }) => {
     fadeRafRef.current = requestAnimationFrame(step);
   }, []);
 
+  // Lo que la deja sonar (lo comparten attemptPlay y el desbloqueo del primer toque).
+  const puedeSonar = useCallback(() => {
+    if (readTransmediaAudioPreference() === false) return false;
+    // Después del video del autor la música no vuelve sola (19 nov 2026), y
+    // con un artefacto abierto espera a que se cierre (3 dic 2026).
+    if (transmediaDetenidaPorVideoDelAutor() || transmediaPausadaPorArtefacto()) return false;
+    // Después de abrir el cuaderno ya no vuelve (10 dic 2026).
+    if (musicaDelSegundoActoCallada()) return false;
+    // Mientras las tres esferas están en juego, espera al botón (3 dic 2026).
+    if (musicaEsperaLasTresEsferas()) return false;
+    // Llega callada: la suelta el primer contacto con una pregunta madre
+    // (Carlos, 15 dic 2026).
+    if (musicaEsperaElPrimerContacto()) return false;
+    return true;
+  }, []);
+
   const attemptPlay = useCallback(() => {
     const audio = getTransmediaSectionAudio();
     console.log('[TransmediaAudio] attemptPlay()', { hasAudio: !!audio, pref: readTransmediaAudioPreference(), paused: audio?.paused, volume: audio?.volume, src: audio?.src, readyState: audio?.readyState });
-    if (!audio) return;
-    if (readTransmediaAudioPreference() === false) return;
-    // Después del video del autor la música no vuelve sola (19 nov 2026), y
-    // con un artefacto abierto espera a que se cierre (3 dic 2026).
-    if (transmediaDetenidaPorVideoDelAutor() || transmediaPausadaPorArtefacto()) return;
-    // Después de abrir el cuaderno ya no vuelve (10 dic 2026).
-    if (musicaDelSegundoActoCallada()) return;
-    // Mientras las tres esferas están en juego, espera al botón (3 dic 2026).
-    if (musicaEsperaLasTresEsferas()) return;
+    if (!audio || !puedeSonar()) return;
     // Cancelar cualquier fade-to-0 en curso para evitar que pause el audio
     // justo después de que play() lo haya arrancado (race condition con RAF).
     if (fadeRafRef.current) {
       cancelAnimationFrame(fadeRafRef.current);
       fadeRafRef.current = null;
     }
+    audio.muted = false;
     audio.volume = TRANSMEDIA_AMBIENT_DEFAULT_VOLUME;
     void audio.play().then(() => {
       console.log('[TransmediaAudio] play() resolved OK', { paused: audio.paused, volume: audio.volume });
     }).catch((err) => {
       console.log('[TransmediaAudio] play() REJECTED', err?.name, err?.message);
     });
-  }, []);
+  }, [puedeSonar]);
 
   // Pre-unlock del elemento de audio en el primer gesto del usuario (necesario en iOS Safari:
   // play() desde IntersectionObserver no está en el call stack del gesto y es bloqueado).
+  // Si la música ya suena no hay nada que desbloquear: antes el primer toque
+  // de la visita la dejaba sonando en volumen 0 (15 dic 2026; en la ficha de
+  // escritorio la pregunta se destapa con el cursor, antes del clic). Al
+  // terminar, si la música ya puede sonar y la sección está a la vista, se
+  // queda sonando a su volumen: el mismo toque la soltó, o la soltó antes el
+  // cursor sobre una pregunta y el navegador no la dejó sonar sin un clic.
   useEffect(() => {
     const preUnlock = () => {
       if (readTransmediaAudioPreference() === false) return;
       const audio = getTransmediaSectionAudio();
-      if (!audio) return;
-      const wasPaused = audio.paused;
+      if (!audio || !audio.paused) return;
       audio.muted = true;
       audio.volume = 0;
       void audio.play().then(() => {
-        if (wasPaused) audio.pause();
         audio.muted = false;
+        if (puedeSonar() && isActiveRef.current && !isDuckedRef.current) {
+          audio.volume = TRANSMEDIA_AMBIENT_DEFAULT_VOLUME;
+          return;
+        }
+        audio.pause();
         audio.volume = 0;
       }).catch(() => {
         audio.muted = false;
@@ -89,7 +108,7 @@ const useTransmediaSectionAudio = ({ isSilvestrePlaying }) => {
     };
     window.addEventListener('pointerdown', preUnlock, { once: true, passive: true });
     return () => window.removeEventListener('pointerdown', preUnlock);
-  }, []);
+  }, [puedeSonar]);
 
   // IntersectionObserver: start when section enters, stop when it leaves
   useEffect(() => {
@@ -140,7 +159,8 @@ const useTransmediaSectionAudio = ({ isSilvestrePlaying }) => {
   }, []);
 
   // El botón de las tres esferas suelta la música: arranca en el mismo toque
-  // si la sección está a la vista (3 dic 2026).
+  // si la sección está a la vista (3 dic 2026). El primer contacto con la
+  // pregunta madre la suelta por el mismo aviso (15 dic 2026).
   useEffect(() => {
     const alSoltar = () => {
       if (isActiveRef.current && !isDuckedRef.current) attemptPlay();
