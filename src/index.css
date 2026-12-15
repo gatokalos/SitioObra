@@ -12217,18 +12217,24 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   position: absolute;
   inset: 0;
 }
+/* En el teléfono el tigre va a lo largo de toda la tarjeta, por detrás del
+   recuadro y del formulario, con el oscurecido de la ventana de login (Carlos,
+   15 dic 2026: «el tigre en lo largo de la ficha… estaba diseñado para que
+   quedara por atrás del formulario»; «no me interesa que se vean las fauces»). */
 @media (max-width: 1023px) {
+  [data-tarjeta-de-la-ficha][data-pide-cuenta] { position: relative; }
+  [data-tarjeta-de-la-ficha][data-pide-cuenta] > .grid > :first-child { position: static; }
+  [data-tarjeta-de-la-ficha][data-pide-cuenta] > .grid > :last-child { position: relative; z-index: 1; }
   [data-tigre-de-la-cuenta] {
-    top: -1rem;
-    left: -1rem;
-    right: -1rem;
-    bottom: 0;
-    border-radius: 2.5rem 2.5rem 0 0;
+    inset: 0;
+    border-radius: inherit;
   }
   [data-tigre-de-la-cuenta]::before {
-    background: url('https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/Merch/loggin_tiger.jpg') center 8% / cover no-repeat;
-    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+    background:
+      linear-gradient(180deg, rgba(7, 4, 13, 0.12) 0%, rgba(9, 5, 16, 0.3) 32%, rgba(9, 5, 16, 0.85) 48%, rgba(7, 4, 11, 0.97) 70%),
+      url('https://ytubybkoucltwnselbhc.supabase.co/storage/v1/object/public/Merch/loggin_tiger.jpg') center top / 165% auto no-repeat;
+    /* Más grande que la tarjeta: los ojos quedan arriba, a la vista, y las
+       fauces detrás del recuadro y del correo, ya oscurecidas. */
   }
 }
 @media (min-width: 1024px) {
