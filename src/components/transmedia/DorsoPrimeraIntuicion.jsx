@@ -123,7 +123,7 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
         {/* «Enviar» va dentro del campo, como «Dejar mi réplica» en La Réplica
             (Carlos, 7 dic 2026: «pudiéramos tener el botón de enviar adentro
             del textarea como hemos hecho ya en otros lugares del sitio»). El 12 dic
-            2026 dijo por un rato «Improvisar una respuesta»; volvió a «Enviar»
+            2026 dijo por un rato «Improvisa una respuesta»; volvió a «Enviar»
             porque el botón del aviso ya lo dice (Carlos: «Regrésale el
             "Enviar" al botón de adentro»). */}
         <div className="relative flex flex-1 flex-col">

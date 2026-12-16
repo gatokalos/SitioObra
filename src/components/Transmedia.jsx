@@ -3006,7 +3006,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // (6 dic, noche): «No hace falta empezar por el principio. Mirar es libre.
   // Participar también.» y «Elegir mi forma…».
   const AVISO_SIN_PRIMER_ACTO = '¿Te llama esta forma? Elegir es habitar.';
-  const BOTON_SIN_PRIMER_ACTO = 'Improvisar una respuesta…';
+  const BOTON_SIN_PRIMER_ACTO = 'Improvisa una respuesta…';
   const ELIGIO_SIN_PRIMER_ACTO_KEY = 'gatoencerrado:eligio-sin-primer-acto';
   const sinPrimerActo = SEGUNDO_ACTO_SIN_PRIMER_ACTO && !isAuthenticated && !hasBienvenidaPass;
   // Sin cuenta, el recorrido de una forma a la vez vale con Primer acto y,
