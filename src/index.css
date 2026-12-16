@@ -12227,7 +12227,10 @@ body:has([data-pozo-al-cuaderno]) .quinta-ficha--cuaderno { visibility: hidden; 
   [data-tarjeta-de-la-ficha][data-pide-cuenta] > .grid > :last-child { position: relative; z-index: 1; }
   [data-tigre-de-la-cuenta] {
     inset: 0;
-    border-radius: inherit;
+    /* El radio de la tarjeta (rounded-[2.5rem]), no el de su padre, el bloque
+       de la forma, que es recto: con «inherit» el tigre tapaba las esquinas
+       redondas de la tarjeta (15 dic 2026). */
+    border-radius: 2.5rem;
   }
   [data-tigre-de-la-cuenta]::before {
     background:

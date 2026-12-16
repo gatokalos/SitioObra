@@ -690,10 +690,23 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       .map((f) => ({ ...f, __copia: copiasDelCarril === 3 ? c : 1 }))).flat(),
     [copiasDelCarril, soloSuTarjeta, soloSuTarjetaId, juegoDelCarril]
   );
-  const irALaOriginal = useCallback((copia, pista) => {
+  const irALaOriginal = useCallback((copia, pista, formatId = null) => {
     if (copia === 1 || !pista || !pista.children[formats.length]) return;
-    const vuelta = pista.children[formats.length].offsetLeft - pista.children[0].offsetLeft;
+    const primera = pista.children[0];
+    const vuelta = pista.children[formats.length].offsetLeft - primera.offsetLeft;
     pista.scrollLeft += copia === 0 ? vuelta : -vuelta;
+    // En la orilla de una vuelta (Carlos, 15 dic 2026: El drama, la primera,
+    // tocada a la derecha de La pregunta, la última) el salto deja el centro
+    // de la pantalla en la vuelta de al lado, y el vigía del carril (alMover)
+    // la regresaba a la del medio: la tarjeta giraba fuera de la vista y solo
+    // se veía un brinco. Ahí la original se desliza al centro y gira ahí.
+    const centro = pista.scrollLeft + pista.clientWidth / 2 - primera.offsetLeft;
+    if (!formatId || (centro >= vuelta && centro < 2 * vuelta)) return;
+    const original = pista.querySelector(`[data-tarjeta-forma="${formatId}"]`);
+    if (!original) return;
+    const caja = original.getBoundingClientRect();
+    const marco = pista.getBoundingClientRect();
+    pista.scrollTo({ left: pista.scrollLeft + (caja.left + caja.width / 2) - (marco.left + marco.width / 2), behavior: 'smooth' });
   }, []);
   // Dos modos, según la pantalla (Carlos, 24 nov 2026):
   // - 'junto': el texto y las tarjetas caben juntos al llegar (las tarjetas
@@ -3388,10 +3401,20 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     () => (!isAuthenticated && portalDeLaFicha && pideCuentaParaEmpezar(portalDeLaFicha) ? formaSinTerminar(portalDeLaFicha) : null),
     [isAuthenticated, portalDeLaFicha, activePortalL1Done, registroDeLaTarjetaTick, registroDeLaForma], // eslint-disable-line react-hooks/exhaustive-deps
   );
+  // La ficha se lee entera; el tigre y el formulario llegan solo cuando la
+  // persona escoge «Iniciar sesión» (Carlos, 15 dic 2026: «Yo quiero que el
+  // usuario pueda leer qué es el miniverso, tener la información allí y que
+  // se despliegue el salvaguardas una vez que escoja iniciar sesión. De lo
+  // contrario, hay que dejarlo libre de leer todo»). Otra ficha empieza leída.
+  const [fichaEnLogin, setFichaEnLogin] = useState(false);
+  useEffect(() => { setFichaEnLogin(false); }, [activeShowcase]);
+  const tigreEnLaFicha = Boolean(formaQueFrenaLaFicha) && fichaEnLogin;
   const recuadroDeLaCuenta = formaQueFrenaLaFicha ? (
     <RecuadroDeLaCuenta
       key={`cuenta-${activeShowcase}`}
       formaEnCurso={formaQueFrenaLaFicha.form}
+      abierto={fichaEnLogin}
+      onAbrir={() => setFichaEnLogin(true)}
       // Con Google o Apple la página se va y vuelve: regresa a la tarjeta de
       // esta forma, que ya con cuenta gira a su pregunta.
       onAntesDeSalir={() => {
@@ -7100,13 +7123,13 @@ const renderDramaFeaturedWork = () => (
                   <ArrowLeft size={14} />
                 </button>
               </div>
-              <div className={`rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-slate-900/85 via-black/60 ${SHOWCASE_CARD_GRADIENT[activeShowcase] ?? 'to-slate-800/20'} shadow-[0_25px_65px_rgba(15,23,42,0.65)] mb-6`} data-tarjeta-de-la-ficha data-pide-cuenta={formaQueFrenaLaFicha ? '' : undefined}>
+              <div className={`rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-slate-900/85 via-black/60 ${SHOWCASE_CARD_GRADIENT[activeShowcase] ?? 'to-slate-800/20'} shadow-[0_25px_65px_rgba(15,23,42,0.65)] mb-6`} data-tarjeta-de-la-ficha data-pide-cuenta={tigreEnLaFicha ? '' : undefined}>
                 <div className="grid gap-10 p-6 sm:p-8 lg:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                   <div className="space-y-6">
                     {/* Sin cuenta y con otra forma sin terminar, el bloque de la
                         forma cede su lugar al tigre mientras tanto (index.css,
                         «La ficha pide la cuenta»). */}
-                    {formaQueFrenaLaFicha ? <div aria-hidden="true" data-tigre-de-la-cuenta /> : null}
+                    {tigreEnLaFicha ? <div aria-hidden="true" data-tigre-de-la-cuenta /> : null}
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex min-w-0 items-center gap-4" data-cabecera-de-la-ficha>
                         <MiniverseIconBadge formatId={activeShowcase} />
@@ -8398,7 +8421,7 @@ const renderDramaFeaturedWork = () => (
                     onClick={() => {
                       if (isShowcaseOpenTransitionActive) return;
                       if (mobileSwipeBlockTapRef.current) return;
-                      irALaOriginal(copia, carrilMovilRef.current);
+                      irALaOriginal(copia, carrilMovilRef.current, format.id);
                       entrarPorLaTarjeta(format.id);
                     }}
                     onTouchStart={isShowcaseOpenTransitionActive || enCarril ? undefined : handleMobileShowcaseTouchStart}
@@ -8443,7 +8466,7 @@ const renderDramaFeaturedWork = () => (
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
                       <>
                         <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} conAviso={avisoDelCuadernoId === format.id} nombre={format.title} />
-                        {regresoDelCuaderno(format, () => irALaOriginal(copia, carrilMovilRef.current))}
+                        {regresoDelCuaderno(format, () => irALaOriginal(copia, carrilMovilRef.current, format.id))}
                       </>
                     ) : null}
                     {curiosidad?.bisagra}
@@ -8781,7 +8804,7 @@ const renderDramaFeaturedWork = () => (
                     }`}
                     onClick={() => {
                       if (isShowcaseOpenTransitionActive) return;
-                      if (enCarril) irALaOriginal(copia, carrilRef.current);
+                      if (enCarril) irALaOriginal(copia, carrilRef.current, format.id);
                       entrarPorLaTarjeta(format.id);
                     }}
                     // En escritorio el cursor asoma la pregunta madre de la
@@ -8833,7 +8856,7 @@ const renderDramaFeaturedWork = () => (
                     {memoriaListaEnLaTarjeta(format.id) && SHOWCASE_TO_PORTAL[format.id] ? (
                       <>
                         <ConstelacionEnLaTarjeta portal={SHOWCASE_TO_PORTAL[format.id]} aviso={AVISO_DEL_CUADERNO} chip={ROTULO_DEL_MOMENTO[momentoDeLaForma(SHOWCASE_TO_PORTAL[format.id])] ?? null} conAviso={avisoDelCuadernoId === format.id} nombre={format.title} />
-                        {regresoDelCuaderno(format, enCarril ? () => irALaOriginal(copia, carrilRef.current) : undefined)}
+                        {regresoDelCuaderno(format, enCarril ? () => irALaOriginal(copia, carrilRef.current, format.id) : undefined)}
                       </>
                     ) : null}
                     {curiosidad?.bisagra}

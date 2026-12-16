@@ -10,13 +10,19 @@ import { AVISO_DE_OTRA_FORMA } from '@/lib/otraForma';
 // tanto, el bloque de la forma cede su lugar al tigre (data-pide-cuenta en
 // Transmedia.jsx e index.css). Al entrar, vuelve la pregunta.
 //
+// Desde el 15 dic 2026, noche, en dos tiempos (Carlos: «que se despliegue el
+// salvaguardas una vez que escoja iniciar sesión. De lo contrario, hay que
+// dejarlo libre de leer todo»): primero el aviso y solo el botón «Iniciar
+// sesión», con la ficha entera a la vista; el botón abre el correo y los
+// enlaces aquí, y el tigre en el bloque de la forma (abierto / onAbrir).
+//
 // Mismas clases que el recuadro y el botón de VitranaQuestionReveal, para que
 // nada brinque al pasar de uno a otro. Textos del código: de Claude, por revisar.
 const BOTON =
   'w-full rounded-full border border-purple-500/70 text-purple-100 hover:bg-purple-500/20 tracking-[0.25em] text-xs uppercase px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
 const ENLACE = 'underline underline-offset-4 decoration-slate-400/70 transition-colors hover:text-white disabled:opacity-50';
 
-const RecuadroDeLaCuenta = ({ formaEnCurso, onAntesDeSalir }) => {
+const RecuadroDeLaCuenta = ({ formaEnCurso, onAntesDeSalir, abierto = true, onAbrir = null }) => {
   const login = useLoginEnLaTarjeta({ onAntesDeSalir });
   const uid = useId();
   const enCodigo = login.step === 'otp';
@@ -34,6 +40,13 @@ const RecuadroDeLaCuenta = ({ formaEnCurso, onAntesDeSalir }) => {
         </p>
       </div>
 
+      {!abierto ? (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-3">
+          <button type="button" className={BOTON} onClick={() => onAbrir?.()}>
+            Iniciar sesión
+          </button>
+        </div>
+      ) : (
       <form
         onSubmit={enCodigo ? login.verifyOtp : login.sendOtp}
         className="mx-auto flex w-full max-w-md flex-col gap-3"
@@ -74,6 +87,7 @@ const RecuadroDeLaCuenta = ({ formaEnCurso, onAntesDeSalir }) => {
               className="form-surface form-surface--pill w-full px-5 py-2.5 text-base"
               required
               disabled={login.isSubmitting}
+              autoFocus={Boolean(onAbrir)}
             />
             <button type="submit" className={BOTON} disabled={login.isSubmitting}>
               {login.pendingSend ? 'Enviando código…' : 'Iniciar sesión'}
@@ -101,6 +115,7 @@ const RecuadroDeLaCuenta = ({ formaEnCurso, onAntesDeSalir }) => {
           </p>
         ) : null}
       </form>
+      )}
     </div>
   );
 };
