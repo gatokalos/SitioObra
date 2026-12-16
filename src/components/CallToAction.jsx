@@ -268,6 +268,16 @@ const CallToAction = ({ barsIntroDelayMs = 0 }) => {
   const [checkoutStatus, setCheckoutStatus] = useState('');
   const [pendingFallbackPayload, setPendingFallbackPayload] = useState(null);
   const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
+  // Para el reclamo: si la huella ya está activa, un intento de pago viejo que
+  // quedó a medias en Stripe no debe decir «El pago sigue verificándose»
+  // (Carlos, 15 dic 2026: con su huella activa le salía cada vez).
+  const huellaActivaRef = useRef(false);
+  huellaActivaRef.current = hasActiveSubscription;
+  // Y si el aviso ya salió antes de saber que la huella está activa, se quita.
+  useEffect(() => {
+    if (!hasActiveSubscription) return;
+    setCheckoutStatus((actual) => (typeof actual === 'string' && actual.startsWith('El pago sigue verificándose') ? '' : actual));
+  }, [hasActiveSubscription]);
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
   const [localCheckoutLock, setLocalCheckoutLock] = useState(false);
   const [firstHuellaAt, setFirstHuellaAt] = useState(null);
@@ -796,6 +806,10 @@ const CallToAction = ({ barsIntroDelayMs = 0 }) => {
           setCheckoutStatus('Tu huella ya está identificada en esta cuenta.');
           return;
         }
+
+        // Con la huella activa y sin un pago recién hecho en esta pestaña, lo
+        // que espera es un intento abandonado: no se avisa ni se reintenta.
+        if (waitingCount > 0 && !pendingClaim && huellaActivaRef.current) return;
 
         if (waitingCount > 0 && claimRetryCountRef.current < 3) {
           claimRetryCountRef.current += 1;

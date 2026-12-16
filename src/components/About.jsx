@@ -1356,6 +1356,18 @@ export const ProvocaSection = () => {
   const [esferaElegida, setEsferaElegida] = useState(null);
   const esferasEnElFormulario = formularioApagado && conEscenas && !replicaEnPausa;
 
+  // La caja de la réplica crece con su texto (Carlos, 15 dic 2026, con captura
+  // del iPhone): con alto fijo, el borrador largo se deslizaba por dentro y
+  // pasaba por detrás de «Dejar mi réplica», que va dentro de la caja.
+  const crecerConElTexto = useCallback((campo) => {
+    if (!campo) return;
+    campo.style.height = 'auto';
+    campo.style.height = `${campo.scrollHeight + 2}px`;
+  }, []);
+  useLayoutEffect(() => {
+    crecerConElTexto(voiceTextareaRef.current);
+  }, [voiceDraft, crecerConElTexto]);
+
   // «Armar mi texto»: la ficha entera se da vuelta (Carlos, 19 nov 2026). El
   // otro lado conserva el alto de la ficha para que nada brinque alrededor.
   const abrirTuTexto = useCallback(() => {
@@ -1719,6 +1731,7 @@ export const ProvocaSection = () => {
                         aria-label="Comparte algo que cambió tu forma de mirar, sentir o recordar"
                         value={formularioApagado || replicaEnPausa ? '' : voiceDraft}
                         onChange={(event) => setVoiceDraft(event.target.value)}
+                        onInput={(event) => crecerConElTexto(event.currentTarget)}
                         rows={3}
                         disabled={formularioApagado || replicaEnPausa}
                         className="form-surface w-full px-4 py-3 resize-none"

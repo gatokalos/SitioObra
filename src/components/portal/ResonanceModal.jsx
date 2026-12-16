@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import CuadernoHolografico from './CuadernoHolografico';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Bell, BookOpen, CalendarDays, Heart, Check, ChevronDown, Compass, Download, Eye, FastForward, Flame, Lock, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, BookOpen, CalendarDays, Heart, Check, ChevronDown, Compass, Download, Eye, FastForward, Flame, Lock, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { bajarElTelonHaciaLaReplica } from '@/lib/telonDelPozo';
 import { supabase } from '@/lib/supabaseClient';
 import { ensureAnonId } from '@/lib/identity';
@@ -1876,7 +1876,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       className="cabina-escritura-accion"
     >
       {esUltimoMomento ? 'Ir al acto final' : 'Seguir'}
-      <span aria-hidden="true">→</span>
+      {/* La flecha, ícono y no letra (15 dic 2026): en el iPhone, con el texto partido en dos renglones, la «→» de la fuente se dibujaba como una raya a lo ancho del botón. */}
+      <ArrowRight size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
     </button>
   );
   const renderUltimaPregunta = (variante) => (
@@ -2779,7 +2780,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             ) : null}
             <button type="button" disabled={avanceDeshabilitado} onClick={avanzarPaso} className="cabina-escritura-accion">
               {etiquetaDeAvance}
-              <span aria-hidden="true">→</span>
+              {/* La flecha, ícono y no letra (15 dic 2026): en el iPhone, con el texto partido en dos renglones, la «→» de la fuente se dibujaba como una raya a lo ancho del botón. */}
+              <ArrowRight size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -2812,7 +2814,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
               className="cabina-escritura-accion"
             >
               {bitacoraSubmitting ? 'Guardando…' : bitacoraStep === 'p2' ? 'Continuar' : 'Terminar'}
-              <span aria-hidden="true">→</span>
+              {/* La flecha, ícono y no letra (15 dic 2026): en el iPhone, con el texto partido en dos renglones, la «→» de la fuente se dibujaba como una raya a lo ancho del botón. */}
+              <ArrowRight size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -2827,7 +2830,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             </button>
             <button type="button" disabled={avanceDeshabilitado} onClick={avanzarPaso} className="cabina-escritura-accion">
               {etiquetaDeAvance}
-              <span aria-hidden="true">→</span>
+              {/* La flecha, ícono y no letra (15 dic 2026): en el iPhone, con el texto partido en dos renglones, la «→» de la fuente se dibujaba como una raya a lo ancho del botón. */}
+              <ArrowRight size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -4111,7 +4115,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
                   {bitacoraStep !== 'palabras' ? (
                     <button type="button" disabled={avanceDeshabilitado} onClick={avanzarPaso} className="cabina-escritura-accion">
                       {etiquetaDeAvance}
-                      <span aria-hidden="true">→</span>
+                      {/* La flecha, ícono y no letra (15 dic 2026): en el iPhone, con el texto partido en dos renglones, la «→» de la fuente se dibujaba como una raya a lo ancho del botón. */}
+                      <ArrowRight size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                     </button>
                   ) : null}
                 </div>
