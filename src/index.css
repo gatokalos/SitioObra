@@ -3325,6 +3325,22 @@ html[data-vestibulo] .mancha-que-late { animation-play-state: paused; }
     0 0 30px rgba(139, 92, 246, 0.16);
 }
 
+/* La pregunta del dorso llega como en una bola 8 (Carlos, 14 dic 2026: «que
+   la pregunta aparezca con efecto tras ser volteada […] para que no parezca un
+   descuido»). Los mismos valores de la pregunta del frente
+   (.vitrina-curiosidad__pregunta: 1.8 s, de borrosa y abajo a nítida), en
+   keyframes porque el dorso se monta nuevo; empieza cuando el giro termina. */
+@keyframes dorso-pregunta-bola-8 {
+  from { opacity: 0; filter: blur(14px); transform: translateY(12px) scale(0.94); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+.dorso-pregunta-bola-8 {
+  animation: dorso-pregunta-bola-8 1.8s cubic-bezier(0.2, 1, 0.2, 1) 0.35s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dorso-pregunta-bola-8 { animation: none; }
+}
+
 .question-heading-voice {
   color: rgb(var(--question-voice) / 0.94);
   text-shadow: 0 0 18px rgb(var(--question-voice) / 0.14);

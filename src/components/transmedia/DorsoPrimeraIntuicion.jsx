@@ -70,7 +70,11 @@ const DorsoPrimeraIntuicion = ({ question, formaTitle, gradiente = null, onEnvia
       <div className="space-y-2">
         {/* Sin la ceja «#Miniversos · forma»: el retorno es la X de la esquina
             (BotonDeRetorno, Carlos, 24 nov 2026); la pregunta le deja su lugar. */}
-        <p className="pr-10 font-display text-[1.45rem] italic leading-tight question-voice">{question}</p>
+        {/* Tras el volteo, la pregunta sube desde lo oscuro como en el frente
+            (bola 8): así la repetición se lee como intención, la pregunta vuelve
+            para contestarla (bloque 3 del plan del 14 dic 2026; index.css,
+            .dorso-pregunta-bola-8). Para todos, con o sin Primer acto. */}
+        <p className="dorso-pregunta-bola-8 pr-10 font-display text-[1.45rem] italic leading-tight question-voice">{question}</p>
       </div>
 
       <div aria-hidden="true" className="h-px shrink-0 bg-white/10" />
