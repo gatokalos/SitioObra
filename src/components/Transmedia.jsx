@@ -273,6 +273,9 @@ const CARRIL_PAREJO = true;
 // (TresEsferas.jsx) se queda; el sorteo dormido lo sigue usando. Se publica el
 // mismo día que el Primer acto que las trae. Para volver a lo de antes: false.
 const ESFERAS_EN_EL_POZO = true;
+// El emblema en esfera sobre «Improvisa una respuesta» de la forma escogida (7
+// dic 2026), retirado el 15 dic 2026 (Carlos). Para volver a ponerlo: true.
+const EMBLEMA_EN_LA_BISAGRA = false;
 
 // El nombre de la forma que se revuelve, en su propio componente (9 dic 2026):
 // antes el revuelto vivía en Transmedia y cada letra volvía a dibujar la
@@ -3973,7 +3976,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const botonDeSiempreEnLaBisagra = (format, revelada) =>
     enCarril && (revelada || esLaEscogida(format.id)) && laTarjetaLlevaElRecorrido(format.id) && bisagraDeLaForma(format.id) && !formaCumplida(format.id) ? (
       <div className="vitrina-bisagra">
-        {dosTiempos && PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[format.id]] ? (
+        {/* Sin el emblema en esfera sobre el botón (Carlos, 15 dic 2026: «ya no
+            necesitamos poner el emblema»; en el iPhone salía como un círculo
+            negro). Se queda en el código, apagado: EMBLEMA_EN_LA_BISAGRA. */}
+        {EMBLEMA_EN_LA_BISAGRA && dosTiempos && PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[format.id]] ? (
           <span className="vitrina-bisagra__emblema" aria-hidden="true">
             <img src={PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[format.id]]} alt="" decoding="async" />
           </span>
