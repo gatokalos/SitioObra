@@ -259,6 +259,20 @@ const FORMA_SORTEADA_KEY = 'gatoencerrado:forma-sorteada';
 // revele tal como es». Quien llega sin Primer acto escoge su pregunta sin que
 // el azar le encienda una. Para volver a encenderlo: false.
 const SORTEO_EN_ESPERA = true;
+// El carril parejo (bloque 3 del plan del 14 dic 2026; Carlos, 15 dic: «la
+// experiencia del carrusel iba a ser igual en todas las posibilidades […]
+// tomar como referencia la visita que pasa directo al segundo acto»). Con
+// Primer acto o sin él: las nueve a color, la pregunta con el cursor o el
+// toque, el aviso y el botón que voltea. La recomendada solo queda al centro:
+// sin color propio, sin borde, sin su botón ni su emblema y sin giro solo.
+// Deshace la regla del 7 dic («la recomendada gira sola»; nota en D-72 y
+// D-81). Para volver a lo de antes: false.
+const CARRIL_PAREJO = true;
+// Las tres esferas se mudan al pozo del Primer acto (bloque 3 del plan del 14
+// dic 2026): el sitio ya no las juega al llegar con el boleto. El componente
+// (TresEsferas.jsx) se queda; el sorteo dormido lo sigue usando. Se publica el
+// mismo día que el Primer acto que las trae. Para volver a lo de antes: false.
+const ESFERAS_EN_EL_POZO = true;
 
 // El nombre de la forma que se revuelve, en su propio componente (9 dic 2026):
 // antes el revuelto vivía en Transmedia y cada letra volvía a dibujar la
@@ -736,6 +750,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // 2026: «Sí, quita el botón; que lleguen las nueve»). Retira el botón del
     // 27 nov para este caso; solo lo conserva quien trae un boleto por estrenar.
     if (CATALOG.some((f) => readResonanceProgress(f.key).l1Done)) {
+      // Sin esferas en el sitio, el boleto ya no pide el botón.
+      if (ESFERAS_EN_EL_POZO) return true;
       let boleto = null;
       try { boleto = window.sessionStorage.getItem('gatoencerrado:llega-con-boleto'); } catch { boleto = null; }
       return !boleto;
@@ -755,6 +771,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     // tipo ruleta»): solo entra sin botón quien ya la jugó y no trae un
     // boleto por estrenar. A los demás los recibe el botón, como siempre, y
     // es el botón el que abre la llegada completa.
+    // Las esferas ya se jugaron en el pozo: llega como quien no trae boleto.
+    if (ESFERAS_EN_EL_POZO) return true;
     let boletoPorEstrenar = null;
     try { boletoPorEstrenar = window.sessionStorage.getItem('gatoencerrado:llega-con-boleto'); } catch { boletoPorEstrenar = null; }
     if (safeGetItem('gatoencerrado:tres-esferas-hechas') === '1') return !boletoPorEstrenar;
@@ -821,6 +839,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const LLEGA_CON_BOLETO_KEY = 'gatoencerrado:llega-con-boleto';
   const TRES_ESFERAS_HECHAS_KEY = 'gatoencerrado:tres-esferas-hechas';
   const [llegaConBoleto, setLlegaConBoleto] = useState(() => {
+    // Con las esferas en el pozo, una marca vieja de esta pestaña ya no vale.
+    if (ESFERAS_EN_EL_POZO) {
+      try { window.sessionStorage.removeItem(LLEGA_CON_BOLETO_KEY); } catch { /* sin almacenamiento */ }
+      return null;
+    }
     try { return window.sessionStorage.getItem(LLEGA_CON_BOLETO_KEY) || null; } catch { return null; }
   });
   const [tresEsferasYaHechas] = useState(() => safeGetItem(TRES_ESFERAS_HECHAS_KEY) === '1');
@@ -1200,6 +1223,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     const tamanoDelJuego = juegoDelCarril.length;
     const formaDelCentro = (pista) => (
       (mazoActivo ? MAZO_DEL_CARRIL : null)
+      ?? formaPropiaDelCarril()
       ?? recommendedShowcaseId
       ?? (pista === carrilMovilRef.current
         ? formats[mobileShowcaseIndex % formats.length]?.id
@@ -1224,7 +1248,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
             estabaFuera = false;
             const anterior = pista.style.scrollBehavior;
             pista.style.scrollBehavior = 'auto';
-            centrarEnElCarril(pista, recommendedShowcaseId, 'nuevo');
+            centrarEnElCarril(pista, formaPropiaDelCarril() ?? recommendedShowcaseId, 'nuevo');
             pista.style.scrollBehavior = anterior;
           }
         }, { threshold: 0 })
@@ -1555,9 +1579,21 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     return resolveShowcaseFromAppId(rawAppId, showcaseDefinitions);
   }, []);
 
+  // En el carril parejo, quien vuelve del Primer acto con una forma en curso
+  // la encuentra a ella al centro, no a la del gato (plan del 14 dic 2026: «en
+  // el carrusel su forma se queda al centro»). Sin forma en curso, la del gato.
+  const formaPropiaDelCarril = () => (CARRIL_PAREJO
+    ? formats.find((f) => {
+      const portal = SHOWCASE_TO_PORTAL[f.id];
+      if (!portal) return false;
+      const { l1Done, bitacoraDone } = readResonanceProgress(portal);
+      return l1Done && !bitacoraDone;
+    })?.id ?? null
+    : null);
   const focusShowcaseCard = useCallback((showcaseId, isRecommended = false) => {
     if (!showcaseId) return;
-    const targetIndex = formats.findIndex((item) => item.id === showcaseId);
+    const propia = isRecommended ? formaPropiaDelCarril() : null;
+    const targetIndex = formats.findIndex((item) => item.id === (propia ?? showcaseId));
     if (targetIndex < 0) return;
 
     let nextRecommendedId = null;
@@ -1904,8 +1940,9 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     setFocusIncomingGAT(extractFocusIncomingGAT(pendingIntent));
     setFocusAppMetadata(null);
     focusShowcaseCard(showcaseId, true);
-    // Viene de Exploración con su boleto: las tres esferas (ver arriba).
-    if (pendingIntent.conBoleto === true && safeGetItem(TRES_ESFERAS_HECHAS_KEY) !== '1') {
+    // Viene de Exploración con su boleto: las tres esferas (ver arriba). Desde
+    // que viven en el pozo del Primer acto, ya las jugó allá.
+    if (!ESFERAS_EN_EL_POZO && pendingIntent.conBoleto === true && safeGetItem(TRES_ESFERAS_HECHAS_KEY) !== '1') {
       try { window.sessionStorage.setItem(LLEGA_CON_BOLETO_KEY, showcaseId); } catch { /* sin almacenamiento */ }
       // La música del Segundo acto espera desde ya, antes de que la sección la arranque.
       esperarLasTresEsferas();
@@ -2022,7 +2059,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
       // Y que la galería abra sobre ella, en el teléfono y en la computadora,
       // como hace focusShowcaseCard en el regreso con `?focus=`: desde D-72 la
       // recomendada trae la pregunta encima y es lo primero que hay que ver.
-      const targetIndex = formats.findIndex((item) => item.id === locked);
+      // En el carril parejo, la forma en curso de la persona va antes.
+      const targetIndex = formats.findIndex((item) => item.id === (formaPropiaDelCarril() ?? locked));
       if (targetIndex >= 0) {
         setMobileShowcaseIndex(targetIndex);
         if (formats.length > 3) {
@@ -2657,7 +2695,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   useEffect(() => {
     if (escalaBajaAnteriorRef.current === escalaEnVentanaBaja) return undefined;
     escalaBajaAnteriorRef.current = escalaEnVentanaBaja;
-    const id = tarjetaGiradaId ?? (mazoActivoRef.current ? MAZO_DEL_CARRIL : null) ?? recommendedShowcaseId ?? formats[(showcaseCarouselIndex + 1) % formats.length]?.id;
+    const id = tarjetaGiradaId ?? (mazoActivoRef.current ? MAZO_DEL_CARRIL : null) ?? formaPropiaDelCarril() ?? recommendedShowcaseId ?? formats[(showcaseCarouselIndex + 1) % formats.length]?.id;
     if (!id) return undefined;
     const cuadro = window.requestAnimationFrame(() => {
       centrarEnElCarril(carrilRef.current, id, 'nuevo');
@@ -3007,6 +3045,11 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // Participar también.» y «Elegir mi forma…».
   const AVISO_SIN_PRIMER_ACTO = '¿Te llama esta forma? Elegir es habitar.';
   const BOTON_SIN_PRIMER_ACTO = 'Improvisa una respuesta…';
+  // La recomendada, tocada en el carril parejo, tiene su propio aviso (Carlos,
+  // 15 dic 2026: «tenemos que poner un copy distintivo porque no funciona que
+  // sea igual que los demás […] el usuario puede darse cuenta que sí estamos
+  // con él o con ella en su toma de decisiones»). Texto A, por confirmar.
+  const AVISO_DE_LA_RECOMENDADA = 'La reconociste. Es la forma de tu Primer acto.';
   const ELIGIO_SIN_PRIMER_ACTO_KEY = 'gatoencerrado:eligio-sin-primer-acto';
   const sinPrimerActo = SEGUNDO_ACTO_SIN_PRIMER_ACTO && !isAuthenticated && !hasBienvenidaPass;
   // Sin cuenta, el recorrido de una forma a la vez vale con Primer acto y,
@@ -3085,7 +3128,8 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     [registroDeLaTarjetaTick, isAuthenticated, activeShowcase] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const dosTiempos = enCarril && (Boolean(recommendedShowcaseId) || sinPrimerActo) && !formaContestadaId;
-  const vitrinaApagada = (formatId) => dosTiempos && formatId !== recommendedShowcaseId && formatId !== formaElegidaId;
+  // En el carril parejo la recomendada es una más de las nueve.
+  const vitrinaApagada = (formatId) => dosTiempos && (CARRIL_PAREJO || formatId !== recommendedShowcaseId) && formatId !== formaElegidaId;
   // Las vitrinas «En espera» se abren cuando la persona, ya en «Mientras
   // tanto…», toca «Ver las otras formas» (Carlos, 30 nov 2026, tarde: «que se
   // revelen y que estén habilitadas cuando y solo si el usuario hace clic en
@@ -3137,7 +3181,10 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   const elegirLaForma = (formatId) => {
     // El gato suelta su recomendación: su carta vuelve al frente y ya no gira sola.
     giroSoloHechoRef.current = true;
-    safeSetItem(sinPrimerActo ? ELIGIO_SIN_PRIMER_ACTO_KEY : CURIOSIDAD_KEY, '1');
+    // En el carril parejo, escoger la recomendada no es «cambiar de forma»
+    // (curiosidad-gano, que el registro lee como cambio_de_forma).
+    if (sinPrimerActo) safeSetItem(ELIGIO_SIN_PRIMER_ACTO_KEY, '1');
+    else if (!(CARRIL_PAREJO && formatId === recommendedShowcaseId)) safeSetItem(CURIOSIDAD_KEY, '1');
     setFormaElegidaId(formatId);
     safeSetItem(FORMA_ELEGIDA_KEY, formatId);
     setAvisoDeCuriosidadId(null);
@@ -3730,7 +3777,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
   // Entre bambalinas no gira sola: ya no hay nada que pedirle, y la tarjeta
   // llega de frente con su «Hilar mi memoria» (Carlos, 8 dic 2026: «que
   // lleguen las nueve»). El dorso sigue a un toque en la imagen.
-  const pideLaRecomendada = Boolean(recommendedShowcaseId)
+  const pideLaRecomendada = !CARRIL_PAREJO && Boolean(recommendedShowcaseId)
     && laTarjetaTieneDorso(recommendedShowcaseId)
     && momentoDeLaForma(SHOWCASE_TO_PORTAL[recommendedShowcaseId]) !== 'espera';
   useEffect(() => {
@@ -3838,16 +3885,16 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
     const conAviso = apagada && avisoDeCuriosidadId === format.id;
     // Un solo aviso y un solo botón, con o sin Primer acto (8 dic 2026).
     // Con una forma escogida, ella y la recomendada van con el frente limpio.
-    const curiosa = (dosTiempos && Boolean(formaElegidaId) && (format.id === formaElegidaId || format.id === recommendedShowcaseId)) || vecinasAbiertas;
+    const curiosa = (dosTiempos && Boolean(formaElegidaId) && (format.id === formaElegidaId || (!CARRIL_PAREJO && format.id === recommendedShowcaseId))) || vecinasAbiertas;
     const encendiendose = Boolean(olaDeCuriosidad) && olaDeCuriosidad !== format.id;
     return {
       clase: [
         'vitrina-dos-tiempos',
         // Sin Primer acto, en el teléfono, la pregunta llega con el toque (ver index.css).
-        sinPrimerActo ? 'vitrina-al-toque' : '',
+        sinPrimerActo || CARRIL_PAREJO ? 'vitrina-al-toque' : '',
         apagada ? 'vitrina-apagada' : '',
         // Sin Primer acto, las nueve a todo color (ver index.css).
-        apagada && sinPrimerActo ? 'vitrina-a-color' : '',
+        apagada && (sinPrimerActo || CARRIL_PAREJO) ? 'vitrina-a-color' : '',
         conAviso ? 'vitrina-con-aviso' : '',
         enEspera ? 'vitrina-en-espera' : '',
         curiosa ? 'vitrina-curiosa' : '',
@@ -3875,7 +3922,7 @@ const Transmedia = ({ allianceOnlyMode = false }) => {
                   {VITRANA_QUESTION_BY_SHOWCASE[format.id]}
                 </span>
               </p>
-              <p className="vitrina-curiosidad__aviso">{AVISO_SIN_PRIMER_ACTO}</p>
+              <p className="vitrina-curiosidad__aviso">{CARRIL_PAREJO && format.id === recommendedShowcaseId ? AVISO_DE_LA_RECOMENDADA : AVISO_SIN_PRIMER_ACTO}</p>
             </div>
           ) : null}
         </>
@@ -8280,9 +8327,9 @@ const renderDramaFeaturedWork = () => (
                         onCerrada={alCerrarLasTresEsferas}
                         sorteo={sorteoEnJuego}
                       />
-                    ) : (formaDelBoton ?? recommendedShowcaseId) && PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[formaDelBoton ?? recommendedShowcaseId]] ? (
+                    ) : (formaDelBoton ?? (CARRIL_PAREJO ? null : recommendedShowcaseId)) && PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[formaDelBoton ?? (CARRIL_PAREJO ? null : recommendedShowcaseId)]] ? (
                       <span className="miniverse-inline-threshold__mark carril-entrada__esfera">
-                        <img src={PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[formaDelBoton ?? recommendedShowcaseId]]} alt="" decoding="async" />
+                        <img src={PORTAL_EMBLEM_URL[SHOWCASE_TO_PORTAL[formaDelBoton ?? (CARRIL_PAREJO ? null : recommendedShowcaseId)]]} alt="" decoding="async" />
                       </span>
                     ) : (
                       <span className="miniverse-inline-threshold__mark"><GalleryHorizontalEnd size={28} strokeWidth={1.5} /></span>
@@ -8358,7 +8405,7 @@ const renderDramaFeaturedWork = () => (
               const isRecommendedTile = recommendedShowcaseId === format.id;
               const isVitrinaRevelada =
                 (mobileVitranaRevealId === format.id ||
-                  (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !mobileVitranaRevealId && !(dosTiempos && formaElegidaId)) ||
+                  (!CARRIL_PAREJO && isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !mobileVitranaRevealId && !(dosTiempos && formaElegidaId)) ||
                   formaConRecorrido(format.id) ||
                   // La forma concluida lo dice al frente con o sin cuenta (Carlos,
                   // 30 nov 2026, noche: con su cuenta de prueba el chip «Escena
@@ -8412,7 +8459,7 @@ const renderDramaFeaturedWork = () => (
                     className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect hover-glow rounded-2xl border border-white/10 bg-black/30 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] active:border-purple-300/40 active:shadow-[0_24px_70px_rgba(88,28,135,0.45)] min-[700px]:max-lg:mx-auto min-[700px]:max-lg:max-w-[520px] ${curiosidad?.clase ?? ''} ${claseDelCuaderno(format.id)} ${formaCumplida(format.id) ? 'vitrina-sin-pie' : ''} ${
                       isDimmedTile ? 'opacity-70' : ''
                     } ${
-                      isRecommendedTile && !curiosidad?.sinDestaque
+                      !CARRIL_PAREJO && isRecommendedTile && !curiosidad?.sinDestaque
                         ? 'border-fuchsia-300/60 shadow-[0_0_0_1px_rgba(244,114,182,0.35),0_24px_80px_rgba(168,85,247,0.3)]'
                         : ''
                     } ${
@@ -8675,7 +8722,7 @@ const renderDramaFeaturedWork = () => (
                         ) : (
                         <div
                           key={`${f.id}-${f.__copia}`}
-                          className={`carril-de-vitrinas__lugar ${copiasDelCarril === 3 && recommendedShowcaseId && f.id !== recommendedShowcaseId && !dosTiempos && !vitrinaEnEspera(f.id) && !vecinasAbiertas ? 'carril-vecina' : ''}`}
+                          className={`carril-de-vitrinas__lugar ${!CARRIL_PAREJO && copiasDelCarril === 3 && recommendedShowcaseId && f.id !== recommendedShowcaseId && !dosTiempos && !vitrinaEnEspera(f.id) && !vecinasAbiertas ? 'carril-vecina' : ''}`}
                         >
                           {vitrinaMovil(f, f.__copia)}
                         </div>
@@ -8755,7 +8802,7 @@ const renderDramaFeaturedWork = () => (
                   (desktopVitranaRevealId === format.id ||
                     // Las vitrinas no compiten (Carlos, 13 nov 2026): si la persona
                     // enciende otra, la recomendada se apaga hasta que la suelte.
-                    (isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !desktopVitranaRevealId && !(dosTiempos && formaElegidaId)) ||
+                    (!CARRIL_PAREJO && isRecommendedTile && hasBienvenidaPass && !isAuthenticated && !desktopVitranaRevealId && !(dosTiempos && formaElegidaId)) ||
                     formaConRecorrido(format.id) ||
                     // La forma concluida lo dice al frente con o sin cuenta (30 nov 2026, noche).
                     formaCumplida(format.id)) &&
@@ -8788,7 +8835,7 @@ const renderDramaFeaturedWork = () => (
                     style={{ transformPerspective: 1400, ...(curiosidad?.estilo ?? {}) }}
                     transition={isSafari ? { duration: 0.12, ease: 'linear' } : { duration: 0.32, delay: (index % formats.length) * 0.03, ease: 'easeOut' }}
                     className={`safari-stable-layer group vitrina-pozo-glass vitrina-pozo--${format.id} glass-effect rounded-2xl border border-white/10 bg-black/30 hover:border-purple-400/50 overflow-hidden text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)] flex flex-col min-h-[620px] hover-glow transition ${curiosidad?.clase ?? ''} ${claseDelCuaderno(format.id)} ${formaCumplida(format.id) ? 'vitrina-sin-pie' : ''} ${
-                      isRecommendedTile && !curiosidad?.sinDestaque
+                      !CARRIL_PAREJO && isRecommendedTile && !curiosidad?.sinDestaque
                         ? 'border-fuchsia-300/60 shadow-[0_0_0_1px_rgba(244,114,182,0.35),0_24px_80px_rgba(168,85,247,0.3)]'
                         : ''
                     } ${
@@ -8800,7 +8847,7 @@ const renderDramaFeaturedWork = () => (
                     } ${
                       isShowcaseOpenTransitionActive ? 'pointer-events-none' : ''
                     } ${
-                      enCarril && copiasDelCarril === 3 && recommendedShowcaseId && !isRecommendedTile && !curiosidad ? 'carril-vecina' : ''
+                      !CARRIL_PAREJO && enCarril && copiasDelCarril === 3 && recommendedShowcaseId && !isRecommendedTile && !curiosidad ? 'carril-vecina' : ''
                     }`}
                     onClick={() => {
                       if (isShowcaseOpenTransitionActive) return;

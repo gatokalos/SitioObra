@@ -17,6 +17,7 @@ import {
 import { extractRecommendedAppId } from '@/lib/bienvenidaBridge';
 import { guardarRecuerdoDelPrimerActo } from '@/lib/recuerdoDelPrimerActo';
 import { ensureAnonId } from '@/lib/identity';
+import { CATALOG, readResonanceProgress } from '@/lib/bitacoraShared';
 import { pauseHeroAmbient } from '@/lib/heroAmbientAudio';
 import {
   createTransmediaIdempotencyKey,
@@ -115,10 +116,16 @@ const Bienvenida = () => {
     }
     // La forma que la persona ya eligió en el Segundo acto antes de hacer el
     // Primer acto (Carlos, 14 dic 2026): con ella, la Bienvenida cambia la
-    // primera ficha («Ya elegiste una forma…»). Es la marca que pone el botón
-    // de la tarjeta (FORMA_ELEGIDA_KEY en Transmedia.jsx).
+    // primera ficha («Ya elegiste una forma…») y al final guarda si la del gato
+    // coincidió. Es la marca que pone el botón de la tarjeta (FORMA_ELEGIDA_KEY
+    // en Transmedia.jsx); si no la hay, la forma que de verdad empezó, la más
+    // reciente (15 dic 2026: quien hace una forma y toma la pausa).
     try {
-      const formaElegida = window.localStorage.getItem('gatoencerrado:forma-elegida');
+      const empezada = CATALOG
+        .map((forma) => ({ forma, progreso: readResonanceProgress(forma.key) }))
+        .filter(({ progreso }) => progreso.l1Done)
+        .sort((a, b) => (Date.parse(b.progreso.record.l1) || Number(b.progreso.record.l1) || 0) - (Date.parse(a.progreso.record.l1) || Number(a.progreso.record.l1) || 0))[0]?.forma.showcase ?? null;
+      const formaElegida = window.localStorage.getItem('gatoencerrado:forma-elegida') || empezada;
       const yaHizoElPrimerActo = window.localStorage.getItem('gatoencerrado:bienvenida-completed') === '1';
       if (formaElegida && !yaHizoElPrimerActo) {
         url.searchParams.set('forma_elegida', formaElegida);

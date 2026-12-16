@@ -10237,15 +10237,18 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
   min-height: 2.5rem;
   padding: 0.68rem 1.35rem;
   border-radius: 999px;
-  /* El mismo delineado que .bisagra-canonica (30 nov 2026). */
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  /* El contorno morado de los botones de la ficha (border-purple-500/70,
+     text-purple-100; Carlos, 15 dic 2026: «actualmente yo mismo me confundo
+     que si es botón o no es»). Antes, el delineado blanco de .bisagra-canonica
+     (30 nov 2026). */
+  border: 1px solid rgba(168, 85, 247, 0.7);
   background: rgba(11, 10, 18, 0.88);
   box-shadow: none;
   font-family: 'Inter', sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.12;
-  color: #ede9fe;
+  color: #f3e8ff;
   white-space: nowrap;
   cursor: pointer;
   opacity: 0;
@@ -10296,8 +10299,8 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
 .vitrina-con-aviso .vitrina-bisagra__boton:hover,
 .vitrina-con-aviso .vitrina-bisagra__boton:focus-visible {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.55);
-  background: rgba(30, 26, 44, 0.95);
+  border-color: rgba(168, 85, 247, 0.9);
+  background: linear-gradient(rgba(168, 85, 247, 0.2), rgba(168, 85, 247, 0.2)), rgba(11, 10, 18, 0.92);
   box-shadow: none;
 }
 
@@ -10385,7 +10388,9 @@ html[data-transiciones-al-eje] .desktop-viewport-scene .narrative-transition-cop
    hover en escritorio y el toque en el teléfono la dejan como estaba:
    gris, el vidrio con su pregunta y, con el clic, el aviso y el botón. Quien
    llega con Primer acto no cambia: su recomendada sigue siendo la única a
-   color (D-72). */
+   color (D-72). Desde el 15 dic 2026 sí cambia (carril parejo, CARRIL_PAREJO
+   en Transmedia.jsx): también las nueve a color, y la recomendada solo queda
+   al centro, con su propio aviso. */
 .vitrina-a-color:not(.vitrina-con-aviso) .vitrina-curiosidad__gris,
 .vitrina-a-color:not(.vitrina-con-aviso) .vitrina-curiosidad__velo { opacity: 0; }
 .vitrina-a-color:not(.vitrina-con-aviso) .vitrina-pozo-glass__meta { filter: none; }
