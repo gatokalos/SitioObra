@@ -1112,6 +1112,13 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
   const preguntaP1 = nombreDeLaForma
     ? `${lapso}, ¿hay algo de ${nombreDeLaForma} que haya regresado por su cuenta?`
     : `${lapso}, ¿hay algo de lo que viviste en la obra que haya regresado por su cuenta?`;
+  // Lo que de verdad se vio en la segunda y la tercera: la del modelo o, si
+  // falló, la de respaldo. Lo mismo se muestra y se guarda en el servidor
+  // (Carlos, 16 dic 2026, provisional), y la primera tal como estaba al
+  // contestarla.
+  const preguntaP2Vista = bitacoraP2Question || 'Si volvió, ¿dónde te encontró?';
+  const preguntaP3Vista = bitacoraP3Question || '¿Hay algo que ahora veas de otra manera?';
+  const preguntaP1VistaRef = useRef(null);
 
   // En móvil, la segunda y la tercera pregunta se contestan en la misma
   // burbuja, sin paso de «Responder» (Carlos, 28 oct 2026).
@@ -1169,8 +1176,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       : bitacoraStep === 'p1'
       ? preguntaP1
       : bitacoraStep === 'p2'
-        ? (bitacoraQuestionLoading ? '…' : (bitacoraP2Question || 'Si volvió, ¿dónde te encontró?'))
-        : (bitacoraQuestionLoading ? '…' : (bitacoraP3Question || '¿Hay algo que ahora veas de otra manera?'));
+        ? (bitacoraQuestionLoading ? '…' : preguntaP2Vista)
+        : (bitacoraQuestionLoading ? '…' : preguntaP3Vista);
 
   // En escritorio la cabina conserva la voz y la columna izquierda recibe la
   // respuesta. Estas líneas sacan la orientación del placeholder para que no
@@ -1749,6 +1756,11 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
             p1_afirmativa:  p1Afirmativa,
             p2_response:    bitacoraP2 || null,
             p3_response:    bitacoraP3 || null,
+            // El texto de las tres preguntas tal como se vieron (Carlos, 16 dic
+            // 2026). Con «no», la segunda y la tercera no se preguntaron.
+            p1_question:    preguntaP1VistaRef.current || preguntaP1,
+            p2_question:    p1Afirmativa ? preguntaP2Vista : null,
+            p3_question:    p1Afirmativa ? preguntaP3Vista : null,
           }),
         });
       } catch (_) {}
@@ -1766,8 +1778,8 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
       bitacora_p1_afirmativa: p1Afirmativa,
       bitacora_p2_response: bitacoraP2 || null,
       bitacora_p3_response: bitacoraP3 || null,
-      bitacora_p2_question: bitacoraP2 ? (bitacoraP2Question || null) : null,
-      bitacora_p3_question: bitacoraP3 ? (bitacoraP3Question || null) : null,
+      bitacora_p2_question: bitacoraP2 ? preguntaP2Vista : null,
+      bitacora_p3_question: bitacoraP3 ? preguntaP3Vista : null,
       dashboard_active_level: 3,
     }));
     setBitacoraCompleted(true);
@@ -1781,7 +1793,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     // acto, en la misma cabina que hizo las otras tres. Es el único momento en
     // que todo el mundo está y acaba de escribir lo que se va a compartir.
     setBitacoraStep('compartir');
-  }, [portal, bitacoraP1, bitacoraAfirmativa, bitacoraP2, bitacoraP3, bitacoraP2Question, bitacoraP3Question, isDevAuth, user?.id, bitacoraVentana, bitacoraVia, startInBitacora, recordatorioVisto, recordatorioAt]);
+  }, [portal, bitacoraP1, bitacoraAfirmativa, bitacoraP2, bitacoraP3, preguntaP1, preguntaP2Vista, preguntaP3Vista, isDevAuth, user?.id, bitacoraVentana, bitacoraVia, startInBitacora, recordatorioVisto, recordatorioAt]);
 
   // El cierre que antes ocurría al guardar: vuelve primero a la Memoria, y la
   // huella queda disponible dentro de ese mapa para cuando ella quiera abrirla.
@@ -2010,6 +2022,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
 
   // La primera pregunta: sí (sigue a la segunda) o no, por ahora (cierra).
   const responderP1Si = () => {
+    preguntaP1VistaRef.current = preguntaP1;
     const response = 'Sí, regresó algo';
     setBitacoraP1(response);
     setBitacoraAfirmativa(true);
@@ -2017,6 +2030,7 @@ const ResonanceModal = ({ open, onClose, question, portal, onOpenNarrative, onNa
     void fetchNextBitacoraQuestion('p2', response);
   };
   const responderP1No = () => {
+    preguntaP1VistaRef.current = preguntaP1;
     setBitacoraP1('');
     setBitacoraAfirmativa(false);
     void handleBitacoraSubmit({ p1Response: null, p1Afirmativa: false });
